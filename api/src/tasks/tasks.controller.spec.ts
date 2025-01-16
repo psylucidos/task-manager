@@ -1,0 +1,109 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { TasksController } from './tasks.controller';
+import { TasksService } from './tasks.service';
+import { Task } from './task.entity';
+
+describe('TasksController', () => {
+  let controller: TasksController;
+  let service: TasksService;
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [TasksController],
+      providers: [
+        {
+          provide: TasksService,
+          useValue: {
+            createTask: jest.fn(),
+            readTasks: jest.fn(),
+            updateTask: jest.fn(),
+            deleteTask: jest.fn(),
+            touchTask: jest.fn(),
+            completeTask: jest.fn(),
+            getCompletedTasks: jest.fn(),
+            getTaskPoints: jest.fn(),
+          },
+        },
+      ],
+    }).compile();
+
+    controller = module.get<TasksController>(TasksController);
+    service = module.get<TasksService>(TasksService);
+  });
+
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+
+  describe('createTask', () => {
+    it('should create a new task', async () => {
+      const taskData: Partial<Task> = { title: 'Test Task' };
+      const createdTask: Task = { id: 1, title: 'Test Task', energy: 0, time: 0, priority: 0, category: 'uncategorized', completed: false, touchDate: '', dueDate: null, dependency: null };
+      (service.createTask as jest.Mock).mockResolvedValue(createdTask);
+      const result = await controller.createTask(taskData);
+      expect(result).toEqual(createdTask);
+    });
+  });
+
+  describe('readTasks', () => {
+    it('should read tasks', async () => {
+      const tasks: Task[] = [{ id: 1, title: 'Test Task', energy: 0, time: 0, priority: 0, category: 'uncategorized', completed: false, touchDate: '', dueDate: null, dependency: null }];
+      (service.readTasks as jest.Mock).mockResolvedValue(tasks);
+      const result = await controller.readTasks();
+      expect(result).toEqual(tasks);
+    });
+  });
+
+  describe('updateTask', () => {
+    it('should update a task', async () => {
+      const taskData: Partial<Task> = { title: 'Updated Task' };
+      const updatedTask: Task = { id: 1, title: 'Updated Task', energy: 0, time: 0, priority: 0, category: 'uncategorized', completed: false, touchDate: '', dueDate: null, dependency: null };
+      (service.updateTask as jest.Mock).mockResolvedValue(updatedTask);
+      const result = await controller.updateTask(1, taskData);
+      expect(result).toEqual(updatedTask);
+    });
+  });
+
+  describe('deleteTask', () => {
+    it('should delete a task', async () => {
+      (service.deleteTask as jest.Mock).mockResolvedValue(null);
+      await controller.deleteTask(1);
+      expect(service.deleteTask).toHaveBeenCalledWith(1);
+    });
+  });
+
+  describe('touchTask', () => {
+    it('should touch a task', async () => {
+      const touchedTask: Task = { id: 1, title: 'Test Task', energy: 0, time: 0, priority: 0, category: 'uncategorized', completed: false, touchDate: new Date().toISOString().split('T')[0], dueDate: null, dependency: null };
+      (service.touchTask as jest.Mock).mockResolvedValue(touchedTask);
+      const result = await controller.touchTask(1);
+      expect(result).toEqual(touchedTask);
+    });
+  });
+
+  describe('completeTask', () => {
+    it('should complete a task', async () => {
+      const completedTask: Task = { id: 1, title: 'Test Task', energy: 0, time: 0, priority: 0, category: 'uncategorized', completed: true, touchDate: new Date().toISOString().split('T')[0], dueDate: null, dependency: null };
+      (service.completeTask as jest.Mock).mockResolvedValue(completedTask);
+      const result = await controller.completeTask(1);
+      expect(result).toEqual(completedTask);
+    });
+  });
+
+  describe('getCompletedTasks', () => {
+    it('should get completed tasks', async () => {
+      const tasks: Task[] = [{ id: 1, title: 'Test Task', energy: 0, time: 0, priority: 0, category: 'uncategorized', completed: true, touchDate: '', dueDate: null, dependency: null }];
+      (service.getCompletedTasks as jest.Mock).mockResolvedValue(tasks);
+      const result = await controller.getCompletedTasks();
+      expect(result).toEqual(tasks);
+    });
+  });
+
+  describe('getTaskPoints', () => {
+    it('should get task points', async () => {
+      (service.getTaskPoints as jest.Mock).mockResolvedValue(10);
+      const result = await controller.getTaskPoints(1);
+      expect(result).toEqual(10);
+    });
+  });
+});
