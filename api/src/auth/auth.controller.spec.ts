@@ -45,7 +45,7 @@ describe('AuthController', () => {
     });
 
     it('should return an access token if login is successful', async () => {
-      const mockUser = { username: 'testUser', userId: 1 };
+      const mockUser = { username: 'testUser', id: 1 };
       (service.validateUser as jest.Mock).mockResolvedValue(mockUser);
       (service.login as jest.Mock).mockResolvedValue({ access_token: 'mockToken' });
       const result = await controller.login({ username: 'testUser', password: 'testPass' });

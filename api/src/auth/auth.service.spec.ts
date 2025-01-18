@@ -62,7 +62,7 @@ describe('AuthService', () => {
 
   describe('login', () => {
     it('should return an access token', async () => {
-      const user = { username: 'testUser', userId: 1 };
+      const user = { username: 'testUser', id: 1 };
       const result = await service.login(user);
       expect(result).toEqual({ access_token: 'mockToken' });
     });

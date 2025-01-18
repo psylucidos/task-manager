@@ -12,8 +12,6 @@ export class TasksService {
   ) {}
 
   async createTask(taskData: Partial<Task>, owner: User): Promise<Task> {
-    console.log('create service');
-    console.log(taskData)
     const task = this.tasksRepository.create({ ...taskData, owner: { id: owner.id } });
     return this.tasksRepository.save(task);
   }

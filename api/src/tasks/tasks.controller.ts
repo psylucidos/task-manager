@@ -10,7 +10,6 @@ export class TasksController {
 
   @Post('create')
   createTask(@Request() req, @Body() taskData: Partial<Task>): Promise<Task> {
-    console.log('create controller');
     return this.tasksService.createTask(taskData, req.user);
   }
 
