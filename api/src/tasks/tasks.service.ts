@@ -58,9 +58,44 @@ export class TasksService {
   async getTaskPoints(id: number, owner: User): Promise<number> {
     const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (task) {
-      // Implement your logic to calculate task points
-      return 0; // Placeholder
+      const tasks = await this.tasksRepository.find({ where: { owner: { id: owner.id } } });
+      return this.findTaskPoints(tasks, task);
     }
     throw new Error('Task Not Found!');
+  }
+
+  private findTaskPoints(tasks: Task[], task: Task): number {
+    let points = 0;
+
+    points += task.energy;
+    points += Math.floor(task.time / 30);
+    points += (6 - task.priority) * 2;
+
+    let dependantTasks = 0;
+    for (let n = 0; n < tasks.length; n += 1) {
+      if (tasks[n].dependency === task.id) {
+        dependantTasks += 1;
+      }
+    }
+    points += dependantTasks * 2;
+
+    let touchDate = new Date(task.touchDate);
+    let weekAgoDate = new Date();
+    weekAgoDate.setDate(new Date().getDate() - 7);
+    if (touchDate < weekAgoDate) {
+      points += 2;
+    }
+
+    if (!!task.dueDate) {
+      const dueDate = new Date(task.dueDate).getTime();
+      const nowDate = new Date().getTime();
+      const difference = dueDate - nowDate;
+      const daysDifference = Math.floor(difference / (1000 * 60 * 60 * 24));
+      if (daysDifference < 5) {
+        points += (5 - daysDifference) * 2;
+      }
+    }
+
+    return points;
   }
 }

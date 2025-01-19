@@ -216,11 +216,28 @@ describe('TasksService', () => {
         dependency: null,
         owner: { id: 1 } as any, // Mocked owner
       };
+      const tasks = [
+        task,
+        {
+          id: 2,
+          title: 'Dependant Task',
+          energy: 5,
+          time: 15,
+          priority: 2,
+          category: 'uncategorized',
+          completed: false,
+          touchDate: '',
+          dueDate: null,
+          dependency: 1,
+          owner: { id: 1 } as any, // Mocked owner
+        },
+      ];
       (tasksRepository.findOne as jest.Mock).mockResolvedValue(task);
+      (tasksRepository.find as jest.Mock).mockResolvedValue(tasks);
       const result = await service.getTaskPoints(1, owner);
-      expect(result).toEqual(0); // Placeholder, implement your logic to calculate task points
+      expect(result).toEqual(22); // Adjust the expected value based on your logic
     });
-
+  
     it('should throw an error if task not found', async () => {
       const owner = { id: 1 } as User; // Mocked owner
       (tasksRepository.findOne as jest.Mock).mockResolvedValue(null);
