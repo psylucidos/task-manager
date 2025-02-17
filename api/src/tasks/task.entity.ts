@@ -6,6 +6,9 @@ export class Task {
   @PrimaryGeneratedColumn()
   id: number;
 
+  @ManyToOne(() => User)
+  owner: User;
+
   @Column()
   title: string;
 
@@ -18,7 +21,7 @@ export class Task {
   @Column('int')
   priority: number;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true }) // tasks point upstream to parent tasks, hence a task can only be dependent on one task
   dependency: number;
 
   @Column({ default: '' })
@@ -35,7 +38,4 @@ export class Task {
 
   @Column('int', { default: 0 })
   points: number;
-
-  @ManyToOne(() => User, user => user.tasks)
-  owner: User;
 }

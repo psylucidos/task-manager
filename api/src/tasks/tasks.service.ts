@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Task } from './task.entity';
@@ -14,7 +14,7 @@ export class TasksService {
   async createTask(taskData: Partial<Task>, owner: User): Promise<Task> {
     const task = this.tasksRepository.create({ ...taskData, owner: { id: owner.id } });
     const createdTask = await this.tasksRepository.save(task);
-    return this.updatePointsForTask(createdTask);
+    return this.updatePointsForTask(createdTask, owner);
   }
 
   async readTasks(owner: User, categoryFilter?: string): Promise<Task[]> {
@@ -24,23 +24,30 @@ export class TasksService {
     });
   }
 
+  async findTaskWithMostPoints(owner: User): Promise<Task> {
+    return this.tasksRepository.findOne({
+      where: { owner: { id: owner.id }, completed: false },
+      order: { points: 'DESC' },
+    });
+  }
+
   async updateTask(id: number, updateData: Partial<Task>, owner: User): Promise<Task> {
     const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (task) {
-      await this.tasksRepository.update(id, updateData);
       const updatedTask = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
-      return this.updatePointsForTask(updatedTask);
+      return this.updatePointsForTask(updatedTask, owner);
     }
-    throw new Error('Task Not Found!');
+    throw new ForbiddenException();
   }
 
   async deleteTask(id: number, owner: User): Promise<void> {
+    console.log(id, owner.id)
     const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (task) {
       await this.tasksRepository.delete({ id, owner: { id: owner.id } });
-      await this.updatePointsForDependentTasks(task);
+      await this.updatePointsForDependentTasks(task, owner);
     } else {
-      throw new Error('Task Not Found!');
+      throw new ForbiddenException();
     }
   }
 
@@ -49,9 +56,9 @@ export class TasksService {
     if (task) {
       task.touchDate = new Date().toISOString().split('T')[0];
       const updatedTask = await this.tasksRepository.save(task);
-      return this.updatePointsForTask(updatedTask);
+      return this.updatePointsForTask(updatedTask, owner);
     }
-    throw new Error('Task Not Found!');
+    throw new ForbiddenException();
   }
 
   async completeTask(id: number, owner: User): Promise<Task> {
@@ -60,9 +67,9 @@ export class TasksService {
       task.completed = true;
       task.touchDate = new Date().toISOString().split('T')[0];
       const updatedTask = await this.tasksRepository.save(task);
-      return this.updatePointsForTask(updatedTask);
+      return this.updatePointsForTask(updatedTask, owner);
     }
-    throw new Error('Task Not Found!');
+    throw new ForbiddenException();
   }
 
   async getCompletedTasks(owner: User): Promise<Task[]> {
@@ -74,21 +81,21 @@ export class TasksService {
     if (task) {
       return task.points;
     }
-    throw new Error('Task Not Found!');
+    throw new ForbiddenException();
   }
 
-  private async updatePointsForTask(task: Task): Promise<Task> {
-    const tasks = await this.tasksRepository.find({ where: { owner: { id: task.owner.id } } });
+  private async updatePointsForTask(task: Task, owner: User): Promise<Task> {
+    const tasks = await this.tasksRepository.find({ where: { owner: { id: owner.id } } });
     task.points = this.findTaskPoints(tasks, task);
     const updatedTask = this.tasksRepository.save(task);
-    await this.updatePointsForDependentTasks(task);
+    await this.updatePointsForDependentTasks(task, owner);
     return updatedTask;
   }
 
-  private async updatePointsForDependentTasks(task: Task): Promise<void> {
+  private async updatePointsForDependentTasks(task: Task, owner: User): Promise<void> {
     const tasks = await this.tasksRepository.find({ where: { dependency: task.id } });
     for (const dependentTask of tasks) {
-      await this.updatePointsForTask(dependentTask);
+      await this.updatePointsForTask(dependentTask, owner);
     }
   }
 

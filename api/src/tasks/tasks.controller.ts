@@ -18,6 +18,11 @@ export class TasksController {
     return this.tasksService.readTasks(req.user, categoryFilter);
   }
 
+  @Get('todo')
+  findTaskToDo(@Request() req): Promise<Task> {
+    return this.tasksService.findTaskWithMostPoints(req.user);
+  }
+
   @Put('update/:id')
   updateTask(
     @Request() req,

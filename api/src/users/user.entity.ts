@@ -11,7 +11,4 @@ export class User {
 
   @Column()
   password: string;
-
-  @OneToMany(() => Task, task => task.owner)
-  tasks: Task[];
 }
