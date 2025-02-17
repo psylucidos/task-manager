@@ -13,7 +13,8 @@ export class TasksService {
 
   async createTask(taskData: Partial<Task>, owner: User): Promise<Task> {
     const task = this.tasksRepository.create({ ...taskData, owner: { id: owner.id } });
-    return this.tasksRepository.save(task);
+    const createdTask = await this.tasksRepository.save(task);
+    return this.updatePointsForTask(createdTask);
   }
 
   async readTasks(owner: User, categoryFilter?: string): Promise<Task[]> {
@@ -24,19 +25,31 @@ export class TasksService {
   }
 
   async updateTask(id: number, updateData: Partial<Task>, owner: User): Promise<Task> {
-    await this.tasksRepository.update(id, updateData);
-    return this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
+    const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
+    if (task) {
+      await this.tasksRepository.update(id, updateData);
+      const updatedTask = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
+      return this.updatePointsForTask(updatedTask);
+    }
+    throw new Error('Task Not Found!');
   }
 
   async deleteTask(id: number, owner: User): Promise<void> {
-    await this.tasksRepository.delete({ id, owner: { id: owner.id } });
+    const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
+    if (task) {
+      await this.tasksRepository.delete({ id, owner: { id: owner.id } });
+      await this.updatePointsForDependentTasks(task);
+    } else {
+      throw new Error('Task Not Found!');
+    }
   }
 
   async touchTask(id: number, owner: User): Promise<Task> {
     const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (task) {
       task.touchDate = new Date().toISOString().split('T')[0];
-      return this.tasksRepository.save(task);
+      const updatedTask = await this.tasksRepository.save(task);
+      return this.updatePointsForTask(updatedTask);
     }
     throw new Error('Task Not Found!');
   }
@@ -46,7 +59,8 @@ export class TasksService {
     if (task) {
       task.completed = true;
       task.touchDate = new Date().toISOString().split('T')[0];
-      return this.tasksRepository.save(task);
+      const updatedTask = await this.tasksRepository.save(task);
+      return this.updatePointsForTask(updatedTask);
     }
     throw new Error('Task Not Found!');
   }
@@ -58,10 +72,24 @@ export class TasksService {
   async getTaskPoints(id: number, owner: User): Promise<number> {
     const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (task) {
-      const tasks = await this.tasksRepository.find({ where: { owner: { id: owner.id } } });
-      return this.findTaskPoints(tasks, task);
+      return task.points;
     }
     throw new Error('Task Not Found!');
+  }
+
+  private async updatePointsForTask(task: Task): Promise<Task> {
+    const tasks = await this.tasksRepository.find({ where: { owner: { id: task.owner.id } } });
+    task.points = this.findTaskPoints(tasks, task);
+    const updatedTask = this.tasksRepository.save(task);
+    await this.updatePointsForDependentTasks(task);
+    return updatedTask;
+  }
+
+  private async updatePointsForDependentTasks(task: Task): Promise<void> {
+    const tasks = await this.tasksRepository.find({ where: { dependency: task.id } });
+    for (const dependentTask of tasks) {
+      await this.updatePointsForTask(dependentTask);
+    }
   }
 
   private findTaskPoints(tasks: Task[], task: Task): number {

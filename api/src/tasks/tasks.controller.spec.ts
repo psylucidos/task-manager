@@ -49,6 +49,7 @@ describe('TasksController', () => {
         touchDate: '',
         dueDate: null,
         dependency: null,
+        points: 0,
         owner: { id: 1 } as any, // Mocked owner
       };
       (service.createTask as jest.Mock).mockResolvedValue(createdTask);
@@ -71,6 +72,7 @@ describe('TasksController', () => {
           touchDate: '',
           dueDate: null,
           dependency: null,
+          points: 0,
           owner: { id: 1 } as any, // Mocked owner
         },
       ];
@@ -94,6 +96,7 @@ describe('TasksController', () => {
         touchDate: '',
         dueDate: null,
         dependency: null,
+        points: 0,
         owner: { id: 1 } as any, // Mocked owner
       };
       (service.updateTask as jest.Mock).mockResolvedValue(updatedTask);
@@ -123,6 +126,7 @@ describe('TasksController', () => {
         touchDate: new Date().toISOString().split('T')[0],
         dueDate: null,
         dependency: null,
+        points: 0,
         owner: { id: 1 } as any, // Mocked owner
       };
       (service.touchTask as jest.Mock).mockResolvedValue(touchedTask);
@@ -144,6 +148,7 @@ describe('TasksController', () => {
         touchDate: new Date().toISOString().split('T')[0],
         dueDate: null,
         dependency: null,
+        points: 0,
         owner: { id: 1 } as any, // Mocked owner
       };
       (service.completeTask as jest.Mock).mockResolvedValue(completedTask);
@@ -166,6 +171,7 @@ describe('TasksController', () => {
           touchDate: '',
           dueDate: null,
           dependency: null,
+          points: 0,
           owner: { id: 1 } as any, // Mocked owner
         },
       ];

@@ -33,6 +33,9 @@ export class Task {
   @Column({ default: 'uncategorized' })
   category: string;
 
+  @Column('int', { default: 0 })
+  points: number;
+
   @ManyToOne(() => User, user => user.tasks)
   owner: User;
 }
