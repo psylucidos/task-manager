@@ -48,7 +48,8 @@ describe('TasksController', () => {
         completed: false,
         touchDate: '',
         dueDate: null,
-        dependency: null,
+        parentTask: null,
+        subtasks: [],
         points: 0,
         owner: { id: 1 } as any, // Mocked owner
       };
@@ -71,7 +72,8 @@ describe('TasksController', () => {
           completed: false,
           touchDate: '',
           dueDate: null,
-          dependency: null,
+          parentTask: null,
+          subtasks: [],
           points: 0,
           owner: { id: 1 } as any, // Mocked owner
         },
@@ -95,7 +97,8 @@ describe('TasksController', () => {
         completed: false,
         touchDate: '',
         dueDate: null,
-        dependency: null,
+        parentTask: null,
+        subtasks: [],
         points: 0,
         owner: { id: 1 } as any, // Mocked owner
       };
@@ -125,7 +128,8 @@ describe('TasksController', () => {
         completed: false,
         touchDate: new Date().toISOString().split('T')[0],
         dueDate: null,
-        dependency: null,
+        parentTask: null,
+        subtasks: [],
         points: 0,
         owner: { id: 1 } as any, // Mocked owner
       };
@@ -147,7 +151,8 @@ describe('TasksController', () => {
         completed: true,
         touchDate: new Date().toISOString().split('T')[0],
         dueDate: null,
-        dependency: null,
+        parentTask: null,
+        subtasks: [],
         points: 0,
         owner: { id: 1 } as any, // Mocked owner
       };
@@ -170,7 +175,8 @@ describe('TasksController', () => {
           completed: true,
           touchDate: '',
           dueDate: null,
-          dependency: null,
+          parentTask: null,
+          subtasks: [],
           points: 0,
           owner: { id: 1 } as any, // Mocked owner
         },

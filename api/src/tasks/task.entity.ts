@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, OneToMany } from 'typeorm';
 import { User } from '../users/user.entity';
 
 @Entity()
@@ -21,8 +21,13 @@ export class Task {
   @Column('int')
   priority: number;
 
-  @Column({ nullable: true }) // tasks point upstream to parent tasks, hence a task can only be dependent on one task
-  dependency: number;
+  // Self-referential relationship to represent subtasks
+  @ManyToOne(() => Task, task => task.subtasks, { nullable: true })
+  parentTask: Task;
+
+  // To keep track of subtasks that belong to this task
+  @OneToMany(() => Task, task => task.parentTask)
+  subtasks: Task[];
 
   @Column({ default: '' })
   touchDate: string;

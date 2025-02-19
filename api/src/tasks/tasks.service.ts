@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Task } from './task.entity';
@@ -14,7 +14,8 @@ export class TasksService {
   async createTask(taskData: Partial<Task>, owner: User): Promise<Task> {
     const task = this.tasksRepository.create({ ...taskData, owner: { id: owner.id } });
     const createdTask = await this.tasksRepository.save(task);
-    return this.updatePointsForTask(createdTask, owner);
+    const populatedTask = await this.tasksRepository.findOne({ where: { id: createdTask.id }, relations: ['parentTask'] });
+    return this.recalculateSubtaskPoints(populatedTask, owner);
   }
 
   async readTasks(owner: User, categoryFilter?: string): Promise<Task[]> {
@@ -32,42 +33,52 @@ export class TasksService {
   }
 
   async updateTask(id: number, updateData: Partial<Task>, owner: User): Promise<Task> {
-    const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
+    const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } }, relations: ['subtasks', 'parentTask'] });
     if (task) {
-      const updatedTask = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
-      return this.updatePointsForTask(updatedTask, owner);
+      Object.assign(task, updateData);
+      const updatedTask = await this.tasksRepository.save(task);
+      const populatedTask = await this.tasksRepository.findOne({ where: { id }, relations: ['parentTask'] });
+      return this.recalculateSubtaskPoints(populatedTask, owner);
     }
     throw new ForbiddenException();
   }
 
   async deleteTask(id: number, owner: User): Promise<void> {
-    console.log(id, owner.id)
     const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (task) {
       await this.tasksRepository.delete({ id, owner: { id: owner.id } });
-      await this.updatePointsForDependentTasks(task, owner);
+      const populatedTask = await this.tasksRepository.findOne({ where: { id }, relations: ['parentTask'] });
+      await this.recalculateSubtaskPoints(populatedTask, owner);
     } else {
       throw new ForbiddenException();
     }
   }
 
   async touchTask(id: number, owner: User): Promise<Task> {
-    const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
+    const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } }, relations: ['parentTask'] });
     if (task) {
       task.touchDate = new Date().toISOString().split('T')[0];
       const updatedTask = await this.tasksRepository.save(task);
-      return this.updatePointsForTask(updatedTask, owner);
+      const populatedTask = await this.tasksRepository.findOne({ where: { id }, relations: ['parentTask'] });
+      return this.recalculateSubtaskPoints(populatedTask, owner);
     }
     throw new ForbiddenException();
   }
 
   async completeTask(id: number, owner: User): Promise<Task> {
-    const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
+    const task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } }, relations: ['parentTask'] });
+
     if (task) {
+      const allSubtasksCompleted = task.subtasks.every(subtask => subtask.completed);
+      if (!allSubtasksCompleted) {
+        throw new ForbiddenException('Cannot complete task. All subtasks must be completed first.');
+      }
+
       task.completed = true;
       task.touchDate = new Date().toISOString().split('T')[0];
       const updatedTask = await this.tasksRepository.save(task);
-      return this.updatePointsForTask(updatedTask, owner);
+      const populatedTask = await this.tasksRepository.findOne({ where: { id }, relations: ['parentTask'] });
+      return this.recalculateSubtaskPoints(populatedTask, owner);
     }
     throw new ForbiddenException();
   }
@@ -83,37 +94,32 @@ export class TasksService {
     }
     throw new ForbiddenException();
   }
-
-  private async updatePointsForTask(task: Task, owner: User): Promise<Task> {
-    const tasks = await this.tasksRepository.find({ where: { owner: { id: owner.id } } });
-    task.points = this.findTaskPoints(tasks, task);
-    const updatedTask = this.tasksRepository.save(task);
-    await this.updatePointsForDependentTasks(task, owner);
-    return updatedTask;
-  }
-
-  private async updatePointsForDependentTasks(task: Task, owner: User): Promise<void> {
-    const tasks = await this.tasksRepository.find({ where: { dependency: task.id } });
-    for (const dependentTask of tasks) {
-      await this.updatePointsForTask(dependentTask, owner);
+  
+  /* task provided MUSt have parentTask populated */ // pass parentTask property onto children within this function, so the query only populates children
+  private async recalculateSubtaskPoints(task: Task, owner: User): Promise<Task> {
+    task.points = await this.calculateTaskPoints(task);
+    const savedTask = await this.tasksRepository.save(task);
+    
+    const subtasks = await this.tasksRepository.find({
+      where: { parentTask: { id: task.id } },
+      relations: ['parentTask']
+    });
+    for (const subtask of subtasks) {
+      await this.recalculateSubtaskPoints(subtask, owner);
     }
-  }
 
-  private findTaskPoints(tasks: Task[], task: Task): number {
+    return savedTask;
+  }
+  
+  private async calculateTaskPoints(task: Task): Promise<number> {
     let points = 0;
 
+    // Base points calculation for the task
     points += task.energy;
     points += Math.floor(task.time / 30);
     points += (6 - task.priority) * 2;
 
-    let dependantTasks = 0;
-    for (let n = 0; n < tasks.length; n += 1) {
-      if (tasks[n].dependency === task.id) {
-        dependantTasks += 1;
-      }
-    }
-    points += dependantTasks * 2;
-
+    // Logic for last touch date
     let touchDate = new Date(task.touchDate);
     let weekAgoDate = new Date();
     weekAgoDate.setDate(new Date().getDate() - 7);
@@ -121,7 +127,8 @@ export class TasksService {
       points += 2;
     }
 
-    if (!!task.dueDate) {
+    // Due date logic
+    if (task.dueDate) {
       const dueDate = new Date(task.dueDate).getTime();
       const nowDate = new Date().getTime();
       const difference = dueDate - nowDate;
@@ -131,6 +138,13 @@ export class TasksService {
       }
     }
 
-    return points;
+    // Inherit points from parent task
+    if (task.parentTask) {
+      const parentPoints = task.parentTask.points || 0;
+      const subtaskInheritancePercentage = 0.4; // 40% inheritance
+      points += parentPoints * subtaskInheritancePercentage;
+    }
+
+    return Math.round(points);
   }
 }
