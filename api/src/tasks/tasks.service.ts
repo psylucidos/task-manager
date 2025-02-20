@@ -95,15 +95,26 @@ export class TasksService {
     throw new ForbiddenException();
   }
   
-  /* task provided MUSt have parentTask populated */ // pass parentTask property onto children within this function, so the query only populates children
+  /*
+   * task argument MUST be passed with parentTask populated!
+   */
   private async recalculateSubtaskPoints(task: Task, owner: User): Promise<Task> {
     task.points = await this.calculateTaskPoints(task);
     const savedTask = await this.tasksRepository.save(task);
+
+    let subtasks = [];
+    if (task.subtasks === undefined) {
+      console.log('qeury!')
+      subtasks = await this.tasksRepository.find({
+        where: { parentTask: { id: task.id } },
+        relations: ['subtasks']
+      });
+      subtasks = subtasks.map((subtask) => ({ ...subtask, parentTask: task }));
+    } else {
+      subtasks = task.subtasks;
+      subtasks = subtasks.map((subtask) => ({ ...subtask, parentTask: task }));
+    }
     
-    const subtasks = await this.tasksRepository.find({
-      where: { parentTask: { id: task.id } },
-      relations: ['parentTask']
-    });
     for (const subtask of subtasks) {
       await this.recalculateSubtaskPoints(subtask, owner);
     }
