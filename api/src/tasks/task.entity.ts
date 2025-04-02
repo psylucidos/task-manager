@@ -1,13 +1,13 @@
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, OneToMany } from 'typeorm';
-import { User } from '../users/user.entity';
+import { TaskManagerUser } from '../users/user.entity';
 
 @Entity()
 export class Task {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => User)
-  owner: User;
+  @ManyToOne(() => TaskManagerUser)
+  owner: TaskManagerUser;
 
   @Column()
   title: string;
@@ -20,6 +20,10 @@ export class Task {
 
   @Column('int')
   priority: number;
+
+  // column is auto-filled by typeorm to in case column is not populated
+  @Column({ nullable: true })
+  parentTaskId: number;
 
   // Self-referential relationship to represent subtasks
   @ManyToOne(() => Task, task => task.subtasks, { nullable: true })

@@ -1,8 +1,8 @@
-import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany, ManyToOne } from 'typeorm';
 import { Task } from '../tasks/task.entity';
 
 @Entity()
-export class User {
+export class TaskManagerUser {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -11,4 +11,8 @@ export class User {
 
   @Column()
   password: string;
+
+  // keep track of all tasks belonging to user
+  @OneToMany(() => Task, task => task.owner)
+  tasks: Task[]
 }

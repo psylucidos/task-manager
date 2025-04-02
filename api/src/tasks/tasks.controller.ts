@@ -8,19 +8,40 @@ import { AuthGuard } from '@nestjs/passport';
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
+  /*
+   * IMPORTANT: when creating a task include 'parentTaskId' field NOT 'parentTask'
+   */
   @Post('create')
   createTask(@Request() req, @Body() taskData: Partial<Task>): Promise<Task> {
     return this.tasksService.createTask(taskData, req.user);
   }
 
   @Get('read')
-  readTasks(@Request() req, @Body('categoryFilter') categoryFilter?: string): Promise<Task[]> {
-    return this.tasksService.readTasks(req.user, categoryFilter);
+  readTasks(@Request() req): Promise<Task[]> {
+    return this.tasksService.getUncompletedTasks(req.user);
+  }
+
+  @Get('read/:id')
+  readTaskByID(
+    @Request() req, 
+    @Param('id') id: number
+  ): Promise<Task[]> {
+    return this.tasksService.getTaskById(req.user, id);
   }
 
   @Get('todo')
   findTaskToDo(@Request() req): Promise<Task> {
-    return this.tasksService.findTaskWithMostPoints(req.user);
+    return this.tasksService.getTaskWithMostPoints(req.user);
+  }
+
+  @Get('completed')
+  getCompletedTasks(@Request() req): Promise<Task[]> {
+    return this.tasksService.getCompletedTasks(req.user);
+  }
+
+  @Get('points/:id')
+  getTaskPoints(@Request() req, @Param('id') id: number): Promise<number> {
+    return this.tasksService.getTaskPoints(id, req.user);
   }
 
   @Put('update/:id')
@@ -45,15 +66,5 @@ export class TasksController {
   @Put('complete/:id')
   completeTask(@Request() req, @Param('id') id: number): Promise<Task> {
     return this.tasksService.completeTask(id, req.user);
-  }
-
-  @Get('completed')
-  getCompletedTasks(@Request() req): Promise<Task[]> {
-    return this.tasksService.getCompletedTasks(req.user);
-  }
-
-  @Get('points/:id')
-  getTaskPoints(@Request() req, @Param('id') id: number): Promise<number> {
-    return this.tasksService.getTaskPoints(id, req.user);
   }
 }
