@@ -16,13 +16,13 @@ export class TasksController {
     return this.tasksService.createTask(taskData, req.user);
   }
 
-  @Get('read')
-  readTasks(@Request() req): Promise<Task[]> {
+  @Get('get')
+  getTasks(@Request() req): Promise<Task[]> {
     return this.tasksService.getUncompletedTasks(req.user);
   }
 
-  @Get('read/:id')
-  readTaskByID(
+  @Get('get/:id')
+  getTaskById(
     @Request() req, 
     @Param('id') id: number
   ): Promise<Task[]> {

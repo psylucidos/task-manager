@@ -66,7 +66,7 @@ export class TasksService {
     if (task) {
       return task.points;
     }
-    throw new ForbiddenException();
+    throw new ForbiddenException('Task not found!');
   }
 
   async getTaskWithMostPoints(owner: TaskManagerUser): Promise<Task> {
@@ -113,7 +113,7 @@ export class TasksService {
     if (task) {
       await this.tasksRepository.delete({ id, owner: { id: owner.id } });
     } else {
-      throw new ForbiddenException();
+      throw new ForbiddenException('Task not found!');
     }
   }
 
@@ -128,7 +128,7 @@ export class TasksService {
       // TODO: implement a more elegant and readable return
       return this.updatePointsAndSubtasksPoints(updatedTask, allTasksOfOwner);
     }
-    throw new ForbiddenException();
+    throw new ForbiddenException('Task not found!');
   }
 
   async completeTask(id: number, owner: TaskManagerUser): Promise<Task> {
@@ -146,7 +146,7 @@ export class TasksService {
       // we do not need to update the points of subtasks as we know they must all be completed
       return updatedTask;
     }
-    throw new ForbiddenException();
+    throw new ForbiddenException('Task not found!');
   }
   
   /*

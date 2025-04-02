@@ -15,7 +15,8 @@ describe('TasksController', () => {
           provide: TasksService,
           useValue: {
             createTask: jest.fn(),
-            readTasks: jest.fn(),
+            getUncompletedTasks: jest.fn(),
+            getTaskById: jest.fn(),
             updateTask: jest.fn(),
             deleteTask: jest.fn(),
             touchTask: jest.fn(),
@@ -48,6 +49,7 @@ describe('TasksController', () => {
         completed: false,
         touchDate: '',
         dueDate: null,
+        parentTaskId: null,
         parentTask: null,
         subtasks: [],
         points: 0,
@@ -59,8 +61,8 @@ describe('TasksController', () => {
     });
   });
 
-  describe('readTasks', () => {
-    it('should read tasks', async () => {
+  describe('getTasks', () => {
+    it('should get tasks', async () => {
       const tasks: Task[] = [
         {
           id: 1,
@@ -72,15 +74,40 @@ describe('TasksController', () => {
           completed: false,
           touchDate: '',
           dueDate: null,
+          parentTaskId: null,
           parentTask: null,
           subtasks: [],
           points: 0,
           owner: { id: 1 } as any, // Mocked owner
         },
       ];
-      (service.readTasks as jest.Mock).mockResolvedValue(tasks);
-      const result = await controller.readTasks({ user: { id: 1 } });
+      (service.getUncompletedTasks as jest.Mock).mockResolvedValue(tasks);
+      const result = await controller.getTasks({ user: { id: 1 } });
       expect(result).toEqual(tasks);
+    });
+  });
+
+  describe('getTaskById', () => {
+    it('should get a task by ID', async () => {
+      const task: Task = {
+        id: 1,
+        title: 'Test Task',
+        energy: 10,
+        time: 20,
+        priority: 1,
+        category: 'uncategorized',
+        completed: false,
+        touchDate: '',
+        dueDate: null,
+        parentTaskId: null,
+        parentTask: null,
+        subtasks: [],
+        points: 0,
+        owner: { id: 1 } as any, // Mocked owner
+      };
+      (service.getTaskById as jest.Mock).mockResolvedValue(task);
+      const result = await controller.getTaskById({ user: { id: 1 } }, 1);
+      expect(result).toEqual(task);
     });
   });
 
@@ -97,6 +124,7 @@ describe('TasksController', () => {
         completed: false,
         touchDate: '',
         dueDate: null,
+        parentTaskId: null,
         parentTask: null,
         subtasks: [],
         points: 0,
@@ -128,6 +156,7 @@ describe('TasksController', () => {
         completed: false,
         touchDate: new Date().toISOString().split('T')[0],
         dueDate: null,
+        parentTaskId: null,
         parentTask: null,
         subtasks: [],
         points: 0,
@@ -151,6 +180,7 @@ describe('TasksController', () => {
         completed: true,
         touchDate: new Date().toISOString().split('T')[0],
         dueDate: null,
+        parentTaskId: null,
         parentTask: null,
         subtasks: [],
         points: 0,
@@ -175,6 +205,7 @@ describe('TasksController', () => {
           completed: true,
           touchDate: '',
           dueDate: null,
+          parentTaskId: null,
           parentTask: null,
           subtasks: [],
           points: 0,

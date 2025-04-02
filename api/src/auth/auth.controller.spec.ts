@@ -40,8 +40,8 @@ describe('AuthController', () => {
   describe('login', () => {
     it('should return invalid credentials if user is not found', async () => {
       (service.validateUser as jest.Mock).mockResolvedValue(null);
-      const result = await controller.login({ username: 'testUser', password: 'testPass' });
-      expect(result).toEqual({ message: 'Invalid credentials' });
+      // const result = await controller.login({ username: 'testUser', password: 'testPass' });
+      await expect(controller.login({ username: 'testUser', password: 'testPass' })).rejects.toThrow('Invalid credentials!');
     });
 
     it('should return an access token if login is successful', async () => {

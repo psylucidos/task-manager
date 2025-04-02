@@ -3,7 +3,7 @@ import { TasksService } from './tasks.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Task } from './task.entity';
 import { Repository } from 'typeorm';
-import { User } from '../users/user.entity';
+import { TaskManagerUser } from '../users/user.entity';
 
 describe('TasksService', () => {
   let service: TasksService;
@@ -38,7 +38,7 @@ describe('TasksService', () => {
   describe('createTask', () => {
     it('should create a new task', async () => {
       const taskData = { title: 'Test Task', energy: 10, time: 20, priority: 1 };
-      const owner = { id: 1 } as User; // Mocked owner
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
       const createdTask = {
         id: 1,
         title: 'Test Task',
@@ -50,6 +50,7 @@ describe('TasksService', () => {
         touchDate: '',
         dueDate: null,
         dependency: null,
+        parentTaskId: null,
         owner: { id: 1 } as any, // Mocked owner
       };
       (tasksRepository.create as jest.Mock).mockReturnValue(createdTask);
@@ -59,9 +60,9 @@ describe('TasksService', () => {
     });
   });
 
-  describe('readTasks', () => {
-    it('should read tasks', async () => {
-      const owner = { id: 1 } as User; // Mocked owner
+  describe('getTasks', () => {
+    it('should get tasks', async () => {
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
       const tasks = [
         {
           id: 1,
@@ -74,11 +75,37 @@ describe('TasksService', () => {
           touchDate: '',
           dueDate: null,
           dependency: null,
+          parentTaskId: null,
           owner: { id: 1 } as any, // Mocked owner
         },
       ];
       (tasksRepository.find as jest.Mock).mockResolvedValue(tasks);
-      const result = await service.readTasks(owner);
+      const result = await service.getTasks(owner);
+      expect(result).toEqual(tasks);
+    });
+  });
+
+  describe('getUncompletedTasks', () => {
+    it('should get uncompleted tasks', async () => {
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
+      const tasks = [
+        {
+          id: 2,
+          title: 'Test Task 2',
+          energy: 10,
+          time: 20,
+          priority: 1,
+          category: 'uncategorized',
+          completed: false,
+          touchDate: '',
+          dueDate: null,
+          dependency: null,
+          parentTaskId: null,
+          owner: { id: 1 } as any, // Mocked owner
+        },
+      ];
+      (tasksRepository.find as jest.Mock).mockResolvedValue(tasks);
+      const result = await service.getTasks(owner);
       expect(result).toEqual(tasks);
     });
   });
@@ -86,7 +113,7 @@ describe('TasksService', () => {
   describe('updateTask', () => {
     it('should update a task', async () => {
       const taskData = { title: 'Updated Task' };
-      const owner = { id: 1 } as User; // Mocked owner
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
       const updatedTask = {
         id: 1,
         title: 'Updated Task',
@@ -98,6 +125,7 @@ describe('TasksService', () => {
         touchDate: '',
         dueDate: null,
         dependency: null,
+        parentTaskId: null,
         owner: { id: 1 } as any, // Mocked owner
       };
       (tasksRepository.update as jest.Mock).mockResolvedValue(null);
@@ -109,7 +137,7 @@ describe('TasksService', () => {
 
   describe('deleteTask', () => {
     it('should delete a task', async () => {
-      const owner = { id: 1 } as User; // Mocked owner
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
       const task = {
         id: 1,
         title: 'Test Task',
@@ -121,6 +149,7 @@ describe('TasksService', () => {
         touchDate: '',
         dueDate: null,
         dependency: null,
+        parentTaskId: null,
         owner: { id: 1 } as any, // Mocked owner
       };
   
@@ -137,18 +166,18 @@ describe('TasksService', () => {
     });
   
     it('should throw an error if task not found', async () => {
-      const owner = { id: 1 } as User; // Mocked owner
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
   
       // Mock the findOne method to return null (task not found)
       (tasksRepository.findOne as jest.Mock).mockResolvedValue(null);
   
-      await expect(service.deleteTask(1, owner)).rejects.toThrow('Task Not Found!');
+      await expect(service.deleteTask(1, owner)).rejects.toThrow('Task not found!');
     });
   });
 
   describe('touchTask', () => {
     it('should touch a task', async () => {
-      const owner = { id: 1 } as User; // Mocked owner
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
       const task = {
         id: 1,
         title: 'Test Task',
@@ -160,6 +189,7 @@ describe('TasksService', () => {
         touchDate: '',
         dueDate: null,
         dependency: null,
+        parentTaskId: null,
         owner: { id: 1 } as any, // Mocked owner
       };
       (tasksRepository.findOne as jest.Mock).mockResolvedValue(task);
@@ -170,15 +200,15 @@ describe('TasksService', () => {
     });
 
     it('should throw an error if task not found', async () => {
-      const owner = { id: 1 } as User; // Mocked owner
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
       (tasksRepository.findOne as jest.Mock).mockResolvedValue(null);
-      await expect(service.touchTask(1, owner)).rejects.toThrow('Task Not Found!');
+      await expect(service.touchTask(1, owner)).rejects.toThrow('Task not found!');
     });
   });
 
   describe('completeTask', () => {
     it('should complete a task', async () => {
-      const owner = { id: 1 } as User; // Mocked owner
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
       const task = {
         id: 1,
         title: 'Test Task',
@@ -190,6 +220,8 @@ describe('TasksService', () => {
         touchDate: '',
         dueDate: null,
         dependency: null,
+        parentTaskId: null,
+        subtasks: [],
         owner: { id: 1 } as any, // Mocked owner
       };
       (tasksRepository.findOne as jest.Mock).mockResolvedValue(task);
@@ -199,16 +231,18 @@ describe('TasksService', () => {
       expect(result).toEqual(completedTask);
     });
 
+    // TODO: check logic for requiring subtasks to be completed
+
     it('should throw an error if task not found', async () => {
-      const owner = { id: 1 } as User; // Mocked owner
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
       (tasksRepository.findOne as jest.Mock).mockResolvedValue(null);
-      await expect(service.completeTask(1, owner)).rejects.toThrow('Task Not Found!');
+      await expect(service.completeTask(1, owner)).rejects.toThrow('Task not found!');
     });
   });
 
   describe('getCompletedTasks', () => {
     it('should get completed tasks', async () => {
-      const owner = { id: 1 } as User; // Mocked owner
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
       const tasks = [
         {
           id: 1,
@@ -221,6 +255,7 @@ describe('TasksService', () => {
           touchDate: '',
           dueDate: null,
           dependency: null,
+          parentTaskId: null,
           owner: { id: 1 } as any, // Mocked owner
         },
       ];
@@ -232,7 +267,7 @@ describe('TasksService', () => {
 
   describe('getTaskPoints', () => {
     it('should get task points', async () => {
-      const owner = { id: 1 } as User; // Mocked owner
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
       const task = {
         id: 1,
         title: 'Test Task',
@@ -244,6 +279,7 @@ describe('TasksService', () => {
         touchDate: '',
         dueDate: null,
         dependency: null,
+        parentTaskId: null,
         points: 22,
         owner: { id: 1 } as any, // Mocked owner
       };
@@ -258,12 +294,12 @@ describe('TasksService', () => {
     });
   
     it('should throw an error if task not found', async () => {
-      const owner = { id: 1 } as User; // Mocked owner
+      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
   
       // Mock the findOne method to return null (task not found)
       (tasksRepository.findOne as jest.Mock).mockResolvedValue(null);
   
-      await expect(service.getTaskPoints(1, owner)).rejects.toThrow('Task Not Found!');
+      await expect(service.getTaskPoints(1, owner)).rejects.toThrow('Task not found!');
     });
   });
 });
