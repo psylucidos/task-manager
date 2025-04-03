@@ -26,11 +26,11 @@ export class Task {
   parentTaskId: number;
 
   // Self-referential relationship to represent subtasks
-  @ManyToOne(() => Task, task => task.subtasks, { nullable: true })
+  @ManyToOne(() => Task, task => task.subtasks, { nullable: true, onDelete: 'CASCADE' })
   parentTask: Task;
 
   // To keep track of subtasks that belong to this task
-  @OneToMany(() => Task, task => task.parentTask)
+  @OneToMany(() => Task, task => task.parentTask, { onDelete: 'CASCADE' })
   subtasks: Task[];
 
   @Column({ default: '' })
