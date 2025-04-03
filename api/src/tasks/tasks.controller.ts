@@ -8,9 +8,6 @@ import { AuthGuard } from '@nestjs/passport';
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
-  /*
-   * IMPORTANT: when creating a task include 'parentTaskId' field NOT 'parentTask'
-   */
   @Post('create')
   createTask(@Request() req, @Body() taskData: Partial<Task>): Promise<Task> {
     return this.tasksService.createTask(taskData, req.user);
@@ -25,7 +22,7 @@ export class TasksController {
   getTaskById(
     @Request() req, 
     @Param('id') id: number
-  ): Promise<Task[]> {
+  ): Promise<Task> {
     return this.tasksService.getTaskById(req.user, id);
   }
 
@@ -54,7 +51,7 @@ export class TasksController {
   }
 
   @Delete('delete/:id')
-  deleteTask(@Request() req, @Param('id') id: number): Promise<void> {
+  deleteTask(@Request() req, @Param('id') id: number): Promise<Object> {
     return this.tasksService.deleteTask(id, req.user);
   }
 

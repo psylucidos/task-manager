@@ -3,6 +3,7 @@ import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { TaskManagerUser } from 'src/users/user.entity';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -41,38 +42,38 @@ describe('AuthService', () => {
   describe('validateUser', () => {
     it('should return null if user does not exist', async () => {
       (usersService.findOne as jest.Mock).mockResolvedValue(null);
-      const result = await service.validateUser('testUser', 'testPass');
+      const result: Object | null = await service.validateUser('testUser', 'testPass');
       expect(result).toBeNull();
     });
 
     it('should return null if password is incorrect', async () => {
-      const mockUser = { username: 'testUser', password: await bcrypt.hash('testPass', 10) };
+      const mockUser: Object = { username: 'testUser', password: await bcrypt.hash('testPass', 10) };
       (usersService.findOne as jest.Mock).mockResolvedValue(mockUser);
-      const result = await service.validateUser('testUser', 'wrongPass');
+      const result: Object | null = await service.validateUser('testUser', 'wrongPass');
       expect(result).toBeNull();
     });
 
     it('should return user object if validation is successful', async () => {
-      const mockUser = { username: 'testUser', password: await bcrypt.hash('testPass', 10) };
+      const mockUser: Object = { username: 'testUser', password: await bcrypt.hash('testPass', 10) };
       (usersService.findOne as jest.Mock).mockResolvedValue(mockUser);
-      const result = await service.validateUser('testUser', 'testPass');
+      const result: Object | null = await service.validateUser('testUser', 'testPass');
       expect(result).toEqual({ username: 'testUser' });
     });
   });
 
   describe('login', () => {
     it('should return an access token', async () => {
-      const user = { username: 'testUser', id: 1 };
-      const result = await service.login(user);
+      const user: Object = { username: 'testUser', id: 1 };
+      const result: Object = await service.login(user);
       expect(result).toEqual({ access_token: 'mockToken' });
     });
   });
 
   describe('register', () => {
     it('should create a new user', async () => {
-      const mockUser = { username: 'testUser', password: 'hashedPass' };
+      const mockUser: Object = { username: 'testUser', password: 'hashedPass' };
       (usersService.createUser as jest.Mock).mockResolvedValue(mockUser);
-      const result = await service.register('testUser', 'testPass');
+      const result: Object = await service.register('testUser', 'testPass');
       expect(result).toEqual(mockUser);
     });
   });

@@ -16,8 +16,8 @@ export class UsersService {
   }
 
   async createUser(username: string, password: string): Promise<TaskManagerUser> {
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const user = this.usersRepository.create({ username, password: hashedPassword });
+    const hashedPassword: any = await bcrypt.hash(password, 10);
+    const user: TaskManagerUser = this.usersRepository.create({ username, password: hashedPassword });
     return this.usersRepository.save(user);
   }
 }

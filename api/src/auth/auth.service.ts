@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcrypt';
+import { TaskManagerUser } from 'src/users/user.entity';
 
 @Injectable()
 export class AuthService {
@@ -10,23 +11,24 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async validateUser(username: string, pass: string): Promise<any> {
-    const user = await this.usersService.findOne(username);
+  async validateUser(username: string, pass: string): Promise<Object | null> {
+    const user: TaskManagerUser = await this.usersService.findOne(username);
     if (user && await bcrypt.compare(pass, user.password)) {
       const { password, ...result } = user;
       return result;
+    } else {
+      return null;
     }
-    return null;
   }
 
-  async login(user: any) {
-    const payload = { username: user.username, sub: user.id };
+  async login(user: any): Promise<Object> {
+    const payload: Object = { username: user.username, sub: user.id };
     return {
       access_token: this.jwtService.sign(payload),
     };
   }
 
-  async register(username: string, password: string) {
+  async register(username: string, password: string): Promise<TaskManagerUser> {
     return this.usersService.createUser(username, password);
   }
 }

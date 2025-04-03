@@ -53,7 +53,7 @@ describe('TasksController', () => {
         parentTask: null,
         subtasks: [],
         points: 0,
-        owner: { id: 1 } as any, // Mocked owner
+        owner: { id: 1 } as any
       };
       (service.createTask as jest.Mock).mockResolvedValue(createdTask);
       const result = await controller.createTask({ user: { id: 1 } }, taskData);
@@ -78,11 +78,11 @@ describe('TasksController', () => {
           parentTask: null,
           subtasks: [],
           points: 0,
-          owner: { id: 1 } as any, // Mocked owner
+          owner: { id: 1 } as any
         },
       ];
       (service.getUncompletedTasks as jest.Mock).mockResolvedValue(tasks);
-      const result = await controller.getTasks({ user: { id: 1 } });
+      const result: Task[] = await controller.getTasks({ user: { id: 1 } });
       expect(result).toEqual(tasks);
     });
   });
@@ -103,10 +103,10 @@ describe('TasksController', () => {
         parentTask: null,
         subtasks: [],
         points: 0,
-        owner: { id: 1 } as any, // Mocked owner
+        owner: { id: 1 } as any
       };
       (service.getTaskById as jest.Mock).mockResolvedValue(task);
-      const result = await controller.getTaskById({ user: { id: 1 } }, 1);
+      const result: Task = await controller.getTaskById({ user: { id: 1 } }, 1);
       expect(result).toEqual(task);
     });
   });
@@ -128,10 +128,10 @@ describe('TasksController', () => {
         parentTask: null,
         subtasks: [],
         points: 0,
-        owner: { id: 1 } as any, // Mocked owner
+        owner: { id: 1 } as any
       };
       (service.updateTask as jest.Mock).mockResolvedValue(updatedTask);
-      const result = await controller.updateTask({ user: { id: 1 } }, 1, taskData);
+      const result: Task = await controller.updateTask({ user: { id: 1 } }, 1, taskData);
       expect(result).toEqual(updatedTask);
     });
   });
@@ -160,10 +160,10 @@ describe('TasksController', () => {
         parentTask: null,
         subtasks: [],
         points: 0,
-        owner: { id: 1 } as any, // Mocked owner
+        owner: { id: 1 } as any
       };
       (service.touchTask as jest.Mock).mockResolvedValue(touchedTask);
-      const result = await controller.touchTask({ user: { id: 1 } }, 1);
+      const result: Task = await controller.touchTask({ user: { id: 1 } }, 1);
       expect(result).toEqual(touchedTask);
     });
   });
@@ -184,10 +184,10 @@ describe('TasksController', () => {
         parentTask: null,
         subtasks: [],
         points: 0,
-        owner: { id: 1 } as any, // Mocked owner
+        owner: { id: 1 } as any
       };
       (service.completeTask as jest.Mock).mockResolvedValue(completedTask);
-      const result = await controller.completeTask({ user: { id: 1 } }, 1);
+      const result: Task = await controller.completeTask({ user: { id: 1 } }, 1);
       expect(result).toEqual(completedTask);
     });
   });
@@ -209,11 +209,11 @@ describe('TasksController', () => {
           parentTask: null,
           subtasks: [],
           points: 0,
-          owner: { id: 1 } as any, // Mocked owner
+          owner: { id: 1 } as any
         },
       ];
       (service.getCompletedTasks as jest.Mock).mockResolvedValue(tasks);
-      const result = await controller.getCompletedTasks({ user: { id: 1 } });
+      const result: Task[] = await controller.getCompletedTasks({ user: { id: 1 } });
       expect(result).toEqual(tasks);
     });
   });
@@ -221,7 +221,7 @@ describe('TasksController', () => {
   describe('getTaskPoints', () => {
     it('should get task points', async () => {
       (service.getTaskPoints as jest.Mock).mockResolvedValue(10);
-      const result = await controller.getTaskPoints({ user: { id: 1 } }, 1);
+      const result: number = await controller.getTaskPoints({ user: { id: 1 } }, 1);
       expect(result).toEqual(10);
     });
   });

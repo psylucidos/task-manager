@@ -34,19 +34,19 @@ describe('UsersService', () => {
 
   describe('findOne', () => {
     it('should find a user by username', async () => {
-      const mockUser = { username: 'testUser', password: 'hashedPass' };
+      const mockUser: Partial<TaskManagerUser> = { username: 'testUser', password: 'hashedPass' };
       (usersRepository.findOne as jest.Mock).mockResolvedValue(mockUser);
-      const result = await service.findOne('testUser');
+      const result: TaskManagerUser = await service.findOne('testUser');
       expect(result).toEqual(mockUser);
     });
   });
 
   describe('createUser', () => {
     it('should create a new user', async () => {
-      const mockUser = { username: 'testUser', password: 'hashedPass' };
+      const mockUser: Partial<TaskManagerUser> = { username: 'testUser', password: 'hashedPass' };
       (usersRepository.create as jest.Mock).mockReturnValue(mockUser);
       (usersRepository.save as jest.Mock).mockResolvedValue(mockUser);
-      const result = await service.createUser('testUser', 'testPass');
+      const result: TaskManagerUser = await service.createUser('testUser', 'testPass');
       expect(result).toEqual(mockUser);
     });
   });

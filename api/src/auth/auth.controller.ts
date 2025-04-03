@@ -15,7 +15,8 @@ export class AuthController {
     const user = await this.authService.validateUser(body.username, body.password);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials!');
+    } else {
+      return this.authService.login(user);
     }
-    return this.authService.login(user);
   }
 }
