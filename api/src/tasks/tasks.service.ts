@@ -17,10 +17,10 @@ export class TasksService {
     const task = this.tasksRepository.create({ ...taskData, owner: { id: owner.id } });
 
     const allTasksOfOwner: Task[] = await this.getTasks(owner);
-    const dependencyIsCircular: Boolean = await this.checkIfDependencyCircular(task, allTasksOfOwner);
+    const dependencyIsCircular: Boolean = await this.checkIfDependencyCircular(task, allTasksOfOwner); // maybe we dont need to check this
 
     if (dependencyIsCircular) {
-      throw new ForbiddenException("Circular dependency detected!");
+      throw new ForbiddenException('Cannot create task! Circular dependency detected!');
     } else {
       const createdTask: Task = await this.tasksRepository.save(task);
       // TODO: implement a more elegant and readable return
@@ -85,7 +85,7 @@ export class TasksService {
       const dependencyIsCircular: Boolean = await this.checkIfDependencyCircular(taskToBeUpdated, allTasksOfOwner);
 
       if (dependencyIsCircular) {
-        throw new ForbiddenException("Circular dependency detected!");
+        throw new ForbiddenException('Cannot update task! Circular dependency detected!');
       } else {
         const updatedTask = await this.tasksRepository.save(taskToBeUpdated);
 
@@ -137,7 +137,7 @@ export class TasksService {
     if (task) {
       const allSubtasksCompleted: Boolean = task.subtasks.every(subtask => subtask.completed);
       if (!allSubtasksCompleted) {
-        throw new ForbiddenException('Cannot complete task. All subtasks must be completed first.');
+        throw new ForbiddenException('Cannot complete task! All subtasks must be completed first!');
       }
 
       task.completed = true;
