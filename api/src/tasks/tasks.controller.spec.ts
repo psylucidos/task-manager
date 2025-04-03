@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TasksController } from './tasks.controller';
 import { TasksService } from './tasks.service';
 import { Task } from './task.entity';
+import { CreateTaskDto, UpdateTaskDto } from './tasks.dtos';
 
 describe('TasksController', () => {
   let controller: TasksController;
@@ -38,7 +39,7 @@ describe('TasksController', () => {
 
   describe('createTask', () => {
     it('should create a new task', async () => {
-      const taskData: Partial<Task> = { title: 'Test Task', energy: 10, time: 20, priority: 1 };
+      const taskData: CreateTaskDto = { title: 'Test Task', energy: 10, time: 20, priority: 1 };
       const createdTask: Task = {
         id: 1,
         title: 'Test Task',
@@ -113,7 +114,7 @@ describe('TasksController', () => {
 
   describe('updateTask', () => {
     it('should update a task', async () => {
-      const taskData: Partial<Task> = { title: 'Updated Task' };
+      const taskData: UpdateTaskDto = { title: 'Updated Task' };
       const updatedTask: Task = {
         id: 1,
         title: 'Updated Task',

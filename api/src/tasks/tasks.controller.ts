@@ -2,6 +2,7 @@ import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request } f
 import { TasksService } from './tasks.service';
 import { Task } from './task.entity';
 import { AuthGuard } from '@nestjs/passport';
+import { CreateTaskDto, UpdateTaskDto } from './tasks.dtos';
 
 @Controller('tasks')
 @UseGuards(AuthGuard('jwt'))
@@ -9,7 +10,7 @@ export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Post('create')
-  createTask(@Request() req, @Body() taskData: Partial<Task>): Promise<Task> {
+  createTask(@Request() req, @Body() taskData: CreateTaskDto): Promise<Task> {
     return this.tasksService.createTask(taskData, req.user);
   }
 
@@ -45,7 +46,7 @@ export class TasksController {
   updateTask(
     @Request() req,
     @Param('id') id: number,
-    @Body() updateData: Partial<Task>,
+    @Body() updateData: UpdateTaskDto,
   ): Promise<Task> {
     return this.tasksService.updateTask(id, updateData, req.user);
   }

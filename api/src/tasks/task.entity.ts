@@ -33,7 +33,7 @@ export class Task {
   @OneToMany(() => Task, task => task.parentTask, { onDelete: 'CASCADE' })
   subtasks: Task[];
 
-  @Column({ default: '' })
+  @Column({ nullable: true })
   touchDate: string;
 
   @Column({ nullable: true })

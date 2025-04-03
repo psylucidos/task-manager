@@ -1,0 +1,83 @@
+import { IsInt, Min, Max, IsNotEmpty, IsDateString, IsBoolean, IsString, IsOptional } from 'class-validator';
+
+export class CreateTaskDto {
+  @IsNotEmpty()
+  title: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  energy: number;
+
+  @IsInt()
+  @Min(1)
+  time: number;
+
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  priority: number;
+
+  @IsInt()
+  @IsOptional()
+  parentTaskId?: number;
+
+  @IsDateString()
+  @IsOptional()
+  touchDate?: string;
+
+  @IsDateString()
+  @IsOptional()
+  dueDate?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  completed?: boolean;
+
+  @IsString()
+  @IsOptional()
+  category?: string;
+}
+
+export class UpdateTaskDto {
+  @IsNotEmpty()
+  @IsOptional()
+  title?: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  @IsOptional()
+  energy?: number;
+
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  time?: number;
+
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  @IsOptional()
+  priority?: number;
+
+  @IsInt()
+  @IsOptional()
+  parentTaskId?: number;
+
+  @IsDateString()
+  @IsOptional()
+  touchDate?: string;
+
+  @IsDateString()
+  @IsOptional()
+  dueDate?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  completed?: boolean;
+
+  @IsString()
+  @IsOptional()
+  category?: string;
+}

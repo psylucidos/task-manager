@@ -90,7 +90,6 @@ export class TasksService {
         // make sure locally stored tasks are updated to reflect the change
         allTasksOfOwner = allTasksOfOwner.map((task: Task) => {
           if (task.id === updatedTask.id) {
-            console.log('updating local task');
             return updatedTask;
           } else {
             return task;

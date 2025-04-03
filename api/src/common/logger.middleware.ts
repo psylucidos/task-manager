@@ -3,8 +3,11 @@ import { Request, Response, NextFunction } from 'express';
 
 @Injectable()
 export class LoggerMiddleware implements NestMiddleware {
-  use(req: Request, res: Response, next: NextFunction) {
-    console.log(`Request...`);
-    next();
+  async use(req: Request, res: Response, next: NextFunction) {
+    const startTime: number = new Date().getTime();
+    await next();
+    const endTime: number = new Date().getTime();
+    const ms: number = endTime - startTime;
+    console.log(`[${req.method}] ${req.path} - ${res.statusCode} in ${ms}ms`);
   }
 }
