@@ -11,7 +11,7 @@ export class UsersService {
     private usersRepository: Repository<TaskManagerUser>,
   ) {}
 
-  async findOne(username: string): Promise<TaskManagerUser | undefined> {
+  async findOneByUsername(username: string): Promise<TaskManagerUser | undefined> {
     return this.usersRepository.findOne({ where: { username } });
   }
 

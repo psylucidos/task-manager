@@ -1,7 +1,18 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, OneToMany } from 'typeorm';
+import {
+  Entity,
+  Tree,
+  Column,
+  PrimaryGeneratedColumn,
+  TreeChildren,
+  TreeParent,
+  TreeLevelColumn,
+  ManyToOne
+} from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
+import { IsOptional } from 'class-validator';
 
 @Entity()
+@Tree("closure-table")
 export class Task {
   @PrimaryGeneratedColumn()
   id: number;
@@ -26,11 +37,11 @@ export class Task {
   parentTaskId: number;
 
   // self-referential relationship to represent subtasks
-  @ManyToOne(() => Task, task => task.subtasks, { nullable: true, onDelete: 'CASCADE' })
+  @TreeParent({ onDelete: 'CASCADE' })
   parentTask: Task;
 
   // to keep track of subtasks that belong to this task
-  @OneToMany(() => Task, task => task.parentTask, { onDelete: 'CASCADE' })
+  @TreeChildren()
   subtasks: Task[];
 
   @Column({ nullable: true })

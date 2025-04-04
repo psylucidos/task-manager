@@ -11,19 +11,38 @@ export class TasksService {
   constructor(
     @InjectRepository(Task)
     private tasksRepository: Repository<Task>,
+    @InjectRepository(TaskManagerUser)
+    private usersRepository: Repository<TaskManagerUser>,
   ) {}
 
   async createTask(taskData: Partial<Task>, owner: TaskManagerUser): Promise<Task> {
-    const task: Task = this.tasksRepository.create({ ...taskData, owner: { id: owner.id } });
+    const user = await this.usersRepository.findOneBy({ id: owner.id });
 
-    const allTasksOfOwner: Task[] = await this.getTasks(owner);
-    const dependencyIsCircular: Boolean = await this.checkIfDependencyCircular(task, allTasksOfOwner); // maybe we dont need to check this
+    if (user) {
+      if (taskData.parentTaskId) {
+        const parentTask: Task = await this.tasksRepository.findOneBy({ id: taskData.parentTaskId });
 
-    if (dependencyIsCircular) {
-      throw new ForbiddenException('Cannot create task! Circular dependency detected!');
+        if (parentTask) {
+          taskData.parentTask = parentTask;
+          delete taskData.parentTaskId;
+        } else {
+          throw new ForbiddenException('Cannot create task! Parent task does not exist!');
+        }
+      }
+
+      const task: Task = this.tasksRepository.create({ ...taskData, owner: user });
+  
+      const allTasksOfOwner: Task[] = await this.getTasks(owner);
+      const dependencyIsCircular: Boolean = await this.checkIfDependencyCircular(task, allTasksOfOwner); // maybe we dont need to check this
+  
+      if (!dependencyIsCircular) {
+        const createdTask: Task = await this.tasksRepository.save(task);
+        return this.updatePointsAndSubtasksPoints(createdTask, allTasksOfOwner);
+      } else {
+        throw new ForbiddenException('Cannot create task! Circular dependency detected!');
+      }
     } else {
-      const createdTask: Task = await this.tasksRepository.save(task);
-      return this.updatePointsAndSubtasksPoints(createdTask, allTasksOfOwner);
+      throw new ForbiddenException('Cannot create task! User does not exist!');
     }
   }
 
@@ -45,6 +64,10 @@ export class TasksService {
     });
   }
 
+  async getTaskTrees(owner: TaskManagerUser): Promise<Task[]> {
+    return this.tasksRepository.manager.getTreeRepository(Task).findTrees();
+  }
+
   async getCompletedTasks(owner: TaskManagerUser): Promise<Task[]> {
     return this.tasksRepository.find({
       where: {
@@ -59,14 +82,6 @@ export class TasksService {
     return task;
   }
 
-  async getTaskPoints(id: number, owner: TaskManagerUser): Promise<number> {
-    const task: Task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
-    if (task) {
-      return task.points;
-    }
-    throw new ForbiddenException('Task not found!');
-  }
-
   async getTaskWithMostPoints(owner: TaskManagerUser): Promise<Task> {
     return this.tasksRepository.findOne({
       where: { owner: { id: owner.id }, completed: false },
@@ -77,6 +92,17 @@ export class TasksService {
   async updateTask(id: number, updateData: Partial<Task>, owner: TaskManagerUser): Promise<Task> {
     const taskToBeUpdated: Task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } }});
     if (taskToBeUpdated) {
+      if (updateData.parentTaskId) {
+        const parentTask: Task = await this.tasksRepository.findOneBy({ id: updateData.parentTaskId });
+
+        if (parentTask) {
+          updateData.parentTask = parentTask;
+          delete updateData.parentTaskId;
+        } else {
+          throw new ForbiddenException('Cannot update task! Parent task does not exist!');
+        }
+      }
+
       Object.assign(taskToBeUpdated, updateData); // update the existing task object locally
 
       let allTasksOfOwner: Task[] = await this.getTasks(owner);
@@ -99,7 +125,7 @@ export class TasksService {
         return this.updatePointsAndSubtasksPoints(updatedTask, allTasksOfOwner);
       }
     } else {
-      throw new ForbiddenException();
+      throw new ForbiddenException('Task not found!');
     }
   }
 

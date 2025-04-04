@@ -19,6 +19,11 @@ export class TasksController {
     return this.tasksService.getUncompletedTasks(req.user);
   }
 
+  @Get('tree')
+  getTaskTrees(@Request() req): Promise<Task[]> {
+    return this.tasksService.getTaskTrees(req.user);
+  }
+
   @Get('get/:id')
   getTaskById(
     @Request() req, 
@@ -35,11 +40,6 @@ export class TasksController {
   @Get('completed')
   getCompletedTasks(@Request() req): Promise<Task[]> {
     return this.tasksService.getCompletedTasks(req.user);
-  }
-
-  @Get('points/:id')
-  getTaskPoints(@Request() req, @Param('id') id: number): Promise<number> {
-    return this.tasksService.getTaskPoints(id, req.user);
   }
 
   @Put('update/:id')

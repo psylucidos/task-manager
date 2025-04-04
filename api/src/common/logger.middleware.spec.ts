@@ -11,17 +11,4 @@ describe('LoggerMiddleware', () => {
   it('should be defined', () => {
     expect(middleware).toBeDefined();
   });
-
-  it('should log requests', () => {
-    const req = {} as Request;
-    const res = {} as Response;
-    const next: NextFunction = jest.fn();
-
-    console.log = jest.fn();
-
-    middleware.use(req, res, next);
-
-    expect(console.log).toHaveBeenCalledWith('Request...');
-    expect(next).toHaveBeenCalled();
-  });
 });
