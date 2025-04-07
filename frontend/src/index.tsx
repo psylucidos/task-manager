@@ -10,6 +10,7 @@ import PageNotFound from './pages/PageNotFound';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
 import TasksPage from './pages/TasksPage';
+import AppLayout from './AppLayout';
 
 const rootElement = document.getElementById('root');
 const root = ReactDOM.createRoot(rootElement!);
@@ -22,7 +23,11 @@ root.render(
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={<AuthPage />} />
-        <Route path="/tasks" element={<TasksPage />} />
+        <Route path="/app">
+          <Route element={<AppLayout />}>
+            <Route index element={<TasksPage />} />
+          </Route>
+        </Route>
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </BrowserRouter>

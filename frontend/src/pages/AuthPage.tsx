@@ -37,7 +37,7 @@ function FullWidthTabs() {
     console.log(username, password);
     // TODO: implement auth logic
     setIsLoading(true);
-    navigate('/tasks');
+    navigate('/app');
   }
 
   return (
