@@ -13,10 +13,12 @@ import {
   DialogTitle,
 } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import 'dayjs/locale/en-gb';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs, { Dayjs } from 'dayjs';
+import customParseFormat from "dayjs/plugin/customParseFormat";
+dayjs.extend(customParseFormat);
+import 'dayjs/locale/en-gb';
 import Task from './Task.interface';
 
 const editTaskSliderMarks = {
@@ -104,6 +106,7 @@ export default function TaskDialog(props: TaskDialogProps) {
 
   const handleDialogClose = () => {
     onCancel(taskData);
+    setTaskData(originalTaskData);
   }
 
   const handleDialogSave = () => {
@@ -187,7 +190,6 @@ export default function TaskDialog(props: TaskDialogProps) {
           </Grid>
           <Grid size={4}>
             <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
-              {/* TODO: FIX BUGGYNESS */}
               <DatePicker
                 value={taskData.dueDate ? dayjs(taskData.dueDate, 'DD/MM/YYYY') : null}
                 onChange={handleDueDateChange}

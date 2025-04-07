@@ -28,16 +28,18 @@ import Task from '../components/TasksPage/Task.interface';
 import TaskDialog from '../components/TasksPage/TaskDialog';
 
 interface TaskListItemProps {
-  taskData: Task,
-  padding: number,
-  addNewTaskHandler: Function // TODO: make this the same as the func below
-  onDelete: (taskId: number) => void
+  taskData: Task;
+  padding: number;
+  addNewTaskHandler: Function; // TODO: make this the same as the func below
+  onDelete: () => void;
+  onComplete: () => void;
 }
 
 const TaskListItem = (props: TaskListItemProps) => {
   const retrievedTaskData = props.taskData;
   const padding = props.padding;
   const onDelete = props.onDelete;
+  const onComplete = props.onComplete;
 
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
   const [ taskData, setTaskData ] = React.useState(retrievedTaskData);
@@ -69,9 +71,21 @@ const TaskListItem = (props: TaskListItemProps) => {
     });
   }
 
+  const onChildComplete = (index: number) => {
+    setTaskData({
+      ...taskData,
+      subtasks: taskData.subtasks.map((subtask: Task, i: number) => {
+        if (i === index) {
+          subtask.completed = true;
+        }
+        return subtask;
+      })
+    });
+  }
+
   return (
     <Box>
-      <ListItemButton sx={{ pl: padding }} onClick={handleDialogOpen}>
+      <ListItemButton disabled={taskData.completed} sx={{ pl: padding }} onClick={handleDialogOpen}>
         <ListItemText primary={taskData.title} secondary={
           <React.Fragment>
             {taskData.subtasks.length > 0 ?
@@ -127,10 +141,13 @@ const TaskListItem = (props: TaskListItemProps) => {
         <IconButton>
           <Edit />
         </IconButton>
-        <IconButton>
-          <Done />
+        <IconButton
+          disabled={ taskData.subtasks.filter((task: Task) => !task.completed).length > 0 }
+          onClick={(e) => { e.stopPropagation(); onComplete(); }}
+        >
+          <Done color={ taskData.subtasks.filter((task: Task) => !task.completed).length > 0 ? 'disabled' : 'primary' } />
         </IconButton>
-        <IconButton onClick={(e) => { e.stopPropagation(); onDelete(taskData.id); }}>
+        <IconButton onClick={(e) => { e.stopPropagation(); onDelete(); }}>
           <Delete />
         </IconButton>
       </ListItemButton>
@@ -143,6 +160,7 @@ const TaskListItem = (props: TaskListItemProps) => {
               taskData={task}
               padding={padding + 4}
               onDelete={() => { onChildDelete(i) }}
+              onComplete={() => { onChildComplete(i) }}
             />)}
           <ListItemButton
             onClick={() => {props.addNewTaskHandler(taskData.id)}}
@@ -285,6 +303,12 @@ function TasksList() {
     setExampleData(exampleData.filter((task: any, i: number) => index !== i));
   }
 
+  const handleTaskComplete = (index: number) => {
+    const updatedExampleData = exampleData;
+    updatedExampleData[index].completed = true;
+    setExampleData(updatedExampleData);
+  }
+
   const emptyTaskData: Task = {
     "id": 0,
     "title": "",
@@ -317,6 +341,7 @@ function TasksList() {
           taskData={taskData}
           addNewTaskHandler={addNewTaskHandler}
           onDelete={() => { handleTaskDelete(i); }}
+          onComplete={() => { handleTaskComplete(i); }}
           padding={2}
         />
       )}
