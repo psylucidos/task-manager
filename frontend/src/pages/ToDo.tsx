@@ -8,6 +8,9 @@ import {
 } from '@mui/material';
 import api from '../axios';
 
+import TaskCard from '../components/ToDoPage/TaskCard';
+import Task from '../components/TasksPage/Task.interface';
+
 interface Mark {
   value: number;
   label: React.ReactNode;
@@ -15,20 +18,11 @@ interface Mark {
 
 const energyMarks: Mark[] = [
   {
-    value: 0,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Effortless</Typography>
-        <Typography variant="caption" color="text.secondary">Barely have to think</Typography>
-      </Box>
-    ),
-  },
-  {
     value: 1,
     label: (
       <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Low Effort</Typography>
-        <Typography variant="caption" color="text.secondary">Low focus needed</Typography>
+        <Typography variant="body2" fontWeight="bold">None</Typography>
+        <Typography variant="caption" color="text.secondary">Can barely think</Typography>
       </Box>
     ),
   },
@@ -36,8 +30,8 @@ const energyMarks: Mark[] = [
     value: 2,
     label: (
       <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Moderate</Typography>
-        <Typography variant="caption" color="text.secondary">Some focus required</Typography>
+        <Typography variant="body2" fontWeight="bold">Low Energy</Typography>
+        <Typography variant="caption" color="text.secondary">Low focus available</Typography>
       </Box>
     ),
   },
@@ -45,8 +39,8 @@ const energyMarks: Mark[] = [
     value: 3,
     label: (
       <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">High Effort</Typography>
-        <Typography variant="caption" color="text.secondary">Needs sustained attention</Typography>
+        <Typography variant="body2" fontWeight="bold">Slightly Off</Typography>
+        <Typography variant="caption" color="text.secondary">Not fully there</Typography>
       </Box>
     ),
   },
@@ -54,56 +48,17 @@ const energyMarks: Mark[] = [
     value: 4,
     label: (
       <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Intense</Typography>
-        <Typography variant="caption" color="text.secondary">At your peak energy</Typography>
-      </Box>
-    ),
-  },
-];
-
-const priorityMarks: Mark[] = [
-  {
-    value: 0,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Optional</Typography>
-        <Typography variant="caption" color="text.secondary">No urgency at all</Typography>
+        <Typography variant="body2" fontWeight="bold">Normal</Typography>
+        <Typography variant="caption" color="text.secondary">Feeling good!</Typography>
       </Box>
     ),
   },
   {
-    value: 1,
+    value: 5,
     label: (
       <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Low Priority</Typography>
-        <Typography variant="caption" color="text.secondary">Can do later</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 2,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Medium</Typography>
-        <Typography variant="caption" color="text.secondary">Mild time awareness</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 3,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">High Priority</Typography>
-        <Typography variant="caption" color="text.secondary">Feels timely & important</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 4,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Critical</Typography>
-        <Typography variant="caption" color="text.secondary">Must be handled now</Typography>
+        <Typography variant="body2" fontWeight="bold">Energized</Typography>
+        <Typography variant="caption" color="text.secondary">On a roll!</Typography>
       </Box>
     ),
   },
@@ -118,12 +73,26 @@ const timeMarks: Mark[] = [
 ];
 
 export default function ToDoPage() {
+  const [ energyValue, setEnergyValue ] = React.useState(2);
+  const [ timeValue, setTimeValue ] = React.useState(2);
+  const [ loadingStatus, setLoadingStatus ] = React.useState(false);
+  const [ taskData, setTaskData ] = React.useState<Task | null>(null);
+
   const findTaskTodo = () => {
-    api.get('/tasks/todo')
+    setLoadingStatus(true);
+
+    api.post('/tasks/todo/filtered', {
+      time: timeValue,
+      energy: energyValue
+    })
       .then((res) => {
-        console.log(res);
+        // TODO: validate response
+        setTaskData(res.data);
       })
-      .catch(console.log);
+      .catch(console.log)
+      .finally(() => {
+        setLoadingStatus(false);
+      })
   }
 
   return (
@@ -143,10 +112,11 @@ export default function ToDoPage() {
               How much energy do you have right now?
             </Typography>
             <Slider
-              defaultValue={2}
+              value={energyValue}
+              onChange={(e, val) => setEnergyValue(val)}
               step={1}
-              min={0}
-              max={4}
+              min={1}
+              max={5}
               marks={energyMarks}
               valueLabelDisplay="off"
             />
@@ -157,7 +127,8 @@ export default function ToDoPage() {
               How much time do you have right now?
             </Typography>
             <Slider
-              defaultValue={2}
+              value={timeValue}
+              onChange={(e, val) => setTimeValue(val)}
               step={1}
               min={1}
               max={5}
@@ -167,8 +138,10 @@ export default function ToDoPage() {
           </Box>
 
           <Box my={4} mx={10} display="flex" justifyContent="center" alignItems="center">
-            <Button onClick={findTaskTodo} sx={{ width: 200 }} variant="contained">Find</Button>
+            <Button loading={loadingStatus} onClick={findTaskTodo} sx={{ width: 200 }} variant="contained">Find</Button>
           </Box>
+
+          {taskData ? <TaskCard taskData={taskData} /> : ''}
         </Card>
       </Box>
     </Box>

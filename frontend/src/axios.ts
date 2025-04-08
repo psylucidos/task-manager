@@ -1,25 +1,35 @@
 import axios from 'axios';
-import { store } from './store/store'; // <-- import the store directly
+import { store } from './store/store';
 
 const api = axios.create({
-  baseURL: process.env.REACT_APP_SERVER_URL || 'http://localhost:8000', // replace with your API base URL
+  baseURL: process.env.REACT_APP_SERVER_URL || 'http://localhost:8000',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Add a request interceptor to include the token
 api.interceptors.request.use(
   (config) => {
     const token = store.getState().auth.token;
-
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      window.location.href = '/auth';
+    }
+
+    return Promise.reject(error);
+  }
 );
 
 export default api;

@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request } f
 import { TasksService } from './tasks.service';
 import { Task } from './task.entity';
 import { AuthGuard } from '@nestjs/passport';
-import { CreateTaskDto, UpdateTaskDto } from './tasks.dtos';
+import { CreateTaskDto, RequirmentsDto, UpdateTaskDto } from './tasks.dtos';
 
 @Controller('tasks')
 @UseGuards(AuthGuard('jwt'))
@@ -35,6 +35,11 @@ export class TasksController {
   @Get('todo')
   findTaskToDo(@Request() req): Promise<Task> {
     return this.tasksService.getTaskWithMostPoints(req.user);
+  }
+
+  @Post('todo/filtered')
+  findTaskToDoFiltered(@Request() req, @Body() requirements: RequirmentsDto): Promise<Task> {
+    return this.tasksService.getTaskWithMostPointsFiltered(req.user, requirements.time, requirements.energy);
   }
 
   @Get('completed')

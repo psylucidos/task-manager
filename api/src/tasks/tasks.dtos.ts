@@ -1,4 +1,4 @@
-import { IsInt, Min, Max, IsNotEmpty, IsDateString, IsBoolean, IsString, IsOptional } from 'class-validator';
+import { IsInt, Min, Max, IsNotEmpty, IsDateString, IsBoolean, IsString, IsOptional, IsNumber } from 'class-validator';
 
 export class CreateTaskDto {
   @IsNotEmpty()
@@ -78,4 +78,16 @@ export class UpdateTaskDto {
   @IsString()
   @IsOptional()
   category?: string;
+}
+
+export class RequirmentsDto {
+  @IsNumber()
+  @Min(1)
+  @Max(5)
+  time: number;
+
+  @IsNumber()
+  @Min(1)
+  @Max(5)
+  energy: number;
 }

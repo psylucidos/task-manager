@@ -33,15 +33,15 @@ const editTaskSliderMarks = {
     },
     {
       value: 3,
-      label: 'Moderate',
+      label: 'Some Effort',
     },
     {
       value: 4,
-      label: 'High Effort',
+      label: 'Normal Effort',
     },
     {
       value: 5,
-      label: 'Intense',
+      label: 'High Effort',
     },
   ],
   priority: [

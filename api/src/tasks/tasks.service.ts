@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { LessThanOrEqual, Repository } from 'typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 
@@ -85,6 +85,18 @@ export class TasksService {
   async getTaskWithMostPoints(owner: TaskManagerUser): Promise<Task> {
     return this.tasksRepository.findOne({
       where: { owner: { id: owner.id }, completed: false },
+      order: { points: 'DESC' },
+    });
+  }
+
+  async getTaskWithMostPointsFiltered(owner: TaskManagerUser, maxTime: number, maxEnergy: number): Promise<Task> {
+    return this.tasksRepository.findOne({
+      where: {
+        owner: { id: owner.id },
+        completed: false,
+        time: LessThanOrEqual(maxTime),
+        energy: LessThanOrEqual(maxEnergy),
+      },
       order: { points: 'DESC' },
     });
   }
@@ -189,8 +201,8 @@ export class TasksService {
 
     // base points calculation for the task
     points += task.energy;
-    points += Math.floor(task.time / 30);
-    points += (6 - task.priority) * 2;
+    points += task.time;
+    points += task.priority;
 
     // check to see if the task has not been touched within a week
     let touchDate: Date = new Date(task.touchDate);
