@@ -1,8 +1,13 @@
 import * as React from 'react';
 import Box from '@mui/material/Box';
 import { useNavigate } from 'react-router';
-import { Button, Card, Checkbox, Container, FormControlLabel, Tab, Tabs, TextField } from '@mui/material';
+import { Alert, Button, Card, Checkbox, Container, FormControlLabel, Snackbar, Tab, Tabs, TextField } from '@mui/material';
 import AppBar from '@mui/material/AppBar';
+
+import { useAppDispatch } from '../store/hooks';
+import { setToken } from '../store/authSlice';
+
+import api from '../axios';
 
 function a11yProps(index: number) {
   return {
@@ -12,10 +17,12 @@ function a11yProps(index: number) {
 }
 
 function FullWidthTabs() {
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const [tab, setTab] = React.useState(0);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [showSnackbar, setShowSnackbar] = React.useState(false);
 
   const [username, setUsername] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -33,11 +40,31 @@ function FullWidthTabs() {
   };
 
   const submitForm = () => {
-    console.log('login');
-    console.log(username, password);
-    // TODO: implement auth logic
     setIsLoading(true);
-    navigate('/app');
+
+    api.post(`auth/${tab === 0 ? 'login' : 'register'}`, {
+      username,
+      password
+    })
+      .then((res) => {
+        const { data } = res;
+        if (tab === 0) { // login
+          // TODO: put checks in place for unexpected cases
+          navigate('/app');
+          localStorage.setItem('jwtToken', data.access_token);
+          dispatch(setToken(data.access_token));
+        } else { // register
+          setUsername('');
+          setPassword('');
+          setTab(0);
+        }
+      })
+      .catch((err) => {
+        setShowSnackbar(true);
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   }
 
   return (
@@ -55,6 +82,7 @@ function FullWidthTabs() {
           <Tab label="Signup" {...a11yProps(1)} />
         </Tabs>
       </AppBar>
+
       <Container sx={{ marginY: 3 }}>
         <Box
           component="form"
@@ -90,6 +118,25 @@ function FullWidthTabs() {
           )}
           <Button fullWidth loading={isLoading} onClick={submitForm} variant="contained">{tab === 0 ? 'Login' : 'Signup'}</Button>
         </Box>
+
+        <Snackbar
+          open={showSnackbar}
+          autoHideDuration={6000}
+          onClose={() => { setShowSnackbar(false); }}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'center'
+          }}
+        >
+          <Alert
+            onClose={() => { setShowSnackbar(false); }}
+            severity="error"
+            variant="filled"
+            sx={{ width: '100%' }}
+          >
+            Invalid Credentials!
+          </Alert>
+        </Snackbar>
       </Container>
     </Card>
   );

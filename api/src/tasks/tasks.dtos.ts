@@ -22,11 +22,10 @@ export class CreateTaskDto {
   @IsOptional()
   parentTaskId?: number;
 
-  @IsDateString()
+  // TODO: both properties need to have their date string validated
   @IsOptional()
   touchDate?: string;
 
-  @IsDateString()
   @IsOptional()
   dueDate?: string;
 
@@ -65,11 +64,10 @@ export class UpdateTaskDto {
   @IsOptional()
   parentTaskId?: number;
 
-  @IsDateString()
+  // TODO: both properties need to have their date string validated
   @IsOptional()
   touchDate?: string;
 
-  @IsDateString()
   @IsOptional()
   dueDate?: string;
 

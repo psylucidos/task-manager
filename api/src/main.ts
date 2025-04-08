@@ -6,6 +6,9 @@ import { ValidationPipe } from '@nestjs/common';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
+  app.enableCors({
+    origin: 'http://localhost:3000'
+  });
   app.useGlobalPipes(new ValidationPipe());
   const port = configService.get<number>('PORT') || 3000;
   await app.listen(port);

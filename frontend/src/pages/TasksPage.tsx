@@ -13,6 +13,7 @@ import AddIcon from '@mui/icons-material/Add';
 import Task from '../components/TasksPage/Task.interface';
 import TaskListItem from '../components/TasksPage/TaskListItem';
 import TaskDialog from '../components/TasksPage/TaskDialog';
+import api from '../axios';
 
 const emptyTaskData: Task = {
   "id": 0,
@@ -30,77 +31,37 @@ const emptyTaskData: Task = {
 }
 
 function TasksList() {
-  const [exampleData, setExampleData] = React.useState<Task[]>([
-    {
-      "id": 18,
-      "title": "parent 1",
-      "energy": 5,
-      "time": 60,
-      "priority": 3,
-      "parentTaskId": null,
-      "touchDate": null,
-      "dueDate": '23/04/2025',
-      "completed": false,
-      "category": "uncategorized",
-      "points": 15,
-      "subtasks": []
-    },
-    {
-      "id": 19,
-      "title": "parent 2",
-      "energy": 5,
-      "time": 60,
-      "priority": 3,
-      "parentTaskId": null,
-      "touchDate": null,
-      "dueDate": null,
-      "completed": false,
-      "category": "uncategorized",
-      "points": 15,
-      "subtasks": [
-        {
-          "id": 20,
-          "title": "child of 2",
-          "energy": 5,
-          "time": 60,
-          "priority": 3,
-          "parentTaskId": 19,
-          "touchDate": null,
-          "dueDate": null,
-          "completed": false,
-          "category": "uncategorized",
-          "points": 21,
-          "subtasks": [
-            {
-              "id": 23,
-              "title": "child of 2 child",
-              "energy": 5,
-              "time": 60,
-              "priority": 3,
-              "parentTaskId": 19,
-              "touchDate": null,
-              "dueDate": null,
-              "completed": false,
-              "category": "uncategorized",
-              "points": 21,
-              "subtasks": []
-            }
-          ]
-        }
-      ]
-    }
-  ]);
+  const [exampleData, setExampleData] = React.useState<Task[]>([]);
   const [ addTaskDialogStatus, setAddTaskDialogStatus ] = React.useState(false);
+
+  React.useEffect(() => {
+    const fetchTasks = async () => {
+      api.get('/tasks/tree')
+        .then((res) => {
+          console.log(res);
+          setExampleData(res.data);
+        })
+        .catch(console.log);
+    };
+
+    fetchTasks();
+  }, []);
 
   const addNewTaskHandler = () => {
     setAddTaskDialogStatus(true)
   }
 
   const handleAddDialogSave = (newTaskData: Task) => {
-    const tasks = exampleData;
-    tasks.push(newTaskData);
-    setExampleData(tasks)
-    setAddTaskDialogStatus(false);
+    api.post('/tasks/create', newTaskData)
+      .then((res) => {
+        console.log(res);
+        const savedNewTask = res.data;
+        const tempTasks = exampleData;
+        tempTasks.push(savedNewTask);
+        setExampleData(tempTasks);
+        setAddTaskDialogStatus(false);
+      })
+      .catch(console.log);
   }
 
   const handleAddDialogClose = () => {
@@ -132,6 +93,7 @@ function TasksList() {
         <TaskListItem
           key={i}
           taskData={taskData}
+          parentTaskId={null}
           onDelete={() => { handleTaskDelete(i); }}
           onComplete={() => { handleTaskComplete(i); }}
           padding={2}
@@ -145,10 +107,11 @@ function TasksList() {
         <ListItemText secondary="Add Task" />
       </ListItemButton>
 
-      {/* dialog for adding subtask */}
+      {/* dialog for adding task */}
       { addTaskDialogStatus ?
         <TaskDialog
           originalTaskData={emptyTaskData}
+          parentTaskId={null}
           open={addTaskDialogStatus}
           onSave={handleAddDialogSave}
           onCancel={handleAddDialogClose}

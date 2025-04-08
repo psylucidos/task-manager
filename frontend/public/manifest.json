@@ -1,6 +1,6 @@
 {
-  "short_name": "Your Orders",
-  "name": "Your Orders",
+  "short_name": "task-manager",
+  "name": "Task Manager",
   "icons": [
     {
       "src": "favicon.ico",

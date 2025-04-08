@@ -30,6 +30,7 @@ import FlagIcon from '@mui/icons-material/Flag';
 
 import Task from './Task.interface';
 import TaskDialog from './TaskDialog';
+import api from '../../axios';
 
 const emptyTaskData: Task = {
   "id": 0,
@@ -49,6 +50,7 @@ const emptyTaskData: Task = {
 interface TaskListItemProps {
   taskData: Task;
   padding: number;
+  parentTaskId: number | null;
   onDelete: () => void;
   onComplete: () => void;
 }
@@ -56,6 +58,7 @@ interface TaskListItemProps {
 export default function TaskListItem(props: TaskListItemProps) {
   const intialTaskData: Task = props.taskData;
   const inheritedPadding: number = props.padding;
+  const parentTaskId: number | null = props.parentTaskId;
   const parentOnDeleteCallback = props.onDelete;
   const parentOnCompleteCallback = props.onComplete;
 
@@ -69,8 +72,14 @@ export default function TaskListItem(props: TaskListItemProps) {
   const handleEditDialogClose = () => setEditTaskDialogStatus(false);
 
   const handleEditDialogSave = (editedTaskData: Task) => {
-    setComponentLocalTaskData(editedTaskData); // save changes to local component
-    setEditTaskDialogStatus(false);
+    api.put(`/tasks/update/${editedTaskData.id}`, editedTaskData)
+      .then((res) => {
+        console.log(res);
+
+        setComponentLocalTaskData(editedTaskData); // save changes to local component
+        setEditTaskDialogStatus(false);
+      })
+      .catch(console.log);
   }
 
   const handleAddDialogOpen = () => setAddTaskDialogStatus(true);
@@ -79,13 +88,20 @@ export default function TaskListItem(props: TaskListItemProps) {
   }
 
   const handleAddDialogSave = (newTaskData: Task) => {
-    const subtasks = componentLocalTaskData.subtasks;
-    subtasks.push(newTaskData);
-    setComponentLocalTaskData({
-      ...componentLocalTaskData,
-      subtasks: subtasks
-    })
-    setAddTaskDialogStatus(false);
+    api.post('/tasks/create', newTaskData)
+      .then((res) => {
+        console.log(res);
+
+        const savedNewTask = res.data;
+        const tempSubtasks = componentLocalTaskData.subtasks;
+        tempSubtasks.push(savedNewTask);
+        setComponentLocalTaskData({
+          ...componentLocalTaskData,
+          subtasks: tempSubtasks
+        })
+        setAddTaskDialogStatus(false);
+      })
+      .catch(console.log);
   }
 
   const handleSubtaskDropdownClick = (event: any) => {
@@ -94,19 +110,35 @@ export default function TaskListItem(props: TaskListItemProps) {
   }
 
   const handleCompleteTask = () => {
-    setComponentLocalTaskData({
-      ...componentLocalTaskData,
-      completed: true
-    });
+    api.put(`/tasks/complete/${componentLocalTaskData.id}`)
+      .then((res) => {
+        console.log(res);
 
-    parentOnCompleteCallback();
+        setComponentLocalTaskData({
+          ...componentLocalTaskData,
+          completed: true
+        });
+
+        parentOnCompleteCallback();
+      })
+      .catch(console.log);
   }
 
   const onSubtaskDelete = (index: number) => {
-    setComponentLocalTaskData({
-      ...componentLocalTaskData,
-      subtasks: componentLocalTaskData.subtasks.filter((subtask: Task, i: number) => index !== i)
-    });
+    const taskId = componentLocalTaskData.subtasks[index].id;
+    // TODO: implement checks here
+    api.delete(`/tasks/delete/${taskId}`)
+      .then((res) => {
+        console.log(res);
+
+        setComponentLocalTaskData({
+          ...componentLocalTaskData,
+          subtasks: componentLocalTaskData.subtasks.filter((subtask: Task, i: number) => index !== i)
+        });
+
+        parentOnCompleteCallback();
+      })
+      .catch(console.log);
   }
 
   const onSubtaskComplete = (index: number) => {
@@ -207,6 +239,7 @@ export default function TaskListItem(props: TaskListItemProps) {
               key={i}
               taskData={task}
               padding={inheritedPadding + 4}
+              parentTaskId={componentLocalTaskData.id}
               onDelete={() => { onSubtaskDelete(i); }}
               onComplete={() => { onSubtaskComplete(i); }}
             />)}
@@ -228,7 +261,7 @@ export default function TaskListItem(props: TaskListItemProps) {
       { editTaskDialogStatus ?
         <TaskDialog
           originalTaskData={componentLocalTaskData}
-          parentTaskId={componentLocalTaskData.id}
+          parentTaskId={parentTaskId}
           open={editTaskDialogStatus}
           onSave={handleEditDialogSave}
           onCancel={handleEditDialogClose}

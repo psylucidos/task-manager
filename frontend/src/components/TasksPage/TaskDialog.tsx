@@ -96,7 +96,7 @@ interface TaskDialogProps {
   onSave: Function,
   onCancel: Function,
   addMode: Boolean,
-  parentTaskId?: number
+  parentTaskId: number | null
 }
 
 export default function TaskDialog(props: TaskDialogProps) {

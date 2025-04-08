@@ -9,7 +9,6 @@ import {
   ManyToOne
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
-import { IsOptional } from 'class-validator';
 
 @Entity()
 @Tree("closure-table")
