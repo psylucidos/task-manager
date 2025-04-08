@@ -7,6 +7,12 @@ import {
   IconButton,
   ListItemButton,
   ListItemIcon,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  Button,
+  DialogActions,
 } from '@mui/material';
 import {
   Delete,
@@ -56,6 +62,7 @@ export default function TaskListItem(props: TaskListItemProps) {
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
   const [ editTaskDialogStatus, setEditTaskDialogStatus ] = React.useState(false);
   const [ addTaskDialogStatus, setAddTaskDialogStatus ] = React.useState(false);
+  const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ componentLocalTaskData, setComponentLocalTaskData ] = React.useState(intialTaskData);
 
   const handleEditDialogOpen = () => setEditTaskDialogStatus(true);
@@ -95,10 +102,6 @@ export default function TaskListItem(props: TaskListItemProps) {
     parentOnCompleteCallback();
   }
 
-  function formatSubtasksCompleted(subtasks: Task[]) { // refactor this
-    return `${subtasks.filter((task: Task) => task.completed).length}/${subtasks.length}`;
-  }
-
   const onSubtaskDelete = (index: number) => {
     setComponentLocalTaskData({
       ...componentLocalTaskData,
@@ -133,7 +136,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                 <React.Fragment>
                   <SubdirectoryArrowRightIcon
                     sx={{ height: '18px', width: '18px', marginBottom: '-4px' }}
-                  />{formatSubtasksCompleted(componentLocalTaskData.subtasks)}
+                  />{`${componentLocalTaskData.subtasks.filter((task: Task) => task.completed).length}/${componentLocalTaskData.subtasks.length}`}
                 </React.Fragment>
               :
                 ''
@@ -193,7 +196,7 @@ export default function TaskListItem(props: TaskListItemProps) {
             color={ componentLocalTaskData.subtasks.filter((task: Task) => !task.completed).length > 0 ? 'disabled' : 'primary' }
           />
         </IconButton>
-        <IconButton onClick={(e) => { e.stopPropagation(); parentOnDeleteCallback(); }}>
+        <IconButton onClick={(e) => { e.stopPropagation(); setConfirmDeleteDialogStatus(true); }}>
           <Delete />
         </IconButton>
       </ListItemButton>
@@ -243,6 +246,27 @@ export default function TaskListItem(props: TaskListItemProps) {
           parentTaskId={componentLocalTaskData.id}
           addMode={true}
         /> : '' }
+
+      {/* dialog to confirm task deletion */}
+      <Dialog
+        open={confirmDeleteDialogStatus}
+        onClose={() => setConfirmDeleteDialogStatus(false)}
+      >
+        <DialogTitle>
+          Delete "{componentLocalTaskData.title}"?
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Deleting this task will delete all {componentLocalTaskData.subtasks.length} subtasks(s).
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmDeleteDialogStatus(false)}>Cancel</Button>
+          <Button onClick={() => parentOnDeleteCallback()} autoFocus>
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   )
 }

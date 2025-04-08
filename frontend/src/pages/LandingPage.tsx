@@ -6,9 +6,15 @@ import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
-import { Link } from 'react-router';
+import { useNavigate } from 'react-router';
 
 function ButtonAppBar() {
+  const navigate = useNavigate();
+
+  const navigateToAuth = () => {
+    navigate('/auth');
+  }
+
   return (
     <Box sx={{ flexGrow: 1 }}>
       <AppBar position="static">
@@ -25,13 +31,7 @@ function ButtonAppBar() {
           <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
             Task Manager
           </Typography>
-          <Link
-            to={{
-              pathname: '/auth'
-            }}
-          >
-            <Button color="inherit">Login / Signup</Button>
-          </Link>
+          <Button onClick={navigateToAuth} color="inherit">Login / Signup</Button>
         </Toolbar>
       </AppBar>
     </Box>
