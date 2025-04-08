@@ -180,6 +180,7 @@ export default function TaskDialog(props: TaskDialogProps) {
               value={taskData.title}
               onChange={handleTitleChange}
               sx={{ paddingBottom: 2, paddingTop: 0 }}
+              autoFocus
               required
               margin="dense"
               id="name"
