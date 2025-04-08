@@ -2,20 +2,10 @@ import * as React from 'react';
 import {
   Card,
   Box,
-  ListSubheader,
-  List,
-  ListItemText,
-  ListItemButton,
-  ListItemIcon,
   Typography,
   Slider,
   Button
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-
-import Task from '../components/TasksPage/Task.interface';
-import TaskListItem from '../components/TasksPage/TaskListItem';
-import TaskDialog from '../components/TasksPage/TaskDialog';
 import api from '../axios';
 
 interface Mark {
@@ -184,7 +174,3 @@ export default function ToDoPage() {
     </Box>
   );
 }
-
-
-
-

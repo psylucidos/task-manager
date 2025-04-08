@@ -56,27 +56,34 @@ function TasksList() {
       .then((res) => {
         console.log(res);
         const savedNewTask = res.data;
-        const tempTasks = exampleData;
-        tempTasks.push(savedNewTask);
+        const tempTasks = [...exampleData, savedNewTask];
         setExampleData(tempTasks);
         setAddTaskDialogStatus(false);
       })
       .catch(console.log);
-  }
+  };
 
   const handleAddDialogClose = () => {
     setAddTaskDialogStatus(false);
   }
 
-  const handleTaskDelete = (index: number) => {
-    setExampleData(exampleData.filter((task: any, i: number) => index !== i));
+  const handleTaskDelete = (taskId: number) => {
+    api.delete(`/tasks/delete/${taskId}`)
+      .then((res) => {
+        setExampleData(prev =>
+          prev.filter((task) => task.id !== taskId)
+        );
+      })
+      .catch(console.log);
   }
 
-  const handleTaskComplete = (index: number) => {
-    const updatedExampleData = exampleData;
-    updatedExampleData[index].completed = true;
-    setExampleData(updatedExampleData);
-  }
+  const handleTaskComplete = (taskId: number) => {
+    setExampleData(prev =>
+      prev.map(task =>
+        task.id === taskId ? { ...task, completed: true } : task
+      )
+    );
+  };
 
   return (
     <List
@@ -89,13 +96,13 @@ function TasksList() {
         </ListSubheader>
       }
     >
-      {exampleData.map((taskData, i) =>
+      {exampleData.map((taskData) =>
         <TaskListItem
-          key={i}
+          key={taskData.id}
           taskData={taskData}
           parentTaskId={null}
-          onDelete={() => { handleTaskDelete(i); }}
-          onComplete={() => { handleTaskComplete(i); }}
+          onDelete={() => { handleTaskDelete(taskData.id); }}
+          onComplete={() => { handleTaskComplete(taskData.id); }}
           padding={2}
         />
       )}

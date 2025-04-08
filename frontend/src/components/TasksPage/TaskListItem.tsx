@@ -124,16 +124,14 @@ export default function TaskListItem(props: TaskListItemProps) {
       .catch(console.log);
   }
 
-  const onSubtaskDelete = (index: number) => {
-    const taskId = componentLocalTaskData.subtasks[index].id;
-    // TODO: implement checks here
+  const onSubtaskDelete = (taskId: number) => {
     api.delete(`/tasks/delete/${taskId}`)
       .then((res) => {
         console.log(res);
 
         setComponentLocalTaskData({
           ...componentLocalTaskData,
-          subtasks: componentLocalTaskData.subtasks.filter((subtask: Task, i: number) => index !== i)
+          subtasks: componentLocalTaskData.subtasks.filter((subtask: Task) => subtask.id !== taskId)
         });
 
         parentOnCompleteCallback();
@@ -141,11 +139,11 @@ export default function TaskListItem(props: TaskListItemProps) {
       .catch(console.log);
   }
 
-  const onSubtaskComplete = (index: number) => {
+  const onSubtaskComplete = (taskId: number) => {
     setComponentLocalTaskData({
       ...componentLocalTaskData,
-      subtasks: componentLocalTaskData.subtasks.map((subtask: Task, i: number) => {
-        if (i === index) {
+      subtasks: componentLocalTaskData.subtasks.map((subtask: Task) => {
+        if (subtask.id === taskId) {
           subtask.completed = true;
         }
         return subtask;
@@ -249,14 +247,14 @@ export default function TaskListItem(props: TaskListItemProps) {
       </ListItemButton>
       <Collapse in={showSubtasks} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>
-          {componentLocalTaskData.subtasks.map((task, i) =>
+          {componentLocalTaskData.subtasks.map((task) =>
             <TaskListItem
-              key={i}
+              key={task.id}
               taskData={task}
               padding={inheritedPadding + 4}
               parentTaskId={componentLocalTaskData.id}
-              onDelete={() => { onSubtaskDelete(i); }}
-              onComplete={() => { onSubtaskComplete(i); }}
+              onDelete={() => { onSubtaskDelete(task.id); }}
+              onComplete={() => { onSubtaskComplete(task.id); }}
             />)}
           {!componentLocalTaskData.completed ?
           <ListItemButton
@@ -310,7 +308,7 @@ export default function TaskListItem(props: TaskListItemProps) {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmDeleteDialogStatus(false)}>Cancel</Button>
-          <Button onClick={() => parentOnDeleteCallback()} autoFocus>
+          <Button onClick={() => { setConfirmDeleteDialogStatus(false); parentOnDeleteCallback() }} autoFocus>
             Delete
           </Button>
         </DialogActions>
