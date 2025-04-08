@@ -19,7 +19,7 @@ const emptyTaskData: Task = {
   "id": 0,
   "title": "",
   "energy": 4,
-  "time": 30,
+  "time": 2,
   "priority": 4,
   "parentTaskId": null,
   "touchDate": null,

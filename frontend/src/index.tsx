@@ -13,6 +13,7 @@ import TasksPage from './pages/TasksPage';
 import AppLayout from './AppLayout';
 import { Provider } from 'react-redux';
 import { store } from './store/store';
+import ToDoPage from './pages/ToDo';
 
 const rootElement = document.getElementById('root');
 const root = ReactDOM.createRoot(rootElement!);
@@ -29,6 +30,7 @@ root.render(
           <Route path="/app">
             <Route element={<AppLayout />}>
               <Route index element={<TasksPage />} />
+              <Route path="todo" element={<ToDoPage />} />
             </Route>
           </Route>
           <Route path="*" element={<PageNotFound />} />

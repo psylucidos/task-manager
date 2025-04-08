@@ -25,69 +25,69 @@ const editTaskSliderMarks = {
   energy: [
     {
       value: 1,
-      label: 'None',
+      label: 'Effortless',
     },
     {
       value: 2,
-      label: 'A little',
+      label: 'Low Effort',
     },
     {
       value: 3,
-      label: 'Some',
+      label: 'Moderate',
     },
     {
       value: 4,
-      label: 'Normal',
+      label: 'High Effort',
     },
     {
       value: 5,
-      label: 'A Lot',
+      label: 'Intense',
     },
   ],
   priority: [
     {
       value: 1,
-      label: 'Critical',
+      label: 'Optional',
     },
     {
       value: 2,
-      label: 'Important',
+      label: 'Low Priority',
     },
     {
       value: 3,
-      label: 'Priority',
+      label: 'Medium',
     },
     {
       value: 4,
-      label: 'Unimportant',
+      label: 'High Priority',
     },
     {
       value: 5,
-      label: 'Optional',
+      label: 'Critical',
     },
   ],
   time: [
     {
-      value: 5,
+      value: 1,
       label: '5m',
     },
     {
-      value: 30,
+      value: 2,
+      label: '15m',
+    },
+    {
+      value: 3,
       label: '30m',
     },
     {
-      value: 60,
+      value: 4,
       label: '1h',
     },
     {
-      value: 120,
-      label: '2h',
+      value: 5,
+      label: '2h+',
     },
-    {
-      value: 180,
-      label: '3h',
-    },
-  ]
+  ],
 };
 
 interface TaskDialogProps {
@@ -242,10 +242,10 @@ export default function TaskDialog(props: TaskDialogProps) {
             aria-label="Time"
             value={taskData.time}
             onChange={handleTimeChange}
-            defaultValue={5}
-            min={5}
-            max={180}
-            step={5}
+            defaultValue={2}
+            min={1}
+            max={5}
+            step={1}
             valueLabelDisplay="auto"
             marks={editTaskSliderMarks.time}
           />

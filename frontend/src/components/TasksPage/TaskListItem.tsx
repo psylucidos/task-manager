@@ -36,7 +36,7 @@ const emptyTaskData: Task = {
   "id": 0,
   "title": "",
   "energy": 4,
-  "time": 30,
+  "time": 2,
   "priority": 4,
   "parentTaskId": null,
   "touchDate": null,
@@ -153,6 +153,21 @@ export default function TaskListItem(props: TaskListItemProps) {
     });
   }
 
+  const computeTimeToMinutes = (time: number) => {
+    switch (time) {
+      case 1:
+        return '5m';
+      case 2:
+        return '15m';
+      case 3:
+        return '30m';
+      case 4:
+        return '1h';
+      case 5:
+        return '2h+';
+    }
+  }
+
   return (
     <Box>
       <ListItemButton
@@ -202,7 +217,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                 width: '20px',
                 marginBottom: '-4px',
                 marginLeft: '8px'
-              }} />{componentLocalTaskData.time}m
+              }} />{computeTimeToMinutes(componentLocalTaskData.time)}
             </React.Fragment>
           }
         />
