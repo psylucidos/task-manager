@@ -7,12 +7,16 @@ import {
   ListItemText,
   ListItemButton,
   ListItemIcon,
+  Collapse,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 
 import Task from '../components/TasksPage/Task.interface';
 import TaskListItem from '../components/TasksPage/TaskListItem';
 import TaskDialog from '../components/TasksPage/TaskDialog';
+
 import api from '../axios';
 
 const emptyTaskData: Task = {
@@ -31,8 +35,9 @@ const emptyTaskData: Task = {
 }
 
 function TasksList() {
-  const [exampleData, setExampleData] = React.useState<Task[]>([]);
+  const [ exampleData, setExampleData ] = React.useState<Task[]>([]);
   const [ addTaskDialogStatus, setAddTaskDialogStatus ] = React.useState(false);
+  const [ showCompletedSubtasks, setShowCompletedSubtasks ] = React.useState(false);
 
   React.useEffect(() => {
     const fetchTasks = async () => {
@@ -83,13 +88,13 @@ function TasksList() {
       .catch(console.log);
   }
 
-  const handleTaskComplete = (taskId: number) => {
+  const handleCompleteOrUncompleteTask = (taskId: number, completeStatus: boolean) => {
     setExampleData(prev =>
       prev.map(task =>
-        task.id === taskId ? { ...task, completed: true } : task
+        task.id === taskId ? { ...task, completed: completeStatus } : task
       )
     );
-  };
+  }
 
   return (
     <List
@@ -109,17 +114,56 @@ function TasksList() {
           taskData={taskData}
           parentTaskId={null}
           onDelete={() => { handleTaskDelete(taskData.id); }}
-          onComplete={() => { handleTaskComplete(taskData.id); }}
+          onComplete={(completeStatus: boolean) => { handleCompleteOrUncompleteTask(taskData.id, completeStatus); }}
           padding={2}
         />
       )}
 
-      <ListItemButton onClick={() => {addNewTaskHandler()}}>
-        <ListItemIcon sx={{ minWidth: 30 }}>
+      <ListItemButton sx={{ paddingLeft: 3 }} onClick={() => {addNewTaskHandler()}}>
+        <ListItemIcon sx={{ minWidth: 40 }}>
           <AddIcon />
         </ListItemIcon>
         <ListItemText secondary="Add Task" />
       </ListItemButton>
+
+      { exampleData.filter((task: Task) => {
+          return task.completed === true;
+        }).length > 0 ?
+        <React.Fragment>
+          <ListItemButton
+            onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
+            sx={{ paddingLeft: 3 }}
+          >
+            <ListItemIcon sx={{ minWidth: 40 }}>
+              {showCompletedSubtasks ?
+                <React.Fragment>
+                  <KeyboardArrowDownIcon />
+                </React.Fragment>
+              : 
+                <KeyboardArrowRightIcon/>
+              }
+            </ListItemIcon>
+            <ListItemText secondary="Show Completed Subtasks" />
+          </ListItemButton>
+          {/* collapse for completed subtasks */}
+          <Collapse in={showCompletedSubtasks} timeout="auto" unmountOnExit>
+            <List component="div" disablePadding>
+              {exampleData.filter((task: Task) => {
+                return task.completed === true;
+              }).map((task) =>
+                <TaskListItem
+                  key={task.id}
+                  taskData={task}
+                  parentIsCompleted={false}
+                  padding={4}
+                  parentTaskId={null}
+                  onDelete={() => { handleTaskDelete(task.id); }}
+                  onComplete={(completeStatus: boolean) => { handleCompleteOrUncompleteTask(task.id, completeStatus); }}
+                />)}
+            </List>
+          </Collapse>
+        </React.Fragment>
+      : '' }
 
       {/* dialog for adding task */}
       { addTaskDialogStatus ?
