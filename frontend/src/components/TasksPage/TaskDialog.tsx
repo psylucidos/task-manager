@@ -103,6 +103,7 @@ export default function TaskDialog(props: TaskDialogProps) {
   const { originalTaskData, open, onSave, onCancel, addMode, parentTaskId } = props;
 
   const [ taskData, setTaskData ] = React.useState(originalTaskData);
+  const [ loading, setLoading ] = React.useState(false);
 
   const handleDialogClose = async () => {
     await onCancel(taskData);
@@ -110,6 +111,7 @@ export default function TaskDialog(props: TaskDialogProps) {
   }
 
   const handleDialogSave = async () => {
+    setLoading(true);
     if (typeof parentTaskId === 'number') {
       await onSave({
         ...taskData,
@@ -120,6 +122,7 @@ export default function TaskDialog(props: TaskDialogProps) {
     }
 
     setTaskData(originalTaskData);
+    setLoading(false);
   }
 
   const handleTitleChange = (event: any) => {
@@ -253,7 +256,7 @@ export default function TaskDialog(props: TaskDialogProps) {
       </DialogContent>
       <DialogActions>
         <Button variant="outlined" onClick={handleDialogClose}>Cancel</Button>
-        <Button variant="contained" onClick={handleDialogSave}>{addMode ? 'Create' : 'Save'}</Button>
+        <Button variant="contained" loading={loading} onClick={handleDialogSave}>{addMode ? 'Create' : 'Save'}</Button>
       </DialogActions>
     </Dialog>
   )

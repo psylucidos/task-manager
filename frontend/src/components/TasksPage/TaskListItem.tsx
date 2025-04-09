@@ -18,9 +18,6 @@ import {
 import {
   Delete,
   Done,
-  Edit,
-  ExpandLess,
-  ExpandMore
 } from '@mui/icons-material';
 import AddIcon from '@mui/icons-material/Add';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
@@ -56,7 +53,7 @@ interface TaskListItemProps {
   padding: number;
   parentTaskId: number | null;
   parentIsCompleted: boolean;
-  onDelete: () => void;
+  onDelete: () => Promise<void>;
   onComplete: (completeStatus: boolean) => void;
 }
 
@@ -73,6 +70,7 @@ export default function TaskListItem(props: TaskListItemProps) {
   const [ editTaskDialogStatus, setEditTaskDialogStatus ] = React.useState(false);
   const [ addTaskDialogStatus, setAddTaskDialogStatus ] = React.useState(false);
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
+  const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
   const [ componentLocalTaskData, setComponentLocalTaskData ] = React.useState(intialTaskData);
 
   const handleEditDialogOpen = () => setEditTaskDialogStatus(true);
@@ -159,7 +157,8 @@ export default function TaskListItem(props: TaskListItemProps) {
   }
 
   const onSubtaskDelete = (taskId: number) => {
-    api.delete(`/tasks/delete/${taskId}`)
+    return new Promise<void>((resolve, reject) => {
+      api.delete(`/tasks/delete/${taskId}`)
       .then((res) => {
         console.log(res);
 
@@ -168,9 +167,13 @@ export default function TaskListItem(props: TaskListItemProps) {
           subtasks: componentLocalTaskData.subtasks.filter((subtask: Task) => subtask.id !== taskId)
         });
 
-        // parentOnDeleteCallback();
+        resolve();
       })
-      .catch(console.log);
+      .catch((err) => {
+        console.log(err);
+        reject();
+      });
+    })
   }
 
   const onSubtaskCompleteOrUncomplete = (taskId: number, completeStatus: boolean) => {
@@ -183,6 +186,13 @@ export default function TaskListItem(props: TaskListItemProps) {
         return subtask;
       })
     });
+  }
+
+  const handleConfirmDeleteButtonClick = async () => {
+    setConfirmDeleteLoading(true);
+    await parentOnDeleteCallback();
+    setConfirmDeleteDialogStatus(false);
+    setConfirmDeleteLoading(false);
   }
 
   const computeTimeToMinutes = (time: number) => {
@@ -305,7 +315,7 @@ export default function TaskListItem(props: TaskListItemProps) {
               parentIsCompleted={componentLocalTaskData.completed}
               padding={inheritedPadding + 4}
               parentTaskId={componentLocalTaskData.id}
-              onDelete={() => { onSubtaskDelete(task.id); }}
+              onDelete={() => onSubtaskDelete(task.id) }
               onComplete={(completeStatus: boolean) => { onSubtaskCompleteOrUncomplete(task.id, completeStatus); }}
             />)}
           {!componentLocalTaskData.completed ?
@@ -351,7 +361,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                       parentIsCompleted={componentLocalTaskData.completed}
                       padding={inheritedPadding + 4}
                       parentTaskId={componentLocalTaskData.id}
-                      onDelete={() => { onSubtaskDelete(task.id); }}
+                      onDelete={() => onSubtaskDelete(task.id) }
                       onComplete={(completeStatus: boolean) => { onSubtaskCompleteOrUncomplete(task.id, completeStatus); }}
                     />)}
                 </List>
@@ -399,7 +409,7 @@ export default function TaskListItem(props: TaskListItemProps) {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmDeleteDialogStatus(false)}>Cancel</Button>
-          <Button onClick={() => { setConfirmDeleteDialogStatus(false); parentOnDeleteCallback() }} autoFocus>
+          <Button loading={confirmDeleteLoading} onClick={() => { handleConfirmDeleteButtonClick(); }} autoFocus>
             Delete
           </Button>
         </DialogActions>

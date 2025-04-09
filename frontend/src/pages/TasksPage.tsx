@@ -79,13 +79,20 @@ function TasksList() {
   }
 
   const handleTaskDelete = (taskId: number) => {
-    api.delete(`/tasks/delete/${taskId}`)
-      .then((res) => {
-        setExampleData(prev =>
-          prev.filter((task) => task.id !== taskId)
-        );
-      })
-      .catch(console.log);
+    return new Promise<void>((resolve, reject) => {
+      api.delete(`/tasks/delete/${taskId}`)
+        .then((res) => {
+          setExampleData(prev =>
+            prev.filter((task) => task.id !== taskId)
+          );
+
+          resolve();
+        })
+        .catch((err) => {
+          console.log(err);
+          reject();
+        });
+    });
   }
 
   const handleCompleteOrUncompleteTask = (taskId: number, completeStatus: boolean) => {
@@ -113,7 +120,7 @@ function TasksList() {
           key={taskData.id}
           taskData={taskData}
           parentTaskId={null}
-          onDelete={() => { handleTaskDelete(taskData.id); }}
+          onDelete={() => handleTaskDelete(taskData.id) }
           onComplete={(completeStatus: boolean) => { handleCompleteOrUncompleteTask(taskData.id, completeStatus); }}
           padding={2}
         />
@@ -157,7 +164,7 @@ function TasksList() {
                   parentIsCompleted={false}
                   padding={4}
                   parentTaskId={null}
-                  onDelete={() => { handleTaskDelete(task.id); }}
+                  onDelete={() => handleTaskDelete(task.id) }
                   onComplete={(completeStatus: boolean) => { handleCompleteOrUncompleteTask(task.id, completeStatus); }}
                 />)}
             </List>
