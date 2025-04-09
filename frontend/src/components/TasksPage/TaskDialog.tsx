@@ -93,7 +93,7 @@ const editTaskSliderMarks = {
 interface TaskDialogProps {
   originalTaskData: Task,
   open: boolean,
-  onSave: Function,
+  onSave: (taskData: Task) => Promise<void>,
   onCancel: Function,
   addMode: Boolean,
   parentTaskId: number | null
@@ -104,19 +104,19 @@ export default function TaskDialog(props: TaskDialogProps) {
 
   const [ taskData, setTaskData ] = React.useState(originalTaskData);
 
-  const handleDialogClose = () => {
-    onCancel(taskData);
+  const handleDialogClose = async () => {
+    await onCancel(taskData);
     setTaskData(originalTaskData);
   }
 
-  const handleDialogSave = () => {
+  const handleDialogSave = async () => {
     if (typeof parentTaskId === 'number') {
-      onSave({
+      await onSave({
         ...taskData,
         parentTaskId: parentTaskId
       });
     } else {
-      onSave(taskData);
+      await onSave(taskData);
     }
 
     setTaskData(originalTaskData);

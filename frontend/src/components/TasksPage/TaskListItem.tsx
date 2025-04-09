@@ -78,37 +78,49 @@ export default function TaskListItem(props: TaskListItemProps) {
   const handleEditDialogOpen = () => setEditTaskDialogStatus(true);
   const handleEditDialogClose = () => setEditTaskDialogStatus(false);
 
-  const handleEditDialogSave = (editedTaskData: Task) => {
-    api.put(`/tasks/update/${editedTaskData.id}`, editedTaskData)
-      .then((res) => {
-        console.log(res);
-
-        setComponentLocalTaskData(editedTaskData); // save changes to local component
-        setEditTaskDialogStatus(false);
-      })
-      .catch(console.log);
-  }
-
   const handleAddDialogOpen = () => setAddTaskDialogStatus(true);
   const handleAddDialogClose = () => {
     setAddTaskDialogStatus(false);
   }
 
-  const handleAddDialogSave = (newTaskData: Task) => {
-    api.post('/tasks/create', newTaskData)
+  const handleEditDialogSave = (editedTaskData: Task) => {
+    return new Promise<void>((resolve, reject) => {
+      api.put(`/tasks/update/${editedTaskData.id}`, editedTaskData)
       .then((res) => {
         console.log(res);
 
-        const savedNewTask = res.data;
-        const tempSubtasks = componentLocalTaskData.subtasks;
-        tempSubtasks.push(savedNewTask);
-        setComponentLocalTaskData({
-          ...componentLocalTaskData,
-          subtasks: tempSubtasks
-        })
-        setAddTaskDialogStatus(false);
+        setComponentLocalTaskData(editedTaskData); // save changes to local component
+        setEditTaskDialogStatus(false);
+        resolve();
       })
-      .catch(console.log);
+      .catch((err) => {
+        console.log(err);
+        reject();
+      });
+    })
+  }
+
+  const handleAddDialogSave = (newTaskData: Task) => {
+    return new Promise<void>((resolve, reject) => {
+      api.post('/tasks/create', newTaskData)
+        .then((res) => {
+          console.log(res);
+
+          const savedNewTask = res.data;
+          const tempSubtasks = componentLocalTaskData.subtasks;
+          tempSubtasks.push(savedNewTask);
+          setComponentLocalTaskData({
+            ...componentLocalTaskData,
+            subtasks: tempSubtasks
+          })
+          setAddTaskDialogStatus(false);
+          resolve();
+        })
+        .catch((err) => {
+          console.log(err);
+          reject();
+        });
+    });
   }
 
   const handleSubtaskDropdownClick = (event: any) => {

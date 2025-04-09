@@ -52,15 +52,21 @@ function TasksList() {
   }
 
   const handleAddDialogSave = (newTaskData: Task) => {
-    api.post('/tasks/create', newTaskData)
-      .then((res) => {
-        console.log(res);
-        const savedNewTask = res.data;
-        const tempTasks = [...exampleData, savedNewTask];
-        setExampleData(tempTasks);
-        setAddTaskDialogStatus(false);
-      })
-      .catch(console.log);
+    return new Promise<void>((resolve, reject) => {
+      api.post('/tasks/create', newTaskData)
+        .then((res) => {
+          console.log(res);
+          const savedNewTask = res.data;
+          const tempTasks = [...exampleData, savedNewTask];
+          setExampleData(tempTasks);
+          setAddTaskDialogStatus(false);
+          resolve();
+        })
+        .catch((err) => {
+          console.log(err);
+          reject();
+        });
+    });
   };
 
   const handleAddDialogClose = () => {
