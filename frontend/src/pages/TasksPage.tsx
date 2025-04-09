@@ -98,6 +98,7 @@ function TasksList() {
     >
       {exampleData.map((taskData) =>
         <TaskListItem
+          parentIsCompleted={false}
           key={taskData.id}
           taskData={taskData}
           parentTaskId={null}

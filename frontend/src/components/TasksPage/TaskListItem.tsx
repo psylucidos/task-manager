@@ -13,6 +13,7 @@ import {
   DialogContentText,
   Button,
   DialogActions,
+  Typography,
 } from '@mui/material';
 import {
   Delete,
@@ -26,6 +27,9 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import SubdirectoryArrowRightIcon from '@mui/icons-material/SubdirectoryArrowRight';
+import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import ReplayIcon from '@mui/icons-material/Replay';
 import FlagIcon from '@mui/icons-material/Flag';
 
 import Task from './Task.interface';
@@ -51,18 +55,21 @@ interface TaskListItemProps {
   taskData: Task;
   padding: number;
   parentTaskId: number | null;
+  parentIsCompleted: boolean;
   onDelete: () => void;
-  onComplete: () => void;
+  onComplete: (completeStatus: boolean) => void;
 }
 
 export default function TaskListItem(props: TaskListItemProps) {
   const intialTaskData: Task = props.taskData;
   const inheritedPadding: number = props.padding;
   const parentTaskId: number | null = props.parentTaskId;
+  const parentIsCompleted: boolean = props.parentIsCompleted;
   const parentOnDeleteCallback = props.onDelete;
   const parentOnCompleteCallback = props.onComplete;
 
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
+  const [ showCompletedSubtasks, setShowCompletedSubtasks ] = React.useState(false);
   const [ editTaskDialogStatus, setEditTaskDialogStatus ] = React.useState(false);
   const [ addTaskDialogStatus, setAddTaskDialogStatus ] = React.useState(false);
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
@@ -109,19 +116,34 @@ export default function TaskListItem(props: TaskListItemProps) {
     setShowSubtasks(!showSubtasks);
   }
 
-  const handleCompleteTask = () => {
-    api.put(`/tasks/complete/${componentLocalTaskData.id}`)
-      .then((res) => {
-        console.log(res);
-
-        setComponentLocalTaskData({
-          ...componentLocalTaskData,
-          completed: true
-        });
-
-        parentOnCompleteCallback();
-      })
-      .catch(console.log);
+  const handleCompleteOrUncompleteTask = () => {
+    if (componentLocalTaskData.completed) {
+      api.put(`/tasks/uncomplete/${componentLocalTaskData.id}`)
+        .then((res) => {
+          console.log(res);
+  
+          setComponentLocalTaskData({
+            ...componentLocalTaskData,
+            completed: false
+          });
+  
+          parentOnCompleteCallback(false);
+        })
+        .catch(console.log);
+    } else {
+      api.put(`/tasks/complete/${componentLocalTaskData.id}`)
+        .then((res) => {
+          console.log(res);
+  
+          setComponentLocalTaskData({
+            ...componentLocalTaskData,
+            completed: true
+          });
+  
+          parentOnCompleteCallback(true);
+        })
+        .catch(console.log);
+    }
   }
 
   const onSubtaskDelete = (taskId: number) => {
@@ -134,17 +156,17 @@ export default function TaskListItem(props: TaskListItemProps) {
           subtasks: componentLocalTaskData.subtasks.filter((subtask: Task) => subtask.id !== taskId)
         });
 
-        parentOnCompleteCallback();
+        // parentOnDeleteCallback();
       })
       .catch(console.log);
   }
 
-  const onSubtaskComplete = (taskId: number) => {
+  const onSubtaskCompleteOrUncomplete = (taskId: number, completeStatus: boolean) => {
     setComponentLocalTaskData({
       ...componentLocalTaskData,
       subtasks: componentLocalTaskData.subtasks.map((subtask: Task) => {
         if (subtask.id === taskId) {
-          subtask.completed = true;
+          subtask.completed = completeStatus;
         }
         return subtask;
       })
@@ -169,14 +191,33 @@ export default function TaskListItem(props: TaskListItemProps) {
   return (
     <Box>
       <ListItemButton
-        disabled={componentLocalTaskData.completed}
         sx={{ pl: inheritedPadding }}
         onClick={handleEditDialogOpen}
       >
+        <ListItemIcon
+          sx={{ minWidth: 46, color: 'lightgrey' }}
+        >
+          <IconButton
+            disabled={componentLocalTaskData.completed && componentLocalTaskData.subtasks.length === 0}
+            onClick={handleSubtaskDropdownClick}
+          >
+            {showSubtasks ?
+              <React.Fragment>
+                <KeyboardArrowDownIcon />
+              </React.Fragment>
+            : 
+              <KeyboardArrowRightIcon/>
+            }
+          </IconButton>
+        </ListItemIcon>
         <ListItemText
+          sx={{color: componentLocalTaskData.completed ? 'grey' : 'inherit'}}
           primary={componentLocalTaskData.title}
           secondary={
-            <React.Fragment>
+            <Typography
+              fontSize={'small'}
+              sx={{color: componentLocalTaskData.completed ? 'grey' : 'lightgrey'}}
+            >
               {componentLocalTaskData.subtasks.length > 0 ?
                 <React.Fragment>
                   <SubdirectoryArrowRightIcon
@@ -216,57 +257,95 @@ export default function TaskListItem(props: TaskListItemProps) {
                 marginBottom: '-4px',
                 marginLeft: '8px'
               }} />{computeTimeToMinutes(componentLocalTaskData.time)}
-            </React.Fragment>
+            </Typography>
           }
         />
 
-        <IconButton onClick={handleSubtaskDropdownClick}>
-          {showSubtasks ?
-            <React.Fragment>
-              <ExpandLess />
-            </React.Fragment>
-          : 
-            <ExpandMore/>
+        <IconButton
+          sx={{ color: 'lightgrey' }}
+          disabled={ componentLocalTaskData.subtasks.filter((task: Task) => !task.completed).length > 0 || parentIsCompleted}
+          onClick={(e) => { e.stopPropagation(); handleCompleteOrUncompleteTask(); }}
+        >
+          { componentLocalTaskData.completed ?
+            <ReplayIcon />
+          :
+            <Done
+              color={ componentLocalTaskData.subtasks.filter((task: Task) => !task.completed).length > 0 ? 'disabled' : 'primary' }
+            />
           }
-        </IconButton>
-
-        <IconButton>
-          <Edit />
+          
         </IconButton>
         <IconButton
-          disabled={ componentLocalTaskData.subtasks.filter((task: Task) => !task.completed).length > 0 }
-          onClick={(e) => { e.stopPropagation(); handleCompleteTask(); }}
+          sx={{ color: 'lightgrey' }}
+          onClick={(e) => { e.stopPropagation(); setConfirmDeleteDialogStatus(true); }}
         >
-          <Done
-            color={ componentLocalTaskData.subtasks.filter((task: Task) => !task.completed).length > 0 ? 'disabled' : 'primary' }
-          />
-        </IconButton>
-        <IconButton onClick={(e) => { e.stopPropagation(); setConfirmDeleteDialogStatus(true); }}>
           <Delete />
         </IconButton>
       </ListItemButton>
       <Collapse in={showSubtasks} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>
-          {componentLocalTaskData.subtasks.map((task) =>
+          {componentLocalTaskData.subtasks.filter((task: Task) => {
+            return task.completed === false || componentLocalTaskData.completed;
+          }).map((task) =>
             <TaskListItem
               key={task.id}
               taskData={task}
+              parentIsCompleted={componentLocalTaskData.completed}
               padding={inheritedPadding + 4}
               parentTaskId={componentLocalTaskData.id}
               onDelete={() => { onSubtaskDelete(task.id); }}
-              onComplete={() => { onSubtaskComplete(task.id); }}
+              onComplete={(completeStatus: boolean) => { onSubtaskCompleteOrUncomplete(task.id, completeStatus); }}
             />)}
           {!componentLocalTaskData.completed ?
           <ListItemButton
             onClick={() => { handleAddDialogOpen() }}
-            sx={{ paddingLeft: inheritedPadding + 4 }}
+            sx={{ paddingLeft: inheritedPadding + 5 }}
           >
-            <ListItemIcon sx={{ minWidth: 30 }}>
+            <ListItemIcon sx={{ minWidth: 40 }}>
               <AddIcon />
             </ListItemIcon>
             <ListItemText secondary="Add Subtask" />
           </ListItemButton>
-          : ''}
+          : '' }
+
+          { componentLocalTaskData.subtasks.filter((task: Task) => {
+              return task.completed === true;
+            }).length > 0 && componentLocalTaskData.completed === false ?
+            <React.Fragment>
+              <ListItemButton
+                onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
+                sx={{ paddingLeft: inheritedPadding + 5 }}
+              >
+                <ListItemIcon sx={{ minWidth: 40 }}>
+                  {showCompletedSubtasks ?
+                    <React.Fragment>
+                      <KeyboardArrowDownIcon />
+                    </React.Fragment>
+                  : 
+                    <KeyboardArrowRightIcon/>
+                  }
+                </ListItemIcon>
+                <ListItemText secondary="Show Completed Subtasks" />
+              </ListItemButton>
+              {/* collapse for completed subtasks */}
+              <Collapse in={showCompletedSubtasks} timeout="auto" unmountOnExit>
+                <List component="div" disablePadding>
+                  {componentLocalTaskData.subtasks.filter((task: Task) => {
+                    return task.completed === true;
+                  }).map((task) =>
+                    <TaskListItem
+                      key={task.id}
+                      taskData={task}
+                      parentIsCompleted={componentLocalTaskData.completed}
+                      padding={inheritedPadding + 4}
+                      parentTaskId={componentLocalTaskData.id}
+                      onDelete={() => { onSubtaskDelete(task.id); }}
+                      onComplete={(completeStatus: boolean) => { onSubtaskCompleteOrUncomplete(task.id, completeStatus); }}
+                    />)}
+                </List>
+              </Collapse>
+            </React.Fragment>
+          : '' }
         </List>
       </Collapse>
 

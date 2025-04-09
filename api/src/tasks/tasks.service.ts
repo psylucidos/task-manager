@@ -181,6 +181,19 @@ export class TasksService {
     }
     throw new ForbiddenException('Task not found!');
   }
+
+  async uncompleteTask(id: number, owner: TaskManagerUser): Promise<Task> {
+    const task: Task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } }, relations: ['subtasks'] });
+
+    if (task) {
+      task.completed = false;
+      task.touchDate = new Date().toISOString().split('T')[0];
+      const updatedTask: Task = await this.tasksRepository.save(task);
+      // we do not need to update the points of subtasks as we know they must all be completed
+      return updatedTask;
+    }
+    throw new ForbiddenException('Task not found!');
+  }
   
   private async updatePointsAndSubtasksPoints(currentTask: Task, allTasksOfOwner: Task[]): Promise<Task> {
     const parentTask: Task = allTasksOfOwner.find((task) => task.id === currentTask.parentTaskId);

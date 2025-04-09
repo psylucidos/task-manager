@@ -70,4 +70,9 @@ export class TasksController {
   completeTask(@Request() req, @Param('id') id: number): Promise<Task> {
     return this.tasksService.completeTask(id, req.user);
   }
+
+  @Put('uncomplete/:id')
+  uncompleteTask(@Request() req, @Param('id') id: number): Promise<Task> {
+    return this.tasksService.uncompleteTask(id, req.user);
+  }
 }
