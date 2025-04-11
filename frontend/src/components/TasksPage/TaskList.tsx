@@ -16,11 +16,9 @@ import Task from '../../Task.interface';
 import { useSelector, useDispatch } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
 import { AppDispatch } from '../../store/store';
-import { createTask } from '../../store/tasksSlice';
 
 import TaskDialog from './TaskDialog';
 import TaskListItem from './TaskListItem';
-import api from '../../axios';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -79,19 +77,6 @@ export default function TaskList(props: TaskListProps) {
   const openAddDialog = () => setAddTaskDialogStatus(true);
   const closeAddDialog = () => setAddTaskDialogStatus(false);
 
-  // callback from TaskListItem when the user adds a new task
-  const handleLocalTaskAdd = (newTask: Task) => {
-    closeAddDialog()
-  }
-
-  const isParentTaskCompleted = (): boolean => {
-    if (localParentTask) {
-      return localParentTask.completed;
-    } else {
-      return false;
-    }
-  }
-
   return (
     <Box>
       <List component="div" disablePadding>
@@ -109,7 +94,7 @@ export default function TaskList(props: TaskListProps) {
         }
 
         { // show add subtask button if parent is not completed
-          !isParentTaskCompleted() ?
+          !localParentTask?.completed ?
             <ListItemButton
               onClick={openAddDialog}
               sx={{ paddingLeft: inheritedPadding + 5 }}
@@ -126,7 +111,7 @@ export default function TaskList(props: TaskListProps) {
         { // completed task dropdown
           localTasks.filter((task: Task) => {
             return task.parentTaskId === localParentTaskId && task.completed === true
-          }).length > 0 && !isParentTaskCompleted() ? 
+          }).length > 0 && !localParentTask?.completed ? 
             <ListItemButton
               onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
               sx={{ paddingLeft: inheritedPadding + 5 }}
@@ -165,7 +150,7 @@ export default function TaskList(props: TaskListProps) {
       { addTaskDialogStatus ?
         <TaskDialog
           originalTaskData={emptyTaskData}
-          onSave={handleLocalTaskAdd}
+          onSave={closeAddDialog}
           onCancel={closeAddDialog}
           parentTaskId={localParentTaskId}
           addMode={true}
