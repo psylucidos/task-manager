@@ -1,8 +1,8 @@
 import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request } from '@nestjs/common';
-import { TasksService } from './tasks.service';
+import { TasksService, NormalizedTasksService } from './tasks.service';
 import { Task } from './task.entity';
 import { AuthGuard } from '@nestjs/passport';
-import { CreateTaskDto, RequirmentsDto, UpdateTaskDto } from './tasks.dtos';
+import { CreateTaskDto, RequirmentsDto, UpdateTaskDto, NormalizedTask } from './tasks.dtos';
 
 @Controller('tasks')
 @UseGuards(AuthGuard('jwt'))
@@ -16,7 +16,7 @@ export class TasksController {
 
   @Get('get')
   getTasks(@Request() req): Promise<Task[]> {
-    return this.tasksService.getUncompletedTasks(req.user);
+    return this.tasksService.getTasks(req.user);
   }
 
   @Get('tree')
@@ -42,11 +42,6 @@ export class TasksController {
     return this.tasksService.getTaskWithMostPointsFiltered(req.user, requirements.time, requirements.energy);
   }
 
-  @Get('completed')
-  getCompletedTasks(@Request() req): Promise<Task[]> {
-    return this.tasksService.getCompletedTasks(req.user);
-  }
-
   @Put('update/:id')
   updateTask(
     @Request() req,
@@ -65,14 +60,37 @@ export class TasksController {
   touchTask(@Request() req, @Param('id') id: number): Promise<Task> {
     return this.tasksService.touchTask(id, req.user);
   }
+}
 
-  @Put('complete/:id')
-  completeTask(@Request() req, @Param('id') id: number): Promise<Task> {
-    return this.tasksService.completeTask(id, req.user);
+@Controller('tasks/normalized')
+@UseGuards(AuthGuard('jwt'))
+export class NormalizedTasksController {
+  constructor(private readonly normalizedTasksService: NormalizedTasksService) {}
+
+  @Post('create')
+  createTask(@Request() req, @Body() taskData: CreateTaskDto): Promise<NormalizedTask> {
+    return this.normalizedTasksService.createTaskNormalized(taskData, req.user);
   }
 
-  @Put('uncomplete/:id')
-  uncompleteTask(@Request() req, @Param('id') id: number): Promise<Task> {
-    return this.tasksService.uncompleteTask(id, req.user);
+  @Get('get')
+  getTasks(@Request() req): Promise<NormalizedTask[]> {
+    return this.normalizedTasksService.getTasksNormalized(req.user);
+  }
+
+  @Get('get/:id')
+  getTaskById(
+    @Request() req, 
+    @Param('id') id: number
+  ): Promise<NormalizedTask> {
+    return this.normalizedTasksService.getTaskByIdNormalized(req.user, id);
+  }
+
+  @Put('update/:id')
+  updateTask(
+    @Request() req,
+    @Param('id') id: number,
+    @Body() updateData: UpdateTaskDto,
+  ): Promise<NormalizedTask> {
+    return this.normalizedTasksService.updateTaskNormalized(id, updateData, req.user);
   }
 }

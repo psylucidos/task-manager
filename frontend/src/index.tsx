@@ -2,6 +2,9 @@ import * as React from 'react';
 import * as ReactDOM from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from "react-router";
 
+import { Provider } from 'react-redux';
+import { store } from './store/store';
+
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import theme from './theme';
@@ -11,8 +14,6 @@ import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
 import TasksPage from './pages/TasksPage';
 import AppLayout from './AppLayout';
-import { Provider } from 'react-redux';
-import { store } from './store/store';
 import ToDoPage from './pages/ToDo';
 
 const rootElement = document.getElementById('root');

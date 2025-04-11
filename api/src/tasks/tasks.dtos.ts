@@ -1,4 +1,5 @@
 import { IsInt, Min, Max, IsNotEmpty, IsDateString, IsBoolean, IsString, IsOptional, IsNumber } from 'class-validator';
+import { Task } from './task.entity';
 
 export class CreateTaskDto {
   @IsNotEmpty()
@@ -90,4 +91,10 @@ export class RequirmentsDto {
   @Min(1)
   @Max(5)
   energy: number;
+}
+
+type TaskWithoutSubtasks = Omit<Task, 'subtasks'>;
+
+export interface NormalizedTask extends TaskWithoutSubtasks {
+  subtaskIds: number[];
 }

@@ -19,7 +19,11 @@ import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from "dayjs/plugin/customParseFormat";
 dayjs.extend(customParseFormat);
 import 'dayjs/locale/en-gb';
-import Task from './Task.interface';
+import Task from '../../Task.interface';
+import api from '../../axios';
+
+import { useDispatch, useSelector } from 'react-redux';
+import { createTask, updateTask } from '../../store/tasksSlice';
 
 const editTaskSliderMarks = {
   energy: [
@@ -91,38 +95,76 @@ const editTaskSliderMarks = {
 };
 
 interface TaskDialogProps {
-  originalTaskData: Task,
-  open: boolean,
-  onSave: (taskData: Task) => Promise<void>,
-  onCancel: Function,
-  addMode: Boolean,
+  originalTaskData: Task;
+  onSave: (task: Task) => void;
+  onCancel: () => void;
+  addMode: Boolean;
   parentTaskId: number | null
 }
 
 export default function TaskDialog(props: TaskDialogProps) {
-  const { originalTaskData, open, onSave, onCancel, addMode, parentTaskId } = props;
+  const { originalTaskData, onSave, onCancel, addMode, parentTaskId } = props;
 
-  const [ taskData, setTaskData ] = React.useState(originalTaskData);
+  const dispatch = useDispatch();
+
+  const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
+  const [ taskData, setTaskData ] = React.useState<Task>(originalTaskData);
   const [ loading, setLoading ] = React.useState(false);
 
-  const handleDialogClose = async () => {
-    await onCancel(taskData);
+  const handleDialogClose = () => {
+    onCancel();
+    setOpen(false);
     setTaskData(originalTaskData);
   }
 
-  const handleDialogSave = async () => {
+  const handleDialogSave = () => {
     setLoading(true);
+    
+    let saveData: Task;
     if (typeof parentTaskId === 'number') {
-      await onSave({
+      saveData = {
         ...taskData,
         parentTaskId: parentTaskId
-      });
+      };
     } else {
-      await onSave(taskData);
+      saveData = taskData;
     }
 
-    setTaskData(originalTaskData);
-    setLoading(false);
+    if (addMode) {
+      api.post(`/tasks/normalized/create`, saveData)
+        .then((res) => {
+          console.log(res);
+          const savedTask: Task = res.data;
+
+          dispatch(createTask(savedTask));
+          setOpen(false);
+          setTaskData(originalTaskData);
+          setLoading(false);
+
+          onSave(saveData);
+        })
+        .catch((err) => {
+          console.log(err);
+          setLoading(false);
+        });
+    } else {
+      api.put(`/tasks/normalized/update/${saveData.id}`, saveData)
+        .then((res) => {
+          console.log(res);
+          const savedTask: Task = res.data;
+
+          dispatch(updateTask(savedTask));
+          setOpen(false);
+          setTaskData(originalTaskData);
+          setLoading(false);
+
+          onSave(saveData);
+        })
+        .catch((err) => {
+          console.log(err);
+          setLoading(false);
+        });
+    }
   }
 
   const handleTitleChange = (event: any) => {

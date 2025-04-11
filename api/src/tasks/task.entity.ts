@@ -31,7 +31,6 @@ export class Task {
   @Column('int')
   priority: number;
 
-  // where the parentTask should be set and updated
   @Column({ nullable: true })
   parentTaskId: number;
 

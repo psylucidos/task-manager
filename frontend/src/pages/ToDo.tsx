@@ -9,7 +9,7 @@ import {
 import api from '../axios';
 
 import TaskCard from '../components/ToDoPage/TaskCard';
-import Task from '../components/TasksPage/Task.interface';
+import Task from '../Task.interface';
 
 interface Mark {
   value: number;

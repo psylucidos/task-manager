@@ -231,43 +231,6 @@ describe('TasksService', () => {
     });
   });
 
-  describe('getTaskPoints', () => {
-    it('should get task points', async () => {
-      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
-      const task: Partial<Task> = {
-        id: 1,
-        title: 'Test Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: null,
-        points: 22,
-        owner: { id: 1 } as any, // Mocked owner
-      };
-  
-      // Mock the findOne method to return the task
-      (tasksRepository.findOne as jest.Mock).mockResolvedValue(task);
-  
-      const result = await service.getTaskPoints(1, owner);
-  
-      // Adjust the expected value based on your logic
-      expect(result).toEqual(22);
-    });
-  
-    it('should throw an error if task not found', async () => {
-      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
-  
-      // Mock the findOne method to return null (task not found)
-      (tasksRepository.findOne as jest.Mock).mockResolvedValue(null);
-  
-      await expect(service.getTaskPoints(1, owner)).rejects.toThrow('Task not found!');
-    });
-  });
-
   describe('updateTask', () => {
     it('should update a task', async () => {
       const taskData = { title: 'Updated Task' };
