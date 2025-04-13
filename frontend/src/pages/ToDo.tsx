@@ -34,49 +34,18 @@ export default function ToDoPage() {
 
   return (
     <Box>
-      <Box
-        display="flex"
-        justifyContent="center"
-        minHeight="calc(100vh - 64px)"
-      >
-        <Card
-          sx={{
-            width: '100%',
-            m: 4,
-            p: 2,
-          }}
-          variant="outlined"
-        >
-          <CardHeader sx={{ height: 50 }}
-            avatar={ page === 'task' &&
-              <IconButton sx={{ ml: 2 }}>
-                <KeyboardArrowLeftIcon onClick={() => setPage('form')} />
-              </IconButton>
-            }
-            title={
-              <Typography sx={{ ml: page === 'task' ? -6 : 0 }} align="center">
-                { page === 'form' ? 'Find Task To Do' : 'Task To Do' }
-              </Typography>
-            }
-          />
-          <Divider/>
-          <Container
-            sx={{
-              width: '100%',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center'
-            }}
-          >
-            { page === 'form' &&
-              <ToDoForm onTaskFound={taskFound} />
-            }
-            { (page === 'task' && taskData !== undefined) && 
-              <TaskCard onReturnToForm={() => setPage('form')} taskData={taskData} />
-            }
-          </Container>
-        </Card>
-      </Box>
+      { page === 'form' &&
+        <ToDoForm onTaskFound={taskFound} />
+      }
+
+      { (page === 'task' && taskData !== undefined) && (
+        <React.Fragment>
+          <Button onClick={() => setPage('form')} sx={{ color: 'grey', mb: 2 }} >
+            <KeyboardArrowLeftIcon /> Back
+          </Button>
+          <TaskCard onReturnToForm={() => setPage('form')} taskData={taskData} />
+        </React.Fragment>
+      )}
     </Box>
   );
 }

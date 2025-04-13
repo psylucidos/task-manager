@@ -4,7 +4,9 @@ import {
   Box,
   Typography,
   Slider,
-  Button
+  Button,
+  Container,
+  Divider
 } from '@mui/material';
 import api from '../../axios';
 import Task from '../../Task.interface';
@@ -101,40 +103,59 @@ export default function ToDoForm(props: ToDoFormProps) {
   }
 
   return (
-    <Box width="100%">
-      <Box my={4} mx={10}>
-        <Typography variant="h6" gutterBottom>
-          How much energy do you have right now?
-        </Typography>
-        <Slider
-          value={energyValue}
-          onChange={(e, val) => setEnergyValue(val)}
-          step={1}
-          min={1}
-          max={5}
-          marks={energyMarks}
-          valueLabelDisplay="off"
-        />
-      </Box>
+    <Box
+      display="flex"
+      justifyContent="center"
+      minHeight="calc(100vh - 112px)"
+    >
+      <Container
+        sx={{
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center'
+        }}
+      >
+        <Box width="100%">
+          <Box my={4} mx={10}>
+            <Typography textAlign='center' variant="h6" gutterBottom>
+              Find A Task To Do
+            </Typography>
+            <Divider sx={{ mb: 2 }} />
+            <Typography variant="subtitle1" gutterBottom>
+              How much energy do you have right now?
+            </Typography>
+            <Slider
+              value={energyValue}
+              onChange={(e, val) => setEnergyValue(val)}
+              step={1}
+              min={1}
+              max={5}
+              marks={energyMarks}
+              valueLabelDisplay="off"
+            />
+          </Box>
 
-      <Box my={4} mx={10}>
-        <Typography variant="h6" gutterBottom>
-          How much time do you have right now?
-        </Typography>
-        <Slider
-          value={timeValue}
-          onChange={(e, val) => setTimeValue(val)}
-          step={1}
-          min={1}
-          max={5}
-          marks={timeMarks}
-          valueLabelDisplay="off"
-        />
-      </Box>
+          <Box my={4} mx={10}>
+            <Typography variant="subtitle1" gutterBottom>
+              How much time do you have?
+            </Typography>
+            <Slider
+              value={timeValue}
+              onChange={(e, val) => setTimeValue(val)}
+              step={1}
+              min={1}
+              max={5}
+              marks={timeMarks}
+              valueLabelDisplay="off"
+            />
+          </Box>
 
-      <Box my={4} mx={10} display="flex" justifyContent="center" alignItems="center">
-        <Button loading={loadingStatus} onClick={findTaskTodo} sx={{ width: 200 }} variant="contained">Find Task <KeyboardArrowRightIcon /></Button>
-      </Box>
+          <Box my={4} mx={10} display="flex" justifyContent="center" alignItems="center">
+            <Button loading={loadingStatus} onClick={findTaskTodo} sx={{ width: 200 }} variant="contained">Find Task <KeyboardArrowRightIcon /></Button>
+          </Box>
+        </Box>
+      </Container>
     </Box>
   );
 }

@@ -11,8 +11,12 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 import FlagIcon from '@mui/icons-material/Flag';
-import { CardHeader, IconButton } from '@mui/material';
+import ClearIcon from '@mui/icons-material/Clear';
+import { CardHeader, Collapse, IconButton, ListItemButton, TextField } from '@mui/material';
 
 
 import {
@@ -31,8 +35,9 @@ interface TaskCardProps {
 export default function TaskCard(props: TaskCardProps) {
   const taskData = props.taskData;
   const returnToFormCallback = props.onReturnToForm;
-  
-  const [ showEditDialog, setShowEditDialog ] = React.useState(false);
+
+  const [ showExcuseForm, setShowExcuseForm ] = React.useState(false);
+  const [ excuseValue, setExcuseValue ] = React.useState<String>('');
 
   const computeTimeToMinutes = (time: number) => {
     return {
@@ -74,7 +79,7 @@ export default function TaskCard(props: TaskCardProps) {
   }, []);
 
   return (
-    <Card sx={{ width: '100%', m: 4, p: 4 }} variant="outlined">
+    <Card sx={{ width: '100%', m: 0, p: 2, minHeight: 'auto' }} variant="outlined">
       <CardHeader 
         title={taskData.title}
         subheader={
@@ -111,30 +116,37 @@ export default function TaskCard(props: TaskCardProps) {
         }
         action={
           <React.Fragment>
-            <IconButton>
-              <Done />
-            </IconButton>
+            <Button sx={{ mr: 2 }} variant='outlined'>
+              <KeyboardDoubleArrowRightIcon sx={{ pr: 1 }} /> Done for Today
+            </Button>
 
-            <IconButton>
-              <Edit onClick={() => setShowEditDialog(true)} />
-            </IconButton>
-
-            <IconButton>
-              <Delete />
-            </IconButton>
+            <Button variant='contained'>
+              <Done sx={{ pr: 1 }} /> Complete
+            </Button>
           </React.Fragment>
         }
       />
+      <CardContent sx={{ pt: 0 }}>
+        <Typography>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut ligula orci, pharetra eget nibh ut, dignissim pulvinar orci. Phasellus eleifend efficitur est sit amet finibus.</Typography>
 
-      { showEditDialog &&
-        <TaskDialog
-          originalTaskData={taskData}
-          onSave={() => { setShowEditDialog(false); returnToFormCallback(); }}
-          onCancel={console.log}
-          addMode={false}
-          parentTaskId={taskData.parentTaskId}
-        />
-      }
+        <ListItemButton onClick={() => setShowExcuseForm(!showExcuseForm)} sx={{ color: 'grey', width: '100%', mt: 2 }}>
+          {showExcuseForm ? <KeyboardArrowDownIcon sx={{ pr: 1 }} /> : <KeyboardArrowUpIcon sx={{ pr: 1 }} />} Cant Complete / Don't Want To
+        </ListItemButton>
+        <Collapse in={showExcuseForm}>
+          <TextField
+            label="Excuse"
+            value={excuseValue}
+            onChange={(event) => setExcuseValue(event.target.value)}
+            sx={{ paddingBottom: 2, mt: 2 }}
+            multiline
+            rows={4}
+            fullWidth
+          />
+          <Button variant='outlined' fullWidth>
+            <ClearIcon sx={{ pr: 1}} /> Submit Excuse 
+          </Button>
+        </Collapse>
+      </CardContent>
     </Card>
   );
 }

@@ -47,8 +47,8 @@ export default function LayoutMenu() {
             </ListItemIcon>
             <ListItemText primary="Tasks" />
             {taskCategoriesOpen ?
-              <ExpandLess onClick={(e) => { e.preventDefault(); setTaskCategoriesOpen(false); }}/>
-            : <ExpandMore onClick={(e) => { e.preventDefault(); setTaskCategoriesOpen(true); }}/>}
+              <ExpandLess onClick={(e) => { e.stopPropagation(); setTaskCategoriesOpen(false); }}/>
+            : <ExpandMore onClick={(e) => { e.stopPropagation(); setTaskCategoriesOpen(true); }}/>}
           </ListItemButton>
         </ListItem>
         <Collapse in={taskCategoriesOpen} timeout="auto" unmountOnExit>
