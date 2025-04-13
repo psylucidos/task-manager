@@ -24,7 +24,9 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const url: string = error.request.responseURL;
+    
+    if (!url.includes('auth') && error.response?.status === 401) {
       window.location.href = '/auth';
     }
 

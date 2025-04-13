@@ -2,7 +2,7 @@ import * as React from 'react';
 import { AppBar, Box, IconButton, Toolbar, Typography } from "@mui/material";
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 
-export default function Header() {
+export default function LayoutHeader() {
   return (
     <Box sx={{ flexGrow: 1 }}>
       <AppBar position="static">

@@ -116,7 +116,7 @@ function FullWidthTabs() {
           {tab === 1 && (
             <FormControlLabel required control={<Checkbox />} label="I agree to the terms of service" />
           )}
-          <Button type="submit" fullWidth loading={isLoading} onClick={submitForm} variant="contained">{tab === 0 ? 'Login' : 'Signup'}</Button>
+          <Button type="submit" disabled={!username || !password} fullWidth loading={isLoading} onClick={submitForm} variant="contained">{tab === 0 ? 'Login' : 'Signup'}</Button>
         </Box>
 
         <Snackbar

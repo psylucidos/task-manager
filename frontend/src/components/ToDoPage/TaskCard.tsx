@@ -10,42 +10,75 @@ import Task from '../../Task.interface';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
+import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
 import FlagIcon from '@mui/icons-material/Flag';
+import { CardHeader, IconButton } from '@mui/material';
+
+
+import {
+  Delete,
+  Done,
+  Edit,
+} from '@mui/icons-material';
+import TaskDialog from '../TasksPage/TaskDialog';
+import api from '../../axios';
 
 interface TaskCardProps {
   taskData: Task;
+  onReturnToForm: () => void;
 }
-
 
 export default function TaskCard(props: TaskCardProps) {
   const taskData = props.taskData;
+  const returnToFormCallback = props.onReturnToForm;
+  
+  const [ showEditDialog, setShowEditDialog ] = React.useState(false);
 
   const computeTimeToMinutes = (time: number) => {
-    switch (time) {
-      case 1:
-        return '5m';
-      case 2:
-        return '15m';
-      case 3:
-        return '30m';
-      case 4:
-        return '1h';
-      case 5:
-        return '2h+';
+    return {
+      1: '5m',
+      2: '15m',
+      3: '30m',
+      4: '1h',
+      5: '2h+'
+    }[time] || '?m';
+  }
+
+  const buildReverseTree = (tasks: Task[], currentTaskId: number = taskData.id, reverseTree: Task[] = []): Task[] => {
+    console.log('building reverse tree! at:', currentTaskId);
+
+    if (tasks.length > 0) {
+      for (let i = 0; i < tasks.length; i += 1) {
+        if (tasks[i].subtaskIds.includes(currentTaskId)) {
+          reverseTree.push(tasks[i]);
+          return buildReverseTree(tasks, tasks[i].id, reverseTree);
+        }
+      }
+
+      return reverseTree;
+    } else {
+      return [];
     }
   }
 
+  React.useEffect(() => {
+    api.get('/tasks/normalized/get')
+      .then((res) => {
+        console.log(res);
+        const fetchedTasks: Task[] = res.data;
+        
+        console.log('built reverse tree');
+        console.log(buildReverseTree(fetchedTasks));
+      })
+      .catch(console.log);
+  }, []);
+
   return (
-    <Box sx={{ minWidth: 275 }}>
-      <Card variant="outlined">
-        <CardContent>
-          <Typography gutterBottom sx={{ color: 'text.secondary', fontSize: 14 }}>
-            Task To Do
-          </Typography>
-          <Typography variant="h5" component="div">
-            {taskData.title}
-          </Typography>
-          <Typography sx={{ color: 'text.secondary', mb: 1.5 }}>
+    <Card sx={{ width: '100%', m: 4, p: 4 }} variant="outlined">
+      <CardHeader 
+        title={taskData.title}
+        subheader={
+          <React.Fragment>
             {taskData.dueDate ?
               <React.Fragment>
                 <CalendarTodayIcon sx={{
@@ -74,12 +107,34 @@ export default function TaskCard(props: TaskCardProps) {
               marginBottom: '-4px',
               marginLeft: '8px'
             }} />{computeTimeToMinutes(taskData.time)}
-          </Typography>
-        </CardContent>
-        {/* <CardActions>
-          <Button size="small">Learn More</Button>
-        </CardActions> */}
-      </Card>
-    </Box>
+          </React.Fragment>
+        }
+        action={
+          <React.Fragment>
+            <IconButton>
+              <Done />
+            </IconButton>
+
+            <IconButton>
+              <Edit onClick={() => setShowEditDialog(true)} />
+            </IconButton>
+
+            <IconButton>
+              <Delete />
+            </IconButton>
+          </React.Fragment>
+        }
+      />
+
+      { showEditDialog &&
+        <TaskDialog
+          originalTaskData={taskData}
+          onSave={() => { setShowEditDialog(false); returnToFormCallback(); }}
+          onCancel={console.log}
+          addMode={false}
+          parentTaskId={taskData.parentTaskId}
+        />
+      }
+    </Card>
   );
 }

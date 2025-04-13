@@ -12,11 +12,35 @@ import api from '../axios';
 
 import TaskList from '../components/TasksPage/TaskList';
 import TaskListSkeleton from '../components/TasksPage/TasksListSkeleton';
+import { useLocation } from 'react-router';
+
+function useHashAwareLocation() {
+  const location = useLocation();
+  const [hash, setHash] = React.useState(() => window.location.hash);
+
+  React.useEffect(() => {
+    const onHashChange = () => {
+      setHash(window.location.hash);
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  return { ...location, hash };
+}
+
 
 export default function TasksPage() {
   const dispatch = useDispatch<AppDispatch>();
 
   const [ ready, setReady ] = React.useState<boolean>(false);
+
+  const { pathname, hash } = useHashAwareLocation();
+
+  React.useEffect(() => {
+    console.log("Hash changed to:", hash);
+  }, [hash]);
 
   React.useEffect(() => {
     const fetchTasks = async () => {
@@ -42,11 +66,11 @@ export default function TasksPage() {
         justifyContent="center"
         minHeight="calc(100vh - 64px)"
       >
-        <Card sx={{ width: '100%', m: 4 }} variant="outlined">
+        <Card sx={{ width: '100%', m: 0, background: '#121212' }}>
           { ready ?
             <TaskList
               parentTaskId={null}
-              padding={0}
+              padding={-2}
             />
           : <TaskListSkeleton />}
         </Card>

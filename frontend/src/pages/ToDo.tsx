@@ -4,95 +4,32 @@ import {
   Box,
   Typography,
   Slider,
-  Button
+  Button,
+  IconButton,
+  CardHeader,
+  Container,
+  Divider
 } from '@mui/material';
 import api from '../axios';
 
+import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
 import TaskCard from '../components/ToDoPage/TaskCard';
+import ToDoForm from '../components/ToDoPage/ToDoForm';
 import Task from '../Task.interface';
 
-interface Mark {
-  value: number;
-  label: React.ReactNode;
-}
-
-const energyMarks: Mark[] = [
-  {
-    value: 1,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">None</Typography>
-        <Typography variant="caption" color="text.secondary">Can barely think</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 2,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Low Energy</Typography>
-        <Typography variant="caption" color="text.secondary">Low focus available</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 3,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Slightly Off</Typography>
-        <Typography variant="caption" color="text.secondary">Not fully there</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 4,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Normal</Typography>
-        <Typography variant="caption" color="text.secondary">Feeling good!</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 5,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Energized</Typography>
-        <Typography variant="caption" color="text.secondary">On a roll!</Typography>
-      </Box>
-    ),
-  },
-];
-
-const timeMarks: Mark[] = [
-  { value: 1, label: '5m' },
-  { value: 2, label: '15m' },
-  { value: 3, label: '30m' },
-  { value: 4, label: '1h' },
-  { value: 5, label: '2h+' },
-];
-
 export default function ToDoPage() {
-  const [ energyValue, setEnergyValue ] = React.useState(2);
-  const [ timeValue, setTimeValue ] = React.useState(2);
-  const [ loadingStatus, setLoadingStatus ] = React.useState(false);
-  const [ taskData, setTaskData ] = React.useState<Task | null>(null);
+  const [ page, setPage ] = React.useState<'form' | 'task'>('form');
+  const [ taskData, setTaskData ] = React.useState<Task>();
 
-  const findTaskTodo = () => {
-    setLoadingStatus(true);
-
-    api.post('/tasks/todo/filtered', {
-      time: timeValue,
-      energy: energyValue
-    })
-      .then((res) => {
-        // TODO: validate response
-        setTaskData(res.data);
-      })
-      .catch(console.log)
-      .finally(() => {
-        setLoadingStatus(false);
-      })
+  const taskFound = (task: Task) => {
+    console.log('Task found');
+    if (task.id) {
+      setTaskData(task);
+      setPage('task');
+    } else {
+      console.log('no task found!');
+      
+    }
   }
 
   return (
@@ -102,46 +39,42 @@ export default function ToDoPage() {
         justifyContent="center"
         minHeight="calc(100vh - 64px)"
       >
-        <Card sx={{ width: '100%', m: 4, p: 4 }} variant="outlined">
-          <Typography variant="h4" align="center" gutterBottom>
-            How are you feeling right now?
-          </Typography>
-
-          <Box my={4} mx={10}>
-            <Typography variant="h6" gutterBottom>
-              How much energy do you have right now?
-            </Typography>
-            <Slider
-              value={energyValue}
-              onChange={(e, val) => setEnergyValue(val)}
-              step={1}
-              min={1}
-              max={5}
-              marks={energyMarks}
-              valueLabelDisplay="off"
-            />
-          </Box>
-
-          <Box my={4} mx={10}>
-            <Typography variant="h6" gutterBottom>
-              How much time do you have right now?
-            </Typography>
-            <Slider
-              value={timeValue}
-              onChange={(e, val) => setTimeValue(val)}
-              step={1}
-              min={1}
-              max={5}
-              marks={timeMarks}
-              valueLabelDisplay="off"
-            />
-          </Box>
-
-          <Box my={4} mx={10} display="flex" justifyContent="center" alignItems="center">
-            <Button loading={loadingStatus} onClick={findTaskTodo} sx={{ width: 200 }} variant="contained">Find</Button>
-          </Box>
-
-          {taskData ? <TaskCard taskData={taskData} /> : ''}
+        <Card
+          sx={{
+            width: '100%',
+            m: 4,
+            p: 2,
+          }}
+          variant="outlined"
+        >
+          <CardHeader sx={{ height: 50 }}
+            avatar={ page === 'task' &&
+              <IconButton sx={{ ml: 2 }}>
+                <KeyboardArrowLeftIcon onClick={() => setPage('form')} />
+              </IconButton>
+            }
+            title={
+              <Typography sx={{ ml: page === 'task' ? -6 : 0 }} align="center">
+                { page === 'form' ? 'Find Task To Do' : 'Task To Do' }
+              </Typography>
+            }
+          />
+          <Divider/>
+          <Container
+            sx={{
+              width: '100%',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center'
+            }}
+          >
+            { page === 'form' &&
+              <ToDoForm onTaskFound={taskFound} />
+            }
+            { (page === 'task' && taskData !== undefined) && 
+              <TaskCard onReturnToForm={() => setPage('form')} taskData={taskData} />
+            }
+          </Container>
         </Card>
       </Box>
     </Box>
