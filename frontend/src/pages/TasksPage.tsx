@@ -11,9 +11,12 @@ import Task from '../Task.interface';
 import api from '../axios';
 
 import TaskList from '../components/TasksPage/TaskList';
+import TaskListSkeleton from '../components/TasksPage/TasksListSkeleton';
 
 export default function TasksPage() {
   const dispatch = useDispatch<AppDispatch>();
+
+  const [ ready, setReady ] = React.useState<boolean>(false);
 
   React.useEffect(() => {
     const fetchTasks = async () => {
@@ -23,6 +26,8 @@ export default function TasksPage() {
           const fetchedTasks: Task[] = res.data;
 
           dispatch(setTasks(fetchedTasks));
+
+          setReady(true);
         })
         .catch(console.log);
     };
@@ -38,10 +43,12 @@ export default function TasksPage() {
         minHeight="calc(100vh - 64px)"
       >
         <Card sx={{ width: '100%', m: 4 }} variant="outlined">
-          <TaskList
-            parentTaskId={null}
-            padding={0}
-          />
+          { ready ?
+            <TaskList
+              parentTaskId={null}
+              padding={0}
+            />
+          : <TaskListSkeleton />}
         </Card>
       </Box>
     </Box>

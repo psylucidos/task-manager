@@ -6,6 +6,7 @@ import {
   Collapse,
   ListItemButton,
   ListItemIcon,
+  ListSubheader,
 } from '@mui/material';
 
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
@@ -79,7 +80,15 @@ export default function TaskList(props: TaskListProps) {
 
   return (
     <Box>
-      <List component="div" disablePadding>
+      <List
+        component="div"
+        disablePadding
+        subheader={ localParentTaskId === null &&
+          <ListSubheader component="div" id="nested-list-subheader">
+            Tasks
+          </ListSubheader>
+        }
+      >
         { // list of uncompleted tasks
           localTasks.filter((task: Task) => {
             return task.parentTaskId === localParentTaskId && task.completed === false;
@@ -102,7 +111,7 @@ export default function TaskList(props: TaskListProps) {
               <ListItemIcon sx={{ minWidth: 40 }}>
                 <AddIcon />
               </ListItemIcon>
-              <ListItemText secondary="Add Subtask" />
+              <ListItemText secondary={`Add ${localParentTaskId === null ? 'Task' : 'Subtask'}`} />
             </ListItemButton>
           :
             ''
@@ -123,7 +132,7 @@ export default function TaskList(props: TaskListProps) {
                   <KeyboardArrowRightIcon />
                 }
               </ListItemIcon>
-              <ListItemText secondary="Show Completed Subtasks" />
+              <ListItemText secondary={`Show Completed ${localParentTaskId === null ? 'Tasks' : 'Subtasks'}`} />
             </ListItemButton>
           :
             ''
