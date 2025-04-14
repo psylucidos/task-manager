@@ -15,10 +15,11 @@ import api from '../axios';
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
 import TaskCard from '../components/ToDoPage/TaskCard';
 import ToDoForm from '../components/ToDoPage/ToDoForm';
+import NoTask from '../components/ToDoPage/NoTask';
 import Task from '../Task.interface';
 
 export default function ToDoPage() {
-  const [ page, setPage ] = React.useState<'form' | 'task'>('form');
+  const [ page, setPage ] = React.useState<'form' | 'task' | 'notask'>('form');
   const [ taskData, setTaskData ] = React.useState<Task>();
 
   const taskFound = (task: Task) => {
@@ -28,7 +29,7 @@ export default function ToDoPage() {
       setPage('task');
     } else {
       console.log('no task found!');
-      
+      setPage('notask');
     }
   }
 
@@ -46,6 +47,15 @@ export default function ToDoPage() {
           <TaskCard onReturnToForm={() => setPage('form')} taskData={taskData} />
         </React.Fragment>
       )}
+
+      { page === 'notask' &&
+        <React.Fragment>
+          <Button onClick={() => setPage('form')} sx={{ color: 'grey' }} >
+            <KeyboardArrowLeftIcon /> Back
+          </Button>
+          <NoTask />
+        </React.Fragment>
+      }
     </Box>
   );
 }

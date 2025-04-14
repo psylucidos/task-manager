@@ -16,7 +16,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 import FlagIcon from '@mui/icons-material/Flag';
 import ClearIcon from '@mui/icons-material/Clear';
-import { CardHeader, Collapse, IconButton, ListItemButton, TextField } from '@mui/material';
+import { Breadcrumbs, CardHeader, Collapse, IconButton, ListItemButton, Skeleton, TextField } from '@mui/material';
 
 
 import {
@@ -38,6 +38,7 @@ export default function TaskCard(props: TaskCardProps) {
 
   const [ showExcuseForm, setShowExcuseForm ] = React.useState(false);
   const [ excuseValue, setExcuseValue ] = React.useState<String>('');
+  const [ parentTaskNames, setParentTaskNames ] = React.useState<String[]>([]);
 
   const computeTimeToMinutes = (time: number) => {
     return {
@@ -66,14 +67,25 @@ export default function TaskCard(props: TaskCardProps) {
     }
   }
 
+  const getParentTasksList = (reverseTree: Task[]): string[] => {
+    return reverseTree.map((task: Task) => {
+      return task.title;
+    }).reverse();
+  }
+
   React.useEffect(() => {
     api.get('/tasks/normalized/get')
       .then((res) => {
         console.log(res);
         const fetchedTasks: Task[] = res.data;
         
-        console.log('built reverse tree');
-        console.log(buildReverseTree(fetchedTasks));
+        if (taskData.parentTaskId !== null) {
+          console.log('built reverse tree');
+          const reverseTree: Task[] = buildReverseTree(fetchedTasks);
+          const parentNameList: string[] = getParentTasksList(reverseTree);
+  
+          setParentTaskNames(parentNameList);
+        }
       })
       .catch(console.log);
   }, []);
@@ -128,6 +140,25 @@ export default function TaskCard(props: TaskCardProps) {
       />
       <CardContent sx={{ pt: 0 }}>
         <Typography>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut ligula orci, pharetra eget nibh ut, dignissim pulvinar orci. Phasellus eleifend efficitur est sit amet finibus.</Typography>
+        <br />
+        { taskData.parentTaskId !== null &&
+          <React.Fragment>
+            { parentTaskNames.length > 0 ?
+              <Breadcrumbs>
+                { parentTaskNames.map((name: String) => 
+                  <Typography sx={{}}>{name}</Typography>
+                )}
+                <Typography sx={{ color: 'text.primary' }}>{taskData.title}</Typography>
+              </Breadcrumbs>
+            :
+              <Breadcrumbs>
+                <Skeleton variant="text" width={100} sx={{ fontSize: '1rem' }} />
+                <Skeleton variant="text" width={80} sx={{ fontSize: '1rem' }} />
+                <Skeleton variant="text" width={120} sx={{ fontSize: '1rem' }} />
+              </Breadcrumbs>
+            }
+          </React.Fragment>
+        }
 
         <ListItemButton onClick={() => setShowExcuseForm(!showExcuseForm)} sx={{ color: 'grey', width: '100%', mt: 2 }}>
           {showExcuseForm ? <KeyboardArrowDownIcon sx={{ pr: 1 }} /> : <KeyboardArrowUpIcon sx={{ pr: 1 }} />} Cant Complete / Don't Want To

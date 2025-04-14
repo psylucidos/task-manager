@@ -60,21 +60,19 @@ export default function TasksPage() {
   }, []);
 
   return (
-    <Box>
-      <Box
-        display="flex"
-        justifyContent="center"
-        minHeight="calc(100vh - 64px)"
-      >
-        <Card sx={{ width: '100%', m: 0, background: '#121212' }}>
-          { ready ?
-            <TaskList
-              parentTaskId={null}
-              padding={-2}
-            />
-          : <TaskListSkeleton />}
-        </Card>
-      </Box>
+    <Box
+      display="flex"
+      justifyContent="center"
+      minHeight="calc(100vh - 64px)"
+    >
+      <Card sx={{ width: '100%', m: 0, background: '#121212' }}>
+        { ready ?
+          <TaskList
+            parentTaskId={null}
+            padding={-2}
+          />
+        : <TaskListSkeleton />}
+      </Card>
     </Box>
   );
 }
