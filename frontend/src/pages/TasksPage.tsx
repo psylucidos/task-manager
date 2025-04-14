@@ -7,7 +7,7 @@ import {
   Card,
   Box,
 } from '@mui/material';
-import Task from '../Task.interface';
+import Task from '../interfaces/Task.interface';
 import api from '../axios';
 
 import TaskList from '../components/TasksPage/TaskList';

@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-import Task from '../Task.interface';
+import Task from '../interfaces/Task.interface';
 
 // Define initial state type
 interface TasksState {

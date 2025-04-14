@@ -5,7 +5,7 @@ import CardActions from '@mui/material/CardActions';
 import CardContent from '@mui/material/CardContent';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import Task from '../../Task.interface';
+import Task from '../../interfaces/Task.interface';
 
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';

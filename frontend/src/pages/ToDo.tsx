@@ -16,7 +16,7 @@ import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
 import TaskCard from '../components/ToDoPage/TaskCard';
 import ToDoForm from '../components/ToDoPage/ToDoForm';
 import NoTask from '../components/ToDoPage/NoTask';
-import Task from '../Task.interface';
+import Task from '../interfaces/Task.interface';
 
 export default function ToDoPage() {
   const [ page, setPage ] = React.useState<'form' | 'task' | 'notask'>('form');

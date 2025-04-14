@@ -9,7 +9,7 @@ import {
   Divider
 } from '@mui/material';
 import api from '../../axios';
-import Task from '../../Task.interface';
+import Task from '../../interfaces/Task.interface';
 
 import LiquorIcon from '@mui/icons-material/Liquor';
 

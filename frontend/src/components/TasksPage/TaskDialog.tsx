@@ -19,7 +19,7 @@ import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from "dayjs/plugin/customParseFormat";
 dayjs.extend(customParseFormat);
 import 'dayjs/locale/en-gb';
-import Task from '../../Task.interface';
+import Task from '../../interfaces/Task.interface';
 import api from '../../axios';
 
 import { useDispatch, useSelector } from 'react-redux';

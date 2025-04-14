@@ -27,7 +27,7 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import ReplayIcon from '@mui/icons-material/Replay';
 import FlagIcon from '@mui/icons-material/Flag';
 
-import Task from '../../Task.interface';
+import Task from '../../interfaces/Task.interface';
 import TaskDialog from './TaskDialog';
 import api from '../../axios';
 import TaskList from './TaskList';

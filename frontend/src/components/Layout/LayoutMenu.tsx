@@ -10,16 +10,29 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
-import { Collapse, IconButton, ListSubheader, Menu, MenuItem } from '@mui/material';
+import { Button, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, ListSubheader, Menu, MenuItem, TextField } from '@mui/material';
 import { useNavigate } from 'react-router';
-import { Delete, ExpandLess, ExpandMore } from '@mui/icons-material';
+import { ExpandLess, ExpandMore } from '@mui/icons-material';
+import Category from '../../interfaces/Category.interface';
+import api from '../../axios';
 
 export default function LayoutMenu() {
   const navigate = useNavigate();
 
   const [ taskCategoriesOpen, setTaskCategoriesOpen ] = React.useState(false);
+  const [ anchorEl, setAnchorEl ] = React.useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+  const [ showAddCategoryDialog, setShowAddCategoryDialog ] = React.useState<boolean>(false);
+  const [ showRenameCategoryDialog, setShowRenameCategoryDialog ] = React.useState<boolean>(false);
+  const [ showConfirmDeleteDialog, setShowConfirmDeleteDialog ] = React.useState<boolean>(false);
+  const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState<boolean>(false);
+  const [ addLoading, setAddLoading ] = React.useState<boolean>(false);
+  const [ renameLoading, setRenameLoading ] = React.useState<boolean>(false);
+  const [ focusedCategory, setFocusedCategory ] = React.useState<Category | null>(null);
+  const [ addCategoryName, setAddCategoryName ] = React.useState<string>('');
+  const [ renameCategoryName, setRenameCategoryName ] = React.useState<string>('');
 
-  const categories = [ 'Personal', 'Work', 'Shopping and stuff' ];
+  const [ categories, setCategories ] = React.useState<Category[]>([]);
 
   const linkToTasks = () => navigate('/app/');
   const linkToToDo = () => navigate('/app/todo');
@@ -33,12 +46,92 @@ export default function LayoutMenu() {
     }
   }
 
-  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const open = Boolean(anchorEl);
-  const handleCategoryMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleCategoryMenuClick = (event: React.MouseEvent<HTMLButtonElement>, category: Category) => {
     event.stopPropagation();
     setAnchorEl(event.currentTarget);
+    setFocusedCategory(category);
   };
+
+  const handleAddCategory = () => {
+    setAddLoading(true);
+    api.post(`/category/create`, {
+      name: addCategoryName
+    })
+      .then((res) => {
+        const createdCategory = res.data;
+        setCategories([...categories, createdCategory]);
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+      .finally(() => {
+        setAddLoading(false);
+        setShowAddCategoryDialog(false);
+        setAddCategoryName('');
+      })
+  }
+
+  const handleDeleteCategory = () => {
+    setConfirmDeleteLoading(true);
+
+    if (focusedCategory !== null) {
+      api.delete(`/category/delete/${focusedCategory.id}`)
+        .then((res) => {
+          setCategories(categories.filter((category: Category) => category.id !== focusedCategory.id));
+          setShowConfirmDeleteDialog(false);
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {
+          setConfirmDeleteLoading(false);
+        });
+    } else {
+      console.error('Cannot delete task with id NULL!');
+      setConfirmDeleteLoading(false);
+    }
+  }
+
+  const handleRenameCategory = () => {
+    setRenameLoading(true);
+
+    if (focusedCategory !== null) {
+      api.put(`/category/update/${focusedCategory.id}`, {
+        name: renameCategoryName
+      })
+        .then((res) => {
+          console.log(res);
+          const updatedCategory = res.data;
+          setCategories(categories.map((category: Category) => {
+            if (category.id === focusedCategory.id) {
+              return updatedCategory;
+            } else {
+              return category;
+            }
+          }));
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {
+          setRenameLoading(false);
+          setShowRenameCategoryDialog(false);
+          setRenameCategoryName('');
+        });
+    }
+  }
+
+  React.useEffect(() => {
+    api.get('/category/get')
+      .then((res) => {
+        console.log(res);
+        const { data } = res;
+        setCategories(data);
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+  }, [])
 
   return (
     <Box sx={{ overflow: 'auto' }}>
@@ -68,11 +161,11 @@ export default function LayoutMenu() {
             component="div"
             disablePadding
           >
-            {categories.map((name: string) => (
-              <ListItemButton key={name} onClick={() => linkToTaskByCategory(name)} sx={{ pl: 4 }}>
-                <ListItemText sx={{ color: 'text.secondary' }} secondary={name} />
+            {categories.map((category: Category) => (
+              <ListItemButton key={category.id} onClick={() => linkToTaskByCategory(category.name)} sx={{ pl: 4 }}>
+                <ListItemText sx={{ color: 'text.secondary' }} secondary={category.name} />
                 <ListItemIcon sx={{ minWidth: '24px' }}>
-                  <IconButton onClick={handleCategoryMenuClick}>
+                  <IconButton onClick={(e) => { handleCategoryMenuClick(e, category) }}>
                     <MoreVertIcon />
                   </IconButton>
                 </ListItemIcon>
@@ -80,6 +173,7 @@ export default function LayoutMenu() {
             ))}
             <ListItemButton
               sx={{ pl: 4 }}
+              onClick={() => { setShowAddCategoryDialog(true); }}
             >
               <ListItemIcon sx={{ minWidth: 40 }}>
                 <AddIcon />
@@ -92,8 +186,8 @@ export default function LayoutMenu() {
             open={open}
             onClose={() => { setAnchorEl(null); }}
           >
-            <MenuItem onClick={() => { setAnchorEl(null); }}>Rename</MenuItem>
-            <MenuItem onClick={() => { setAnchorEl(null); }}>Delete</MenuItem>
+            <MenuItem onClick={() => { setAnchorEl(null); setShowRenameCategoryDialog(true); setRenameCategoryName(focusedCategory?.name || '') }}>Rename</MenuItem>
+            <MenuItem onClick={() => { setAnchorEl(null); setShowConfirmDeleteDialog(true); }}>Delete</MenuItem>
           </Menu>
         </Collapse>
 
@@ -115,6 +209,82 @@ export default function LayoutMenu() {
           </ListItemButton>
         </ListItem>
       </List>
+
+      <Dialog
+        open={showConfirmDeleteDialog}
+        onClose={() => setShowConfirmDeleteDialog(false)}
+      >
+        <DialogTitle>
+          Delete Category "{focusedCategory?.name}"?
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Deleting this category will delete all of it's tasks and their respective subtasks. This action cannot be undone!
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setShowConfirmDeleteDialog(false)}>Cancel</Button>
+          <Button loading={confirmDeleteLoading} onClick={() => { handleDeleteCategory(); }} autoFocus>
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={showAddCategoryDialog}
+        onClose={() => { setShowAddCategoryDialog(false); setAddCategoryName(''); }}
+      >
+        <DialogTitle>
+          Add Category
+        </DialogTitle>
+        <DialogContent>
+          <TextField
+            sx={{ minWidth: 300 }}
+            label="Category Name"
+            value={addCategoryName}
+            onChange={(e) => { setAddCategoryName(e.target.value); }}
+            autoFocus
+            required
+            id="name"
+            variant="standard"
+            fullWidth
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button variant='outlined' onClick={() => { setShowAddCategoryDialog(false); setAddCategoryName(''); }}>Cancel</Button>
+          <Button variant='contained' loading={addLoading} onClick={() => { handleAddCategory(); }}>
+            Add
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={showRenameCategoryDialog}
+        onClose={() => { setShowRenameCategoryDialog(false); }}
+      >
+        <DialogTitle>
+          Rename Category
+        </DialogTitle>
+        <DialogContent>
+          <TextField
+            sx={{ minWidth: 300 }}
+            label="Category Name"
+            value={renameCategoryName}
+            onChange={(e) => { setRenameCategoryName(e.target.value); }}
+            autoFocus
+            required
+            id="name"
+            variant="standard"
+            fullWidth
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button variant='outlined' onClick={() => { setShowRenameCategoryDialog(false); }}>Cancel</Button>
+          <Button variant='contained' loading={confirmDeleteLoading} onClick={() => { handleRenameCategory(); }}>
+            Rename
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   )
 }
