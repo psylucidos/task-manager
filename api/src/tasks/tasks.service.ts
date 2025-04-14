@@ -312,6 +312,15 @@ export class NormalizedTasksService {
     return tasks.map(task => this.normalizeTask(task)) as NormalizedTask[];
   }
 
+  async getTasksNormalizedByCategory(owner: TaskManagerUser, category: string): Promise<NormalizedTask[]> {
+    const tasks: Task[] = await this.tasksRepository.find({
+      where: { owner: { id: owner.id }, category: category },
+      relations: ['subtasks'],
+    });
+  
+    return tasks.map(task => this.normalizeTask(task)) as NormalizedTask[];
+  }
+
   async getTaskByIdNormalized(owner: TaskManagerUser, taskId: number): Promise<NormalizedTask> {
     const task: Task = await this.tasksRepository.findOne({
       where: { owner: { id: owner.id }, id: taskId },

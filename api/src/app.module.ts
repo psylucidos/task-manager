@@ -7,6 +7,8 @@ import { Task } from './tasks/task.entity';
 import { TaskManagerUser } from './users/user.entity';
 import { ConfigModule } from '@nestjs/config';
 import { LoggerMiddleware } from './common/logger.middleware';
+import { CategoryModule } from './category/category.module';
+import { Category } from './category/category.entity';
 
 @Module({
   imports: [
@@ -17,7 +19,7 @@ import { LoggerMiddleware } from './common/logger.middleware';
       username: process.env.DBusername,
       password: process.env.DBpassword,
       database: process.env.DBname,
-      entities: [Task, TaskManagerUser],
+      entities: [Task, TaskManagerUser, Category],
       synchronize: true,
     }),
     ConfigModule.forRoot({
@@ -25,6 +27,7 @@ import { LoggerMiddleware } from './common/logger.middleware';
     }),
     TasksModule,
     UsersModule,
+    CategoryModule,
     AuthModule,
   ],
 })

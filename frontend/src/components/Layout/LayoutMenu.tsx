@@ -7,10 +7,12 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import AddIcon from '@mui/icons-material/Add';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
-import { Collapse, ListSubheader } from '@mui/material';
+import { Collapse, IconButton, ListSubheader, Menu, MenuItem } from '@mui/material';
 import { useNavigate } from 'react-router';
-import { ExpandLess, ExpandMore } from '@mui/icons-material';
+import { Delete, ExpandLess, ExpandMore } from '@mui/icons-material';
 
 export default function LayoutMenu() {
   const navigate = useNavigate();
@@ -31,6 +33,13 @@ export default function LayoutMenu() {
     }
   }
 
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+  const handleCategoryMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    setAnchorEl(event.currentTarget);
+  };
+
   return (
     <Box sx={{ overflow: 'auto' }}>
       <List
@@ -40,32 +49,55 @@ export default function LayoutMenu() {
           </ListSubheader>
         }
       >
-        <ListItem dense disablePadding>
+        <ListItem disablePadding>
           <ListItemButton onClick={linkToTasks} sx={{ pl: 2 }}>
             <ListItemIcon sx={{ minWidth: '40px' }}>
               <FormatListBulletedIcon />
             </ListItemIcon>
             <ListItemText primary="Tasks" />
-            {taskCategoriesOpen ?
-              <ExpandLess onClick={(e) => { e.stopPropagation(); setTaskCategoriesOpen(false); }}/>
-            : <ExpandMore onClick={(e) => { e.stopPropagation(); setTaskCategoriesOpen(true); }}/>}
+
+            <IconButton onClick={(e) => { e.stopPropagation(); setTaskCategoriesOpen(!taskCategoriesOpen); }}>
+              {taskCategoriesOpen ?
+                <ExpandLess sx={{ minWidth: '24px' }}/>
+              : <ExpandMore sx={{ minWidth: '24px' }}/>}
+            </IconButton>
           </ListItemButton>
         </ListItem>
         <Collapse in={taskCategoriesOpen} timeout="auto" unmountOnExit>
           <List
-            dense
             component="div"
             disablePadding
           >
             {categories.map((name: string) => (
               <ListItemButton key={name} onClick={() => linkToTaskByCategory(name)} sx={{ pl: 4 }}>
-                <ListItemText primary={name} />
+                <ListItemText sx={{ color: 'text.secondary' }} secondary={name} />
+                <ListItemIcon sx={{ minWidth: '24px' }}>
+                  <IconButton onClick={handleCategoryMenuClick}>
+                    <MoreVertIcon />
+                  </IconButton>
+                </ListItemIcon>
               </ListItemButton>
             ))}
+            <ListItemButton
+              sx={{ pl: 4 }}
+            >
+              <ListItemIcon sx={{ minWidth: 40 }}>
+                <AddIcon />
+              </ListItemIcon>
+              <ListItemText sx={{ color: 'text.secondary' }} secondary={`Add Category`} />
+            </ListItemButton>
           </List>
+          <Menu
+            anchorEl={anchorEl}
+            open={open}
+            onClose={() => { setAnchorEl(null); }}
+          >
+            <MenuItem onClick={() => { setAnchorEl(null); }}>Rename</MenuItem>
+            <MenuItem onClick={() => { setAnchorEl(null); }}>Delete</MenuItem>
+          </Menu>
         </Collapse>
 
-        <ListItem dense disablePadding>
+        <ListItem disablePadding>
           <ListItemButton onClick={linkToToDo} sx={{ pl: 2 }}>
             <ListItemIcon sx={{ minWidth: '40px' }}>
               <ArrowForwardIcon />
@@ -74,7 +106,7 @@ export default function LayoutMenu() {
           </ListItemButton>
         </ListItem>
 
-        <ListItem dense disablePadding>
+        <ListItem disablePadding>
           <ListItemButton onClick={linkToDashboard} sx={{ pl: 2 }}>
             <ListItemIcon sx={{ minWidth: '40px' }}>
               <ShowChartIcon />

@@ -77,9 +77,14 @@ export class NormalizedTasksController {
     return this.normalizedTasksService.getTasksNormalized(req.user);
   }
 
+  @Get('get/category/:category')
+  getTasksByCategory(@Request() req, @Param('category') category: string): Promise<NormalizedTask[]> {
+    return this.normalizedTasksService.getTasksNormalizedByCategory(req.user, category);
+  }
+
   @Get('get/:id')
   getTaskById(
-    @Request() req, 
+    @Request() req,
     @Param('id') id: number
   ): Promise<NormalizedTask> {
     return this.normalizedTasksService.getTaskByIdNormalized(req.user, id);
