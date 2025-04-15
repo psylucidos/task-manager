@@ -1,7 +1,7 @@
 import * as React from 'react';
 import Box from '@mui/material/Box';
 import { useNavigate } from 'react-router';
-import { Alert, Button, Card, Checkbox, Container, FormControlLabel, Snackbar, Tab, Tabs, TextField } from '@mui/material';
+import { Alert, Button, Card, CardContent, CardHeader, Checkbox, Container, FormControlLabel, Grid, Snackbar, Tab, Tabs, TextField, Typography } from '@mui/material';
 import AppBar from '@mui/material/AppBar';
 
 import { useAppDispatch } from '../store/hooks';
@@ -16,7 +16,13 @@ function a11yProps(index: number) {
   };
 }
 
-function FullWidthTabs() {
+interface AuthDto {
+  username: string;
+  password: string;
+  key?: string;
+}
+
+function AuthCard() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -26,6 +32,7 @@ function FullWidthTabs() {
 
   const [username, setUsername] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [key, setKey] = React.useState('');
   
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
     setTab(newValue);
@@ -42,10 +49,16 @@ function FullWidthTabs() {
   const submitForm = () => {
     setIsLoading(true);
 
-    api.post(`auth/${tab === 0 ? 'login' : 'register'}`, {
+    const postData: AuthDto = {
       username,
       password
-    })
+    };
+
+    if (tab === 1) { // register
+      postData.key = key;
+    }
+
+    api.post(`auth/${tab === 0 ? 'login' : 'register'}`, postData)
       .then((res) => {
         const { data } = res;
         if (tab === 0) { // login
@@ -56,6 +69,7 @@ function FullWidthTabs() {
         } else { // register
           setUsername('');
           setPassword('');
+          setKey('');
           setTab(0);
         }
       })
@@ -73,7 +87,7 @@ function FullWidthTabs() {
         <Tabs
           value={tab}
           onChange={handleTabChange}
-          indicatorColor="secondary"
+          indicatorColor="primary"
           textColor="inherit"
           variant="fullWidth"
           aria-label="full width tabs example"
@@ -114,6 +128,15 @@ function FullWidthTabs() {
             type="password"
           />
           {tab === 1 && (
+            <TextField
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              required
+              fullWidth
+              label="Alpha Tester Key"
+            />
+          )}
+          {tab === 1 && (
             <FormControlLabel required control={<Checkbox />} label="I agree to the terms of service" />
           )}
           <Button type="submit" disabled={!username || !password} fullWidth loading={isLoading} onClick={submitForm} variant="contained">{tab === 0 ? 'Login' : 'Signup'}</Button>
@@ -144,13 +167,37 @@ function FullWidthTabs() {
 
 export default function AuthPage() {
   return (
-   <Box
-      display="flex"
-      justifyContent="center"
-      alignItems="center"
-      minHeight="100vh"
-    >
-      <FullWidthTabs />
-    </Box>
+    <Grid container sx={{ p: 4 }} spacing={4}>
+      <Grid size={6}>
+        <Box
+          display="flex"
+          justifyContent="center"
+          alignItems="center"
+          minHeight="calc(100vh - 64px)"
+        >
+          <AuthCard />
+        </Box>
+      </Grid>
+      <Grid size={6}>
+        <Box
+          display="flex"
+          justifyContent="center"
+          alignItems="center"
+          minHeight="calc(100vh - 64px)"
+        >
+          <Card sx={{ width: 500, p: 2 }}>
+            <CardHeader
+              title="Welcome to the Task Manager Alpha Test"
+              subheader="Please register with your alpha test key, or login to continue."
+            />
+            <CardContent>
+              <Typography>If you encounter any <span style={{ color: '#556cd6' }}>bugs</span>, please report them using the button located at the bottom right of your screen in the app.</Typography>
+              <br />
+              <Typography>Any and all <span style={{ color: '#556cd6' }}>suggestions, recommendations or ideas</span> are greatly apreciated. You can submit easily using the suggestion button found next to the bug report button.</Typography>
+            </CardContent>
+          </Card>
+        </Box>
+      </Grid>
+    </Grid>
   )
 }
