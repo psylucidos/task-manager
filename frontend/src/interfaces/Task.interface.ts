@@ -5,9 +5,13 @@ export default interface Task {
   time: number;
   priority: number;
   parentTaskId: number | null;
+  categoryId: number | null;
+  category?: {
+    id: number,
+    name: String,
+  };
   touchDate: string | null;
   dueDate: string | null;
   completed: boolean;
-  category: string;
   subtaskIds: number[];
 }

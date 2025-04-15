@@ -47,9 +47,9 @@ const emptyTaskData: Task = {
   energy: 4,
   time: 2,
   priority: 4,
-  category: '',
   dueDate: null,
   parentTaskId: null,
+  categoryId: null,
   completed: false,
   touchDate: null,
   subtaskIds: []
@@ -58,11 +58,13 @@ const emptyTaskData: Task = {
 interface TaskListProps {
   padding: number;
   parentTaskId: number | null;
+  categoryId: number | null;
 }
 
 export default function TaskList(props: TaskListProps) {
   const inheritedPadding: number = props.padding;
   const localParentTaskId: number | null = props.parentTaskId;
+  const categoryId: number | null = props.categoryId;
 
   const dispatch = useDispatch<AppDispatch>();
 
@@ -160,6 +162,7 @@ export default function TaskList(props: TaskListProps) {
       { addTaskDialogStatus ?
         <TaskDialog
           originalTaskData={emptyTaskData}
+          categoryId={categoryId}
           onSave={closeAddDialog}
           onCancel={closeAddDialog}
           parentTaskId={localParentTaskId}

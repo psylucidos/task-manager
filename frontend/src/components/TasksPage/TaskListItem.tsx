@@ -24,6 +24,7 @@ import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import SubdirectoryArrowRightIcon from '@mui/icons-material/SubdirectoryArrowRight';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import ReplayIcon from '@mui/icons-material/Replay';
 import FlagIcon from '@mui/icons-material/Flag';
 
@@ -208,6 +209,17 @@ export default function TaskListItem(props: TaskListItemProps) {
                 marginBottom: '-4px',
                 marginLeft: '8px'
               }} />{computeTimeToMinutes(localTask.time)}
+
+              {localTask.category &&
+                <React.Fragment>
+                <LocalOfferIcon sx={{
+                    height: '18px',
+                    width: '20px',
+                    marginBottom: '-4px',
+                    marginLeft: '8px'
+                  }} />{localTask.category?.name}
+                </React.Fragment>
+              }
             </Typography>
           }
         />
@@ -245,6 +257,7 @@ export default function TaskListItem(props: TaskListItemProps) {
       {/* subtasks list */}
       <Collapse in={showSubtasks} timeout="auto" unmountOnExit>
         <TaskList
+          categoryId={localTask.categoryId}
           parentTaskId={localTask.id}
           padding={inheritedPadding}
         />

@@ -50,7 +50,7 @@ function FullWidthTabs() {
         const { data } = res;
         if (tab === 0) { // login
           // TODO: put checks in place for unexpected cases
-          navigate('/app');
+          navigate('/app/#all');
           localStorage.setItem('jwtToken', data.access_token);
           dispatch(setToken(data.access_token));
         } else { // register

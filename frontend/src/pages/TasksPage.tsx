@@ -16,7 +16,7 @@ import { useLocation } from 'react-router';
 
 function useHashAwareLocation() {
   const location = useLocation();
-  const [hash, setHash] = React.useState(() => window.location.hash);
+  const [ hash, setHash ] = React.useState(() => window.location.hash);
 
   React.useEffect(() => {
     const onHashChange = () => {
@@ -35,28 +35,48 @@ export default function TasksPage() {
   const dispatch = useDispatch<AppDispatch>();
 
   const [ ready, setReady ] = React.useState<boolean>(false);
+  const [ categoryId, setCategoryId ] = React.useState<number | null>(null);
 
   const { pathname, hash } = useHashAwareLocation();
 
-  React.useEffect(() => {
-    console.log("Hash changed to:", hash);
-  }, [hash]);
+  const fetchTasks = async (categoryId?: number | null) => {
+    setReady(false);
 
-  React.useEffect(() => {
-    const fetchTasks = async () => {
+    if (categoryId) {
+      api.get(`/tasks/normalized/get/category/${categoryId}`)
+      .then((res) => {
+        console.log(res);
+        const fetchedTasks: Task[] = res.data;
+
+        dispatch(setTasks(fetchedTasks));
+        setReady(true);
+      })
+      .catch(console.log);
+    } else {
       api.get('/tasks/normalized/get')
         .then((res) => {
           console.log(res);
           const fetchedTasks: Task[] = res.data;
 
           dispatch(setTasks(fetchedTasks));
-
           setReady(true);
         })
         .catch(console.log);
-    };
+    }
+  };
 
-    fetchTasks();
+  React.useEffect(() => {
+    if (hash === '#all') {
+      fetchTasks();
+    } else {
+      const categoryIdFromHash: number | null = Number(hash.split('#')[1]) || null;
+      fetchTasks(categoryIdFromHash);
+      setCategoryId(categoryIdFromHash);
+    }
+  }, [location, hash]);
+
+  React.useEffect(() => {
+    // fetchTasks();
   }, []);
 
   return (
@@ -68,6 +88,7 @@ export default function TasksPage() {
       <Card sx={{ width: '100%', m: 0, background: '#121212' }}>
         { ready ?
           <TaskList
+            categoryId={categoryId}
             parentTaskId={null}
             padding={-2}
           />

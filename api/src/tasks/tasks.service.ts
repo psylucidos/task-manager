@@ -4,6 +4,7 @@ import { LessThanOrEqual, Repository } from 'typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { NormalizedTask } from './tasks.dtos';
+import { Category } from 'src/category/category.entity';
 
 const POINTINHERITANCE = 0.4; // 40%
 
@@ -14,6 +15,8 @@ export class TasksService {
     private tasksRepository: Repository<Task>,
     @InjectRepository(TaskManagerUser)
     private usersRepository: Repository<TaskManagerUser>,
+    @InjectRepository(Category)
+    private categoryRepository: Repository<Category>,
   ) {}
 
   async createTask(taskData: Partial<Task>, owner: TaskManagerUser): Promise<Task> {
@@ -28,6 +31,17 @@ export class TasksService {
           delete taskData.parentTaskId;
         } else {
           throw new ForbiddenException('Cannot create task! Parent task does not exist!');
+        }
+      }
+
+      if (taskData.categoryId) {
+        const category: Category = await this.categoryRepository.findOneBy({ id: taskData.categoryId });
+
+        if (category) {
+          taskData.category = category;
+          delete taskData.categoryId;
+        } else {
+          throw new ForbiddenException('Cannot create task! Category does not exist!');
         }
       }
 
@@ -99,6 +113,18 @@ export class TasksService {
           delete updateData.parentTaskId;
         } else {
           throw new ForbiddenException('Cannot update task! Parent task does not exist!');
+        }
+      }
+
+      // update category
+      if (updateData.categoryId) {
+        const category: Category = await this.categoryRepository.findOneBy({ id: updateData.categoryId });
+
+        if (category) {
+          updateData.category = category;
+          delete updateData.categoryId;
+        } else {
+          throw new ForbiddenException('Cannot create task! Category does not exist!');
         }
       }
 
@@ -249,6 +275,8 @@ export class NormalizedTasksService {
     private tasksRepository: Repository<Task>,
     @InjectRepository(TaskManagerUser)
     private usersRepository: Repository<TaskManagerUser>,
+    @InjectRepository(Category)
+    private categoryRepository: Repository<Category>,
   ) {}
 
   private normalizeTask(task: Task): NormalizedTask {
@@ -282,6 +310,17 @@ export class NormalizedTasksService {
         }
       }
 
+      if (taskData.categoryId) {
+        const category: Category = await this.categoryRepository.findOneBy({ id: taskData.categoryId });
+
+        if (category) {
+          taskData.category = category;
+          delete taskData.categoryId;
+        } else {
+          throw new ForbiddenException('Cannot create task! Category does not exist!');
+        }
+      }
+
       const taskToBeSaved: Task = this.tasksRepository.create({ ...taskData, owner: user });
   
       const allTasksOfOwner: Task[] = await this.getTasks(owner);
@@ -306,16 +345,16 @@ export class NormalizedTasksService {
   async getTasksNormalized(owner: TaskManagerUser): Promise<NormalizedTask[]> {
     const tasks: Task[] = await this.tasksRepository.find({
       where: { owner: { id: owner.id } },
-      relations: ['subtasks'],
+      relations: ['subtasks', 'category'],
     });
   
     return tasks.map(task => this.normalizeTask(task)) as NormalizedTask[];
   }
 
-  async getTasksNormalizedByCategory(owner: TaskManagerUser, category: string): Promise<NormalizedTask[]> {
+  async getTasksNormalizedByCategory(owner: TaskManagerUser, categoryId: number): Promise<NormalizedTask[]> {
     const tasks: Task[] = await this.tasksRepository.find({
-      where: { owner: { id: owner.id }, category: category },
-      relations: ['subtasks'],
+      where: { owner: { id: owner.id }, categoryId: categoryId },
+      relations: ['subtasks', 'category'],
     });
   
     return tasks.map(task => this.normalizeTask(task)) as NormalizedTask[];
@@ -324,7 +363,7 @@ export class NormalizedTasksService {
   async getTaskByIdNormalized(owner: TaskManagerUser, taskId: number): Promise<NormalizedTask> {
     const task: Task = await this.tasksRepository.findOne({
       where: { owner: { id: owner.id }, id: taskId },
-      relations: ['subtasks'],
+      relations: ['subtasks', 'category'],
     });
 
     if (task) {
@@ -346,6 +385,18 @@ export class NormalizedTasksService {
           delete updateData.parentTaskId;
         } else {
           throw new ForbiddenException('Cannot update task! Parent task does not exist!');
+        }
+      }
+
+      // update category
+      if (updateData.categoryId) {
+        const category: Category = await this.categoryRepository.findOneBy({ id: updateData.categoryId });
+
+        if (category) {
+          updateData.category = category;
+          delete updateData.categoryId;
+        } else {
+          throw new ForbiddenException('Cannot create task! Category does not exist!');
         }
       }
 

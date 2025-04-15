@@ -38,11 +38,11 @@ export default function LayoutMenu() {
   const linkToToDo = () => navigate('/app/todo');
   const linkToDashboard = () => navigate('/app/dashboard');
 
-  const linkToTaskByCategory = (category: string) => {
+  const linkToTaskByCategory = (categoryId: number | null) => {
     if (window.location.pathname === '/app/') {
-      window.location.hash = category;
+      window.location.hash = categoryId === null ? 'all' : String(categoryId);
     } else {
-      navigate(`/app/#${category}`);
+      navigate(`/app/#${categoryId}`);
     }
   }
 
@@ -143,7 +143,7 @@ export default function LayoutMenu() {
         }
       >
         <ListItem disablePadding>
-          <ListItemButton onClick={linkToTasks} sx={{ pl: 2 }}>
+          <ListItemButton onClick={() => linkToTaskByCategory(null)} sx={{ pl: 2 }}>
             <ListItemIcon sx={{ minWidth: '40px' }}>
               <FormatListBulletedIcon />
             </ListItemIcon>
@@ -162,7 +162,7 @@ export default function LayoutMenu() {
             disablePadding
           >
             {categories.map((category: Category) => (
-              <ListItemButton key={category.id} onClick={() => linkToTaskByCategory(category.name)} sx={{ pl: 4 }}>
+              <ListItemButton key={category.id} onClick={() => linkToTaskByCategory(category.id)} sx={{ pl: 4 }}>
                 <ListItemText sx={{ color: 'text.secondary' }} secondary={category.name} />
                 <ListItemIcon sx={{ minWidth: '24px' }}>
                   <IconButton onClick={(e) => { handleCategoryMenuClick(e, category) }}>

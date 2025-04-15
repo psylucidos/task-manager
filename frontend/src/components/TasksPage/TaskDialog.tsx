@@ -98,12 +98,13 @@ interface TaskDialogProps {
   originalTaskData: Task;
   onSave: (task: Task) => void;
   onCancel: () => void;
+  categoryId?: number | null
   addMode: Boolean;
   parentTaskId: number | null
 }
 
 export default function TaskDialog(props: TaskDialogProps) {
-  const { originalTaskData, onSave, onCancel, addMode, parentTaskId } = props;
+  const { originalTaskData, onSave, onCancel, addMode, parentTaskId, categoryId } = props;
 
   const dispatch = useDispatch();
 
@@ -120,17 +121,23 @@ export default function TaskDialog(props: TaskDialogProps) {
   const handleDialogSave = () => {
     setLoading(true);
     
-    let saveData: Task;
-    if (typeof parentTaskId === 'number') {
-      saveData = {
-        ...taskData,
-        parentTaskId: parentTaskId
-      };
-    } else {
-      saveData = taskData;
-    }
+    let saveData: Task = taskData;
 
     if (addMode) {
+      if (typeof parentTaskId === 'number') {
+        saveData = {
+          ...saveData,
+          parentTaskId: parentTaskId
+        };
+      }
+  
+      if (typeof categoryId === 'number') {
+        saveData = {
+          ...saveData,
+          categoryId: categoryId
+        }
+      }
+
       api.post(`/tasks/normalized/create`, saveData)
         .then((res) => {
           console.log(res);

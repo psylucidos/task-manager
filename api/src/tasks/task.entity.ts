@@ -5,10 +5,10 @@ import {
   PrimaryGeneratedColumn,
   TreeChildren,
   TreeParent,
-  TreeLevelColumn,
   ManyToOne
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
+import { Category } from 'src/category/category.entity';
 
 @Entity()
 @Tree("closure-table")
@@ -51,8 +51,11 @@ export class Task {
   @Column({ default: false })
   completed: boolean;
 
-  @Column({ default: 'uncategorized' })
-  category: string;
+  @Column({ nullable: true })
+  categoryId: number;
+
+  @ManyToOne(() => Category, { onDelete: 'CASCADE' })
+  category: Category;
 
   @Column('int', { default: 0 })
   points: number;

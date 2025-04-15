@@ -34,9 +34,9 @@ export class CreateTaskDto {
   @IsOptional()
   completed?: boolean;
 
-  @IsString()
+  @IsNumber()
   @IsOptional()
-  category?: string;
+  categoryId: number;
 }
 
 export class UpdateTaskDto {
@@ -76,9 +76,9 @@ export class UpdateTaskDto {
   @IsOptional()
   completed?: boolean;
 
-  @IsString()
+  @IsNumber()
   @IsOptional()
-  category?: string;
+  categoryId: number;
 }
 
 export class RequirmentsDto {
