@@ -10,6 +10,8 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
+import BugReportIcon from '@mui/icons-material/BugReport';
+import AddCommentIcon from '@mui/icons-material/AddComment';
 import { Button, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, ListSubheader, Menu, MenuItem, TextField } from '@mui/material';
 import { useNavigate } from 'react-router';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
@@ -208,6 +210,28 @@ export default function LayoutMenu() {
             <ListItemText primary="Dashboard" />
           </ListItemButton>
         </ListItem>
+
+        <ListSubheader component="div">
+          Alpha Testers
+        </ListSubheader>
+
+        <ListItem disablePadding>
+          <ListItemButton onClick={linkToDashboard} sx={{ pl: 2 }}>
+            <ListItemIcon sx={{ minWidth: '40px' }}>
+              <BugReportIcon />
+            </ListItemIcon>
+            <ListItemText primary="Report Bug" />
+          </ListItemButton>
+        </ListItem>
+
+        <ListItem disablePadding>
+          <ListItemButton onClick={linkToDashboard} sx={{ pl: 2 }}>
+            <ListItemIcon sx={{ minWidth: '40px' }}>
+              <AddCommentIcon />
+            </ListItemIcon>
+            <ListItemText primary="Feedback" />
+          </ListItemButton>
+        </ListItem>
       </List>
 
       <Dialog
@@ -233,6 +257,14 @@ export default function LayoutMenu() {
       <Dialog
         open={showAddCategoryDialog}
         onClose={() => { setShowAddCategoryDialog(false); setAddCategoryName(''); }}
+        slotProps={{
+          paper: {
+            component: 'form',
+            onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
+              event.preventDefault();
+            },
+          },
+        }}
       >
         <DialogTitle>
           Add Category
@@ -252,7 +284,7 @@ export default function LayoutMenu() {
         </DialogContent>
         <DialogActions>
           <Button variant='outlined' onClick={() => { setShowAddCategoryDialog(false); setAddCategoryName(''); }}>Cancel</Button>
-          <Button variant='contained' loading={addLoading} onClick={() => { handleAddCategory(); }}>
+          <Button type='submit' variant='contained' loading={addLoading} onClick={() => { handleAddCategory(); }}>
             Add
           </Button>
         </DialogActions>
@@ -261,6 +293,14 @@ export default function LayoutMenu() {
       <Dialog
         open={showRenameCategoryDialog}
         onClose={() => { setShowRenameCategoryDialog(false); }}
+        slotProps={{
+          paper: {
+            component: 'form',
+            onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
+              event.preventDefault();
+            },
+          },
+        }}
       >
         <DialogTitle>
           Rename Category
@@ -280,7 +320,7 @@ export default function LayoutMenu() {
         </DialogContent>
         <DialogActions>
           <Button variant='outlined' onClick={() => { setShowRenameCategoryDialog(false); }}>Cancel</Button>
-          <Button variant='contained' loading={confirmDeleteLoading} onClick={() => { handleRenameCategory(); }}>
+          <Button variant='contained' type='submit' loading={confirmDeleteLoading} onClick={() => { handleRenameCategory(); }}>
             Rename
           </Button>
         </DialogActions>

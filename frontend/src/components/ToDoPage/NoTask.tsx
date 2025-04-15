@@ -11,7 +11,7 @@ import {
 import api from '../../axios';
 import Task from '../../interfaces/Task.interface';
 
-import LiquorIcon from '@mui/icons-material/Liquor';
+import CelebrationIcon from '@mui/icons-material/Celebration';
 
 export default function NoTask() {
   return (
@@ -29,8 +29,9 @@ export default function NoTask() {
         }}
       >
         <Box width="100%">
-          <Typography textAlign="center"><LiquorIcon color="primary" fontSize="large"/></Typography>
+          <Typography textAlign="center"><CelebrationIcon color="primary" fontSize="large"/></Typography>
           <Typography variant="h6" textAlign="center">No Task To Do!</Typography>
+          <Typography variant="body1" textAlign="center">Enjoy your free time! So many options, how about enjoying a hot chocolate?</Typography>
         </Box>
       </Container>
     </Box>
