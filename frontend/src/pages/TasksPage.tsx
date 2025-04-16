@@ -76,7 +76,9 @@ export default function TasksPage() {
   }, [location, hash]);
 
   React.useEffect(() => {
-    // fetchTasks();
+    if (window.location.hash === '') {
+      window.location.hash = 'all';
+    }
   }, []);
 
   return (

@@ -51,8 +51,6 @@ export default function TaskCard(props: TaskCardProps) {
   }
 
   const buildReverseTree = (tasks: Task[], currentTaskId: number = taskData.id, reverseTree: Task[] = []): Task[] => {
-    console.log('building reverse tree! at:', currentTaskId);
-
     if (tasks.length > 0) {
       for (let i = 0; i < tasks.length; i += 1) {
         if (tasks[i].subtaskIds.includes(currentTaskId)) {
@@ -80,7 +78,6 @@ export default function TaskCard(props: TaskCardProps) {
         const fetchedTasks: Task[] = res.data;
         
         if (taskData.parentTaskId !== null) {
-          console.log('built reverse tree');
           const reverseTree: Task[] = buildReverseTree(fetchedTasks);
           const parentNameList: string[] = getParentTasksList(reverseTree);
   

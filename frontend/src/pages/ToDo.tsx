@@ -23,12 +23,9 @@ export default function ToDoPage() {
   const [ taskData, setTaskData ] = React.useState<Task>();
 
   const taskFound = (task: Task) => {
-    console.log('Task found');
     if (task.id) {
       setTaskData(task);
-      setPage('task');
     } else {
-      console.log('no task found!');
       setPage('notask');
     }
   }

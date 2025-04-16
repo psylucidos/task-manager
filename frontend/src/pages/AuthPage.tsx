@@ -87,7 +87,7 @@ function AuthCard() {
         const { data } = res;
         if (tab === 0) { // login
           // TODO: put checks in place for unexpected cases
-          navigate('/app/#all');
+          navigate('/app/');
           localStorage.setItem('jwtToken', data.access_token);
           dispatch(setToken(data.access_token));
         } else { // register

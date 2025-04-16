@@ -13,13 +13,31 @@ import ShowChartIcon from '@mui/icons-material/ShowChart';
 import BugReportIcon from '@mui/icons-material/BugReport';
 import AddCommentIcon from '@mui/icons-material/AddComment';
 import { Button, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, ListSubheader, Menu, MenuItem, TextField } from '@mui/material';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import Category from '../../interfaces/Category.interface';
 import api from '../../axios';
 
+function useHashAwareLocation() {
+  const location = useLocation();
+  const [ hash, setHash ] = React.useState(() => window.location.hash);
+
+  React.useEffect(() => {
+    const onHashChange = () => {
+      setHash(window.location.hash);
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  return { ...location, hash };
+}
+
 export default function LayoutMenu() {
   const navigate = useNavigate();
+  const { pathname, hash } = useHashAwareLocation();
+  const [ highlightedCategoryId, setHighlightedCategoryId] = React.useState<number | null>(null);
 
   const [ taskCategoriesOpen, setTaskCategoriesOpen ] = React.useState(false);
   const [ anchorEl, setAnchorEl ] = React.useState<null | HTMLElement>(null);
@@ -36,15 +54,21 @@ export default function LayoutMenu() {
 
   const [ categories, setCategories ] = React.useState<Category[]>([]);
 
-  const linkToTasks = () => navigate('/app/');
-  const linkToToDo = () => navigate('/app/todo');
-  const linkToDashboard = () => navigate('/app/dashboard');
+  const linkToToDo = () => {
+    setHighlightedCategoryId(null);
+    navigate('/app/todo');
+  }
+  const linkToDashboard = () => {
+    setHighlightedCategoryId(null);
+    navigate('/app/dashboard');
+  }
 
   const linkToTaskByCategory = (categoryId: number | null) => {
-    if (window.location.pathname === '/app/') {
+    setHighlightedCategoryId(categoryId);
+    if (window.location.pathname.includes('/tasks')) {
       window.location.hash = categoryId === null ? 'all' : String(categoryId);
     } else {
-      navigate(`/app/#${categoryId}`);
+      navigate(`/app/tasks#${categoryId === null ? 'all' : categoryId}`);
     }
   }
 
@@ -133,7 +157,7 @@ export default function LayoutMenu() {
       .catch((err) => {
         console.log(err);
       })
-  }, [])
+  }, []);
 
   return (
     <Box sx={{ overflow: 'auto' }}>
@@ -145,7 +169,11 @@ export default function LayoutMenu() {
         }
       >
         <ListItem disablePadding>
-          <ListItemButton onClick={() => linkToTaskByCategory(null)} sx={{ pl: 2 }}>
+          <ListItemButton
+            selected={pathname.includes('tasks') && highlightedCategoryId === null}
+            onClick={() => linkToTaskByCategory(null)}
+            sx={{ pl: 2 }}
+          >
             <ListItemIcon sx={{ minWidth: '40px' }}>
               <FormatListBulletedIcon />
             </ListItemIcon>
@@ -164,7 +192,12 @@ export default function LayoutMenu() {
             disablePadding
           >
             {categories.map((category: Category) => (
-              <ListItemButton key={category.id} onClick={() => linkToTaskByCategory(category.id)} sx={{ pl: 4 }}>
+              <ListItemButton
+                key={category.id}
+                onClick={() => linkToTaskByCategory(category.id)}
+                sx={{ pl: 4 }}
+                selected={highlightedCategoryId === category.id}
+              >
                 <ListItemText sx={{ color: 'text.secondary' }} secondary={category.name} />
                 <ListItemIcon sx={{ minWidth: '24px' }}>
                   <IconButton onClick={(e) => { handleCategoryMenuClick(e, category) }}>
@@ -194,7 +227,11 @@ export default function LayoutMenu() {
         </Collapse>
 
         <ListItem disablePadding>
-          <ListItemButton onClick={linkToToDo} sx={{ pl: 2 }}>
+          <ListItemButton
+            selected={pathname.includes('todo')}
+            onClick={linkToToDo}
+            sx={{ pl: 2 }}
+          >
             <ListItemIcon sx={{ minWidth: '40px' }}>
               <ArrowForwardIcon />
             </ListItemIcon>
@@ -203,7 +240,11 @@ export default function LayoutMenu() {
         </ListItem>
 
         <ListItem disablePadding>
-          <ListItemButton onClick={linkToDashboard} sx={{ pl: 2 }}>
+          <ListItemButton
+            selected={pathname.includes('dashboard')}
+            onClick={linkToDashboard}
+            sx={{ pl: 2 }}
+          >
             <ListItemIcon sx={{ minWidth: '40px' }}>
               <ShowChartIcon />
             </ListItemIcon>
@@ -216,7 +257,11 @@ export default function LayoutMenu() {
         </ListSubheader>
 
         <ListItem disablePadding>
-          <ListItemButton onClick={linkToDashboard} sx={{ pl: 2 }}>
+          <ListItemButton
+            selected={pathname.includes('bugreport')}
+            onClick={linkToDashboard}
+            sx={{ pl: 2 }}
+          >
             <ListItemIcon sx={{ minWidth: '40px' }}>
               <BugReportIcon />
             </ListItemIcon>
@@ -225,7 +270,11 @@ export default function LayoutMenu() {
         </ListItem>
 
         <ListItem disablePadding>
-          <ListItemButton onClick={linkToDashboard} sx={{ pl: 2 }}>
+          <ListItemButton
+            selected={pathname.includes('feedback')}
+            onClick={linkToDashboard}
+            sx={{ pl: 2 }}
+          >
             <ListItemIcon sx={{ minWidth: '40px' }}>
               <AddCommentIcon />
             </ListItemIcon>

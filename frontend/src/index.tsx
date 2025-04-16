@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as ReactDOM from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router";
 
 import { Provider } from 'react-redux';
 import { store } from './store/store';
@@ -30,7 +30,8 @@ root.render(
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/app">
             <Route element={<AppLayout />}>
-              <Route index element={<TasksPage />} />
+              <Route index element={<Navigate to="tasks" replace />} />
+              <Route path="tasks" element={<TasksPage />} />
               <Route path="todo" element={<ToDoPage />} />
             </Route>
           </Route>
