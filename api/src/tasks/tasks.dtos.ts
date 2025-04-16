@@ -5,6 +5,9 @@ export class CreateTaskDto {
   @IsNotEmpty()
   title: string;
 
+  @IsString()
+  description: string;
+
   @IsInt()
   @Min(1)
   @Max(5)
@@ -43,6 +46,9 @@ export class UpdateTaskDto {
   @IsNotEmpty()
   @IsOptional()
   title?: string;
+
+  @IsString()
+  description?: string;
 
   @IsInt()
   @Min(1)

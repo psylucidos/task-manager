@@ -22,6 +22,9 @@ export class Task {
   @Column()
   title: string;
 
+  @Column({ type: 'text' })
+  description: string;
+
   @Column('int')
   energy: number;
 

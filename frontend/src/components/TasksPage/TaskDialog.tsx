@@ -181,6 +181,13 @@ export default function TaskDialog(props: TaskDialogProps) {
     });
   }
 
+  const handleDescriptionChange = (event: any) => {
+    setTaskData({
+      ...taskData,
+      description: event.target.value
+    });
+  }
+
   const handleDueDateChange = (value: Dayjs | null) => {
     setTaskData({
       ...taskData,
@@ -254,7 +261,8 @@ export default function TaskDialog(props: TaskDialogProps) {
         
         <TextField
           label="Description"
-          disabled
+          value={taskData.description}
+          onChange={handleDescriptionChange}
           sx={{ paddingBottom: 2 }}
           multiline
           rows={4}

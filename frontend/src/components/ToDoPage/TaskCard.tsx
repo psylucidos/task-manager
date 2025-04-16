@@ -136,7 +136,12 @@ export default function TaskCard(props: TaskCardProps) {
         }
       />
       <CardContent sx={{ pt: 0 }}>
-        <Typography>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut ligula orci, pharetra eget nibh ut, dignissim pulvinar orci. Phasellus eleifend efficitur est sit amet finibus.</Typography>
+        <Typography>{taskData.description.split('\n').map((line, index) => (
+          <React.Fragment key={index}>
+            {line}
+            <br />
+          </React.Fragment>
+        ))}</Typography>
         <br />
         { taskData.parentTaskId !== null &&
           <React.Fragment>

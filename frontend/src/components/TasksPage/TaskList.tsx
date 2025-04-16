@@ -44,6 +44,7 @@ const selectTasksByParentId = (parentTaskId: number | null) => createSelector(
 const emptyTaskData: Task = {
   id: 0,
   title: '',
+  description: '',
   energy: 4,
   time: 2,
   priority: 4,
