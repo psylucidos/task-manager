@@ -19,6 +19,6 @@ export class Excuse {
   @Column()
   taskId: number;
 
-  @ManyToOne(() => Task)
+  @ManyToOne(() => Task, { onDelete: 'CASCADE' })
   task: Task;
 }

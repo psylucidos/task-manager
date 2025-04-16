@@ -52,7 +52,7 @@ const emptyTaskData: Task = {
   parentTaskId: null,
   categoryId: null,
   completed: false,
-  touchDate: null,
+  touchDate: '',
   subtaskIds: []
 }
 

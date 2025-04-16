@@ -1,7 +1,5 @@
 import * as React from 'react';
-import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
-import CardActions from '@mui/material/CardActions';
 import CardContent from '@mui/material/CardContent';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
@@ -10,7 +8,6 @@ import Task from '../../interfaces/Task.interface';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
-import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
@@ -18,18 +15,23 @@ import FlagIcon from '@mui/icons-material/Flag';
 import ClearIcon from '@mui/icons-material/Clear';
 import { Breadcrumbs, CardHeader, Collapse, IconButton, ListItemButton, Skeleton, TextField } from '@mui/material';
 
-
 import {
-  Delete,
   Done,
-  Edit,
 } from '@mui/icons-material';
-import TaskDialog from '../TasksPage/TaskDialog';
 import api from '../../axios';
 
 interface TaskCardProps {
   taskData: Task;
   onReturnToForm: () => void;
+}
+
+function getCurrentDateFormatted(): string {
+  const today = new Date();
+  const day = String(today.getDate()).padStart(2, '0');
+  const month = String(today.getMonth() + 1).padStart(2, '0'); // months are zero-indexed
+  const year = today.getFullYear();
+
+  return `${day}/${month}/${year}`;
 }
 
 export default function TaskCard(props: TaskCardProps) {
@@ -38,6 +40,9 @@ export default function TaskCard(props: TaskCardProps) {
 
   const [ showExcuseForm, setShowExcuseForm ] = React.useState(false);
   const [ excuseValue, setExcuseValue ] = React.useState<String>('');
+  const [ excuseLoading, setExcuseLoading ] = React.useState<boolean>(false);
+  const [ completeLoading, setCompleteLoading ] = React.useState<boolean>(false);
+  const [ touchLoading, setTouchLoading ] = React.useState<boolean>(false);
   const [ parentTaskNames, setParentTaskNames ] = React.useState<String[]>([]);
 
   const computeTimeToMinutes = (time: number) => {
@@ -69,6 +74,62 @@ export default function TaskCard(props: TaskCardProps) {
     return reverseTree.map((task: Task) => {
       return task.title;
     }).reverse();
+  }
+
+  const handleExcuseSubmission = () => {
+    setExcuseLoading(true);
+    api.post('/excuse/create', {
+      content: excuseValue,
+      taskId: taskData.id,
+      date: getCurrentDateFormatted()
+    })
+      .then((res) => {
+        console.log(res);
+      })
+      .catch(console.log)
+      .finally(() => {
+        api.put(`/tasks/normalized/update/${taskData.id}`, {
+          touchDate: getCurrentDateFormatted()
+        })
+          .then((res) => {
+            console.log(res);
+            returnToFormCallback();
+          })
+          .catch(console.log)
+          .finally(() => {
+            setExcuseLoading(false);
+          });
+      })
+  }
+
+  const handleDoneForToday = () => {
+    setTouchLoading(true);
+    api.put(`/tasks/normalized/update/${taskData.id}`, {
+      touchDate: getCurrentDateFormatted()
+    })
+      .then((res) => {
+        console.log(res);
+        returnToFormCallback();
+      })
+      .catch(console.log)
+      .finally(() => {
+        setTouchLoading(false);
+      });
+  }
+
+  const handleComplete = () => {
+    setCompleteLoading(true);
+    api.put(`/tasks/normalized/update/${taskData.id}`, {
+      completed: true
+    })
+      .then((res) => {
+        console.log(res);
+        returnToFormCallback();
+      })
+      .catch(console.log)
+      .finally(() => {
+        setCompleteLoading(false);
+      });
   }
 
   React.useEffect(() => {
@@ -125,11 +186,20 @@ export default function TaskCard(props: TaskCardProps) {
         }
         action={
           <React.Fragment>
-            <Button sx={{ mr: 2 }} variant='outlined'>
+            <Button
+              loading={touchLoading}
+              onClick={handleDoneForToday}
+              sx={{ mr: 2 }}
+              variant='outlined'
+            >
               <KeyboardDoubleArrowRightIcon sx={{ pr: 1 }} /> Done for Today
             </Button>
 
-            <Button variant='contained'>
+            <Button
+              variant='contained'
+              loading={completeLoading}
+              onClick={handleComplete}
+            >
               <Done sx={{ pr: 1 }} /> Complete
             </Button>
           </React.Fragment>
@@ -175,7 +245,12 @@ export default function TaskCard(props: TaskCardProps) {
             rows={4}
             fullWidth
           />
-          <Button variant='outlined' fullWidth>
+          <Button
+            loading={excuseLoading}
+            onClick={handleExcuseSubmission}
+            variant='outlined'
+            fullWidth
+          >
             <ClearIcon sx={{ pr: 1}} /> Submit Excuse 
           </Button>
         </Collapse>

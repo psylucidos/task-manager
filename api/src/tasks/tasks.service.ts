@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LessThanOrEqual, Repository } from 'typeorm';
+import { LessThanOrEqual, Not, Repository } from 'typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { NormalizedTask } from './tasks.dtos';
@@ -96,6 +96,7 @@ export class TasksService {
         completed: false,
         time: LessThanOrEqual(maxTime),
         energy: LessThanOrEqual(maxEnergy),
+        touchDate: Not(this.getCurrentDateFormatted())
       },
       order: { points: 'DESC' },
     });
@@ -189,6 +190,16 @@ export class TasksService {
     }
   }
   
+  private getCurrentDateFormatted(): string {
+    const today = new Date();
+    const day = String(today.getDate()).padStart(2, '0');
+    const month = String(today.getMonth() + 1).padStart(2, '0'); // months are zero-indexed
+    const year = today.getFullYear();
+  
+    return `${day}/${month}/${year}`;
+  }
+  
+
   private async updatePointsAndSubtasksPoints(currentTask: Task, allTasksOfOwner: Task[]): Promise<Task> {
     const parentTask: Task = allTasksOfOwner.find((task) => task.id === currentTask.parentTaskId);
     currentTask.points = await this.calculateTaskPoints(currentTask, parentTask);

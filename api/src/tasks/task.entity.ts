@@ -45,7 +45,7 @@ export class Task {
   @TreeChildren()
   subtasks: Task[];
 
-  @Column({ nullable: true })
+  @Column({ default: '' })
   touchDate: string;
 
   @Column({ nullable: true })

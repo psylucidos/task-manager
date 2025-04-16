@@ -118,12 +118,15 @@ export default function TaskListItem(props: TaskListItemProps) {
           setConfirmDeleteLoading(false);
           setConfirmDeleteDialogStatus(false);
         } else {
-          setConfirmDeleteLoading(false);
+          console.error('something went wrong with deleting a task!');
         }
       })
       .catch((err) => {
         console.log(err);
-      });
+      })
+      .finally(() => {
+        setConfirmDeleteLoading(false);
+      })
   }
 
   const computeTimeToMinutes = (time: number) => {

@@ -48,6 +48,7 @@ export class UpdateTaskDto {
   title?: string;
 
   @IsString()
+  @IsOptional()
   description?: string;
 
   @IsInt()
@@ -84,7 +85,7 @@ export class UpdateTaskDto {
 
   @IsNumber()
   @IsOptional()
-  categoryId: number;
+  categoryId?: number;
 }
 
 export class RequirmentsDto {
