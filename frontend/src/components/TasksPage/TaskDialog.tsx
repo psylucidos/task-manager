@@ -305,7 +305,12 @@ export default function TaskDialog(props: TaskDialogProps) {
       </DialogContent>
       <DialogActions>
         <Button variant="outlined" onClick={handleDialogClose}>Cancel</Button>
-        <Button variant="contained" loading={loading} onClick={handleDialogSave}>{addMode ? 'Create' : 'Save'}</Button>
+        <Button
+          variant="contained"
+          loading={loading}
+          onClick={handleDialogSave}
+          disabled={taskData.title.length < 1}
+        >{addMode ? 'Create' : 'Save'}</Button>
       </DialogActions>
     </Dialog>
   )

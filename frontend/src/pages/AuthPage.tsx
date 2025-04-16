@@ -29,6 +29,9 @@ function AuthCard() {
   const [tab, setTab] = React.useState(0);
   const [isLoading, setIsLoading] = React.useState(false);
   const [showSnackbar, setShowSnackbar] = React.useState(false);
+  const [usernameError, setUsernameError] = React.useState<string>('');
+  const [passwordError, setPasswordError] = React.useState<string>('');
+  const [TOSCheck, setTOSCheck] = React.useState(false);
 
   const [username, setUsername] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -46,8 +49,29 @@ function AuthCard() {
     setPassword(event.target.value);
   };
 
-  const submitForm = () => {
+  const submitForm = (e: any) => {
+    e.preventDefault();
     setIsLoading(true);
+
+    let validationFail: boolean = false;
+
+    if (username.length < 4) {
+      setUsernameError('Username must be longer than 4 characters!');
+      setIsLoading(false);
+      validationFail = true;
+    } else {
+      setUsernameError('');
+    }
+
+    if (password.length < 4) {
+      setPasswordError('Password must be longer than 4 characters!');
+      setIsLoading(false);
+      validationFail = true;
+    } else {
+      setPasswordError('');
+    }
+
+    if (validationFail) { return; } // dont post if validation fails
 
     const postData: AuthDto = {
       username,
@@ -115,6 +139,8 @@ function AuthCard() {
             onChange={handleUsernameChange}
             required
             fullWidth
+            error={!!usernameError}
+            helperText={usernameError}
             id="outlined-required"
             label="Username"
           />
@@ -123,6 +149,8 @@ function AuthCard() {
             onChange={handlePasswordChange}
             required
             fullWidth
+            error={!!passwordError}
+            helperText={passwordError}
             id="outlined-password-input"
             label="Password"
             type="password"
@@ -137,9 +165,16 @@ function AuthCard() {
             />
           )}
           {tab === 1 && (
-            <FormControlLabel required control={<Checkbox />} label="I agree to the terms of service" />
+            <FormControlLabel value={TOSCheck} onChange={(e, checked) => setTOSCheck(checked)} required control={<Checkbox />} label="I agree to the terms of service" />
           )}
-          <Button type="submit" disabled={!username || !password} fullWidth loading={isLoading} onClick={submitForm} variant="contained">{tab === 0 ? 'Login' : 'Signup'}</Button>
+          <Button
+            type="submit"
+            disabled={tab === 0 ? (!username || !password) : (!username || !password || !key || !TOSCheck)}
+            fullWidth
+            loading={isLoading}
+            onClick={submitForm}
+            variant="contained"
+          >{tab === 0 ? 'Login' : 'Signup'}</Button>
         </Box>
 
         <Snackbar

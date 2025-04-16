@@ -284,9 +284,13 @@ export default function LayoutMenu() {
         </DialogContent>
         <DialogActions>
           <Button variant='outlined' onClick={() => { setShowAddCategoryDialog(false); setAddCategoryName(''); }}>Cancel</Button>
-          <Button type='submit' variant='contained' loading={addLoading} onClick={() => { handleAddCategory(); }}>
-            Add
-          </Button>
+          <Button
+            type='submit'
+            variant='contained'
+            loading={addLoading}
+            onClick={() => { handleAddCategory(); }}
+            disabled={addCategoryName.length < 1}
+          >Add</Button>
         </DialogActions>
       </Dialog>
 
@@ -320,9 +324,13 @@ export default function LayoutMenu() {
         </DialogContent>
         <DialogActions>
           <Button variant='outlined' onClick={() => { setShowRenameCategoryDialog(false); }}>Cancel</Button>
-          <Button variant='contained' type='submit' loading={confirmDeleteLoading} onClick={() => { handleRenameCategory(); }}>
-            Rename
-          </Button>
+          <Button
+            variant='contained'
+            type='submit'
+            loading={confirmDeleteLoading}
+            disabled={renameCategoryName.length < 1}
+            onClick={() => { handleRenameCategory(); }}
+          >Rename</Button>
         </DialogActions>
       </Dialog>
     </Box>
