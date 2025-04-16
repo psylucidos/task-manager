@@ -4,10 +4,10 @@ import { useNavigate } from 'react-router';
 import { Alert, Button, Card, CardContent, CardHeader, Checkbox, Container, FormControlLabel, Grid, Snackbar, Tab, Tabs, TextField, Typography } from '@mui/material';
 import AppBar from '@mui/material/AppBar';
 
-import { useAppDispatch } from '../store/hooks';
-import { setToken } from '../store/authSlice';
+import { useAppDispatch } from '../../store/hooks';
+import { setToken } from '../../store/authSlice';
 
-import api from '../axios';
+import api from '../../axios';
 
 function a11yProps(index: number) {
   return {
@@ -17,7 +17,7 @@ function a11yProps(index: number) {
 }
 
 interface AuthDto {
-  username: string;
+  email: string;
   password: string;
   key?: string;
 }
@@ -29,11 +29,11 @@ function AuthCard() {
   const [tab, setTab] = React.useState(0);
   const [isLoading, setIsLoading] = React.useState(false);
   const [showSnackbar, setShowSnackbar] = React.useState(false);
-  const [usernameError, setUsernameError] = React.useState<string>('');
+  const [emailError, setEmailError] = React.useState<string>('');
   const [passwordError, setPasswordError] = React.useState<string>('');
   const [TOSCheck, setTOSCheck] = React.useState(false);
 
-  const [username, setUsername] = React.useState('');
+  const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [key, setKey] = React.useState('');
   
@@ -41,8 +41,8 @@ function AuthCard() {
     setTab(newValue);
   };
 
-  const handleUsernameChange = (event: any) => {
-    setUsername(event.target.value);
+  const handleEmailChange = (event: any) => {
+    setEmail(event.target.value);
   };
 
   const handlePasswordChange = (event:any) => {
@@ -55,12 +55,12 @@ function AuthCard() {
 
     let validationFail: boolean = false;
 
-    if (username.length < 4) {
-      setUsernameError('Username must be longer than 4 characters!');
+    if (!email.includes('@') && !email.includes('.') && email.length < 6) {
+      setEmailError('Must be a valid email!');
       setIsLoading(false);
       validationFail = true;
     } else {
-      setUsernameError('');
+      setEmailError('');
     }
 
     if (password.length < 4) {
@@ -74,7 +74,7 @@ function AuthCard() {
     if (validationFail) { return; } // dont post if validation fails
 
     const postData: AuthDto = {
-      username,
+      email,
       password
     };
 
@@ -91,7 +91,7 @@ function AuthCard() {
           localStorage.setItem('jwtToken', data.access_token);
           dispatch(setToken(data.access_token));
         } else { // register
-          setUsername('');
+          setEmail('');
           setPassword('');
           setKey('');
           setTab(0);
@@ -135,14 +135,14 @@ function AuthCard() {
           autoComplete="off"
         >
           <TextField
-            value={username}
-            onChange={handleUsernameChange}
+            value={email}
+            onChange={handleEmailChange}
             required
             fullWidth
-            error={!!usernameError}
-            helperText={usernameError}
+            error={!!emailError}
+            helperText={emailError}
             id="outlined-required"
-            label="Username"
+            label="Email"
           />
           <TextField
             value={password}
@@ -169,7 +169,7 @@ function AuthCard() {
           )}
           <Button
             type="submit"
-            disabled={tab === 0 ? (!username || !password) : (!username || !password || !key || !TOSCheck)}
+            disabled={tab === 0 ? (!email || !password) : (!email || !password || !key || !TOSCheck)}
             fullWidth
             loading={isLoading}
             onClick={submitForm}

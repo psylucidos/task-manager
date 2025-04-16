@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TaskManagerUser } from './user.entity';
@@ -11,13 +11,20 @@ export class UsersService {
     private usersRepository: Repository<TaskManagerUser>,
   ) {}
 
-  async findOneByUsername(username: string): Promise<TaskManagerUser | undefined> {
-    return this.usersRepository.findOne({ where: { username } });
+  async findOneByEmail(email: string): Promise<TaskManagerUser | undefined> {
+    return this.usersRepository.findOne({ where: { email } });
   }
 
-  async createUser(username: string, password: string): Promise<TaskManagerUser> {
+  async confirmEmail(email: string): Promise<TaskManagerUser> {
+    const user = await this.usersRepository.findOne({ where: { email } });
+    if (!user) throw new NotFoundException('User not registered with this email!');
+    user.isEmailConfirmed = true;
+    return this.usersRepository.save(user);
+  }
+
+  async createUser(email: string, password: string): Promise<TaskManagerUser> {
     const hashedPassword: any = await bcrypt.hash(password, 10);
-    const user: TaskManagerUser = this.usersRepository.create({ username, password: hashedPassword });
+    const user: TaskManagerUser = this.usersRepository.create({ email, password: hashedPassword });
     return this.usersRepository.save(user);
   }
 }

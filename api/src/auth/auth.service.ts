@@ -1,18 +1,21 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { sign } from 'jsonwebtoken';
 import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcrypt';
 import { TaskManagerUser } from 'src/users/user.entity';
+import { MailService } from 'src/mail.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
+    private mailService: MailService
   ) {}
 
-  async validateUser(username: string, pass: string): Promise<Object | null> {
-    const user: TaskManagerUser = await this.usersService.findOneByUsername(username);
+  async validateUser(email: string, pass: string): Promise<Object | null> {
+    const user: TaskManagerUser = await this.usersService.findOneByEmail(email);
     if (user && await bcrypt.compare(pass, user.password)) {
       const { password, ...result } = user;
       return result;
@@ -22,13 +25,29 @@ export class AuthService {
   }
 
   async login(user: any): Promise<Object> {
-    const payload: Object = { username: user.username, sub: user.id };
+    const payload: Object = { email: user.email, sub: user.id };
     return {
       access_token: this.jwtService.sign(payload),
     };
   }
 
-  async register(username: string, password: string): Promise<TaskManagerUser> {
-    return this.usersService.createUser(username, password);
+  async register(email: string, password: string): Promise<TaskManagerUser> {
+    const createdUser = await this.usersService.createUser(email, password);
+
+    if (createdUser) {
+      const token: string = sign(
+        { email: createdUser.email },
+        process.env.EMAIL_CONFIRM_SECRET,
+        { expiresIn: '1d' },
+      );
+      this.mailService.sendConfirmationEmail(email, token);
+      return createdUser;
+    } else {
+      return createdUser;
+    }
+  }
+
+  async confirmEmail(email: string): Promise<TaskManagerUser> {
+    return this.usersService.confirmEmail(email);
   }
 }

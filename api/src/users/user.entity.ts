@@ -7,10 +7,13 @@ export class TaskManagerUser {
   id: number;
 
   @Column({ unique: true })
-  username: string;
+  email: string;
 
   @Column()
   password: string;
+
+  @Column({ default: false })
+  isEmailConfirmed: boolean;
 
   // keep track of all tasks belonging to user
   @OneToMany(() => Task, task => task.owner)

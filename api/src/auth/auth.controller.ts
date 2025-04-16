@@ -1,6 +1,11 @@
-import { Controller, Post, Body, UseGuards, Request, UnauthorizedException } from '@nestjs/common';
+import { Controller, Post, Body, Get, UseGuards, Request, UnauthorizedException, Query, BadRequestException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterDto } from './auth.dto';
+import { verify } from 'jsonwebtoken';
+
+interface EmailConfirmationJWT {
+  email: string
+}
 
 @Controller('auth')
 export class AuthController {
@@ -9,7 +14,7 @@ export class AuthController {
   @Post('register')
   async register(@Body() body: RegisterDto) {
     if (body.key === process.env.ALPHAKEY) {
-      return this.authService.register(body.username, body.password);
+      return this.authService.register(body.email, body.password);
     } else {
       throw new UnauthorizedException('Invalid key!');
     }
@@ -17,11 +22,22 @@ export class AuthController {
 
   @Post('login')
   async login(@Body() body: LoginDto) {
-    const user = await this.authService.validateUser(body.username, body.password);
+    const user = await this.authService.validateUser(body.email, body.password);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials!');
     } else {
       return this.authService.login(user);
+    }
+  }
+
+  @Get('confirm')
+  async confirmEmail(@Query('token') token: string) {
+    try {
+      const payload: EmailConfirmationJWT = verify(token, process.env.EMAIL_CONFIRM_SECRET) as EmailConfirmationJWT;
+      await this.authService.confirmEmail(payload.email);
+      return { message: 'Email confirmed successfully' };
+    } catch (e) {
+      throw new BadRequestException('Invalid or expired token!');
     }
   }
 }
