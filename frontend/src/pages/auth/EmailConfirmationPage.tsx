@@ -1,17 +1,15 @@
 import * as React from 'react';
 import Box from '@mui/material/Box';
-import { useNavigate, useSearchParams } from 'react-router'; // <-- NOTE: use 'react-router-dom', not 'react-router'
-import { Alert, Button, Card, CardContent, CardHeader, Checkbox, Container, FormControlLabel, Grid, Snackbar, Tab, Tabs, TextField, Typography } from '@mui/material';
-import { useAppDispatch } from '../../store/hooks';
-import { setToken } from '../../store/authSlice';
+import { useNavigate, useSearchParams } from 'react-router';
+import { Alert, Button, Card, Grid, Snackbar, Typography } from '@mui/material';
 import api from '../../axios';
 
 export default function EmailConfirmationPage() {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   
   const [searchParams] = useSearchParams();
   const [ isLoading, setIsLoading ] = React.useState(false);
+  const [ showSnackbar, setShowSnackbar ] = React.useState(false);
   const token = searchParams.get('token');
 
   const handleContinueButtonClick = (e: any) => {
@@ -21,11 +19,13 @@ export default function EmailConfirmationPage() {
       api.get(`/auth/confirm?token=${token}`)
         .then((res) => {
           console.log(res);
-          setIsLoading(false);
           navigate('/auth');
         })
-        .catch(console.log)
-        .finally();
+        .catch((err) => {
+          console.log(err);
+          setShowSnackbar(true);
+        })
+        .finally(() => setIsLoading(false));
     }
   }
 
@@ -46,6 +46,22 @@ export default function EmailConfirmationPage() {
           </Card>
         </Box>
       </Grid>
+      <Snackbar
+        open={showSnackbar}
+        autoHideDuration={6000}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'center'
+        }}
+      >
+        <Alert
+          severity="error"
+          variant="filled"
+          sx={{ width: '100%' }}
+        >
+          There was an error with veryifying your email!
+        </Alert>
+      </Snackbar>
     </Grid>
   )
 }

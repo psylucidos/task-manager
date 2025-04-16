@@ -68,6 +68,11 @@ export default function LayoutMenu() {
     navigate('/app/bugreport');
   }
 
+  const linkToFeedback = () => {
+    setHighlightedCategoryId(null);
+    navigate('/app/feedback');
+  }
+
   const linkToTaskByCategory = (categoryId: number | null) => {
     setHighlightedCategoryId(categoryId);
     if (window.location.pathname.includes('/tasks')) {
@@ -277,7 +282,7 @@ export default function LayoutMenu() {
         <ListItem disablePadding>
           <ListItemButton
             selected={pathname.includes('feedback')}
-            onClick={linkToDashboard}
+            onClick={linkToFeedback}
             sx={{ pl: 2 }}
           >
             <ListItemIcon sx={{ minWidth: '40px' }}>

@@ -11,6 +11,9 @@ import { CategoryModule } from './category/category.module';
 import { Category } from './category/category.entity';
 import { Excuse } from './excuse/excuse.entity';
 import { ExcuseModule } from './excuse/excuse.module';
+import { MailService } from './mail.service';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
 
 @Module({
   imports: [
@@ -33,6 +36,8 @@ import { ExcuseModule } from './excuse/excuse.module';
     AuthModule,
     ExcuseModule
   ],
+  providers: [AppService, MailService],
+  controllers: [AppController]
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

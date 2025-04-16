@@ -44,14 +44,14 @@ export default function TasksPage() {
 
     if (categoryId) {
       api.get(`/tasks/normalized/get/category/${categoryId}`)
-      .then((res) => {
-        console.log(res);
-        const fetchedTasks: Task[] = res.data;
+        .then((res) => {
+          console.log(res);
+          const fetchedTasks: Task[] = res.data;
 
-        dispatch(setTasks(fetchedTasks));
-        setReady(true);
-      })
-      .catch(console.log);
+          dispatch(setTasks(fetchedTasks));
+          setReady(true);
+        })
+        .catch(console.log);
     } else {
       api.get('/tasks/normalized/get')
         .then((res) => {

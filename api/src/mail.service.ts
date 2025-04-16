@@ -22,4 +22,22 @@ export class MailService {
       html: `<p>Click <a href="${confirmationUrl}">here</a> to confirm your email.</p>`,
     });
   }
+
+  async sendBugReport(bugContent: string, userEmail: string) {
+    await this.transporter.sendMail({
+      from: `"Task Manager" <${process.env.MAIL_USER}>`,
+      to: process.env.ADMIN_EMAIL,
+      subject: 'Feedback',
+      html: `<h4>New Bug Report at ${new Date().toJSON()} GMT from User: ${userEmail}</h4><p>${bugContent.replace(/\n/g, '<br />')}</p>`,
+    });
+  }
+
+  async sendFeedback(feedBackContent: string, userEmail: string) {
+    await this.transporter.sendMail({
+      from: `"Task Manager" <${process.env.MAIL_USER}>`,
+      to: process.env.ADMIN_EMAIL,
+      subject: 'Bug Report',
+      html: `<h4>New Feedback at ${new Date().toJSON()} GMT from User: ${userEmail}</h4><p>${feedBackContent.replace(/\n/g, '<br />')}</p>`,
+    });
+  }
 }
