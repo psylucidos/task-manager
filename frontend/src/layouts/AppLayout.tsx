@@ -4,8 +4,8 @@ import Box from '@mui/material/Box';
 import Drawer from '@mui/material/Drawer';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
-import LayoutMenu from './components/Layout/LayoutMenu';
-import LayoutHeader from './components/Layout/LayoutHeader';
+import LayoutMenu from '../components/Layout/LayoutMenu';
+import LayoutHeader from '../components/Layout/LayoutHeader';
 
 const drawerWidth = 240;
 

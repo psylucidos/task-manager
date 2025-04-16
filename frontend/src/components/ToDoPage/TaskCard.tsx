@@ -13,7 +13,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 import FlagIcon from '@mui/icons-material/Flag';
 import ClearIcon from '@mui/icons-material/Clear';
-import { Breadcrumbs, CardHeader, Collapse, IconButton, ListItemButton, Skeleton, TextField } from '@mui/material';
+import { Breadcrumbs, CardHeader, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, ListItemButton, Skeleton, TextField } from '@mui/material';
 
 import {
   Done,
@@ -39,6 +39,7 @@ export default function TaskCard(props: TaskCardProps) {
   const returnToFormCallback = props.onReturnToForm;
 
   const [ showExcuseForm, setShowExcuseForm ] = React.useState(false);
+  const [ confirmTouchDialogStatus, setConfirmTouchDialogStatus ] = React.useState(false);
   const [ excuseValue, setExcuseValue ] = React.useState<String>('');
   const [ excuseLoading, setExcuseLoading ] = React.useState<boolean>(false);
   const [ completeLoading, setCompleteLoading ] = React.useState<boolean>(false);
@@ -102,7 +103,7 @@ export default function TaskCard(props: TaskCardProps) {
       })
   }
 
-  const handleDoneForToday = () => {
+  const handleConfirmTouchButton = () => {
     setTouchLoading(true);
     api.put(`/tasks/normalized/update/${taskData.id}`, {
       touchDate: getCurrentDateFormatted()
@@ -114,6 +115,7 @@ export default function TaskCard(props: TaskCardProps) {
       .catch(console.log)
       .finally(() => {
         setTouchLoading(false);
+        setConfirmTouchDialogStatus(false);
       });
   }
 
@@ -188,7 +190,7 @@ export default function TaskCard(props: TaskCardProps) {
           <React.Fragment>
             <Button
               loading={touchLoading}
-              onClick={handleDoneForToday}
+              onClick={() => setConfirmTouchDialogStatus(true)}
               sx={{ mr: 2 }}
               variant='outlined'
             >
@@ -206,13 +208,15 @@ export default function TaskCard(props: TaskCardProps) {
         }
       />
       <CardContent sx={{ pt: 0 }}>
-        <Typography>{taskData.description.split('\n').map((line, index) => (
-          <React.Fragment key={index}>
-            {line}
-            <br />
-          </React.Fragment>
-        ))}</Typography>
-        <br />
+        { taskData.description && 
+          <Typography>{taskData.description.split('\n').map((line, index) => (
+            <React.Fragment key={index}>
+              {line}
+              <br />
+            </React.Fragment>
+          ))}<br /></Typography>
+        }
+        
         { taskData.parentTaskId !== null &&
           <React.Fragment>
             { parentTaskNames.length > 0 ?
@@ -255,6 +259,26 @@ export default function TaskCard(props: TaskCardProps) {
           </Button>
         </Collapse>
       </CardContent>
+
+      <Dialog
+        open={confirmTouchDialogStatus}
+        onClose={() => setConfirmTouchDialogStatus(false)}
+      >
+        <DialogTitle>
+          Mark Task as Done for Today?
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Have you truly done everything that can be done for this task today? If not, submit an excuse for why you cannot complete it.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button variant='outlined' loading={touchLoading} onClick={() => { handleConfirmTouchButton(); }} autoFocus>
+            Delete
+          </Button>
+          <Button variant='contained' onClick={() => setConfirmTouchDialogStatus(false)}>Cancel</Button>
+        </DialogActions>
+      </Dialog>
     </Card>
   );
 }

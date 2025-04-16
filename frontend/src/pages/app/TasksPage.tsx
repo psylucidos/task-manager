@@ -1,17 +1,17 @@
 import * as React from 'react';
 import { useDispatch } from 'react-redux';
-import { AppDispatch } from '../store/store';
-import { setTasks } from '../store/tasksSlice';
+import { AppDispatch } from '../../store/store';
+import { setTasks } from '../../store/tasksSlice';
 
 import {
   Card,
   Box,
 } from '@mui/material';
-import Task from '../interfaces/Task.interface';
-import api from '../axios';
+import Task from '../../interfaces/Task.interface';
+import api from '../../axios';
 
-import TaskList from '../components/TasksPage/TaskList';
-import TaskListSkeleton from '../components/TasksPage/TasksListSkeleton';
+import TaskList from '../../components/TasksPage/TaskList';
+import TaskListSkeleton from '../../components/TasksPage/TasksListSkeleton';
 import { useLocation } from 'react-router';
 
 function useHashAwareLocation() {

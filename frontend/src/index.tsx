@@ -12,9 +12,9 @@ import theme from './theme';
 import PageNotFound from './pages/PageNotFound';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
-import TasksPage from './pages/TasksPage';
-import AppLayout from './AppLayout';
-import ToDoPage from './pages/ToDo';
+import TasksPage from './pages/app/TasksPage';
+import AppLayout from './layouts/AppLayout';
+import ToDoPage from './pages/app/ToDo';
 
 const rootElement = document.getElementById('root');
 const root = ReactDOM.createRoot(rootElement!);

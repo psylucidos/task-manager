@@ -1,22 +1,14 @@
 import * as React from 'react';
 import {
-  Card,
   Box,
-  Typography,
-  Slider,
   Button,
-  IconButton,
-  CardHeader,
-  Container,
-  Divider
 } from '@mui/material';
-import api from '../axios';
 
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
-import TaskCard from '../components/ToDoPage/TaskCard';
-import ToDoForm from '../components/ToDoPage/ToDoForm';
-import NoTask from '../components/ToDoPage/NoTask';
-import Task from '../interfaces/Task.interface';
+import TaskCard from '../../components/ToDoPage/TaskCard';
+import ToDoForm from '../../components/ToDoPage/ToDoForm';
+import NoTask from '../../components/ToDoPage/NoTask';
+import Task from '../../interfaces/Task.interface';
 
 export default function ToDoPage() {
   const [ page, setPage ] = React.useState<'form' | 'task' | 'notask'>('form');
