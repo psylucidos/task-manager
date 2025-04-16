@@ -25,6 +25,7 @@ export default function ToDoPage() {
   const taskFound = (task: Task) => {
     if (task.id) {
       setTaskData(task);
+      setPage('task');
     } else {
       setPage('notask');
     }

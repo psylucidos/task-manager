@@ -9,6 +9,8 @@ import { ConfigModule } from '@nestjs/config';
 import { LoggerMiddleware } from './common/logger.middleware';
 import { CategoryModule } from './category/category.module';
 import { Category } from './category/category.entity';
+import { Excuse } from './excuse/excuse.entity';
+import { ExcuseModule } from './excuse/excuse.module';
 
 @Module({
   imports: [
@@ -19,7 +21,7 @@ import { Category } from './category/category.entity';
       username: process.env.DBusername,
       password: process.env.DBpassword,
       database: process.env.DBname,
-      entities: [Task, TaskManagerUser, Category],
+      entities: [Task, TaskManagerUser, Category, Excuse],
       synchronize: true,
     }),
     ConfigModule.forRoot({
@@ -29,6 +31,7 @@ import { Category } from './category/category.entity';
     UsersModule,
     CategoryModule,
     AuthModule,
+    ExcuseModule
   ],
 })
 export class AppModule implements NestModule {
