@@ -90,7 +90,7 @@ export default function LayoutMenu() {
 
   const handleAddCategory = () => {
     setAddLoading(true);
-    api.post(`/category/create`, {
+    api.post(`/categories/create`, {
       name: addCategoryName
     })
       .then((res) => {
@@ -111,7 +111,7 @@ export default function LayoutMenu() {
     setConfirmDeleteLoading(true);
 
     if (focusedCategory !== null) {
-      api.delete(`/category/delete/${focusedCategory.id}`)
+      api.delete(`/categories/delete/${focusedCategory.id}`)
         .then((res) => {
           setCategories(categories.filter((category: Category) => category.id !== focusedCategory.id));
           setShowConfirmDeleteDialog(false);
@@ -132,7 +132,7 @@ export default function LayoutMenu() {
     setRenameLoading(true);
 
     if (focusedCategory !== null) {
-      api.put(`/category/update/${focusedCategory.id}`, {
+      api.put(`/categories/update/${focusedCategory.id}`, {
         name: renameCategoryName
       })
         .then((res) => {
@@ -158,7 +158,7 @@ export default function LayoutMenu() {
   }
 
   React.useEffect(() => {
-    api.get('/category/get')
+    api.get('/categories/get')
       .then((res) => {
         console.log(res);
         const { data } = res;

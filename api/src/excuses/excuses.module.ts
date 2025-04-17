@@ -1,15 +1,15 @@
 import { Module } from '@nestjs/common';
-import { ExcuseService } from './excuse.service';
+import { ExcusesService } from './excuses.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Excuse } from './excuse.entity';
-import { ExcuseController } from './excuse.controller';
+import { ExcusesController } from './excuses.controller';
 import { TaskManagerUser } from 'src/users/user.entity';
 import { Task } from 'src/tasks/task.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Excuse, TaskManagerUser, Task])],
-  providers: [ExcuseService],
-  controllers: [ExcuseController],
-  exports: [ExcuseService],
+  providers: [ExcusesService],
+  controllers: [ExcusesController],
+  exports: [ExcusesService],
 })
-export class ExcuseModule {}
+export class ExcusesModule {}

@@ -1,19 +1,25 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { TasksModule } from './tasks/tasks.module';
-import { UsersModule } from './users/users.module';
-import { AuthModule } from './auth/auth.module';
-import { Task } from './tasks/task.entity';
-import { TaskManagerUser } from './users/user.entity';
 import { ConfigModule } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { LoggerMiddleware } from './common/logger.middleware';
-import { CategoryModule } from './category/category.module';
-import { Category } from './category/category.entity';
-import { Excuse } from './excuse/excuse.entity';
-import { ExcuseModule } from './excuse/excuse.module';
 import { MailService } from './mail.service';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+
+import { TasksModule } from './tasks/tasks.module';
+import { Task } from './tasks/task.entity';
+
+import { UsersModule } from './users/users.module';
+import { TaskManagerUser } from './users/user.entity';
+
+import { AuthModule } from './auth/auth.module';
+
+import { CategoriesModule } from './categories/categories.module';
+import { Category } from './categories/category.entity';
+
+import { ExcusesModule } from './excuses/excuses.module';
+import { Excuse } from './excuses/excuse.entity';
+
 
 @Module({
   imports: [
@@ -32,9 +38,9 @@ import { AppService } from './app.service';
     }),
     TasksModule,
     UsersModule,
-    CategoryModule,
+    CategoriesModule,
     AuthModule,
-    ExcuseModule
+    ExcusesModule
   ],
   providers: [AppService, MailService],
   controllers: [AppController]
@@ -43,6 +49,6 @@ export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer
       .apply(LoggerMiddleware)
-      .forRoutes('auth', 'tasks', 'users');
+      .forRoutes('auth', 'tasks', 'users', 'categories', 'excuses');
   }
 }

@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Excuse } from './excuse.entity';
@@ -6,10 +6,10 @@ import { TaskManagerUser } from 'src/users/user.entity';
 import { Task } from 'src/tasks/task.entity';
 
 @Injectable()
-export class ExcuseService {
+export class ExcusesService {
   constructor(
     @InjectRepository(Excuse)
-    private excuseRepository: Repository<Excuse>,
+    private excusesRepository: Repository<Excuse>,
     @InjectRepository(Task)
     private tasksRepository: Repository<Task>,
     @InjectRepository(TaskManagerUser)
@@ -17,11 +17,11 @@ export class ExcuseService {
   ) {}
 
   async findExcuses(owner: TaskManagerUser): Promise<Excuse[]> {
-    return this.excuseRepository.find({ where: { owner: { id: owner.id } } });
+    return this.excusesRepository.find({ where: { owner: { id: owner.id } } });
   }
 
   async findExcuseById(owner: TaskManagerUser, id: number): Promise<Excuse | undefined> {
-    return this.excuseRepository.findOne({ where: { id, owner: { id: owner.id } } });
+    return this.excusesRepository.findOne({ where: { id, owner: { id: owner.id } } });
   }
 
   async createExcuse(owner: TaskManagerUser, excuseData: Partial<Excuse>): Promise<Excuse> {
@@ -31,39 +31,41 @@ export class ExcuseService {
       const task = await this.tasksRepository.findOneBy({ id: excuseData.taskId });
     
       if (task) {
-        const excuse: Excuse = this.excuseRepository.create({
+        const excuse: Excuse = this.excusesRepository.create({
           content: excuseData.content,
           date: excuseData.date,
           task: task,
           owner: user
         });
-        const createdExcuse: Excuse = await this.excuseRepository.save(excuse);
+        const createdExcuse: Excuse = await this.excusesRepository.save(excuse);
+        delete createdExcuse.owner;
+        delete createdExcuse.task;
         return createdExcuse;
       } else {
-        throw new ForbiddenException('Cannot create excuse! Task does not exist!');
+        throw new NotFoundException('Cannot create excuse! Task does not exist!');
       }
     } else {
-      throw new ForbiddenException('Cannot create excuse! User does not exist!');
+      throw new NotFoundException('Cannot create excuse! User does not exist!');
     }
   }
 
-  async updateExcuse(id: number, newContent: string, owner: TaskManagerUser): Promise<Excuse> {
-    const excuseToBeUpdated: Excuse = await this.excuseRepository.findOne({ where: { id, owner: { id: owner.id } } });
+  async updateExcuse(owner: TaskManagerUser, id: number, newContent: string): Promise<Excuse> {
+    const excuseToBeUpdated: Excuse = await this.excusesRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (excuseToBeUpdated) {
       excuseToBeUpdated.content = newContent;
 
-      return this.excuseRepository.save(excuseToBeUpdated);
+      return this.excusesRepository.save(excuseToBeUpdated);
     } else {
-      throw new ForbiddenException('Excuse not found!');
+      throw new NotFoundException('Excuse not found!');
     }
   }
 
   async deleteExcuse(owner: TaskManagerUser, id: number): Promise<Object> {
-    const excuse: Excuse = await this.excuseRepository.findOne({ where: { id, owner: { id: owner.id } } });
+    const excuse: Excuse = await this.excusesRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (excuse) {
-      return this.excuseRepository.delete({ id, owner: { id: owner.id } });
+      return this.excusesRepository.delete({ id, owner: { id: owner.id } });
     } else {
-      throw new ForbiddenException('Excuse not found!');
+      throw new NotFoundException('Excuse not found!');
     }
   }
 }

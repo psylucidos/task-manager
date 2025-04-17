@@ -18,12 +18,12 @@ import { MailService } from 'src/mail.service';
       useFactory: async function(configService: ConfigService) {
         return {
           secret: configService.get<string>('JWT_SECRET'),
-          signOptions: { expiresIn: '60m' }
+          signOptions: { expiresIn: '8h' }
         }
       },
     }),
     ConfigModule.forRoot({
-      isGlobal: true, // Make ConfigModule global
+      isGlobal: true,
     }),
   ],
   providers: [AuthService, JwtStrategy, MailService],

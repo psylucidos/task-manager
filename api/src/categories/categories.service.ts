@@ -1,11 +1,11 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Category } from './category.entity';
 import { TaskManagerUser } from 'src/users/user.entity';
 
 @Injectable()
-export class CategoryService {
+export class CategoriesService {
   constructor(
     @InjectRepository(Category)
     private categoriesRepository: Repository<Category>,
@@ -27,20 +27,21 @@ export class CategoryService {
     if (user) {
       const category: Category = this.categoriesRepository.create({ name: categoryName, owner: user });
       const createdCategory: Category = await this.categoriesRepository.save(category);
+      delete createdCategory.owner;
       return createdCategory;
     } else {
-      throw new ForbiddenException('Cannot create task! User does not exist!');
+      throw new NotFoundException('Cannot create category! User does not exist!');
     }
   }
 
-  async updateCategory(id: number, updateData: Partial<Category>, owner: TaskManagerUser): Promise<Category> {
+  async updateCategory(owner: TaskManagerUser, id: number, updateData: Partial<Category>): Promise<Category> {
     const categoryToBeUpdated: Category = await this.categoriesRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (categoryToBeUpdated) {
       Object.assign(categoryToBeUpdated, updateData); // update the existing task object locally
 
       return this.categoriesRepository.save(categoryToBeUpdated);
     } else {
-      throw new ForbiddenException('Task not found!');
+      throw new NotFoundException('Category not found!');
     }
   }
 
@@ -49,7 +50,7 @@ export class CategoryService {
     if (category) {
       return this.categoriesRepository.delete({ id, owner: { id: owner.id } });
     } else {
-      throw new ForbiddenException('Task not found!');
+      throw new NotFoundException('Category not found!');
     }
   }
 }

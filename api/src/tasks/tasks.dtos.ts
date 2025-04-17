@@ -1,4 +1,4 @@
-import { IsInt, Min, Max, IsNotEmpty, IsDateString, IsBoolean, IsString, IsOptional, IsNumber } from 'class-validator';
+import { IsInt, Min, Max, IsNotEmpty, IsBoolean, IsString, IsOptional, IsNumber } from 'class-validator';
 import { Task } from './task.entity';
 
 export class CreateTaskDto {

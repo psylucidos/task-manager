@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, UseGuards, Request, UnauthorizedException, Query, BadRequestException } from '@nestjs/common';
+import { Controller, Post, Body, Get, UnauthorizedException, Query, BadRequestException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterDto } from './auth.dto';
 import { verify } from 'jsonwebtoken';

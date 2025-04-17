@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
-import { CategoryService } from './category.service';
+import { CategoriesService } from './categories.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Category } from './category.entity';
-import { CategoryController } from './category.controller';
+import { CategoriesController } from './categories.controller';
 import { TaskManagerUser } from 'src/users/user.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Category, TaskManagerUser])],
-  providers: [CategoryService],
-  controllers: [CategoryController],
-  exports: [CategoryService],
+  providers: [CategoriesService],
+  controllers: [CategoriesController],
+  exports: [CategoriesService],
 })
-export class CategoryModule {}
+export class CategoriesModule {}

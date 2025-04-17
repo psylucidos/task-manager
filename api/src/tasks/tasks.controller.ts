@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode } from '@nestjs/common';
 import { TasksService, NormalizedTasksService } from './tasks.service';
 import { Task } from './task.entity';
 import { AuthGuard } from '@nestjs/passport';
@@ -9,56 +9,28 @@ import { CreateTaskDto, RequirmentsDto, UpdateTaskDto, NormalizedTask } from './
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
-  @Post('create')
-  createTask(@Request() req, @Body() taskData: CreateTaskDto): Promise<Task> {
-    return this.tasksService.createTask(taskData, req.user);
-  }
-
-  @Get('get')
-  getTasks(@Request() req): Promise<Task[]> {
-    return this.tasksService.getTasks(req.user);
-  }
-
   @Get('tree')
+  @HttpCode(200)
   getTaskTrees(@Request() req): Promise<Task[]> {
     return this.tasksService.getTaskTrees(req.user);
   }
 
-  @Get('get/:id')
-  getTaskById(
-    @Request() req, 
-    @Param('id') id: number
-  ): Promise<Task> {
-    return this.tasksService.getTaskById(req.user, id);
-  }
-
   @Get('todo')
-  findTaskToDo(@Request() req): Promise<Task> {
+  @HttpCode(200)
+  getTaskToDo(@Request() req): Promise<Task> {
     return this.tasksService.getTaskWithMostPoints(req.user);
   }
 
   @Post('todo/filtered')
-  findTaskToDoFiltered(@Request() req, @Body() requirements: RequirmentsDto): Promise<Task> {
+  @HttpCode(200)
+  getTaskToDoFiltered(@Request() req, @Body() requirements: RequirmentsDto): Promise<Task> {
     return this.tasksService.getTaskWithMostPointsFiltered(req.user, requirements.time, requirements.energy);
   }
 
-  @Put('update/:id')
-  updateTask(
-    @Request() req,
-    @Param('id') id: number,
-    @Body() updateData: UpdateTaskDto,
-  ): Promise<Task> {
-    return this.tasksService.updateTask(id, updateData, req.user);
-  }
-
   @Delete('delete/:id')
+  @HttpCode(200)
   deleteTask(@Request() req, @Param('id') id: number): Promise<Object> {
-    return this.tasksService.deleteTask(id, req.user);
-  }
-
-  @Put('touch/:id')
-  touchTask(@Request() req, @Param('id') id: number): Promise<Task> {
-    return this.tasksService.touchTask(id, req.user);
+    return this.tasksService.deleteTask(req.user, id);
   }
 }
 
@@ -67,22 +39,20 @@ export class TasksController {
 export class NormalizedTasksController {
   constructor(private readonly normalizedTasksService: NormalizedTasksService) {}
 
-  @Post('create')
-  createTask(@Request() req, @Body() taskData: CreateTaskDto): Promise<NormalizedTask> {
-    return this.normalizedTasksService.createTaskNormalized(taskData, req.user);
-  }
-
   @Get('get')
+  @HttpCode(200)
   getTasks(@Request() req): Promise<NormalizedTask[]> {
     return this.normalizedTasksService.getTasksNormalized(req.user);
   }
 
   @Get('get/category/:category')
+  @HttpCode(200)
   getTasksByCategory(@Request() req, @Param('category') category: number): Promise<NormalizedTask[]> {
     return this.normalizedTasksService.getTasksNormalizedByCategory(req.user, category);
   }
 
   @Get('get/:id')
+  @HttpCode(200)
   getTaskById(
     @Request() req,
     @Param('id') id: number
@@ -90,12 +60,19 @@ export class NormalizedTasksController {
     return this.normalizedTasksService.getTaskByIdNormalized(req.user, id);
   }
 
+  @Post('create')
+  @HttpCode(201)
+  createTask(@Request() req, @Body() taskData: CreateTaskDto): Promise<NormalizedTask> {
+    return this.normalizedTasksService.createTaskNormalized(req.user, taskData);
+  }
+
   @Put('update/:id')
+  @HttpCode(200)
   updateTask(
     @Request() req,
     @Param('id') id: number,
     @Body() updateData: UpdateTaskDto,
   ): Promise<NormalizedTask> {
-    return this.normalizedTasksService.updateTaskNormalized(id, updateData, req.user);
+    return this.normalizedTasksService.updateTaskNormalized(req.user, id, updateData);
   }
 }

@@ -9,7 +9,7 @@ export default function TotalExcuses() {
   const [ numberOfExcuses, setNumberOfExcuses ] = React.useState<number>(0);
 
   React.useEffect(() => {
-    api.get('/excuse/get')
+    api.get('/excuses/get')
       .then((res) => {
         console.log(res);
         const excuses = res.data;

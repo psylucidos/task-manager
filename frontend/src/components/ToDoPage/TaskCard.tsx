@@ -79,7 +79,7 @@ export default function TaskCard(props: TaskCardProps) {
 
   const handleExcuseSubmission = () => {
     setExcuseLoading(true);
-    api.post('/excuse/create', {
+    api.post('/excuses/create', {
       content: excuseValue,
       taskId: taskData.id,
       date: getCurrentDateFormatted()
@@ -221,8 +221,8 @@ export default function TaskCard(props: TaskCardProps) {
           <React.Fragment>
             { parentTaskNames.length > 0 ?
               <Breadcrumbs>
-                { parentTaskNames.map((name: String) => 
-                  <Typography sx={{}}>{name}</Typography>
+                { parentTaskNames.map((name: String, index: number) => 
+                  <Typography key={index} sx={{}}>{name}</Typography>
                 )}
                 <Typography sx={{ color: 'text.primary' }}>{taskData.title}</Typography>
               </Breadcrumbs>
@@ -274,7 +274,7 @@ export default function TaskCard(props: TaskCardProps) {
         </DialogContent>
         <DialogActions>
           <Button variant='outlined' loading={touchLoading} onClick={() => { handleConfirmTouchButton(); }} autoFocus>
-            Delete
+            Mark As Done
           </Button>
           <Button variant='contained' onClick={() => setConfirmTouchDialogStatus(false)}>Cancel</Button>
         </DialogActions>
