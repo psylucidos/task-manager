@@ -4,7 +4,7 @@ import { LessThanOrEqual, Not, Repository } from 'typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { NormalizedTask } from './tasks.dtos';
-import { Category } from 'src/categories/category.entity';
+import { Category } from '../categories/category.entity';
 
 const POINTINHERITANCE = 0.4; // 40%
 

@@ -3,7 +3,7 @@ import { CategoriesService } from './categories.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Category } from './category.entity';
 import { CategoriesController } from './categories.controller';
-import { TaskManagerUser } from 'src/users/user.entity';
+import { TaskManagerUser } from '../users/user.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Category, TaskManagerUser])],

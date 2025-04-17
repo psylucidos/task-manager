@@ -6,7 +6,7 @@ import { UsersModule } from '../users/users.module';
 import { JwtStrategy } from './jwt.strategy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
-import { MailService } from 'src/mail.service';
+import { MailService } from '../mail.service';
 
 @Module({
   imports: [

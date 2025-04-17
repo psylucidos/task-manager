@@ -1,6 +1,6 @@
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
-import { TaskManagerUser } from 'src/users/user.entity';
-import { Task } from 'src/tasks/task.entity';
+import { TaskManagerUser } from '../users/user.entity';
+import { Task } from '../tasks/task.entity';
 
 @Entity()
 export class Excuse {

@@ -2,8 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Excuse } from './excuse.entity';
-import { TaskManagerUser } from 'src/users/user.entity';
-import { Task } from 'src/tasks/task.entity';
+import { TaskManagerUser } from '../users/user.entity';
+import { Task } from '../tasks/task.entity';
 
 @Injectable()
 export class ExcusesService {

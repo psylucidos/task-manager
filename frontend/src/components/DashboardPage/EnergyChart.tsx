@@ -40,7 +40,7 @@ export default function EnergyChart() {
         ]}
         height={290}
         colors={['#556cd6']}
-        xAxis={[{ data: ['1', '2', '3', '4', '5'], scaleType: 'band' }]}
+        xAxis={[{ data: ['Effortless', 'Low', 'Medium', 'Normal', 'High'], scaleType: 'band' }]}
         margin={{ top: 10, bottom: 30, left: 40, right: 10 }}
       />
     </Card>

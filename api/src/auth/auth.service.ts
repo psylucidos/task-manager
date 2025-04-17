@@ -3,8 +3,8 @@ import { JwtService } from '@nestjs/jwt';
 import { sign } from 'jsonwebtoken';
 import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcrypt';
-import { TaskManagerUser } from 'src/users/user.entity';
-import { MailService } from 'src/mail.service';
+import { TaskManagerUser } from '../users/user.entity';
+import { MailService } from '../mail.service';
 
 @Injectable()
 export class AuthService {

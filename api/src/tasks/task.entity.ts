@@ -8,7 +8,7 @@ import {
   ManyToOne
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
-import { Category } from 'src/categories/category.entity';
+import { Category } from '../categories/category.entity';
 
 @Entity()
 @Tree("closure-table")

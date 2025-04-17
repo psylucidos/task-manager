@@ -1,33 +1,41 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { TasksController } from './tasks.controller';
-import { TasksService } from './tasks.service';
+import { TasksController, NormalizedTasksController } from './tasks.controller';
+import { TasksService, NormalizedTasksService } from './tasks.service';
+import { AuthGuard } from '@nestjs/passport';
+import { ExecutionContext } from '@nestjs/common';
+import { CreateTaskDto, NormalizedTask, RequirmentsDto, UpdateTaskDto } from './tasks.dtos';
 import { Task } from './task.entity';
-import { CreateTaskDto, UpdateTaskDto } from './tasks.dtos';
+
+const mockUser = { id: 1 };
+
+const mockRequest = {
+  user: mockUser,
+};
 
 describe('TasksController', () => {
   let controller: TasksController;
   let service: TasksService;
 
+  const mockTasksService = {
+    getTaskTrees: jest.fn(),
+    getTaskWithMostPoints: jest.fn(),
+    getTaskWithMostPointsFiltered: jest.fn(),
+    deleteTask: jest.fn(),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TasksController],
-      providers: [
-        {
-          provide: TasksService,
-          useValue: {
-            createTask: jest.fn(),
-            getUncompletedTasks: jest.fn(),
-            getTaskById: jest.fn(),
-            updateTask: jest.fn(),
-            deleteTask: jest.fn(),
-            touchTask: jest.fn(),
-            completeTask: jest.fn(),
-            getCompletedTasks: jest.fn(),
-            getTaskPoints: jest.fn(),
-          },
+      providers: [{ provide: TasksService, useValue: mockTasksService }],
+    })
+      .overrideGuard(AuthGuard('jwt'))
+      .useValue({
+        canActivate: (context: ExecutionContext) => {
+          context.switchToHttp().getRequest().user = mockUser;
+          return true;
         },
-      ],
-    }).compile();
+      })
+      .compile();
 
     controller = module.get<TasksController>(TasksController);
     service = module.get<TasksService>(TasksService);
@@ -37,193 +45,105 @@ describe('TasksController', () => {
     expect(controller).toBeDefined();
   });
 
-  describe('createTask', () => {
-    it('should create a new task', async () => {
-      const taskData: CreateTaskDto = { title: 'Test Task', energy: 10, time: 20, priority: 1 };
-      const createdTask: Task = {
-        id: 1,
-        title: 'Test Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: null,
-        parentTask: null,
-        subtasks: [],
-        points: 0,
-        owner: { id: 1 } as any
-      };
-      (service.createTask as jest.Mock).mockResolvedValue(createdTask);
-      const result = await controller.createTask({ user: { id: 1 } }, taskData);
-      expect(result).toEqual(createdTask);
-    });
+  it('should get task trees', async () => {
+    const tasks = [{ id: 1 }, { id: 2 }] as Task[];
+    mockTasksService.getTaskTrees.mockResolvedValue(tasks);
+    expect(await controller.getTaskTrees(mockRequest)).toEqual(tasks);
+    expect(mockTasksService.getTaskTrees).toHaveBeenCalledWith(mockUser);
   });
 
-  describe('getTasks', () => {
-    it('should get tasks', async () => {
-      const tasks: Task[] = [
-        {
-          id: 1,
-          title: 'Test Task',
-          energy: 10,
-          time: 20,
-          priority: 1,
-          category: 'uncategorized',
-          completed: false,
-          touchDate: '',
-          dueDate: null,
-          parentTaskId: null,
-          parentTask: null,
-          subtasks: [],
-          points: 0,
-          owner: { id: 1 } as any
+  it('should get top priority task', async () => {
+    const task = { id: 1 } as Task;
+    mockTasksService.getTaskWithMostPoints.mockResolvedValue(task);
+    expect(await controller.getTaskToDo(mockRequest)).toEqual(task);
+  });
+
+  it('should get filtered task', async () => {
+    const task = { id: 2 } as Task;
+    const requirements: RequirmentsDto = { energy: 5, time: 60 };
+    mockTasksService.getTaskWithMostPointsFiltered.mockResolvedValue(task);
+
+    expect(await controller.getTaskToDoFiltered(mockRequest, requirements)).toEqual(task);
+    expect(mockTasksService.getTaskWithMostPointsFiltered).toHaveBeenCalledWith(mockUser, 60, 5);
+  });
+
+  it('should delete a task', async () => {
+    const result = { affected: 1 };
+    mockTasksService.deleteTask.mockResolvedValue(result);
+    expect(await controller.deleteTask(mockRequest, 1)).toEqual(result);
+  });
+});
+
+describe('NormalizedTasksController', () => {
+  let controller: NormalizedTasksController;
+  let service: NormalizedTasksService;
+
+  const mockNormalizedTasksService = {
+    getTasksNormalized: jest.fn(),
+    getTasksNormalizedByCategory: jest.fn(),
+    getTaskByIdNormalized: jest.fn(),
+    createTaskNormalized: jest.fn(),
+    updateTaskNormalized: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [NormalizedTasksController],
+      providers: [{ provide: NormalizedTasksService, useValue: mockNormalizedTasksService }],
+    })
+      .overrideGuard(AuthGuard('jwt'))
+      .useValue({
+        canActivate: (context: ExecutionContext) => {
+          context.switchToHttp().getRequest().user = mockUser;
+          return true;
         },
-      ];
-      (service.getUncompletedTasks as jest.Mock).mockResolvedValue(tasks);
-      const result: Task[] = await controller.getTasks({ user: { id: 1 } });
-      expect(result).toEqual(tasks);
-    });
+      })
+      .compile();
+
+    controller = module.get<NormalizedTasksController>(NormalizedTasksController);
+    service = module.get<NormalizedTasksService>(NormalizedTasksService);
   });
 
-  describe('getTaskById', () => {
-    it('should get a task by ID', async () => {
-      const task: Task = {
-        id: 1,
-        title: 'Test Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: null,
-        parentTask: null,
-        subtasks: [],
-        points: 0,
-        owner: { id: 1 } as any
-      };
-      (service.getTaskById as jest.Mock).mockResolvedValue(task);
-      const result: Task = await controller.getTaskById({ user: { id: 1 } }, 1);
-      expect(result).toEqual(task);
-    });
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
   });
 
-  describe('updateTask', () => {
-    it('should update a task', async () => {
-      const taskData: UpdateTaskDto = { title: 'Updated Task' };
-      const updatedTask: Task = {
-        id: 1,
-        title: 'Updated Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: null,
-        parentTask: null,
-        subtasks: [],
-        points: 0,
-        owner: { id: 1 } as any
-      };
-      (service.updateTask as jest.Mock).mockResolvedValue(updatedTask);
-      const result: Task = await controller.updateTask({ user: { id: 1 } }, 1, taskData);
-      expect(result).toEqual(updatedTask);
-    });
+  it('should get all normalized tasks', async () => {
+    const tasks = [{ id: 1 }, { id: 2 }] as NormalizedTask[];
+    mockNormalizedTasksService.getTasksNormalized.mockResolvedValue(tasks);
+    expect(await controller.getTasks(mockRequest)).toEqual(tasks);
   });
 
-  describe('deleteTask', () => {
-    it('should delete a task', async () => {
-      (service.deleteTask as jest.Mock).mockResolvedValue(null);
-      await controller.deleteTask({ user: { id: 1 } }, 1);
-      expect(service.deleteTask).toHaveBeenCalledWith(1, { id: 1 });
-    });
+  it('should get normalized tasks by category', async () => {
+    const tasks = [{ id: 1 }] as NormalizedTask[];
+    mockNormalizedTasksService.getTasksNormalizedByCategory.mockResolvedValue(tasks);
+    expect(await controller.getTasksByCategory(mockRequest, 3)).toEqual(tasks);
   });
 
-  describe('touchTask', () => {
-    it('should touch a task', async () => {
-      const touchedTask: Task = {
-        id: 1,
-        title: 'Test Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: new Date().toISOString().split('T')[0],
-        dueDate: null,
-        parentTaskId: null,
-        parentTask: null,
-        subtasks: [],
-        points: 0,
-        owner: { id: 1 } as any
-      };
-      (service.touchTask as jest.Mock).mockResolvedValue(touchedTask);
-      const result: Task = await controller.touchTask({ user: { id: 1 } }, 1);
-      expect(result).toEqual(touchedTask);
-    });
+  it('should get task by id', async () => {
+    const task = { id: 1 } as NormalizedTask;
+    mockNormalizedTasksService.getTaskByIdNormalized.mockResolvedValue(task);
+    expect(await controller.getTaskById(mockRequest, 1)).toEqual(task);
   });
 
-  describe('completeTask', () => {
-    it('should complete a task', async () => {
-      const completedTask: Task = {
-        id: 1,
-        title: 'Test Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: true,
-        touchDate: new Date().toISOString().split('T')[0],
-        dueDate: null,
-        parentTaskId: null,
-        parentTask: null,
-        subtasks: [],
-        points: 0,
-        owner: { id: 1 } as any
-      };
-      (service.completeTask as jest.Mock).mockResolvedValue(completedTask);
-      const result: Task = await controller.completeTask({ user: { id: 1 } }, 1);
-      expect(result).toEqual(completedTask);
-    });
+  it('should create a new task', async () => {
+    const taskDto: CreateTaskDto = {
+      title: 'New Task',
+      description: '',
+      categoryId: null,
+      energy: 3,
+      time: 30,
+      priority: 2,
+    };
+    const task = { id: 1 } as NormalizedTask;
+    mockNormalizedTasksService.createTaskNormalized.mockResolvedValue(task);
+    expect(await controller.createTask(mockRequest, taskDto)).toEqual(task);
   });
 
-  describe('getCompletedTasks', () => {
-    it('should get completed tasks', async () => {
-      const tasks: Task[] = [
-        {
-          id: 1,
-          title: 'Test Task',
-          energy: 10,
-          time: 20,
-          priority: 1,
-          category: 'uncategorized',
-          completed: true,
-          touchDate: '',
-          dueDate: null,
-          parentTaskId: null,
-          parentTask: null,
-          subtasks: [],
-          points: 0,
-          owner: { id: 1 } as any
-        },
-      ];
-      (service.getCompletedTasks as jest.Mock).mockResolvedValue(tasks);
-      const result: Task[] = await controller.getCompletedTasks({ user: { id: 1 } });
-      expect(result).toEqual(tasks);
-    });
-  });
-
-  describe('getTaskPoints', () => {
-    it('should get task points', async () => {
-      (service.getTaskPoints as jest.Mock).mockResolvedValue(10);
-      const result: number = await controller.getTaskPoints({ user: { id: 1 } }, 1);
-      expect(result).toEqual(10);
-    });
+  it('should update an existing task', async () => {
+    const updateDto: UpdateTaskDto = { completed: true };
+    const task = { id: 1 } as NormalizedTask;
+    mockNormalizedTasksService.updateTaskNormalized.mockResolvedValue(task);
+    expect(await controller.updateTask(mockRequest, 1, updateDto)).toEqual(task);
   });
 });

@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Category } from './category.entity';
-import { TaskManagerUser } from 'src/users/user.entity';
+import { TaskManagerUser } from '../users/user.entity';
 
 @Injectable()
 export class CategoriesService {

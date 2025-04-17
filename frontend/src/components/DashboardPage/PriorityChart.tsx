@@ -40,7 +40,7 @@ export default function PriorityChart() {
         ]}
         height={290}
         colors={['#556cd6']}
-        xAxis={[{ data: ['1', '2', '3', '4', '5'], scaleType: 'band' }]}
+        xAxis={[{ data: ['Optional', 'Low', 'Medium', 'High', 'Critical'], scaleType: 'band' }]}
         margin={{ top: 10, bottom: 30, left: 40, right: 10 }}
       />
     </Card>

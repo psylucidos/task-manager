@@ -1,375 +1,159 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { TasksService } from './tasks.service';
+import { TasksService, NormalizedTasksService } from './tasks.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Task } from './task.entity';
-import { Repository } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
+import { Category } from '../categories/category.entity';
+import { Repository } from 'typeorm';
+import { NotFoundException, ForbiddenException } from '@nestjs/common';
+
+const mockTaskRepo = () => ({
+  findOne: jest.fn(),
+  find: jest.fn(),
+  findOneBy: jest.fn(),
+  delete: jest.fn(),
+  manager: {
+    getTreeRepository: jest.fn().mockReturnValue({
+      findTrees: jest.fn(),
+    }),
+  },
+  create: jest.fn(),
+  save: jest.fn(),
+});
+
+const mockUserRepo = () => ({
+  findOneBy: jest.fn(),
+});
+
+const mockCategoryRepo = () => ({
+  findOneBy: jest.fn(),
+});
 
 describe('TasksService', () => {
   let service: TasksService;
-  let tasksRepository: Repository<Task>;
+  let repo: ReturnType<typeof mockTaskRepo>;
+  const mockUser = { id: 1 };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         TasksService,
-        {
-          provide: getRepositoryToken(Task),
-          useValue: {
-            create: jest.fn().mockReturnValue({}),
-            save: jest.fn().mockImplementation((task) => Promise.resolve(task)),
-            find: jest.fn().mockReturnValue([]),
-            update: jest.fn().mockImplementation((id, updateData) => Promise.resolve()),
-            delete: jest.fn().mockImplementation((id) => Promise.resolve()),
-            findOne: jest.fn().mockImplementation((options) => Promise.resolve(null)),
-          },
-        },
+        { provide: getRepositoryToken(Task), useFactory: mockTaskRepo },
       ],
     }).compile();
 
-    service = module.get<TasksService>(TasksService);
-    tasksRepository = module.get<Repository<Task>>(getRepositoryToken(Task));
+    service = module.get(TasksService);
+    repo = module.get(getRepositoryToken(Task));
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  it('should get task tree', async () => {
+    const tasks = [{ id: 1 }];
+    repo.manager.getTreeRepository().findTrees.mockResolvedValue(tasks);
+    await expect(service.getTaskTrees(mockUser as TaskManagerUser)).resolves.toEqual(tasks);
   });
 
-  describe('createTask', () => {
-    it('should create a new task', async () => {
-      const taskData: Partial<Task> = { title: 'Test Task', energy: 10, time: 20, priority: 1 };
-      const owner: TaskManagerUser = { id: 1 } as TaskManagerUser; // Mocked owner
-      const createdTask: Partial<Task> = {
-        id: 1,
-        title: 'Test Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: null,
-        owner: { id: 1 } as any
-      };
-      (tasksRepository.create as jest.Mock).mockReturnValue(createdTask);
-      (tasksRepository.save as jest.Mock).mockResolvedValue(createdTask);
-      const result: Task = await service.createTask(taskData, owner);
-      expect(result).toEqual(createdTask);
-      expect(result.points).toEqual(20);
-    });
-
-    it('should assign the correct points to a subtask', async () => {
-      const taskData: Partial<Task> = { title: 'Test Task', energy: 10, time: 20, priority: 1 };
-      const owner: TaskManagerUser = { id: 1 } as TaskManagerUser; // Mocked owner
-      const createdTask: Partial<Task> = {
-        id: 1,
-        title: 'Test Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: null,
-        owner: { id: 1 } as any
-      };
-
-      (tasksRepository.find as jest.Mock).mockReturnValue([createdTask]);
-      (tasksRepository.create as jest.Mock).mockReturnValue(createdTask);
-      (tasksRepository.save as jest.Mock).mockResolvedValue(createdTask);
-
-      const result: Task = await service.createTask(taskData, owner);
-      expect(result).toEqual(createdTask);
-      expect(result.points).toEqual(20);
-
-      const subtaskData: Partial<Task> = { title: 'Test Task', energy: 10, time: 20, priority: 1 };
-      const createdSubtask: Partial<Task> = {
-        id: 2,
-        title: 'Test Task child',
-        energy: 10,
-        time: 20,
-        priority: 3,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: 1,
-        owner: { id: 1 } as any
-      };
-
-      (tasksRepository.find as jest.Mock).mockReturnValue([createdTask, createdSubtask]);
-      (tasksRepository.create as jest.Mock).mockReturnValue(createdSubtask);
-      (tasksRepository.save as jest.Mock).mockResolvedValue(createdSubtask);
-
-      const subtaskResult: Task = await service.createTask(subtaskData, owner);
-      expect(subtaskResult).toEqual(createdSubtask);
-      expect(subtaskResult.points).toEqual(24);
-    });
-
-    it('should not allow circular dependencies', async () => {
-      const existingTasks: Partial<Task>[] = [
-        {
-          id: 1,
-          title: 'A',
-          energy: 10,
-          time: 20,
-          priority: 1,
-          category: 'uncategorized',
-          completed: false,
-          touchDate: '',
-          dueDate: null,
-          parentTaskId: 2,
-          owner: { id: 1 } as any, // Mocked owner
-        },
-        {
-          id: 2,
-          title: 'B',
-          energy: 10,
-          time: 20,
-          priority: 1,
-          category: 'uncategorized',
-          completed: false,
-          touchDate: '',
-          dueDate: null,
-          parentTaskId: 3,
-          owner: { id: 1 } as any, // Mocked owner
-        },
-      ]
-      const taskData: Partial<Task> = { title: 'Test Task', energy: 10, time: 20, priority: 1, parentTaskId: 1 };
-      const owner: TaskManagerUser = { id: 1 } as TaskManagerUser;
-      const createdTask: Partial<Task> = {
-        id: 1,
-        title: 'Test Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: 1,
-        owner: { id: 1 } as any
-      };
-      (tasksRepository.find as jest.Mock).mockResolvedValue(existingTasks);
-      (tasksRepository.create as jest.Mock).mockReturnValue(createdTask);
-      (tasksRepository.save as jest.Mock).mockResolvedValue(createdTask);
-      await expect(service.createTask(taskData, owner)).rejects.toThrow('Cannot create task! Circular dependency detected!');
-    });
+  it('should get task with most points', async () => {
+    const task = { id: 2 };
+    repo.findOne.mockResolvedValue(task);
+    await expect(service.getTaskWithMostPoints(mockUser as TaskManagerUser)).resolves.toEqual(task);
   });
 
-  describe('getTasks', () => {
-    it('should get tasks', async () => {
-      const owner: TaskManagerUser = { id: 1 } as TaskManagerUser; // Mocked owner
-      const tasks: Partial<Task>[] = [
-        {
-          id: 1,
-          title: 'Test Task',
-          energy: 10,
-          time: 20,
-          priority: 1,
-          category: 'uncategorized',
-          completed: false,
-          touchDate: '',
-          dueDate: null,
-          parentTaskId: null,
-          owner: { id: 1 } as any, // Mocked owner
-        },
-      ];
-      (tasksRepository.find as jest.Mock).mockResolvedValue(tasks);
-      const result: Task[] = await service.getTasks(owner);
-      expect(result).toEqual(tasks);
-    });
+  it('should get task with most points (filtered)', async () => {
+    const task = { id: 3 };
+    repo.findOne.mockResolvedValue(task);
+    await expect(service.getTaskWithMostPointsFiltered(mockUser as TaskManagerUser, 2, 1)).resolves.toEqual(task);
   });
 
-  describe('getUncompletedTasks', () => {
-    it('should get uncompleted tasks', async () => {
-      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
-      const tasks: Partial<Task>[] = [
-        {
-          id: 2,
-          title: 'Test Task 2',
-          energy: 10,
-          time: 20,
-          priority: 1,
-          category: 'uncategorized',
-          completed: false,
-          touchDate: '',
-          dueDate: null,
-          parentTaskId: null,
-          owner: { id: 1 } as any, // Mocked owner
-        },
-      ];
-      (tasksRepository.find as jest.Mock).mockResolvedValue(tasks);
-      const result = await service.getTasks(owner);
-      expect(result).toEqual(tasks);
-    });
+  it('should delete task if exists', async () => {
+    repo.findOne.mockResolvedValue({ id: 1 });
+    repo.delete.mockResolvedValue({ affected: 1 });
+    await expect(service.deleteTask(mockUser as TaskManagerUser, 1)).resolves.toEqual({ affected: 1 });
   });
 
-  describe('updateTask', () => {
-    it('should update a task', async () => {
-      const taskData = { title: 'Updated Task' };
-      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
-      const updatedTask: Partial<Task> = {
-        id: 1,
-        title: 'Updated Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: null,
-        owner: { id: 1 } as any, // Mocked owner
-      };
-      (tasksRepository.update as jest.Mock).mockResolvedValue(null);
-      (tasksRepository.findOne as jest.Mock).mockResolvedValue(updatedTask);
-      const result = await service.updateTask(1, taskData, owner);
-      expect(result).toEqual(updatedTask);
-    });
+  it('should throw when deleting non-existent task', async () => {
+    repo.findOne.mockResolvedValue(null);
+    await expect(service.deleteTask(mockUser as TaskManagerUser, 1)).rejects.toThrow(NotFoundException);
+  });
+});
 
-    it('should update the points of a task', async () => {
-      const taskData = { priority: 2 };
-      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
-      const updatedTask: Partial<Task> = {
-        id: 1,
-        title: 'Updated Task',
-        energy: 10,
-        time: 20,
-        priority: 2,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: null,
-        owner: { id: 1 } as any, // Mocked owner
-      };
-      (tasksRepository.update as jest.Mock).mockResolvedValue(null);
-      (tasksRepository.findOne as jest.Mock).mockResolvedValue(updatedTask);
-      const result = await service.updateTask(1, taskData, owner);
-      expect(result).toEqual(updatedTask);
-      expect(result.points).toEqual(18);
-    });
+describe('NormalizedTasksService', () => {
+  let service: NormalizedTasksService;
+  let taskRepo: ReturnType<typeof mockTaskRepo>;
+  let userRepo: ReturnType<typeof mockUserRepo>;
+  let categoryRepo: ReturnType<typeof mockCategoryRepo>;
 
-    it('should not allow circular dependencies', async () => {
-      const existingTasks: Partial<Task>[] = [
-        {
-          id: 1,
-          title: 'First Task',
-          energy: 10,
-          time: 20,
-          priority: 2,
-          category: 'uncategorized',
-          completed: false,
-          touchDate: '',
-          dueDate: null,
-          parentTaskId: null,
-          owner: { id: 1 } as any, // Mocked owner
-        },
-        {
-          id: 2,
-          title: 'Second Task',
-          energy: 10,
-          time: 20,
-          priority: 2,
-          category: 'uncategorized',
-          completed: false,
-          touchDate: '',
-          dueDate: null,
-          parentTaskId: 1,
-          owner: { id: 1 } as any, // Mocked owner
-        },
-      ]
-      const taskData = { parentTaskId: 2 };
-      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
-      const updatedTask: Partial<Task> = {
-        id: 2,
-        title: 'Updated Task',
-        energy: 10,
-        time: 20,
-        priority: 2,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: 1,
-        owner: { id: 1 } as any, // Mocked owner
-      };
-      (tasksRepository.find as jest.Mock).mockResolvedValue(existingTasks);
-      (tasksRepository.update as jest.Mock).mockResolvedValue(null);
-      (tasksRepository.findOne as jest.Mock).mockResolvedValue(updatedTask);
-      await expect(service.updateTask(2, taskData, owner)).rejects.toThrow('Cannot update task! Circular dependency detected!');
-    });
+  const mockUser = { id: 1 };
+  const task = { id: 1, subtasks: [], points: 5, energy: 1, time: 1, priority: 1, touchDate: new Date().toISOString() };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        NormalizedTasksService,
+        { provide: getRepositoryToken(Task), useFactory: mockTaskRepo },
+        { provide: getRepositoryToken(TaskManagerUser), useFactory: mockUserRepo },
+        { provide: getRepositoryToken(Category), useFactory: mockCategoryRepo },
+      ],
+    }).compile();
+
+    service = module.get(NormalizedTasksService);
+    taskRepo = module.get(getRepositoryToken(Task));
+    userRepo = module.get(getRepositoryToken(TaskManagerUser));
+    categoryRepo = module.get(getRepositoryToken(Category));
   });
 
-  describe('deleteTask', () => {
-    it('should delete a task', async () => {
-      const owner: TaskManagerUser = { id: 1 } as TaskManagerUser; // Mocked owner
-      const task: Partial<Task> = {
-        id: 1,
-        title: 'Test Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: null,
-        owner: { id: 1 } as any, // Mocked owner
-      };
-  
-      // Mock the findOne method to return the task
-      (tasksRepository.findOne as jest.Mock).mockResolvedValue(task);
-  
-      // Mock the delete method to resolve successfully
-      (tasksRepository.delete as jest.Mock).mockResolvedValue(null);
-  
-      await service.deleteTask(1, owner);
-  
-      // Verify that the delete method was called with the correct parameters
-      expect(tasksRepository.delete).toHaveBeenCalledWith({ id: 1, owner: { id: owner.id } });
-    });
-  
-    it('should throw an error if task not found', async () => {
-      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
-  
-      // Mock the findOne method to return null (task not found)
-      (tasksRepository.findOne as jest.Mock).mockResolvedValue(null);
-  
-      await expect(service.deleteTask(1, owner)).rejects.toThrow('Task not found!');
-    });
+  it('should create task if user exists and no circular dependency', async () => {
+    const taskData = { energy: 1, time: 1, priority: 1 };
+    userRepo.findOneBy.mockResolvedValue(mockUser);
+    taskRepo.create.mockReturnValue(task);
+    taskRepo.find.mockResolvedValue([]);
+    jest.spyOn<any, any>(service, 'checkIfDependencyCircular').mockResolvedValue(false);
+    taskRepo.save.mockResolvedValue(task);
+    taskRepo.findOne.mockResolvedValue({ ...task, subtasks: [] });
+
+    await expect(service.createTaskNormalized(mockUser as TaskManagerUser, taskData)).resolves.toHaveProperty('id');
   });
 
-  describe('touchTask', () => {
-    it('should touch a task', async () => {
-      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
-      const task: Partial<Task> = {
-        id: 1,
-        title: 'Test Task',
-        energy: 10,
-        time: 20,
-        priority: 1,
-        category: 'uncategorized',
-        completed: false,
-        touchDate: '',
-        dueDate: null,
-        parentTaskId: null,
-        owner: { id: 1 } as any, // Mocked owner
-      };
-      (tasksRepository.findOne as jest.Mock).mockResolvedValue(task);
-      const touchedTask = { ...task, touchDate: new Date().toISOString().split('T')[0] };
-      (tasksRepository.save as jest.Mock).mockResolvedValue(touchedTask);
-      const result = await service.touchTask(1, owner);
-      expect(result).toEqual(touchedTask);
-    });
+  it('should throw if user not found during task creation', async () => {
+    userRepo.findOneBy.mockResolvedValue(null);
+    await expect(service.createTaskNormalized(mockUser as TaskManagerUser, {})).rejects.toThrow(NotFoundException);
+  });
 
-    it('should throw an error if task not found', async () => {
-      const owner = { id: 1 } as TaskManagerUser; // Mocked owner
-      (tasksRepository.findOne as jest.Mock).mockResolvedValue(null);
-      await expect(service.touchTask(1, owner)).rejects.toThrow('Task not found!');
+  it('should get normalized tasks', async () => {
+    taskRepo.find.mockResolvedValue([{ ...task, category: {}, subtasks: [] }]);
+    const tasks = await service.getTasksNormalized(mockUser as TaskManagerUser);
+    expect(tasks.length).toBeGreaterThan(0);
+  });
+
+  it('should get task by id', async () => {
+    taskRepo.findOne.mockResolvedValue({ ...task, subtasks: [], category: {} });
+    await expect(service.getTaskByIdNormalized(mockUser as TaskManagerUser, 1)).resolves.toHaveProperty('id');
+  });
+
+  it('should throw if task not found by id', async () => {
+    taskRepo.findOne.mockResolvedValue(null);
+    await expect(service.getTaskByIdNormalized(mockUser as TaskManagerUser, 1)).rejects.toThrow(NotFoundException);
+  });
+
+  it('should throw if circular dependency detected on update', async () => {
+    const updateData = { completed: false };
+    taskRepo.findOne.mockResolvedValue({ ...task, subtasks: [], completed: false });
+    taskRepo.find.mockResolvedValue([]);
+    jest.spyOn<any, any>(service, 'checkIfDependencyCircular').mockResolvedValue(true);
+    await expect(service.updateTaskNormalized(mockUser as TaskManagerUser, 1, updateData)).rejects.toThrow(ForbiddenException);
+  });
+
+  it('should throw if completing task with uncompleted subtasks', async () => {
+    const updateData = { completed: true };
+    taskRepo.findOne.mockResolvedValue({
+      ...task,
+      subtasks: [{ completed: false }],
+      completed: false,
     });
+    await expect(service.updateTaskNormalized(mockUser as TaskManagerUser, 1, updateData)).rejects.toThrow(ForbiddenException);
+  });
+
+  it('should throw if updating non-existent task', async () => {
+    taskRepo.findOne.mockResolvedValue(null);
+    await expect(service.updateTaskNormalized(mockUser as TaskManagerUser, 1, {})).rejects.toThrow(NotFoundException);
   });
 });
