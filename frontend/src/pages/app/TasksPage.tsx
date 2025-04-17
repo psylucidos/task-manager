@@ -30,7 +30,6 @@ function useHashAwareLocation() {
   return { ...location, hash };
 }
 
-
 export default function TasksPage() {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -68,6 +67,8 @@ export default function TasksPage() {
   React.useEffect(() => {
     if (hash === '#all') {
       fetchTasks();
+    } else if (hash === '#refresh') {
+      window.location.hash = 'all';
     } else {
       const categoryIdFromHash: number | null = Number(hash.split('#')[1]) || null;
       fetchTasks(categoryIdFromHash);

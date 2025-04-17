@@ -73,12 +73,16 @@ export default function LayoutMenu() {
     navigate('/app/feedback');
   }
 
-  const linkToTaskByCategory = (categoryId: number | null) => {
-    setHighlightedCategoryId(categoryId);
-    if (window.location.pathname.includes('/tasks')) {
-      window.location.hash = categoryId === null ? 'all' : String(categoryId);
+  const linkToTaskByCategory = (categoryId: number | null | string) => {
+    if (categoryId === 'refresh') {
+      window.location.hash = 'refresh';
     } else {
-      navigate(`/app/tasks#${categoryId === null ? 'all' : categoryId}`);
+      setHighlightedCategoryId(categoryId as number | null);
+      if (window.location.pathname.includes('/tasks')) {
+        window.location.hash = categoryId === null ? 'all' : String(categoryId);
+      } else {
+        navigate(`/app/tasks#${categoryId === null ? 'all' : categoryId}`);
+      }
     }
   }
 
@@ -96,6 +100,11 @@ export default function LayoutMenu() {
       .then((res) => {
         const createdCategory = res.data;
         setCategories([...categories, createdCategory]);
+
+        // sometimes the categories have no yet been set when the list changes, causing freezing, timeout prevents this
+        setTimeout(() => {
+          linkToTaskByCategory(createdCategory.id);
+        }, 100);
       })
       .catch((err) => {
         console.log(err);
@@ -115,6 +124,19 @@ export default function LayoutMenu() {
         .then((res) => {
           setCategories(categories.filter((category: Category) => category.id !== focusedCategory.id));
           setShowConfirmDeleteDialog(false);
+          const currentlySelectedCategoryId: number | null = Number(hash.split('#')[1]) || null;
+
+          if (focusedCategory.id === currentlySelectedCategoryId) {
+            // sometimes the categories have no yet been set when the list changes, causing freezing, timeout prevents this
+            setTimeout(() => {
+              linkToTaskByCategory(null);
+            }, 100);
+          } else if (currentlySelectedCategoryId === null) {
+            // force a reload if viewing all tasks page to ensure tasks of the category are deleted
+            setTimeout(() => {
+              linkToTaskByCategory('refresh');
+            }, 100);
+          }
         })
         .catch((err) => {
           console.log(err);
@@ -123,7 +145,7 @@ export default function LayoutMenu() {
           setConfirmDeleteLoading(false);
         });
     } else {
-      console.error('Cannot delete task with id NULL!');
+      console.error('Cannot delete category with id NULL!');
       setConfirmDeleteLoading(false);
     }
   }
@@ -163,6 +185,11 @@ export default function LayoutMenu() {
         console.log(res);
         const { data } = res;
         setCategories(data);
+        const currentlySelectedCategoryId: number | null = Number(hash.split('#')[1]) || null;
+        setHighlightedCategoryId(currentlySelectedCategoryId);
+        if (currentlySelectedCategoryId) {
+          setTaskCategoriesOpen(true);
+        }
       })
       .catch((err) => {
         console.log(err);
