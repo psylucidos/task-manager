@@ -27,6 +27,7 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import ReplayIcon from '@mui/icons-material/Replay';
 import FlagIcon from '@mui/icons-material/Flag';
+import NotesIcon from '@mui/icons-material/Notes';
 
 import Task from '../../interfaces/Task.interface';
 import TaskDialog from './TaskDialog';
@@ -209,6 +210,15 @@ export default function TaskListItem(props: TaskListItemProps) {
                   </React.Fragment>
                 :
                   ''
+              }
+
+              { localTask.description &&
+                <NotesIcon sx={{
+                  height: '18px',
+                  width: '20px',
+                  marginBottom: '-4px',
+                  marginLeft: localSubtasks.length > 0 || localTask.dueDate ? '8px' : ''
+                }}/>
               }
 
               {/* task info icons */}

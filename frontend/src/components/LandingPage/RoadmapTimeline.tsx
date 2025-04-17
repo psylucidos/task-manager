@@ -11,7 +11,7 @@ import {
 import { Paper, Typography, useTheme, Box, Divider } from '@mui/material';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 import BuildIcon from '@mui/icons-material/Build';
-import TipsAndUpdatesIcon from '@mui/icons-material/TipsAndUpdates';
+import SendToMobileIcon from '@mui/icons-material/SendToMobile';
 import InsightsIcon from '@mui/icons-material/Insights';
 import EventIcon from '@mui/icons-material/Event';
 
@@ -24,6 +24,12 @@ export default function RoadmapTimeline() {
       date: 'Q2 2025',
       description: 'Release the first stable version with core task management and suggestion algorithm.',
       icon: <RocketLaunchIcon />
+    },
+    {
+      title: 'Mobile Compatibility',
+      date: 'Q2 2025',
+      description: 'Release a mobile compatibile version.',
+      icon: <SendToMobileIcon />
     },
     {
       title: 'User Feedback Integration',

@@ -12,7 +12,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import BugReportIcon from '@mui/icons-material/BugReport';
 import AddCommentIcon from '@mui/icons-material/AddComment';
-import { Button, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, ListSubheader, Menu, MenuItem, TextField } from '@mui/material';
+import { Button, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, ListSubheader, Menu, MenuItem, TextField, useMediaQuery, useTheme } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import Category from '../../interfaces/Category.interface';
@@ -35,6 +35,9 @@ function useHashAwareLocation() {
 }
 
 export default function LayoutMenu() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  
   const navigate = useNavigate();
   const { pathname, hash } = useHashAwareLocation();
   const [ highlightedCategoryId, setHighlightedCategoryId] = React.useState<number | null>(null);
@@ -199,8 +202,9 @@ export default function LayoutMenu() {
   return (
     <Box sx={{ overflow: 'auto' }}>
       <List
+        sx={{ background: isMobile ? theme.palette.background.default : '' }}
         subheader={
-          <ListSubheader component="div">
+          <ListSubheader sx={{ background: isMobile ? theme.palette.background.default : '' }} component="div">
             Pages
           </ListSubheader>
         }
