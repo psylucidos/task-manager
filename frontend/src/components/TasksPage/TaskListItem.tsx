@@ -129,7 +129,7 @@ export default function TaskListItem(props: TaskListItemProps) {
       })
   }
 
-  const computeTimeToMinutes = (time: number) => {
+  const computeTimeToMinutes = (time: number): string => {
     return {
       1: '5m',
       2: '15m',
@@ -137,6 +137,26 @@ export default function TaskListItem(props: TaskListItemProps) {
       4: '1h',
       5: '2h+'
     }[time] || '?m';
+  }
+
+  const computeEnergyToString = (energy: number): string => {
+    return {
+      1: 'Effortless',
+      2: 'Low',
+      3: 'Some',
+      4: 'Normal',
+      5: 'High'
+    }[energy] || '?m';
+  }
+
+  const computePriorityToString = (priority: number): string => {
+    return {
+      1: 'Optional',
+      2: 'Low',
+      3: 'Medium',
+      4: 'High',
+      5: 'Critical'
+    }[priority] || '?m';
   }
 
   return (
@@ -197,14 +217,14 @@ export default function TaskListItem(props: TaskListItemProps) {
                 width: '20px',
                 marginBottom: '-4px',
                 marginLeft: localSubtasks.length > 0 || localTask.dueDate ? '8px' : ''
-              }} />{localTask.priority} 
+              }} />{computePriorityToString(localTask.priority)} 
 
               <ElectricBoltIcon sx={{
                 height: '18px',
                 width: '20px',
                 marginBottom: '-4px',
                 marginLeft: '8px'
-              }} />{localTask.energy} 
+              }} />{computeEnergyToString(localTask.energy)} 
 
               <AccessAlarmIcon sx={{
                 height: '18px',
