@@ -32,18 +32,6 @@ export default function AppLayout() {
     }
   };
 
-  const drawer = (
-    <Box
-      sx={{
-        background: isMobile ? theme.palette.background.default : '',
-        height: '100%'
-      }}
-    >
-      <Toolbar />
-      <LayoutMenu />
-    </Box>
-  );
-
   return (
     <Box sx={{ display: 'flex' }}>
 
@@ -73,7 +61,6 @@ export default function AppLayout() {
           width: { sm: drawerWidth },
           flexShrink: { sm: 0 },
         }}
-        aria-label="mailbox folders"
       >
         <Drawer
           variant="temporary"
@@ -90,7 +77,17 @@ export default function AppLayout() {
             },
           }}
         >
-          {drawer}
+          <Box
+            sx={{
+              background: isMobile ? theme.palette.background.default : '',
+              height: '100%'
+            }}
+          >
+            <Toolbar />
+            <LayoutMenu
+              onClickCallback={handleDrawerClose}
+            />
+          </Box>
         </Drawer>
 
         <Drawer
@@ -101,7 +98,14 @@ export default function AppLayout() {
           }}
           open
         >
-          {drawer}
+          <Box
+            sx={{
+              height: '100%'
+            }}
+          >
+            <Toolbar />
+            <LayoutMenu />
+          </Box>
         </Drawer>
       </Box>
       <Box component="main" sx={{ flexGrow: 1, p: isMobile ? 0 : 3 }}>

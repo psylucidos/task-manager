@@ -5,7 +5,7 @@ import { setTasks } from '../../store/tasksSlice';
 
 import Masonry from '@mui/lab/Masonry';
 import Box from '@mui/material/Box';
-import { Alert, Skeleton, Snackbar } from '@mui/material';
+import { Alert, Skeleton, Snackbar, useMediaQuery, useTheme } from '@mui/material';
 
 import api from '../../axios';
 
@@ -20,6 +20,9 @@ import Task from '../../interfaces/Task.interface';
 
 const BasicMasonry = () => {
   const dispatch = useDispatch<AppDispatch>();
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const loadingHeights = [150, 30, 90, 70, 110, 150, 130, 80, 50, 90, 100, 150, 30, 50, 80];
 
@@ -43,7 +46,17 @@ const BasicMasonry = () => {
 
   return (
     <Box sx={{ width: '100%', minHeight: 393 }}>
-      { loading ?
+      { isMobile ? (
+        <React.Fragment>
+          <TotalTasks />
+          <TotalUncompletedTasks />
+          <TotalCompletedTasks />
+          <EnergyChart />
+          <PriorityChart />
+          <TimeChart />
+        </React.Fragment>
+      ) : (
+        loading ?
         <Masonry columns={3} spacing={2}>
           {loadingHeights.map((height, index) => (
             <Skeleton variant="rounded" key={index} sx={{ height }} />
@@ -59,7 +72,7 @@ const BasicMasonry = () => {
           <TimeChart />
           {/* <TotalExcuses /> */}
         </Masonry>
-      }
+      )}
       
       <Snackbar
         open={showErrorBar}

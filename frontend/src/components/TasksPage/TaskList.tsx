@@ -8,6 +8,8 @@ import {
   ListItemIcon,
   ListSubheader,
   Divider,
+  useTheme,
+  useMediaQuery,
 } from '@mui/material';
 
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
@@ -67,6 +69,9 @@ export default function TaskList(props: TaskListProps) {
   const localParentTaskId: number | null = props.parentTaskId;
   const categoryId: number | null = props.categoryId;
 
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
   const dispatch = useDispatch<AppDispatch>();
 
   // get tasks from Redux store
@@ -110,9 +115,9 @@ export default function TaskList(props: TaskListProps) {
           !localParentTask?.completed ?
             <ListItemButton
               onClick={openAddDialog}
-              sx={{ paddingLeft: inheritedPadding + 5 }}
+              sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
             >
-              <ListItemIcon sx={{ minWidth: 40 }}>
+              <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
                 <AddIcon />
               </ListItemIcon>
               <ListItemText secondary={`Add ${localParentTaskId === null ? 'Task' : 'Subtask'}`} />
@@ -127,9 +132,9 @@ export default function TaskList(props: TaskListProps) {
           }).length > 0 && !localParentTask?.completed ? 
             <ListItemButton
               onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
-              sx={{ paddingLeft: inheritedPadding + 5 }}
+              sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
             >
-              <ListItemIcon sx={{ minWidth: 40 }}>
+              <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
                 {showCompletedSubtasks ?
                   <KeyboardArrowDownIcon />
                 : 

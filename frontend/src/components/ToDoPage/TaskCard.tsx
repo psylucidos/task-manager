@@ -13,7 +13,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 import FlagIcon from '@mui/icons-material/Flag';
 import ClearIcon from '@mui/icons-material/Clear';
-import { Breadcrumbs, CardHeader, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, ListItemButton, Skeleton, TextField } from '@mui/material';
+import { Breadcrumbs, CardHeader, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, ListItemButton, Skeleton, TextField, useMediaQuery, useTheme } from '@mui/material';
 
 import {
   Done,
@@ -45,6 +45,9 @@ export default function TaskCard(props: TaskCardProps) {
   const [ completeLoading, setCompleteLoading ] = React.useState<boolean>(false);
   const [ touchLoading, setTouchLoading ] = React.useState<boolean>(false);
   const [ parentTaskNames, setParentTaskNames ] = React.useState<String[]>([]);
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const computeTimeToMinutes = (time: number) => {
     return {
@@ -150,8 +153,29 @@ export default function TaskCard(props: TaskCardProps) {
       .catch(console.log);
   }, []);
 
+  const actions = (
+    <React.Fragment>
+      <Button
+        loading={touchLoading}
+        onClick={() => setConfirmTouchDialogStatus(true)}
+        sx={{ mr: 2 }}
+        variant='outlined'
+      >
+        <KeyboardDoubleArrowRightIcon sx={{ pr: 1 }} /> Done for Today
+      </Button>
+
+      <Button
+        variant='contained'
+        loading={completeLoading}
+        onClick={handleComplete}
+      >
+        <Done sx={{ pr: 1 }} /> Complete
+      </Button>
+    </React.Fragment>
+  )
+
   return (
-    <Card sx={{ width: '100%', m: 0, p: 2, minHeight: 'auto' }} variant="outlined">
+    <Card sx={{ width: '100%', m: 0, p: 2, minHeight: 'auto', border: isMobile ? 'none' : '' }} variant='outlined'>
       <CardHeader 
         title={taskData.title}
         subheader={
@@ -186,26 +210,7 @@ export default function TaskCard(props: TaskCardProps) {
             }} />{computeTimeToMinutes(taskData.time)}
           </React.Fragment>
         }
-        action={
-          <React.Fragment>
-            <Button
-              loading={touchLoading}
-              onClick={() => setConfirmTouchDialogStatus(true)}
-              sx={{ mr: 2 }}
-              variant='outlined'
-            >
-              <KeyboardDoubleArrowRightIcon sx={{ pr: 1 }} /> Done for Today
-            </Button>
-
-            <Button
-              variant='contained'
-              loading={completeLoading}
-              onClick={handleComplete}
-            >
-              <Done sx={{ pr: 1 }} /> Complete
-            </Button>
-          </React.Fragment>
-        }
+        action={ isMobile ? null : actions }
       />
       <CardContent sx={{ pt: 0 }}>
         { taskData.description && 
@@ -233,8 +238,12 @@ export default function TaskCard(props: TaskCardProps) {
                 <Skeleton variant="text" width={120} sx={{ fontSize: '1rem' }} />
               </Breadcrumbs>
             }
+            <br />
           </React.Fragment>
         }
+
+        {/* show action buttons here on mobile */}
+        { isMobile && actions }
 
         <ListItemButton onClick={() => setShowExcuseForm(!showExcuseForm)} sx={{ color: 'grey', width: '100%', mt: 2 }}>
           {showExcuseForm ? <KeyboardArrowDownIcon sx={{ pr: 1 }} /> : <KeyboardArrowUpIcon sx={{ pr: 1 }} />} Cant Complete / Don't Want To

@@ -34,7 +34,13 @@ function useHashAwareLocation() {
   return { ...location, hash };
 }
 
-export default function LayoutMenu() {
+interface LayoutMenuProps {
+  onClickCallback?: () => void;
+}
+
+export default function LayoutMenu(props: LayoutMenuProps) {
+  const onClickCallback = props.onClickCallback;
+
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   
@@ -59,24 +65,29 @@ export default function LayoutMenu() {
 
   const linkToToDo = () => {
     setHighlightedCategoryId(null);
+    if (onClickCallback) { onClickCallback(); }
     navigate('/app/todo');
   }
   const linkToDashboard = () => {
     setHighlightedCategoryId(null);
+    if (onClickCallback) { onClickCallback(); }
     navigate('/app/dashboard');
   }
 
   const linkToBugReport = () => {
     setHighlightedCategoryId(null);
+    if (onClickCallback) { onClickCallback(); }
     navigate('/app/bugreport');
   }
 
   const linkToFeedback = () => {
     setHighlightedCategoryId(null);
+    if (onClickCallback) { onClickCallback(); }
     navigate('/app/feedback');
   }
 
   const linkToTaskByCategory = (categoryId: number | null | string) => {
+    if (onClickCallback) { onClickCallback(); }
     if (categoryId === 'refresh') {
       window.location.hash = 'refresh';
     } else {

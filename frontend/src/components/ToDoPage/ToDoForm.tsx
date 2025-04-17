@@ -6,7 +6,9 @@ import {
   Slider,
   Button,
   Container,
-  Divider
+  Divider,
+  useTheme,
+  useMediaQuery
 } from '@mui/material';
 import api from '../../axios';
 import Task from '../../interfaces/Task.interface';
@@ -66,6 +68,49 @@ const energyMarks: Mark[] = [
   },
 ];
 
+const mobileEnergyMarks: Mark[] = [
+  {
+    value: 1,
+    label: (
+      <Box textAlign="center">
+        <Typography variant="body2" fontWeight="bold">None</Typography>
+      </Box>
+    ),
+  },
+  {
+    value: 2,
+    label: (
+      <Box textAlign="center">
+        <Typography variant="body2" fontWeight="bold">Low</Typography>
+      </Box>
+    ),
+  },
+  {
+    value: 3,
+    label: (
+      <Box textAlign="center">
+        <Typography variant="body2" fontWeight="bold">Some</Typography>
+      </Box>
+    ),
+  },
+  {
+    value: 4,
+    label: (
+      <Box textAlign="center">
+        <Typography variant="body2" fontWeight="bold">Normal</Typography>
+      </Box>
+    ),
+  },
+  {
+    value: 5,
+    label: (
+      <Box textAlign="center">
+        <Typography variant="body2" fontWeight="bold">High</Typography>
+      </Box>
+    ),
+  },
+];
+
 const timeMarks: Mark[] = [
   { value: 1, label: '5m' },
   { value: 2, label: '15m' },
@@ -84,6 +129,9 @@ export default function ToDoForm(props: ToDoFormProps) {
   const [ energyValue, setEnergyValue ] = React.useState(2);
   const [ timeValue, setTimeValue ] = React.useState(2);
   const [ loadingStatus, setLoadingStatus ] = React.useState(false);
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const findTaskTodo = () => {
     setLoadingStatus(true);
@@ -117,7 +165,7 @@ export default function ToDoForm(props: ToDoFormProps) {
         }}
       >
         <Box width="100%">
-          <Box my={4} mx={10}>
+          <Box my={4} mx={isMobile ? 1 : 10}>
             <Typography textAlign='center' variant="h6" gutterBottom>
               Find A Task To Do
             </Typography>
@@ -131,12 +179,12 @@ export default function ToDoForm(props: ToDoFormProps) {
               step={1}
               min={1}
               max={5}
-              marks={energyMarks}
+              marks={isMobile ? mobileEnergyMarks : energyMarks}
               valueLabelDisplay="off"
             />
           </Box>
 
-          <Box my={4} mx={10}>
+          <Box my={4} mx={isMobile ? 1.5 : 10}>
             <Typography variant="subtitle1" gutterBottom>
               How much time do you have?
             </Typography>

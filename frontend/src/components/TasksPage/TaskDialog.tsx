@@ -11,6 +11,8 @@ import {
   Grid,
   Dialog,
   DialogTitle,
+  useTheme,
+  useMediaQuery,
 } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -94,6 +96,54 @@ const editTaskSliderMarks = {
   ],
 };
 
+const editTaskSliderMarksMobile = {
+  energy: [
+    {
+      value: 1,
+      label: 'None',
+    },
+    {
+      value: 2,
+      label: 'Low',
+    },
+    {
+      value: 3,
+      label: 'Some',
+    },
+    {
+      value: 4,
+      label: 'Normal',
+    },
+    {
+      value: 5,
+      label: 'High',
+    },
+  ],
+  priority: [
+    {
+      value: 1,
+      label: 'Optional',
+    },
+    {
+      value: 2,
+      label: 'Low',
+    },
+    {
+      value: 3,
+      label: 'Medium',
+    },
+    {
+      value: 4,
+      label: 'High',
+    },
+    {
+      value: 5,
+      label: 'Critical',
+    },
+  ],
+  time: editTaskSliderMarks.time
+};
+
 interface TaskDialogProps {
   originalTaskData: Task;
   onSave: (task: Task) => void;
@@ -111,6 +161,9 @@ export default function TaskDialog(props: TaskDialogProps) {
   const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
   const [ taskData, setTaskData ] = React.useState<Task>(originalTaskData);
   const [ loading, setLoading ] = React.useState(false);
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const handleDialogClose = () => {
     onCancel();
@@ -219,6 +272,7 @@ export default function TaskDialog(props: TaskDialogProps) {
   return (
     <Dialog
       open={open}
+      fullScreen={isMobile}
       onClose={handleDialogClose}
       slotProps={{
         paper: {
@@ -269,7 +323,7 @@ export default function TaskDialog(props: TaskDialogProps) {
           fullWidth
         />
         <Typography gutterBottom>Energy</Typography>
-        <Box sx={{ paddingX: 3 }} width={500}>
+        <Box sx={{ paddingX: isMobile ? 1 : 3 }} width={isMobile ? 'auto' : 500}>
           <Slider
             aria-label="Energy"
             value={taskData.energy}
@@ -279,11 +333,11 @@ export default function TaskDialog(props: TaskDialogProps) {
             max={5}
             step={1}
             valueLabelDisplay="auto"
-            marks={editTaskSliderMarks.energy}
+            marks={isMobile ? editTaskSliderMarksMobile.energy : editTaskSliderMarks.energy}
           />
         </Box>
         <Typography gutterBottom>Priority</Typography>
-        <Box sx={{ paddingX: 3 }} width={500}>
+        <Box sx={{ paddingX: isMobile ? 1 : 3 }} width={isMobile ? 'auto' : 500}>
           <Slider
             aria-label="Priority"
             value={taskData.priority}
@@ -293,11 +347,11 @@ export default function TaskDialog(props: TaskDialogProps) {
             max={5}
             step={1}
             valueLabelDisplay="auto"
-            marks={editTaskSliderMarks.priority}
+            marks={isMobile ? editTaskSliderMarksMobile.priority : editTaskSliderMarks.priority}
           />
         </Box>
         <Typography gutterBottom>Time</Typography>
-        <Box sx={{ paddingX: 3 }} width={500}>
+        <Box sx={{ paddingX: isMobile ? 1 : 3 }} width={isMobile ? 'auto' : 500}>
           <Slider
             aria-label="Time"
             value={taskData.time}
@@ -307,7 +361,7 @@ export default function TaskDialog(props: TaskDialogProps) {
             max={5}
             step={1}
             valueLabelDisplay="auto"
-            marks={editTaskSliderMarks.time}
+            marks={isMobile ? editTaskSliderMarksMobile.time : editTaskSliderMarks.time}
           />
         </Box>
       </DialogContent>

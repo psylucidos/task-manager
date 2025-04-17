@@ -13,6 +13,8 @@ import {
   Button,
   DialogActions,
   Typography,
+  useTheme,
+  useMediaQuery,
 } from '@mui/material';
 import {
   Delete,
@@ -64,8 +66,11 @@ interface TaskListItemProps {
 }
 
 export default function TaskListItem(props: TaskListItemProps) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
   const taskId: number = props.taskId;
-  const inheritedPadding: number = props.padding;
+  const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
   const parentTaskId: number | null = props.parentTaskId;
 
   const dispatch = useDispatch();
@@ -163,15 +168,16 @@ export default function TaskListItem(props: TaskListItemProps) {
   return (
     <Box>
       <ListItemButton
-        sx={{ pl: inheritedPadding }}
+        sx={{ pl: inheritedPadding, pr: isMobile ? 1 : '' }}
         onClick={openEditDialog}
       >
         {/* dropdown button with dynamic icon */}
         <ListItemIcon
-          sx={{ minWidth: 46, color: 'lightgrey' }}
+          sx={{ minWidth: isMobile ? 36 : 46, color: 'lightgrey' }}
         >
           <IconButton
             disabled={localTask.completed && localSubtasks.length === 0}
+            sx={{ p: isMobile ? 1 : '' }}
             onClick={handleLocalDropdownClick}
           >
             { showSubtasks ? <KeyboardArrowDownIcon /> : <KeyboardArrowRightIcon/> }
@@ -225,6 +231,7 @@ export default function TaskListItem(props: TaskListItemProps) {
               <FlagIcon sx={{
                 height: '18px',
                 width: '20px',
+                color: localTask.priority,
                 marginBottom: '-4px',
                 marginLeft: localSubtasks.length > 0 || localTask.dueDate ? '8px' : ''
               }} />{computePriorityToString(localTask.priority)} 
@@ -232,6 +239,7 @@ export default function TaskListItem(props: TaskListItemProps) {
               <ElectricBoltIcon sx={{
                 height: '18px',
                 width: '20px',
+                color: localTask.energy,
                 marginBottom: '-4px',
                 marginLeft: '8px'
               }} />{computeEnergyToString(localTask.energy)} 
@@ -239,6 +247,7 @@ export default function TaskListItem(props: TaskListItemProps) {
               <AccessAlarmIcon sx={{
                 height: '18px',
                 width: '20px',
+                color: localTask.time,
                 marginBottom: '-4px',
                 marginLeft: '8px'
               }} />{computeTimeToMinutes(localTask.time)}
@@ -261,7 +270,7 @@ export default function TaskListItem(props: TaskListItemProps) {
 
         {/* complete / uncomplete button */}
         <IconButton
-          sx={{ color: 'lightgrey' }}
+          sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
           disabled={
             localSubtasks.filter((task: Task) => !task.completed).length > 0
             || (localParentTask ? localParentTask.completed : false)
