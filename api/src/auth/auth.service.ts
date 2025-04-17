@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { sign } from 'jsonwebtoken';
 import { UsersService } from '../users/users.service';
@@ -16,7 +16,7 @@ export class AuthService {
 
   async validateUser(email: string, pass: string): Promise<Object | null> {
     const user: TaskManagerUser = await this.usersService.findOneByEmail(email);
-    if (user && await bcrypt.compare(pass, user.password)) {
+    if (user && user.isEmailConfirmed && await bcrypt.compare(pass, user.password)) {
       const { password, ...result } = user;
       return result;
     } else {
@@ -32,18 +32,24 @@ export class AuthService {
   }
 
   async register(email: string, password: string): Promise<TaskManagerUser> {
-    const createdUser = await this.usersService.createUser(email, password);
+    const existingUser: TaskManagerUser = await this.usersService.findOneByEmail(email);
+    
+    if (!existingUser) {
+      const createdUser = await this.usersService.createUser(email, password);
 
-    if (createdUser) {
-      const token: string = sign(
-        { email: createdUser.email },
-        process.env.EMAIL_CONFIRM_SECRET,
-        { expiresIn: '1d' },
-      );
-      this.mailService.sendConfirmationEmail(email, token);
-      return createdUser;
+      if (createdUser) {
+        const token: string = sign(
+          { email: createdUser.email },
+          process.env.EMAIL_CONFIRM_SECRET,
+          { expiresIn: '1d' },
+        );
+        this.mailService.sendConfirmationEmail(email, token);
+        return createdUser;
+      } else {
+        return createdUser;
+      }
     } else {
-      return createdUser;
+      throw new BadRequestException('Email already registered!');
     }
   }
 

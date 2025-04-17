@@ -18,6 +18,7 @@ import ToDoPage from './pages/app/ToDoPage';
 import BugReportPage from './pages/app/BugReportPage';
 import EmailConfirmationPage from './pages/auth/EmailConfirmationPage';
 import FeedbackPage from './pages/app/FeedbackPage';
+import DashboardPage from './pages/app/DashboardPage';
 
 const rootElement = document.getElementById('root');
 const root = ReactDOM.createRoot(rootElement!);
@@ -38,6 +39,7 @@ root.render(
               <Route index element={<Navigate to="tasks" replace />} />
               <Route path="tasks" element={<TasksPage />} />
               <Route path="todo" element={<ToDoPage />} />
+              <Route path="dashboard" element={<DashboardPage />} />
               <Route path="bugreport" element={<BugReportPage />} />
               <Route path="feedback" element={<FeedbackPage />} />
             </Route>
