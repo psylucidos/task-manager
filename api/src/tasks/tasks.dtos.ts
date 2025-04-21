@@ -3,6 +3,7 @@ import { Task } from './task.entity';
 
 export class CreateTaskDto {
   @IsNotEmpty()
+  @IsString()
   title: string;
 
   @IsString()
@@ -15,6 +16,7 @@ export class CreateTaskDto {
 
   @IsInt()
   @Min(1)
+  @Max(5)
   time: number;
 
   @IsInt()
@@ -22,20 +24,15 @@ export class CreateTaskDto {
   @Max(5)
   priority: number;
 
-  @IsInt()
   @IsOptional()
+  @IsInt()
   parentTaskId?: number;
 
-  // TODO: both properties need to have their date string validated
-  @IsOptional()
-  touchDate?: string;
+  // TODO: date property needs date string validated
 
   @IsOptional()
+  @IsString()
   dueDate?: string;
-
-  @IsBoolean()
-  @IsOptional()
-  completed?: boolean;
 
   @IsNumber()
   @IsOptional()
@@ -43,48 +40,52 @@ export class CreateTaskDto {
 }
 
 export class UpdateTaskDto {
-  @IsNotEmpty()
   @IsOptional()
+  @IsNotEmpty()
+  @IsString()
   title?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   description?: string;
 
+  @IsOptional()
   @IsInt()
   @Min(1)
   @Max(5)
-  @IsOptional()
   energy?: number;
 
-  @IsInt()
-  @Min(1)
   @IsOptional()
-  time?: number;
-
   @IsInt()
   @Min(1)
   @Max(5)
+  time?: number;
+
   @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(5)
   priority?: number;
 
-  @IsInt()
   @IsOptional()
+  @IsInt()
   parentTaskId?: number;
 
   // TODO: both properties need to have their date string validated
   @IsOptional()
+  @IsString()
   touchDate?: string;
 
   @IsOptional()
+  @IsString()
   dueDate?: string;
 
-  @IsBoolean()
   @IsOptional()
+  @IsBoolean()
   completed?: boolean;
 
-  @IsNumber()
   @IsOptional()
+  @IsNumber()
   categoryId?: number;
 }
 

@@ -10,7 +10,9 @@ async function bootstrap() {
   app.enableCors({
     origin: configService.get<string>('FRONTEND_URL')
   });
-  app.useGlobalPipes(new ValidationPipe());
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true
+  }));
   const port = configService.get<number>('PORT') || 3000;
   await app.listen(port);
 }
