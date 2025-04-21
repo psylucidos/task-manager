@@ -1,10 +1,13 @@
 import * as React from 'react';
 import Box from '@mui/material/Box';
-import { Card, CardContent, CardHeader, Grid, Typography } from '@mui/material';
+import { Card, CardContent, CardHeader, Grid, Typography, useMediaQuery, useTheme } from '@mui/material';
 
 import AuthCard from '../../components/AuthPage/AuthCard';
 
 export default function AuthPage() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  
   return (
     <Box
       sx={{
@@ -16,22 +19,12 @@ export default function AuthPage() {
       }}
     >
       <Grid container sx={{ p: 4 }} spacing={4}>
-        <Grid size={6}>
+        <Grid size={isMobile ? 12 : 6}>
           <Box
             display="flex"
             justifyContent="center"
             alignItems="center"
-            minHeight="calc(100vh - 64px)"
-          >
-            <AuthCard />
-          </Box>
-        </Grid>
-        <Grid size={6}>
-          <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            minHeight="calc(100vh - 64px)"
+            minHeight={ isMobile ? '' : 'calc(100vh - 64px)' }
           >
             <Card sx={{ width: 500, p: 2 }}>
               <CardHeader
@@ -44,6 +37,17 @@ export default function AuthPage() {
                 <Typography>Any and all <span style={{ color: '#556cd6' }}>suggestions, recommendations or ideas</span> are greatly apreciated. You can submit them easily using the suggestion menu item found next to the bug report menu item.</Typography>
               </CardContent>
             </Card>
+          </Box>
+        </Grid>
+
+        <Grid size={isMobile ? 12 : 6}>
+          <Box
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+            minHeight={ isMobile ? '' : 'calc(100vh - 64px)' }
+          >
+            <AuthCard />
           </Box>
         </Grid>
       </Grid>

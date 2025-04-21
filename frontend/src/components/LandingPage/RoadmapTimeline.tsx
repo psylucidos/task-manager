@@ -8,15 +8,19 @@ import {
   TimelineDot,
   TimelineOppositeContent
 } from '@mui/lab';
-import { Paper, Typography, useTheme, Box, Divider } from '@mui/material';
+import { Paper, Typography, useTheme, Box, Divider, useMediaQuery } from '@mui/material';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 import BuildIcon from '@mui/icons-material/Build';
 import SendToMobileIcon from '@mui/icons-material/SendToMobile';
 import InsightsIcon from '@mui/icons-material/Insights';
 import EventIcon from '@mui/icons-material/Event';
+import {
+  timelineOppositeContentClasses,
+} from '@mui/lab/TimelineOppositeContent';
 
 export default function RoadmapTimeline() {
   const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const roadmap = [
     {
@@ -66,7 +70,9 @@ export default function RoadmapTimeline() {
         </Typography>
       </Box>
 
-      <Timeline position="alternate">
+      <Timeline sx={{ px: isMobile ? 0 : '', [`& .${timelineOppositeContentClasses.root}`]: isMobile ? {
+          flex: 0.2,
+        } : '' }} position={isMobile ? 'right' : 'alternate'}>
         {roadmap.map((item, index) => (
           <TimelineItem key={index}>
             <TimelineOppositeContent

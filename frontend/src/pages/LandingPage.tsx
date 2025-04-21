@@ -10,6 +10,9 @@ import {
   Grid,
   Paper,
   List,
+  useTheme,
+  useMediaQuery,
+  Divider,
 } from '@mui/material';
 import ChecklistIcon from '@mui/icons-material/Checklist';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
@@ -44,6 +47,9 @@ const ButtonAppBar = () => {
 }
 
 export default function LandingPage() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
   return (
     <Box
       sx={{
@@ -64,7 +70,7 @@ export default function LandingPage() {
           </Typography>
         </Container>
 
-        <Box sx={{ mb: 6 }}>
+        <Box sx={{ mb: isMobile ? 4 : 6  }}>
           <Paper
             variant="outlined"
             sx={{
@@ -136,7 +142,7 @@ export default function LandingPage() {
               icon: <BoltIcon color="primary" sx={{ fontSize: 40 }} />
             }
           ].map((feature, index) => (
-            <Grid size={6} key={index}>
+            <Grid size={isMobile ? 12 : 6} key={index}>
               <Paper
                 variant="outlined"
                 sx={{
