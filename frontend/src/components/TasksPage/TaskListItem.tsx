@@ -88,6 +88,11 @@ export default function TaskListItem(props: TaskListItemProps) {
   const openEditDialog = () => setEditTaskDialogStatus(true);
   const closeEditDialog = () => setEditTaskDialogStatus(false);
 
+  const ISO8601ToDateString = (ISOString: string): string => {
+    const [ YYYY, MM, DD ] = ISOString.split('-');
+    return `${DD}/${MM}/${YYYY}`;
+  }
+
   const handleEditDialogSave = (updatedTask: Task) => {
     setEditTaskDialogStatus(false);
   }
@@ -212,7 +217,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                       width: '20px',
                       marginBottom: '-3px',
                       marginLeft: localSubtasks.length > 0 ? '8px' : '0px'
-                    }} />{localTask.dueDate} 
+                    }} />{ISO8601ToDateString(localTask.dueDate)} 
                   </React.Fragment>
                 :
                   ''

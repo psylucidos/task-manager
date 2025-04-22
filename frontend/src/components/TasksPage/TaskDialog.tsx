@@ -174,7 +174,7 @@ export default function TaskDialog(props: TaskDialogProps) {
   const handleDialogSave = () => {
     setLoading(true);
     
-    let saveData: Task = taskData;
+    let saveData: Task = {...taskData};
 
     if (addMode) {
       if (typeof parentTaskId === 'number') {
@@ -244,7 +244,7 @@ export default function TaskDialog(props: TaskDialogProps) {
   const handleDueDateChange = (value: Dayjs | null) => {
     setTaskData({
       ...taskData,
-      dueDate: value ? value.format('DD/MM/YYYY') : null
+      dueDate: value ? value.format('YYYY-MM-DD') : null
     });
   }
 
@@ -305,7 +305,7 @@ export default function TaskDialog(props: TaskDialogProps) {
           <Grid size={4}>
             <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
               <DatePicker
-                value={taskData.dueDate ? dayjs(taskData.dueDate, 'DD/MM/YYYY') : null}
+                value={taskData.dueDate ? dayjs(taskData.dueDate, 'YYYY-MM-DD') : null}
                 onChange={handleDueDateChange}
                 label="Due Date"
               />
@@ -370,7 +370,7 @@ export default function TaskDialog(props: TaskDialogProps) {
         <Button
           variant="contained"
           loading={loading}
-          onClick={handleDialogSave}
+          onClick={(e) => { e.preventDefault(); handleDialogSave() }}
           disabled={taskData.title.length < 1}
         >{addMode ? 'Create' : 'Save'}</Button>
       </DialogActions>

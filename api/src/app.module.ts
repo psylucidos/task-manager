@@ -49,6 +49,6 @@ export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer
       .apply(LoggerMiddleware)
-      .forRoutes('auth', 'tasks', 'users', 'categories', 'excuses', '');
+      .forRoutes('*');
   }
 }

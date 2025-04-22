@@ -59,6 +59,11 @@ export default function TaskCard(props: TaskCardProps) {
     }[time] || '?m';
   }
 
+  const ISO8601ToDateString = (ISOString: string): string => {
+    const [ YYYY, MM, DD ] = ISOString.split('-');
+    return `${DD}/${MM}/${YYYY}`;
+  }
+
   const buildReverseTree = (tasks: Task[], currentTaskId: number = taskData.id, reverseTree: Task[] = []): Task[] => {
     if (tasks.length > 0) {
       for (let i = 0; i < tasks.length; i += 1) {
@@ -85,7 +90,7 @@ export default function TaskCard(props: TaskCardProps) {
     api.post('/excuses/create', {
       content: excuseValue,
       taskId: taskData.id,
-      date: getCurrentDateFormatted()
+      date: new Date().toISOString().split('T')[0]
     })
       .then((res) => {
         console.log(res);
@@ -93,7 +98,7 @@ export default function TaskCard(props: TaskCardProps) {
       .catch(console.log)
       .finally(() => {
         api.put(`/tasks/normalized/update/${taskData.id}`, {
-          touchDate: getCurrentDateFormatted()
+          touchDate: new Date().toISOString().split('T')[0]
         })
           .then((res) => {
             console.log(res);
@@ -109,7 +114,7 @@ export default function TaskCard(props: TaskCardProps) {
   const handleConfirmTouchButton = () => {
     setTouchLoading(true);
     api.put(`/tasks/normalized/update/${taskData.id}`, {
-      touchDate: getCurrentDateFormatted()
+      touchDate: new Date().toISOString().split('T')[0]
     })
       .then((res) => {
         console.log(res);
@@ -186,7 +191,7 @@ export default function TaskCard(props: TaskCardProps) {
                   height: '16px',
                   width: '20px',
                   marginBottom: '-3px',
-                }} />{taskData.dueDate} 
+                }} />{ISO8601ToDateString(taskData.dueDate)} 
               </React.Fragment>
             :
               ''
