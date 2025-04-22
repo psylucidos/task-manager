@@ -78,7 +78,7 @@ export default function AuthCard() {
       setPasswordError('');
     }
 
-    if (confirmPassword !== password) {
+    if (tab === 1 && confirmPassword !== password) {
       setConfirmPasswordError('Passwords must match!');
       setIsLoading(false);
       validationFail = true;
