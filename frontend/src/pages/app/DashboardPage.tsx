@@ -14,7 +14,6 @@ import TotalCompletedTasks from '../../components/DashboardPage/TotalCompletedTa
 import TotalUncompletedTasks from '../../components/DashboardPage/TotalUncompletedTasks';
 import EnergyChart from '../../components/DashboardPage/EnergyChart';
 import PriorityChart from '../../components/DashboardPage/PriorityChart';
-import TotalExcuses from '../../components/DashboardPage/TotalExcuses';
 import TimeChart from '../../components/DashboardPage/TimeChart';
 import Task from '../../interfaces/Task.interface';
 

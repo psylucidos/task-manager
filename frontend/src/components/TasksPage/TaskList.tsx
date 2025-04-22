@@ -7,7 +7,6 @@ import {
   ListItemButton,
   ListItemIcon,
   ListSubheader,
-  Divider,
   useTheme,
   useMediaQuery,
 } from '@mui/material';
@@ -17,9 +16,8 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import AddIcon from '@mui/icons-material/Add';
 
 import Task from '../../interfaces/Task.interface'; 
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
-import { AppDispatch } from '../../store/store';
 
 import TaskDialog from './TaskDialog';
 import TaskListItem from './TaskListItem';
@@ -71,8 +69,6 @@ export default function TaskList(props: TaskListProps) {
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
-  const dispatch = useDispatch<AppDispatch>();
 
   // get tasks from Redux store
   const localTasks = useSelector(selectTasksByParentId(localParentTaskId));

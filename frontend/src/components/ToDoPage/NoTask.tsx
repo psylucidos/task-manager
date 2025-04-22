@@ -1,15 +1,9 @@
 import * as React from 'react';
 import {
-  Card,
   Box,
   Typography,
-  Slider,
-  Button,
   Container,
-  Divider
 } from '@mui/material';
-import api from '../../axios';
-import Task from '../../interfaces/Task.interface';
 
 import CelebrationIcon from '@mui/icons-material/Celebration';
 

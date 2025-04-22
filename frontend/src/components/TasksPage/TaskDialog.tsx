@@ -24,7 +24,7 @@ import 'dayjs/locale/en-gb';
 import Task from '../../interfaces/Task.interface';
 import api from '../../axios';
 
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { createTask, updateTask } from '../../store/tasksSlice';
 
 const editTaskSliderMarks = {

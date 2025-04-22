@@ -37,7 +37,7 @@ export class CategoriesService {
   async updateCategory(owner: TaskManagerUser, id: number, updateData: Partial<Category>): Promise<Category> {
     const categoryToBeUpdated: Category = await this.categoriesRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (categoryToBeUpdated) {
-      Object.assign(categoryToBeUpdated, updateData); // update the existing task object locally
+      Object.assign(categoryToBeUpdated, updateData); // update the existing category object locally
 
       return this.categoriesRepository.save(categoryToBeUpdated);
     } else {
