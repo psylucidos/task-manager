@@ -20,7 +20,6 @@ import {
   Delete,
   Done,
 } from '@mui/icons-material';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import SubdirectoryArrowRightIcon from '@mui/icons-material/SubdirectoryArrowRight';
@@ -39,6 +38,7 @@ import TaskList from './TaskList';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteTask, updateTask } from '../../store/tasksSlice';
 import { createSelector } from '@reduxjs/toolkit';
+import TaskListItemDate from './TaskListItemDate';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -87,11 +87,6 @@ export default function TaskListItem(props: TaskListItemProps) {
 
   const openEditDialog = () => setEditTaskDialogStatus(true);
   const closeEditDialog = () => setEditTaskDialogStatus(false);
-
-  const ISO8601ToDateString = (ISOString: string): string => {
-    const [ YYYY, MM, DD ] = ISOString.split('-');
-    return `${DD}/${MM}/${YYYY}`;
-  }
 
   const handleEditDialogSave = (updatedTask: Task) => {
     setEditTaskDialogStatus(false);
@@ -196,7 +191,7 @@ export default function TaskListItem(props: TaskListItemProps) {
           secondary={
             <Typography
               fontSize={'small'}
-              sx={{color: localTask.completed ? 'grey' : 'lightgrey'}}
+              sx={{color: localTask.completed ? 'grey' : '#9e9e9e'}}
             >
               {
                 localSubtasks.length > 0 ? // if there are subtasks display subtasks fraction
@@ -209,27 +204,24 @@ export default function TaskListItem(props: TaskListItemProps) {
                   ''
               }
 
-              {
-                localTask.dueDate ? // if the task has a due date show the due date
-                  <React.Fragment>
-                    <CalendarTodayIcon sx={{
-                      height: '16px',
-                      width: '20px',
-                      marginBottom: '-3px',
-                      marginLeft: localSubtasks.length > 0 ? '8px' : '0px'
-                    }} />{ISO8601ToDateString(localTask.dueDate)} 
-                  </React.Fragment>
-                :
-                  ''
-              }
-
               { localTask.description &&
                 <NotesIcon sx={{
                   height: '18px',
                   width: '20px',
                   marginBottom: '-4px',
-                  marginLeft: localSubtasks.length > 0 || localTask.dueDate ? '8px' : ''
+                  marginLeft: localSubtasks.length > 0 ? '8px' : '',
+                  mr: '4px'
                 }}/>
+              }
+
+              {
+                localTask.dueDate ? // if the task has a due date show the due date
+                  <TaskListItemDate
+                    spaceLeft={false}
+                    ISOString={localTask.dueDate}
+                  />
+                :
+                  ''
               }
 
               {/* task info icons */}

@@ -129,6 +129,9 @@ export class NormalizedTasksService {
     const tasks: Task[] = await this.tasksRepository.find({
       where: { owner: { id: owner.id } },
       relations: ['subtasks', 'category'],
+      order: {
+        dueDate: 'ASC'
+      }
     });
   
     return tasks.map(task => this.normalizeTask(task)) as NormalizedTask[];
