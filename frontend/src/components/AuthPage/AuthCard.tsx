@@ -32,10 +32,12 @@ export default function AuthCard() {
   const [showEmailConfirmationNotice, setShowEmailConfirmationNotice] = React.useState(false);
   const [emailError, setEmailError] = React.useState<string>('');
   const [passwordError, setPasswordError] = React.useState<string>('');
+  const [confirmPasswordError, setConfirmPasswordError] = React.useState<string>('');
   const [TOSCheck, setTOSCheck] = React.useState(false);
 
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [confirmPassword, setConfirmPassword] = React.useState('');
   const [key, setKey] = React.useState('');
   
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -48,6 +50,10 @@ export default function AuthCard() {
 
   const handlePasswordChange = (event:any) => {
     setPassword(event.target.value);
+  };
+
+  const handleConfirmPasswordChange = (event:any) => {
+    setConfirmPassword(event.target.value);
   };
 
   const submitForm = (e: any) => {
@@ -70,6 +76,14 @@ export default function AuthCard() {
       validationFail = true;
     } else {
       setPasswordError('');
+    }
+
+    if (confirmPassword !== password) {
+      setConfirmPasswordError('Passwords must match!');
+      setIsLoading(false);
+      validationFail = true;
+    } else {
+      setConfirmPasswordError('');
     }
 
     if (validationFail) { return; } // dont post if validation fails
@@ -174,16 +188,27 @@ export default function AuthCard() {
               type="password"
             />
             {tab === 1 && (
-              <TextField
-                value={key}
-                onChange={(e) => setKey(e.target.value)}
-                required
-                fullWidth
-                label="Alpha Tester Key"
-              />
-            )}
-            {tab === 1 && (
-              <FormControlLabel value={TOSCheck} onChange={(e, checked) => setTOSCheck(checked)} required control={<Checkbox />} label="I agree to the terms of service" />
+              <React.Fragment>
+                <TextField
+                  value={confirmPassword}
+                  onChange={handleConfirmPasswordChange}
+                  required
+                  fullWidth
+                  error={!!confirmPasswordError}
+                  helperText={confirmPasswordError}
+                  id="outlined-password-input"
+                  label="Confirm Password"
+                  type="password"
+                />
+                <TextField
+                  value={key}
+                  onChange={(e) => setKey(e.target.value)}
+                  required
+                  fullWidth
+                  label="Alpha Tester Key"
+                />
+                <FormControlLabel value={TOSCheck} onChange={(e, checked) => setTOSCheck(checked)} required control={<Checkbox />} label="I agree to the terms of service" />
+              </React.Fragment>
             )}
             <Button
               type="submit"

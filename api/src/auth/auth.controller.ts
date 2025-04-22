@@ -14,7 +14,7 @@ export class AuthController {
   @Post('register')
   async register(@Body() body: RegisterDto) {
     if (body.key === process.env.ALPHAKEY) {
-      return this.authService.register(body.email, body.password);
+      return this.authService.register(body.email.toLocaleLowerCase(), body.password);
     } else {
       throw new UnauthorizedException('Invalid key!');
     }
@@ -22,7 +22,7 @@ export class AuthController {
 
   @Post('login')
   async login(@Body() body: LoginDto) {
-    const user = await this.authService.validateUser(body.email, body.password);
+    const user = await this.authService.validateUser(body.email.toLocaleLowerCase(), body.password);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials!');
     } else {
