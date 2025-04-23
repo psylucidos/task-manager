@@ -1,5 +1,6 @@
 import * as React from 'react';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import { getTimezoneCurrentDate } from '../../utils';
 
 interface TaskListItemDateProps {
   ISOString: string;
@@ -14,9 +15,8 @@ export default function TaskListItemDate(props: TaskListItemDateProps) {
   const [ YYYY, MM, DD ] = ISOString.split('-');
 
   const dueDate: number = new Date(ISOString).getTime();
-  let nowDateWithTimezone: Date = new Date();
-  nowDateWithTimezone.setHours(nowDateWithTimezone.getHours() + 10); // AEST time zone
-  const nowDate: number = new Date(nowDateWithTimezone.toISOString().split('T')[0]).getTime();
+  let nowDateWithTimezone: Date = getTimezoneCurrentDate();
+  const nowDate: number = nowDateWithTimezone.getTime();
   const difference: number = dueDate - nowDate;
   const daysDifference: number = Math.floor(difference / (1000 * 60 * 60 * 24));
 
@@ -42,8 +42,8 @@ export default function TaskListItemDate(props: TaskListItemDateProps) {
       dateString = 'Tommorrow';
       color = '#7986cb';
     } else {
-      const now = new Date();
-      const daysFromNow = new Date();
+      const now: Date = getTimezoneCurrentDate();
+      const daysFromNow: Date = getTimezoneCurrentDate();
       daysFromNow.setDate(now.getDate() + daysDifference);
 
       const dayName = getDayName(daysFromNow);

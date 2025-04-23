@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import Task from '../../interfaces/Task.interface';
 
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import { getTimezoneCurrentDate, dateToISODate } from '../../utils';
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
@@ -24,15 +24,6 @@ import TaskListItemDate from '../TasksPage/TaskListItemDate';
 interface TaskCardProps {
   taskData: Task;
   onReturnToForm: () => void;
-}
-
-function getCurrentDateFormatted(): string {
-  const today = new Date();
-  const day = String(today.getDate()).padStart(2, '0');
-  const month = String(today.getMonth() + 1).padStart(2, '0'); // months are zero-indexed
-  const year = today.getFullYear();
-
-  return `${day}/${month}/${year}`;
 }
 
 export default function TaskCard(props: TaskCardProps) {
@@ -80,11 +71,6 @@ export default function TaskCard(props: TaskCardProps) {
     }[priority] || '?m';
   }
 
-  const ISO8601ToDateString = (ISOString: string): string => {
-    const [ YYYY, MM, DD ] = ISOString.split('-');
-    return `${DD}/${MM}/${YYYY}`;
-  }
-
   const buildReverseTree = (tasks: Task[], currentTaskId: number = taskData.id, reverseTree: Task[] = []): Task[] => {
     if (tasks.length > 0) {
       for (let i = 0; i < tasks.length; i += 1) {
@@ -111,7 +97,7 @@ export default function TaskCard(props: TaskCardProps) {
     api.post('/excuses/create', {
       content: excuseValue,
       taskId: taskData.id,
-      date: new Date().toISOString().split('T')[0]
+      date: dateToISODate(getTimezoneCurrentDate())
     })
       .then((res) => {
         console.log(res);
@@ -119,7 +105,7 @@ export default function TaskCard(props: TaskCardProps) {
       .catch(console.log)
       .finally(() => {
         api.put(`/tasks/normalized/update/${taskData.id}`, {
-          touchDate: new Date().toISOString().split('T')[0]
+          touchDate: dateToISODate(getTimezoneCurrentDate())
         })
           .then((res) => {
             console.log(res);
@@ -135,7 +121,7 @@ export default function TaskCard(props: TaskCardProps) {
   const handleConfirmTouchButton = () => {
     setTouchLoading(true);
     api.put(`/tasks/normalized/update/${taskData.id}`, {
-      touchDate: new Date().toISOString().split('T')[0]
+      touchDate: dateToISODate(getTimezoneCurrentDate())
     })
       .then((res) => {
         console.log(res);
