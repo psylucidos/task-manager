@@ -19,6 +19,7 @@ import {
   Done,
 } from '@mui/icons-material';
 import api from '../../axios';
+import TaskListItemDate from '../TasksPage/TaskListItemDate';
 
 interface TaskCardProps {
   taskData: Task;
@@ -57,6 +58,26 @@ export default function TaskCard(props: TaskCardProps) {
       4: '1h',
       5: '2h+'
     }[time] || '?m';
+  }
+
+  const computeEnergyToString = (energy: number): string => {
+    return {
+      1: 'Effortless',
+      2: 'Low',
+      3: 'Some',
+      4: 'Normal',
+      5: 'High'
+    }[energy] || '?m';
+  }
+
+  const computePriorityToString = (priority: number): string => {
+    return {
+      1: 'Optional',
+      2: 'Low',
+      3: 'Medium',
+      4: 'High',
+      5: 'Critical'
+    }[priority] || '?m';
   }
 
   const ISO8601ToDateString = (ISOString: string): string => {
@@ -187,11 +208,7 @@ export default function TaskCard(props: TaskCardProps) {
           <React.Fragment>
             {taskData.dueDate ?
               <React.Fragment>
-                <CalendarTodayIcon sx={{
-                  height: '16px',
-                  width: '20px',
-                  marginBottom: '-3px',
-                }} />{ISO8601ToDateString(taskData.dueDate)} 
+                <TaskListItemDate ISOString={taskData.dueDate} /> 
               </React.Fragment>
             :
               ''
@@ -200,13 +217,14 @@ export default function TaskCard(props: TaskCardProps) {
               height: '18px',
               width: '20px',
               marginBottom: '-4px',
-            }} />{taskData.priority} 
+              ml: taskData.dueDate ? '4px' : ''
+            }} />{computePriorityToString(taskData.priority)} 
             <ElectricBoltIcon sx={{
               height: '18px',
               width: '20px',
               marginBottom: '-4px',
               marginLeft: '8px'
-            }} />{taskData.energy} 
+            }} />{computeEnergyToString(taskData.energy)} 
             <AccessAlarmIcon sx={{
               height: '18px',
               width: '20px',

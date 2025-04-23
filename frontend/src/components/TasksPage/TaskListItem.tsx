@@ -219,6 +219,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                   <TaskListItemDate
                     spaceLeft={false}
                     ISOString={localTask.dueDate}
+                    completed={localTask.completed}
                   />
                 :
                   ''

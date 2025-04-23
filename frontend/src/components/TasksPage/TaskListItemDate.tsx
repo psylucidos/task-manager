@@ -4,11 +4,13 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 interface TaskListItemDateProps {
   ISOString: string;
   spaceLeft?: boolean;
+  completed?: boolean;
 }
 
 export default function TaskListItemDate(props: TaskListItemDateProps) {
   const { ISOString } = props;
   const spaceLeft = props.spaceLeft || false;
+  const completed = props.completed || false;
   const [ YYYY, MM, DD ] = ISOString.split('-');
 
   const dueDate: number = new Date(ISOString).getTime();
@@ -49,6 +51,10 @@ export default function TaskListItemDate(props: TaskListItemDateProps) {
     }
   } else {
     dateString = `${DD}/${MM}/${YYYY}`;
+  }
+
+  if (completed) {
+    color = '';
   }
 
   return (
