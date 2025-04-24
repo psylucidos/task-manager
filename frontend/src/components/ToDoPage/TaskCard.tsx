@@ -23,12 +23,12 @@ import TaskListItemDate from '../TasksPage/TaskListItemDate';
 
 interface TaskCardProps {
   taskData: Task;
-  onReturnToForm: () => void;
+  onMoveToNextTask: () => void;
 }
 
 export default function TaskCard(props: TaskCardProps) {
   const taskData = props.taskData;
-  const returnToFormCallback = props.onReturnToForm;
+  const moveToNextTaskCallback = props.onMoveToNextTask;
 
   const [ showExcuseForm, setShowExcuseForm ] = React.useState(false);
   const [ confirmTouchDialogStatus, setConfirmTouchDialogStatus ] = React.useState(false);
@@ -101,20 +101,15 @@ export default function TaskCard(props: TaskCardProps) {
     })
       .then((res) => {
         console.log(res);
+        // reset excuse area in case component is being reloading with new task data
+        setShowExcuseForm(false);
+        setExcuseValue('');
+        
+        moveToNextTaskCallback();
       })
       .catch(console.log)
       .finally(() => {
-        api.put(`/tasks/normalized/update/${taskData.id}`, {
-          touchDate: dateToISODate(getTimezoneCurrentDate())
-        })
-          .then((res) => {
-            console.log(res);
-            returnToFormCallback();
-          })
-          .catch(console.log)
-          .finally(() => {
-            setExcuseLoading(false);
-          });
+        setExcuseLoading(false);
       })
   }
 
@@ -125,7 +120,7 @@ export default function TaskCard(props: TaskCardProps) {
     })
       .then((res) => {
         console.log(res);
-        returnToFormCallback();
+        moveToNextTaskCallback();
       })
       .catch(console.log)
       .finally(() => {
@@ -141,7 +136,7 @@ export default function TaskCard(props: TaskCardProps) {
     })
       .then((res) => {
         console.log(res);
-        returnToFormCallback();
+        moveToNextTaskCallback();
       })
       .catch(console.log)
       .finally(() => {
@@ -163,7 +158,7 @@ export default function TaskCard(props: TaskCardProps) {
         }
       })
       .catch(console.log);
-  }, []);
+  }, [taskData.id]);
 
   const actions = (
     <React.Fragment>
@@ -187,7 +182,7 @@ export default function TaskCard(props: TaskCardProps) {
   )
 
   return (
-    <Card sx={{ width: '100%', m: 0, p: 2, minHeight: 'auto', border: isMobile ? 'none' : '' }} variant='outlined'>
+    <Card sx={{ width: '100%', m: 0, p: 2, pt: isMobile ? 0 : 2, minHeight: 'auto', border: isMobile ? 'none' : '' }} variant='outlined'>
       <CardHeader 
         title={taskData.title}
         subheader={

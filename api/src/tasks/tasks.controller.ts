@@ -17,7 +17,7 @@ export class TasksController {
 
   @Post('todo/filtered')
   @HttpCode(200)
-  getTaskToDoFiltered(@Request() req, @Body() requirements: RequirmentsDto): Promise<Task> {
+  getTaskToDoFiltered(@Request() req, @Body() requirements: RequirmentsDto): Promise<Task[]> {
     return this.tasksService.getTaskWithMostPointsFiltered(req.user, requirements.time, requirements.energy);
   }
 

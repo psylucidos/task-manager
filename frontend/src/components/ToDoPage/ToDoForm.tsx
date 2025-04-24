@@ -119,11 +119,11 @@ const timeMarks: Mark[] = [
 ];
 
 interface ToDoFormProps {
-  onTaskFound: (task: Task) => void;
+  onPreferencesSubmitted: (time: number, energy: number) => void;
 }
 
 export default function ToDoForm(props: ToDoFormProps) {
-  const onTaskFoundCallback = props.onTaskFound;
+  const preferencesSubmittedCallback = props.onPreferencesSubmitted;
 
   const [ energyValue, setEnergyValue ] = React.useState(2);
   const [ timeValue, setTimeValue ] = React.useState(2);
@@ -135,18 +135,7 @@ export default function ToDoForm(props: ToDoFormProps) {
   const findTaskTodo = () => {
     setLoadingStatus(true);
 
-    api.post('/tasks/todo/filtered', {
-      time: timeValue,
-      energy: energyValue
-    })
-      .then((res) => {
-        console.log(res);
-        onTaskFoundCallback(res.data);
-      })
-      .catch(console.log)
-      .finally(() => {
-        setLoadingStatus(false);
-      })
+    preferencesSubmittedCallback(timeValue, energyValue);
   }
 
   return (
