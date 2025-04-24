@@ -29,6 +29,8 @@ import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import ReplayIcon from '@mui/icons-material/Replay';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
+import EventAvailableIcon from '@mui/icons-material/EventAvailable';
+import ClearIcon from '@mui/icons-material/Clear';
 
 import Task from '../../interfaces/Task.interface';
 import TaskDialog from './TaskDialog';
@@ -39,6 +41,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { deleteTask, updateTask } from '../../store/tasksSlice';
 import { createSelector } from '@reduxjs/toolkit';
 import TaskListItemDate from './TaskListItemDate';
+import { createNonNullExpression } from 'typescript';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -68,6 +71,7 @@ interface TaskListItemProps {
 export default function TaskListItem(props: TaskListItemProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const currentISODate: string = new Date().toISOString().split('T')[0];
 
   const taskId: number = props.taskId;
   const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
@@ -85,6 +89,8 @@ export default function TaskListItem(props: TaskListItemProps) {
   const [confirmDeleteDialogStatus, setConfirmDeleteDialogStatus] = React.useState(false);
   const [confirmDeleteLoading, setConfirmDeleteLoading] = React.useState(false);
 
+  const [ hoveredDoneForTodayButtonTaskId, setHoveredDoneForTodayButtonTaskId ] = React.useState<number | null>(null);
+
   const openEditDialog = () => setEditTaskDialogStatus(true);
   const closeEditDialog = () => setEditTaskDialogStatus(false);
 
@@ -97,8 +103,23 @@ export default function TaskListItem(props: TaskListItemProps) {
     setShowSubtasks(!showSubtasks);
   }
 
+  const handleLocalDoneForTodayRemoval = () => {
+    api.put(`/tasks/normalized/update/${localTask.id}`, {
+      touchDate: null
+    })
+      .then((res) => {
+        console.log(res);
+        const updatedTask: Task = res.data;
+        
+        dispatch(updateTask(updatedTask));
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }
+
   const handleLocalCompleteToggle = () => {
-    const taskToUpdate: Task = { ...localTask, completed: !localTask.completed };
+    const taskToUpdate: Task = { ...localTask, completed: !localTask.completed }; // do we need to include all this data?
 
     api.put(`/tasks/normalized/update/${taskToUpdate.id}`, taskToUpdate)
       .then((res) => {
@@ -265,6 +286,21 @@ export default function TaskListItem(props: TaskListItemProps) {
         />
 
         {/* # task action buttons # */}
+
+        { (localTask.touchDate === currentISODate) &&
+          <IconButton
+            sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+            onClick={(e) => { e.stopPropagation(); handleLocalDoneForTodayRemoval(); }}
+            onMouseEnter={() => setHoveredDoneForTodayButtonTaskId(localTask.id)}
+            onMouseLeave={() => setHoveredDoneForTodayButtonTaskId(null)}
+          >
+            { hoveredDoneForTodayButtonTaskId === localTask.id ?
+              <ClearIcon />
+            :
+              <EventAvailableIcon />
+            }
+          </IconButton>
+        }
 
         {/* complete / uncomplete button */}
         <IconButton
