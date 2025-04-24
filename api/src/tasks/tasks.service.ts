@@ -7,7 +7,7 @@ import { NormalizedTask } from './tasks.dtos';
 import { Category } from '../categories/category.entity';
 import { getLocalizedDate } from '../utils';
 
-const POINTINHERITANCE = 0.3; // 30%
+const POINTINHERITANCE = 0.4; // 40%
 
 @Injectable()
 export class TasksService {
@@ -23,19 +23,29 @@ export class TasksService {
     });
   }
 
-  async getTaskWithMostPointsFiltered(owner: TaskManagerUser, maxTime: number, maxEnergy: number): Promise<Task> {
+  async getTaskWithMostPointsFiltered(owner: TaskManagerUser, maxTime: number, maxEnergy: number): Promise<Task[]> {
     const currentDateInISO8601 = getLocalizedDate().toISOString().split('T')[0];
 
-    return this.tasksRepository.findOne({
-      where: {
-        owner: { id: owner.id },
-        completed: false,
-        time: LessThanOrEqual(maxTime),
-        energy: LessThanOrEqual(maxEnergy),
-        touchDate: Or(Not(currentDateInISO8601), IsNull())
-      },
-      order: { points: 'DESC' },
-    });
+    // find tasks ordered by points but filter tasks with too much time or energy and tasks with incomplete subtasks
+    const query = this.tasksRepository
+      .createQueryBuilder('task')
+      .leftJoin('task.subtasks', 'subtask')
+      .where('task.ownerId = :ownerId', { ownerId: owner.id })
+      .andWhere('task.completed = false')
+      .andWhere('task.time <= :maxTime', { maxTime })
+      .andWhere('task.energy <= :maxEnergy', { maxEnergy })
+      .andWhere('(task.touchDate IS NULL OR task.touchDate != :currentDate)', {
+        currentDate: currentDateInISO8601,
+      })
+      .groupBy('task.id')
+      .having(`
+        COUNT(subtask.id) = 0 OR
+        SUM(CASE WHEN subtask.completed = false THEN 1 ELSE 0 END) = 0
+      `)
+      .orderBy('task.points', 'DESC');
+
+    const tasks = await query.getMany();
+    return tasks;
   }
 
   async deleteTask(owner: TaskManagerUser, id: number): Promise<Object> {
@@ -191,9 +201,8 @@ export class NormalizedTasksService {
         const allSubtasksCompleted: Boolean = taskToBeUpdated.subtasks.every(subtask => subtask.completed);
         if (!allSubtasksCompleted) {
           throw new ForbiddenException('Cannot complete task! All subtasks must be completed first!');
-        } else {
-          updateData.touchDate = new Date().toISOString().split('T')[0];
-        }
+        } 
+        // continue to assign complete: true to new object
       }
 
       Object.assign(taskToBeUpdated, updateData); // update the existing task object locally
@@ -245,7 +254,7 @@ export class NormalizedTasksService {
     // base points calculation for the task
     points += task.energy;
     points += task.time;
-    points += task.priority;
+    points += task.priority * 2;
 
     // check to see if the task has not been touched within a week
     let touchDate: Date = new Date(task.touchDate);
