@@ -83,10 +83,10 @@ export default function LandingPage() {
               <ReadOnlyTaskItem
                 title="Plan Product Launch"
                 completed={false}
-                dueDate="2025-04-30"
-                priority="High"
-                energy="High"
-                time="2h"
+                dueDate="Yesterday"
+                priority={4}
+                energy={4}
+                time={5}
                 category="Work"
                 subtasksCompleted={1}
                 totalSubtasks={3}
@@ -94,11 +94,11 @@ export default function LandingPage() {
               <Box sx={{ pl: 4 }}>
                 <ReadOnlyTaskItem
                   title="Design Landing Page"
-                  completed={true}
-                  dueDate="2025-04-15"
-                  priority="Medium"
-                  energy="Medium"
-                  time="1h"
+                  completed={false}
+                  dueDate="Today"
+                  priority={3}
+                  energy={3}
+                  time={3}
                   category="Design"
                   subtasksCompleted={1}
                   totalSubtasks={1}
@@ -106,13 +106,23 @@ export default function LandingPage() {
                 <ReadOnlyTaskItem
                   title="Write Marketing Plan"
                   completed={false}
-                  dueDate="2025-04-20"
-                  priority="High"
-                  energy="High"
-                  time="1.5h"
+                  dueDate="Tomorrow"
+                  priority={5}
+                  energy={4}
+                  time={4}
                   category="Marketing"
                   subtasksCompleted={0}
                   totalSubtasks={1}
+                />
+                <ReadOnlyTaskItem
+                  title="Email Clients"
+                  completed={true}
+                  dueDate="2025-04-25"
+                  priority={2}
+                  energy={3}
+                  time={2}
+                  subtasksCompleted={3}
+                  totalSubtasks={3}
                 />
               </Box>
             </List>

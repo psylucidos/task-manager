@@ -1,22 +1,7 @@
 import * as React from 'react';
-import { BarChart } from '@mui/x-charts/BarChart';
-import { Button, Card, CardHeader, FormControl, InputLabel, MenuItem, Select, Skeleton } from '@mui/material';
-import { useSelector } from 'react-redux';
-import Task from '../../interfaces/Task.interface';
-import { createSelector } from '@reduxjs/toolkit';
+import { Card, CardHeader, FormControl, InputLabel, MenuItem, Select, Skeleton } from '@mui/material';
 import { LineChart } from '@mui/x-charts';
-import Excuse from '../../interfaces/Excuse.interface';
 import api from '../../axios';
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-const selectAllTasks = () => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks;
-  }
-);
 
 interface ChartData {
   labels: string[]
@@ -27,7 +12,6 @@ const daysOfTheWeek = [ 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export default function ExcusesOverTimeChart() {
   const emptyChartData = { labels: [], data: [] };
-  const [ localExcuses, setLocalExcuses ] = React.useState<Excuse[]>([]);
   const [ weeksChartData, setWeeksChartData ] = React.useState<ChartData>(emptyChartData);
   const [ daysChartData, setDaysChartData ] = React.useState<ChartData>(emptyChartData);
   const [ timeScale, setTimeScale ] = React.useState<string>('Weeks');
