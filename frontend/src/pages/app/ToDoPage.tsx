@@ -1,7 +1,9 @@
 import * as React from 'react';
 import {
   Box,
-  Button,
+  ListItem,
+  ListItemButton,
+  ListItemText,
   useMediaQuery,
   useTheme,
 } from '@mui/material';
@@ -50,6 +52,11 @@ export default function ToDoPage() {
     fetchTask(time, energy, []);
   }
 
+  const handleBackToForm = () => {
+    setPage('form');
+    setLocalIgnoreList([]);
+  }
+
   const handleMoveToNextTask = () => {
     if (taskData) {
       setLocalIgnoreList([...localIgnoreList, taskData.id]); // update this and pass seperately below due to delay
@@ -67,24 +74,34 @@ export default function ToDoPage() {
 
       { (page === 'task' && taskData !== undefined) && (
         <React.Fragment>
-          <Button
-            onClick={() => setPage('form')}
-            sx={{ color: 'grey', mb: isMobile ? 0 : 2, pt: isMobile ? 2 : '' }}
-          >
-            <KeyboardArrowLeftIcon /> Back
-          </Button>
+          <ListItem sx={{ width: '100%', pl: '0 !important', pr: '0 !important', pt: isMobile ? 2 : '', pb: isMobile ? 0 : '' }}>
+            <ListItemButton
+              onClick={handleBackToForm}
+              sx={{ color: 'grey', minWidth: '100px', borderRadius: '5px' }}
+            >
+              <KeyboardArrowLeftIcon /> BACK
+            </ListItemButton>
+            <ListItemText sx={{ color: 'grey', width: '100%', textAlign: 'center'}}>
+              Task To Do
+            </ListItemText>
+            <ListItemText sx={{ color: 'grey', minWidth: '100px' }}>
+              Task #{localIgnoreList.length + 1}
+            </ListItemText>
+          </ListItem>
           <TaskCard onMoveToNextTask={handleMoveToNextTask} taskData={taskData} />
         </React.Fragment>
       )}
 
       { page === 'notask' &&
         <React.Fragment>
-          <Button
-            onClick={() => setPage('form')}
-            sx={{ color: 'grey', mb: isMobile ? 0 : 2, pt: isMobile ? 2 : '' }}
-          >
-            <KeyboardArrowLeftIcon /> Back
-          </Button>
+          <ListItem sx={{ width: '100%', pl: '0 !important', pr: '0 !important', pt: isMobile ? 2 : '', pb: isMobile ? 0 : '' }}>
+            <ListItemButton
+              onClick={handleBackToForm}
+              sx={{ color: 'grey', minWidth: '100px', borderRadius: '5px' }}
+            >
+              <KeyboardArrowLeftIcon /> BACK
+            </ListItemButton>
+          </ListItem>
           <NoTask />
         </React.Fragment>
       }

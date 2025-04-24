@@ -12,7 +12,7 @@ export default function NoTask() {
     <Box
       display="flex"
       justifyContent="center"
-      minHeight="calc(100vh - 112px)"
+      minHeight="70vh"
     >
       <Container
         sx={{

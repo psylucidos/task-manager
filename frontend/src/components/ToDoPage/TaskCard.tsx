@@ -182,7 +182,7 @@ export default function TaskCard(props: TaskCardProps) {
   )
 
   return (
-    <Card sx={{ width: '100%', m: 0, p: 2, minHeight: 'auto', border: isMobile ? 'none' : '' }} variant='outlined'>
+    <Card sx={{ width: '100%', m: 0, p: 2, pt: isMobile ? 0 : 2, minHeight: 'auto', border: isMobile ? 'none' : '' }} variant='outlined'>
       <CardHeader 
         title={taskData.title}
         subheader={
