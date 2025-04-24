@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import Task from '../../interfaces/Task.interface';
 
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import { getTimezoneCurrentDate, dateToISODate } from '../../utils';
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
@@ -19,19 +19,11 @@ import {
   Done,
 } from '@mui/icons-material';
 import api from '../../axios';
+import TaskListItemDate from '../TasksPage/TaskListItemDate';
 
 interface TaskCardProps {
   taskData: Task;
   onReturnToForm: () => void;
-}
-
-function getCurrentDateFormatted(): string {
-  const today = new Date();
-  const day = String(today.getDate()).padStart(2, '0');
-  const month = String(today.getMonth() + 1).padStart(2, '0'); // months are zero-indexed
-  const year = today.getFullYear();
-
-  return `${day}/${month}/${year}`;
 }
 
 export default function TaskCard(props: TaskCardProps) {
@@ -57,6 +49,26 @@ export default function TaskCard(props: TaskCardProps) {
       4: '1h',
       5: '2h+'
     }[time] || '?m';
+  }
+
+  const computeEnergyToString = (energy: number): string => {
+    return {
+      1: 'Effortless',
+      2: 'Low',
+      3: 'Some',
+      4: 'Normal',
+      5: 'High'
+    }[energy] || '?m';
+  }
+
+  const computePriorityToString = (priority: number): string => {
+    return {
+      1: 'Optional',
+      2: 'Low',
+      3: 'Medium',
+      4: 'High',
+      5: 'Critical'
+    }[priority] || '?m';
   }
 
   const buildReverseTree = (tasks: Task[], currentTaskId: number = taskData.id, reverseTree: Task[] = []): Task[] => {
@@ -85,7 +97,7 @@ export default function TaskCard(props: TaskCardProps) {
     api.post('/excuses/create', {
       content: excuseValue,
       taskId: taskData.id,
-      date: getCurrentDateFormatted()
+      date: dateToISODate(getTimezoneCurrentDate())
     })
       .then((res) => {
         console.log(res);
@@ -93,7 +105,7 @@ export default function TaskCard(props: TaskCardProps) {
       .catch(console.log)
       .finally(() => {
         api.put(`/tasks/normalized/update/${taskData.id}`, {
-          touchDate: getCurrentDateFormatted()
+          touchDate: dateToISODate(getTimezoneCurrentDate())
         })
           .then((res) => {
             console.log(res);
@@ -109,7 +121,7 @@ export default function TaskCard(props: TaskCardProps) {
   const handleConfirmTouchButton = () => {
     setTouchLoading(true);
     api.put(`/tasks/normalized/update/${taskData.id}`, {
-      touchDate: getCurrentDateFormatted()
+      touchDate: dateToISODate(getTimezoneCurrentDate())
     })
       .then((res) => {
         console.log(res);
@@ -182,11 +194,7 @@ export default function TaskCard(props: TaskCardProps) {
           <React.Fragment>
             {taskData.dueDate ?
               <React.Fragment>
-                <CalendarTodayIcon sx={{
-                  height: '16px',
-                  width: '20px',
-                  marginBottom: '-3px',
-                }} />{taskData.dueDate} 
+                <TaskListItemDate ISOString={taskData.dueDate} /> 
               </React.Fragment>
             :
               ''
@@ -195,13 +203,14 @@ export default function TaskCard(props: TaskCardProps) {
               height: '18px',
               width: '20px',
               marginBottom: '-4px',
-            }} />{taskData.priority} 
+              ml: taskData.dueDate ? '4px' : ''
+            }} />{computePriorityToString(taskData.priority)} 
             <ElectricBoltIcon sx={{
               height: '18px',
               width: '20px',
               marginBottom: '-4px',
               marginLeft: '8px'
-            }} />{taskData.energy} 
+            }} />{computeEnergyToString(taskData.energy)} 
             <AccessAlarmIcon sx={{
               height: '18px',
               width: '20px',

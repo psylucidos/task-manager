@@ -1,4 +1,4 @@
-import { IsInt, Min, Max, IsNotEmpty, IsBoolean, IsString, IsOptional, IsNumber } from 'class-validator';
+import { IsInt, Min, Max, IsNotEmpty, IsBoolean, IsString, IsOptional, IsNumber, IsISO8601 } from 'class-validator';
 import { Task } from './task.entity';
 
 export class CreateTaskDto {
@@ -28,10 +28,9 @@ export class CreateTaskDto {
   @IsInt()
   parentTaskId?: number;
 
-  // TODO: date property needs date string validated
-
   @IsOptional()
   @IsString()
+  @IsISO8601() // ensure date format is correct
   dueDate?: string;
 
   @IsNumber()
@@ -71,13 +70,14 @@ export class UpdateTaskDto {
   @IsInt()
   parentTaskId?: number;
 
-  // TODO: both properties need to have their date string validated
   @IsOptional()
   @IsString()
+  @IsISO8601() // ensure date format is correct
   touchDate?: string;
 
   @IsOptional()
   @IsString()
+  @IsISO8601() // ensure date format is correct
   dueDate?: string;
 
   @IsOptional()

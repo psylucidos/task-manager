@@ -1,12 +1,13 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LessThanOrEqual, Not, Repository } from 'typeorm';
+import { IsNull, LessThanOrEqual, Not, Or, Repository } from 'typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { NormalizedTask } from './tasks.dtos';
 import { Category } from '../categories/category.entity';
+import { getLocalizedDate } from '../utils';
 
-const POINTINHERITANCE = 0.4; // 40%
+const POINTINHERITANCE = 0.3; // 30%
 
 @Injectable()
 export class TasksService {
@@ -14,19 +15,6 @@ export class TasksService {
     @InjectRepository(Task)
     private tasksRepository: Repository<Task>
   ) {}
-
-  private getCurrentDateFormatted(): string {
-    const today = new Date();
-    const day = String(today.getDate()).padStart(2, '0');
-    const month = String(today.getMonth() + 1).padStart(2, '0'); // months are zero-indexed
-    const year = today.getFullYear();
-  
-    return `${day}/${month}/${year}`;
-  }
-
-  async getTaskTrees(owner: TaskManagerUser): Promise<Task[]> {
-    return this.tasksRepository.manager.getTreeRepository(Task).findTrees();
-  }
 
   async getTaskWithMostPoints(owner: TaskManagerUser): Promise<Task> {
     return this.tasksRepository.findOne({
@@ -36,13 +24,15 @@ export class TasksService {
   }
 
   async getTaskWithMostPointsFiltered(owner: TaskManagerUser, maxTime: number, maxEnergy: number): Promise<Task> {
+    const currentDateInISO8601 = getLocalizedDate().toISOString().split('T')[0];
+
     return this.tasksRepository.findOne({
       where: {
         owner: { id: owner.id },
         completed: false,
         time: LessThanOrEqual(maxTime),
         energy: LessThanOrEqual(maxEnergy),
-        touchDate: Not(this.getCurrentDateFormatted())
+        touchDate: Or(Not(currentDateInISO8601), IsNull())
       },
       order: { points: 'DESC' },
     });
@@ -136,6 +126,9 @@ export class NormalizedTasksService {
     const tasks: Task[] = await this.tasksRepository.find({
       where: { owner: { id: owner.id } },
       relations: ['subtasks', 'category'],
+      order: {
+        dueDate: 'ASC'
+      }
     });
   
     return tasks.map(task => this.normalizeTask(task)) as NormalizedTask[];
@@ -145,6 +138,9 @@ export class NormalizedTasksService {
     const tasks: Task[] = await this.tasksRepository.find({
       where: { owner: { id: owner.id }, categoryId: categoryId },
       relations: ['subtasks', 'category'],
+      order: {
+        dueDate: 'ASC'
+      }
     });
   
     return tasks.map(task => this.normalizeTask(task)) as NormalizedTask[];
@@ -262,12 +258,16 @@ export class NormalizedTasksService {
     // add points proportional to how close the due date is
     if (task.dueDate) {
       const dueDate: number = new Date(task.dueDate).getTime();
-      const nowDate: number = new Date().getTime();
+      const nowDate: number = new Date(new Date().toISOString().split('T')[0]).getTime();
       const difference: number = dueDate - nowDate;
       const daysDifference: number = Math.floor(difference / (1000 * 60 * 60 * 24));
 
-      if (daysDifference < 5) {
-        points += (5 - daysDifference) * 2;
+      if (daysDifference >= 0) { // ensure due date is in future
+        const daysDifference: number = Math.floor(difference / (1000 * 60 * 60 * 24));
+
+        points += (4 / (daysDifference + 1)) * 5;
+      } else {
+        points += 30; // if task due date is overdue
       }
     }
 

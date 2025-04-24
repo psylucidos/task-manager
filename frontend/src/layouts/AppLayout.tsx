@@ -34,7 +34,6 @@ export default function AppLayout() {
 
   return (
     <Box sx={{ display: 'flex' }}>
-
       <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
         <Box sx={{ flexGrow: 1 }}>
           <AppBar position="static">
@@ -62,51 +61,53 @@ export default function AppLayout() {
           flexShrink: { sm: 0 },
         }}
       >
-        <Drawer
-          variant="temporary"
-          open={mobileOpen}
-          onTransitionEnd={handleDrawerTransitionEnd}
-          onClose={handleDrawerClose}
-          sx={{
-            display: { xs: 'block', sm: 'none' },
-            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: drawerWidth },
-          }}
-          slotProps={{
-            root: {
-              keepMounted: true,
-            },
-          }}
-        >
-          <Box
+        { isMobile ?
+          <Drawer
+            variant="temporary"
+            open={mobileOpen}
+            onTransitionEnd={handleDrawerTransitionEnd}
+            onClose={handleDrawerClose}
             sx={{
-              background: isMobile ? theme.palette.background.default : '',
-              height: '100%'
+              display: { xs: 'block', sm: 'none' },
+              '& .MuiDrawer-paper': { boxSizing: 'border-box', width: drawerWidth },
+            }}
+            slotProps={{
+              root: {
+                keepMounted: true,
+              },
             }}
           >
-            <Toolbar />
-            <LayoutMenu
-              onClickCallback={handleDrawerClose}
-            />
-          </Box>
-        </Drawer>
-
-        <Drawer
-          variant="permanent"
-          sx={{
-            display: { xs: 'none', sm: 'block' },
-            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: drawerWidth },
-          }}
-          open
-        >
-          <Box
+            <Box
+              sx={{
+                background: isMobile ? theme.palette.background.default : '',
+                height: '100%'
+              }}
+            >
+              <Toolbar />
+              <LayoutMenu
+                onClickCallback={handleDrawerClose}
+              />
+            </Box>
+          </Drawer>
+        :
+          <Drawer
+            variant="permanent"
             sx={{
-              height: '100%'
+              display: { xs: 'none', sm: 'block' },
+              '& .MuiDrawer-paper': { boxSizing: 'border-box', width: drawerWidth },
             }}
+            open
           >
-            <Toolbar />
-            <LayoutMenu />
-          </Box>
-        </Drawer>
+            <Box
+              sx={{
+                height: '100%'
+              }}
+            >
+              <Toolbar />
+              <LayoutMenu />
+            </Box>
+          </Drawer>
+        }
       </Box>
       <Box component="main" sx={{ flexGrow: 1, p: isMobile ? 0 : 3 }}>
         <Toolbar />

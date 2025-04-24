@@ -9,12 +9,6 @@ import { CreateTaskDto, RequirmentsDto, UpdateTaskDto, NormalizedTask } from './
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
-  @Get('tree')
-  @HttpCode(200)
-  getTaskTrees(@Request() req): Promise<Task[]> {
-    return this.tasksService.getTaskTrees(req.user);
-  }
-
   @Get('todo')
   @HttpCode(200)
   getTaskToDo(@Request() req): Promise<Task> {

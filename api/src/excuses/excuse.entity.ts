@@ -10,8 +10,8 @@ export class Excuse {
   @Column()
   content: string;
 
-  @Column()
-  date: string
+  @Column({ type: 'date' })
+  date: string;
 
   @ManyToOne(() => TaskManagerUser)
   owner: TaskManagerUser;
