@@ -15,6 +15,7 @@ import {
   Typography,
   useTheme,
   useMediaQuery,
+  Tooltip,
 } from '@mui/material';
 import {
   Delete,
@@ -287,39 +288,44 @@ export default function TaskListItem(props: TaskListItemProps) {
 
         {/* # task action buttons # */}
 
+        {/* 'marked as done for today' icon / removal button */}
         { (localTask.touchDate === currentISODate) &&
-          <IconButton
-            sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-            onClick={(e) => { e.stopPropagation(); handleLocalDoneForTodayRemoval(); }}
-            onMouseEnter={() => setHoveredDoneForTodayButtonTaskId(localTask.id)}
-            onMouseLeave={() => setHoveredDoneForTodayButtonTaskId(null)}
-          >
-            { hoveredDoneForTodayButtonTaskId === localTask.id ?
-              <ClearIcon />
-            :
-              <EventAvailableIcon />
-            }
-          </IconButton>
+          <Tooltip title="Remove 'Marked as Done for Today'">
+            <IconButton
+              sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+              onClick={(e) => { e.stopPropagation(); handleLocalDoneForTodayRemoval(); }}
+              onMouseEnter={() => setHoveredDoneForTodayButtonTaskId(localTask.id)}
+              onMouseLeave={() => setHoveredDoneForTodayButtonTaskId(null)}
+            >
+              { hoveredDoneForTodayButtonTaskId === localTask.id ?
+                <ClearIcon />
+              :
+                <EventAvailableIcon />
+              }
+            </IconButton>
+          </Tooltip>
         }
 
         {/* complete / uncomplete button */}
-        <IconButton
-          sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-          disabled={
-            localSubtasks.filter((task: Task) => !task.completed).length > 0
-            || (localParentTask ? localParentTask.completed : false)
-          }
-          onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
-        >
-          { localTask.completed ?
-            <ReplayIcon />
-          :
-            <Done
-              color={ localSubtasks.filter((task: Task) => !task.completed).length > 0 ? 'disabled' : 'primary' }
-            />
-          }
-          
-        </IconButton>
+        <Tooltip title={localTask.completed ? 'Undo Task Completion' : 'Complete Task'}>
+          <IconButton
+            sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+            disabled={
+              localSubtasks.filter((task: Task) => !task.completed).length > 0
+              || (localParentTask ? localParentTask.completed : false)
+            }
+            onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
+          >
+            { localTask.completed ?
+              <ReplayIcon />
+            :
+              <Done
+                color={ localSubtasks.filter((task: Task) => !task.completed).length > 0 ? 'disabled' : 'primary' }
+              />
+            }
+            
+          </IconButton>
+        </Tooltip>
         
         {/* delete button */}
         <IconButton
