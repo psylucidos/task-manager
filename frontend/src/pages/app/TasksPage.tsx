@@ -86,7 +86,7 @@ export default function TasksPage() {
     <Box
       display="flex"
       justifyContent="center"
-      minHeight="calc(100vh - 64px)"
+      minHeight="100%"
     >
       <Card sx={{ width: '100%', m: 0, background: '#121212' }}>
         { ready ?

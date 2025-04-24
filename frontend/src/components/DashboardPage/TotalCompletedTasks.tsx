@@ -19,7 +19,7 @@ export default function TotalCompletedTasks() {
   const localTasks: Task[] = useSelector(selectAllTasks());
 
   return (
-    <Card sx={{ width: '100%', m: 0, p: 2 }} variant="outlined">
+    <Card sx={{ p: 2 }} variant="outlined">
       <Typography variant='h6'>Completed Tasks: <span style={{ color: '#556cd6' }}>{localTasks.length}</span></Typography>
     </Card>
   );

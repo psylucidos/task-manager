@@ -30,7 +30,7 @@ export default function EnergyChart() {
   }, [])
   
   return (
-    <Card sx={{ width: '100%', m: 0, p: 2 }} variant="outlined">
+    <Card sx={{ p: 1 }} variant="outlined">
       <CardHeader
         subheader={"Distribution of Energy Levels"}
       />

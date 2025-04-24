@@ -15,6 +15,15 @@ export class ExcusesController {
     return this.excusesService.findExcuses(req.user);
   }
 
+  @Get('count/:timescale')
+  @HttpCode(200)
+  getExcusesCountByTimerange(
+    @Request() req, 
+    @Param('timescale') timescale: string
+  ): Promise<Object[]> {
+    return this.excusesService.findExcusesCountByTimescale(req.user, timescale);
+  }
+
   @Get('get/:id')
   @HttpCode(200)
   getExcuseById(
