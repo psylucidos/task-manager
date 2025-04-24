@@ -5,6 +5,7 @@ import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { NormalizedTask } from './tasks.dtos';
 import { Category } from '../categories/category.entity';
+import { getLocalizedDate } from '../utils';
 
 const POINTINHERITANCE = 0.3; // 30%
 
@@ -27,7 +28,7 @@ export class TasksService {
   }
 
   async getTaskWithMostPointsFiltered(owner: TaskManagerUser, maxTime: number, maxEnergy: number): Promise<Task> {
-    const currentDateInISO8601 = new Date().toISOString().split('T')[0];
+    const currentDateInISO8601 = getLocalizedDate().toISOString().split('T')[0];
 
     return this.tasksRepository.findOne({
       where: {

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode, NotFoundException } from '@nestjs/common';
 import { ExcusesService } from './excuses.service';
 import { Excuse } from './excuse.entity';
 import { AuthGuard } from '@nestjs/passport';
@@ -21,7 +21,13 @@ export class ExcusesController {
     @Request() req, 
     @Param('timescale') timescale: string
   ): Promise<Object[]> {
-    return this.excusesService.findExcusesCountByTimescale(req.user, timescale);
+    if (timescale === 'weeks') {
+      return this.excusesService.findExcusesCountByWeeks(req.user);
+    } else if (timescale === 'days') {
+      return this.excusesService.findExcusesCountByDays(req.user);
+    } else {
+      throw new NotFoundException('Time scale not known!');
+    }
   }
 
   @Get('get/:id')
