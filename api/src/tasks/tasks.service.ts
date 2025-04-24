@@ -16,10 +16,6 @@ export class TasksService {
     private tasksRepository: Repository<Task>
   ) {}
 
-  async getTaskTrees(owner: TaskManagerUser): Promise<Task[]> {
-    return this.tasksRepository.manager.getTreeRepository(Task).findTrees();
-  }
-
   async getTaskWithMostPoints(owner: TaskManagerUser): Promise<Task> {
     return this.tasksRepository.findOne({
       where: { owner: { id: owner.id }, completed: false },

@@ -45,13 +45,6 @@ describe('TasksController', () => {
     expect(controller).toBeDefined();
   });
 
-  it('should get task trees', async () => {
-    const tasks = [{ id: 1 }, { id: 2 }] as Task[];
-    mockTasksService.getTaskTrees.mockResolvedValue(tasks);
-    expect(await controller.getTaskTrees(mockRequest)).toEqual(tasks);
-    expect(mockTasksService.getTaskTrees).toHaveBeenCalledWith(mockUser);
-  });
-
   it('should get top priority task', async () => {
     const task = { id: 1 } as Task;
     mockTasksService.getTaskWithMostPoints.mockResolvedValue(task);
