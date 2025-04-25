@@ -15,7 +15,6 @@ import AddCommentIcon from '@mui/icons-material/AddComment';
 import { Button, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, ListSubheader, Menu, MenuItem, TextField, useMediaQuery, useTheme } from '@mui/material';
 import { useNavigate } from 'react-router';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
-import { createCategory, setSelectedCategory, deleteCategory, setCategories, updateCategory } from '../../store/categoriesSlice';
 import Category from '../../interfaces/Category.interface';
 import api from '../../axios';
 
@@ -23,6 +22,8 @@ import { useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
+import { createCategory, setSelectedCategory, deleteCategory, setCategories, updateCategory } from '../../store/categoriesSlice';
+import { updateCategoryNameOfTasksByCategory, deleteTasksByCategory } from '../../store/tasksSlice';
 
 interface LayoutMenuProps {
   onClickCallback?: () => void;
@@ -135,6 +136,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
           console.log(res);
 
           dispatch(deleteCategory(focusedCategory.id));
+          dispatch(deleteTasksByCategory(focusedCategory.id));
           setShowConfirmDeleteDialog(false);
 
           if (focusedCategory.id === localSelectedCategoryId) { // if the user was viewing the category being deleted
@@ -164,8 +166,9 @@ export default function LayoutMenu(props: LayoutMenuProps) {
       })
         .then((res) => {
           console.log(res);
-          const updatedCategory = res.data;
+          const updatedCategory: Category = res.data;
           dispatch(updateCategory(updatedCategory));
+          dispatch(updateCategoryNameOfTasksByCategory(updatedCategory));
         })
         .catch((err) => {
           console.log(err);

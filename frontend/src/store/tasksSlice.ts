@@ -1,6 +1,7 @@
 import { createSlice, current, PayloadAction } from '@reduxjs/toolkit';
 
 import Task from '../interfaces/Task.interface';
+import Category from '../interfaces/Category.interface';
 
 interface TasksState {
   normalizedTasks: Task[];
@@ -57,12 +58,27 @@ const tasksSlice = createSlice({
       }
       state.normalizedTasks = state.normalizedTasks;
     },
+    updateCategoryNameOfTasksByCategory: (state, action: PayloadAction<Category>) => {
+      const updatedCategory = action.payload;
+      state.normalizedTasks = state.normalizedTasks.map((task: Task) => {
+        if (task.categoryId === updatedCategory.id) {
+          task.category = updatedCategory;
+          return task;
+        } else {
+          return task;
+        }
+      });
+    },
     deleteTask: (state, action: PayloadAction<number>) => {
       state.normalizedTasks = state.normalizedTasks.filter((task) => task.id !== action.payload);
+    },
+    deleteTasksByCategory: (state, action: PayloadAction<number>) => {
+      const deletedCategoryId: number = action.payload;
+      state.normalizedTasks = state.normalizedTasks.filter((task) => task.categoryId !== deletedCategoryId);
     },
   },
 });
 
-export const { setTasks, createTask, updateTask, deleteTask, updateSubtasksCategory } = tasksSlice.actions;
+export const { setTasks, createTask, updateTask, deleteTask, deleteTasksByCategory, updateSubtasksCategory, updateCategoryNameOfTasksByCategory } = tasksSlice.actions;
 
 export default tasksSlice.reducer;
