@@ -67,6 +67,7 @@ export default function TasksPage() {
   React.useEffect(() => {
     if (hash === '#all') {
       fetchTasks();
+      setCategoryId(null);
     } else if (hash === '#refresh') {
       window.location.hash = 'all';
     } else {

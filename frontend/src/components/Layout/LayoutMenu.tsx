@@ -15,6 +15,9 @@ import AddCommentIcon from '@mui/icons-material/AddComment';
 import { Button, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, ListSubheader, Menu, MenuItem, TextField, useMediaQuery, useTheme } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../../store/store';
+import { createCategory, deleteCategory, setCategories, updateCategory } from '../../store/categoriesSlice';
 import Category from '../../interfaces/Category.interface';
 import api from '../../axios';
 
@@ -41,10 +44,11 @@ interface LayoutMenuProps {
 export default function LayoutMenu(props: LayoutMenuProps) {
   const onClickCallback = props.onClickCallback;
 
+  const dispatch = useDispatch<AppDispatch>();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  
   const navigate = useNavigate();
+
   const { pathname, hash } = useHashAwareLocation();
   const [ highlightedCategoryId, setHighlightedCategoryId] = React.useState<number | null>(null);
 
@@ -61,7 +65,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
   const [ addCategoryName, setAddCategoryName ] = React.useState<string>('');
   const [ renameCategoryName, setRenameCategoryName ] = React.useState<string>('');
 
-  const [ categories, setCategories ] = React.useState<Category[]>([]);
+  const [ localCategories, setLocalCategories ] = React.useState<Category[]>([]);
 
   const linkToToDo = () => {
     setHighlightedCategoryId(null);
@@ -113,7 +117,8 @@ export default function LayoutMenu(props: LayoutMenuProps) {
     })
       .then((res) => {
         const createdCategory = res.data;
-        setCategories([...categories, createdCategory]);
+        setLocalCategories([...localCategories, createdCategory]);
+        dispatch(createCategory(createdCategory));
 
         // sometimes the categories have no yet been set when the list changes, causing freezing, timeout prevents this
         setTimeout(() => {
@@ -136,7 +141,9 @@ export default function LayoutMenu(props: LayoutMenuProps) {
     if (focusedCategory !== null) {
       api.delete(`/categories/delete/${focusedCategory.id}`)
         .then((res) => {
-          setCategories(categories.filter((category: Category) => category.id !== focusedCategory.id));
+          console.log(res);
+          setLocalCategories(localCategories.filter((category: Category) => category.id !== focusedCategory.id));
+          dispatch(deleteCategory(focusedCategory.id));
           setShowConfirmDeleteDialog(false);
           const currentlySelectedCategoryId: number | null = Number(hash.split('#')[1]) || null;
 
@@ -174,13 +181,14 @@ export default function LayoutMenu(props: LayoutMenuProps) {
         .then((res) => {
           console.log(res);
           const updatedCategory = res.data;
-          setCategories(categories.map((category: Category) => {
+          setLocalCategories(localCategories.map((category: Category) => {
             if (category.id === focusedCategory.id) {
               return updatedCategory;
             } else {
               return category;
             }
           }));
+          dispatch(updateCategory(updatedCategory));
         })
         .catch((err) => {
           console.log(err);
@@ -198,7 +206,9 @@ export default function LayoutMenu(props: LayoutMenuProps) {
       .then((res) => {
         console.log(res);
         const { data } = res;
-        setCategories(data);
+        setLocalCategories(data);
+        dispatch(setCategories(data));
+        
         const currentlySelectedCategoryId: number | null = Number(hash.split('#')[1]) || null;
         setHighlightedCategoryId(currentlySelectedCategoryId);
         if (currentlySelectedCategoryId) {
@@ -243,7 +253,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
             component="div"
             disablePadding
           >
-            {categories.map((category: Category) => (
+            {localCategories.map((category: Category) => (
               <ListItemButton
                 key={category.id}
                 onClick={() => linkToTaskByCategory(category.id)}
@@ -428,7 +438,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
           <Button
             variant='contained'
             type='submit'
-            loading={confirmDeleteLoading}
+            loading={renameLoading}
             disabled={renameCategoryName.length < 1}
             onClick={() => { handleRenameCategory(); }}
           >Rename</Button>

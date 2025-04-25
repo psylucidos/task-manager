@@ -120,7 +120,7 @@ export class NormalizedTasksService {
         const savedTask = await this.tasksRepository.save(taskToBeSaved);
         const savedTaskWithSubtasksPopulated = await this.tasksRepository.findOne({
           where: { id: savedTask.id },
-          relations: [ 'subtasks' ]
+          relations: [ 'subtasks', 'category' ] // ensure to populate category so it is usable frontend
         });
         const savedTaskWithPointsUpdated = await this.updatePointsAndSubtasksPoints(savedTaskWithSubtasksPopulated, allTasksOfOwner);
         return this.normalizeTask(savedTaskWithPointsUpdated);
