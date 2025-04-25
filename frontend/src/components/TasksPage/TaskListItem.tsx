@@ -85,11 +85,10 @@ export default function TaskListItem(props: TaskListItemProps) {
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(taskId));
   const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) : null;
 
-  const [showSubtasks, setShowSubtasks] = React.useState(false);
-  const [editTaskDialogStatus, setEditTaskDialogStatus] = React.useState(false);
-  const [confirmDeleteDialogStatus, setConfirmDeleteDialogStatus] = React.useState(false);
-  const [confirmDeleteLoading, setConfirmDeleteLoading] = React.useState(false);
-
+  const [ showSubtasks, setShowSubtasks ] = React.useState(false);
+  const [ editTaskDialogStatus, setEditTaskDialogStatus ] = React.useState(false);
+  const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
+  const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
   const [ hoveredDoneForTodayButtonTaskId, setHoveredDoneForTodayButtonTaskId ] = React.useState<number | null>(null);
 
   const openEditDialog = () => setEditTaskDialogStatus(true);
@@ -346,7 +345,6 @@ export default function TaskListItem(props: TaskListItemProps) {
       {/* subtasks list */}
       <Collapse in={showSubtasks} timeout="auto" unmountOnExit>
         <TaskList
-          categoryId={localTask.categoryId}
           parentTaskId={localTask.id}
           padding={inheritedPadding}
         />
@@ -355,11 +353,10 @@ export default function TaskListItem(props: TaskListItemProps) {
       {/* dialog for editing */}
       { editTaskDialogStatus ?
         <TaskDialog
-          originalTaskData={localTask}
           parentTaskId={parentTaskId}
-          categoryId={localTask.categoryId}
           onSave={handleEditDialogSave}
           onCancel={closeEditDialog}
+          taskId={localTask.id}
           addMode={false}
         /> : '' }
 

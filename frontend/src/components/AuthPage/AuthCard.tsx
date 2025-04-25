@@ -30,14 +30,18 @@ export default function AuthCard() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [showSnackbar, setShowSnackbar] = React.useState(false);
   const [showEmailConfirmationNotice, setShowEmailConfirmationNotice] = React.useState(false);
-  const [emailError, setEmailError] = React.useState<string>('');
-  const [passwordError, setPasswordError] = React.useState<string>('');
-  const [confirmPasswordError, setConfirmPasswordError] = React.useState<string>('');
-  const [TOSCheck, setTOSCheck] = React.useState(false);
 
+  // form state
   const [email, setEmail] = React.useState('');
+  const [emailError, setEmailError] = React.useState<string>('');
+
   const [password, setPassword] = React.useState('');
+  const [passwordError, setPasswordError] = React.useState<string>('');
+
   const [confirmPassword, setConfirmPassword] = React.useState('');
+  const [confirmPasswordError, setConfirmPasswordError] = React.useState<string>('');
+
+  const [TOSCheck, setTOSCheck] = React.useState(false);
   const [key, setKey] = React.useState('');
   
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
