@@ -36,7 +36,7 @@ import Task from '../../interfaces/Task.interface';
 import api from '../../axios';
 
 import { useDispatch, useSelector } from 'react-redux';
-import { createTask, updateTask } from '../../store/tasksSlice';
+import { createTask, updateSubtasksCategory, updateTask } from '../../store/tasksSlice';
 import Category from '../../interfaces/Category.interface';
 import { createSelector } from '@reduxjs/toolkit';
 import { setSelectedCategory } from '../../store/categoriesSlice';
@@ -287,10 +287,11 @@ export default function TaskDialog(props: TaskDialogProps) {
           setLoading(false);
 
           // if the user has created or updated a task into a different category, change view to that category
-          if (localSelectedCategoryId !== null) {
-            if (localSelectedCategoryId !== saveData.categoryId) {
-              dispatch(setSelectedCategory(saveData.categoryId));
-            }
+          if (localSelectedCategoryId !== null && localSelectedCategoryId !== saveData.categoryId) {
+            dispatch(setSelectedCategory(saveData.categoryId));
+          } else {
+            // otherwise update the local tasks list to reflect category cascade changes
+            dispatch(updateSubtasksCategory(savedTask));
           }
 
           onSave(saveData);
@@ -311,10 +312,11 @@ export default function TaskDialog(props: TaskDialogProps) {
           setLoading(false);
 
           // if the user has created or updated a task into a different category, change view to that category
-          if (localSelectedCategoryId !== null) {
-            if (localSelectedCategoryId !== saveData.categoryId) {
-              dispatch(setSelectedCategory(saveData.categoryId));
-            }
+          if (localSelectedCategoryId !== null && localSelectedCategoryId !== saveData.categoryId) {
+            dispatch(setSelectedCategory(saveData.categoryId));
+          } else {
+            // otherwise update the local tasks list to reflect category cascade changes
+            dispatch(updateSubtasksCategory(savedTask));
           }
 
           onSave(saveData);

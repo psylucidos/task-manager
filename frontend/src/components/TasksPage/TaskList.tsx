@@ -82,7 +82,7 @@ export default function TaskList(props: TaskListProps) {
         disablePadding
         subheader={ localParentTaskId === null &&
           <ListSubheader component="div" id="nested-list-subheader">
-            Tasks redux cat: {localSelectedCategoryId}
+            Tasks
           </ListSubheader>
         }
       >

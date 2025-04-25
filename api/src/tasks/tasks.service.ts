@@ -89,18 +89,26 @@ export class NormalizedTasksService {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
 
     if (user) {
+      let parentTaskCategoryId = null;
+
       if (taskData.parentTaskId) {
         const parentTask: Task = await this.tasksRepository.findOneBy({ id: taskData.parentTaskId });
 
         if (parentTask) {
           taskData.parentTask = parentTask;
           delete taskData.parentTaskId;
+
+          parentTaskCategoryId = parentTask.categoryId;
         } else {
           throw new NotFoundException('Cannot create task! Parent task does not exist!');
         }
       }
 
       if (taskData.categoryId) {
+        if (parentTaskCategoryId && parentTaskCategoryId !== taskData.categoryId) {
+          throw new ForbiddenException('Cannot create task! Task category does not match parent!');
+        }
+
         const category: Category = await this.categoryRepository.findOneBy({ id: taskData.categoryId });
 
         if (category) {
@@ -171,6 +179,7 @@ export class NormalizedTasksService {
 
   async updateTaskNormalized(owner: TaskManagerUser, id: number, updateData: Partial<Task>): Promise<NormalizedTask> {
     const taskToBeUpdated: Task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } }, relations: ['subtasks'] });
+    let parentTaskCategoryId = null;
     if (taskToBeUpdated) {
       // update parent
       if (updateData.parentTaskId) {
@@ -179,13 +188,19 @@ export class NormalizedTasksService {
         if (parentTask) {
           updateData.parentTask = parentTask;
           delete updateData.parentTaskId;
+
+          parentTaskCategoryId = parentTask.categoryId;
         } else {
           throw new NotFoundException('Cannot update task! Parent task does not exist!');
         }
       }
-
+      
       // update category
       if (updateData.categoryId) {
+        if (parentTaskCategoryId && parentTaskCategoryId !== updateData.categoryId) {
+          throw new ForbiddenException('Cannot update task! Task category does not match parent!');
+        }
+
         const category: Category = await this.categoryRepository.findOneBy({ id: updateData.categoryId });
 
         if (category) {
@@ -224,6 +239,8 @@ export class NormalizedTasksService {
             return task;
           }
         });
+        // ensure all subtasks share the same category
+        await this.updateSubtasksCategory(updatedTask, allTasksOfOwner);
 
         // assign points and save task + update subtasks
         const savedTask: Task = await this.updatePointsAndSubtasksPoints(updatedTask, allTasksOfOwner);
@@ -231,6 +248,18 @@ export class NormalizedTasksService {
       }
     } else {
       throw new NotFoundException('Task not found!');
+    }
+  }
+
+  private async updateSubtasksCategory(currentTask: Task, allTasksOfOwner: Task[]): Promise<void> {
+    const subtasks: Task[] = allTasksOfOwner.filter((task) => task.parentTaskId === currentTask.id);
+
+    for (const subtask of subtasks) {
+      if (subtask.categoryId !== currentTask.categoryId) {
+        subtask.categoryId = currentTask.categoryId;
+        await this.tasksRepository.save(subtask);
+      }
+      await this.updateSubtasksCategory(subtask, allTasksOfOwner);
     }
   }
   
