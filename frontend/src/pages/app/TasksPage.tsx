@@ -1,7 +1,6 @@
 import * as React from 'react';
 
 import {
-  Card,
   Box,
 } from '@mui/material';
 
@@ -69,14 +68,14 @@ export default function TasksPage() {
       justifyContent="center"
       minHeight="100%"
     >
-      <Card sx={{ width: '100%', m: 0, background: '#121212' }}>
+      <Box sx={{ width: '100%', m: 0, background: '#121212' }}>
         { ready ?
           <TaskList
             parentTaskId={null}
             padding={-2}
           />
         : <TaskListSkeleton />}
-      </Card>
+      </Box>
     </Box>
   );
 }
