@@ -1,6 +1,7 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, current, PayloadAction } from '@reduxjs/toolkit';
 
 import Task from '../interfaces/Task.interface';
+import Category from '../interfaces/Category.interface';
 
 interface TasksState {
   normalizedTasks: Task[];
@@ -34,12 +35,50 @@ const tasksSlice = createSlice({
       }
       state.normalizedTasks.sort(sortTasks);
     },
+    updateSubtasksCategory: (state, action: PayloadAction<Task>) => {
+      const currentTask = action.payload;
+
+      const index = state.normalizedTasks.findIndex((task) => task.id === currentTask.id);
+      if (index !== -1) {
+        // one can assume this task has already been updated from a dispatch(updateTask()) call
+
+        const recursivelyUpdateSubtasksCategory = (currentTask: Task): void => {
+          const subtasks: Task[] = state.normalizedTasks.filter((task) => task.parentTaskId === currentTask.id);
+          for (const subtask of subtasks) {
+            if (subtask.categoryId !== currentTask.categoryId) {
+              const index = state.normalizedTasks.findIndex((task) => task.id === subtask.id);
+              state.normalizedTasks[index].categoryId = currentTask.categoryId;
+              state.normalizedTasks[index].category = currentTask.category;
+            }
+            recursivelyUpdateSubtasksCategory(subtask);
+          }
+        }
+
+        recursivelyUpdateSubtasksCategory(currentTask);
+      }
+      state.normalizedTasks = state.normalizedTasks;
+    },
+    updateCategoryNameOfTasksByCategory: (state, action: PayloadAction<Category>) => {
+      const updatedCategory = action.payload;
+      state.normalizedTasks = state.normalizedTasks.map((task: Task) => {
+        if (task.categoryId === updatedCategory.id) {
+          task.category = updatedCategory;
+          return task;
+        } else {
+          return task;
+        }
+      });
+    },
     deleteTask: (state, action: PayloadAction<number>) => {
       state.normalizedTasks = state.normalizedTasks.filter((task) => task.id !== action.payload);
+    },
+    deleteTasksByCategory: (state, action: PayloadAction<number>) => {
+      const deletedCategoryId: number = action.payload;
+      state.normalizedTasks = state.normalizedTasks.filter((task) => task.categoryId !== deletedCategoryId);
     },
   },
 });
 
-export const { setTasks, createTask, updateTask, deleteTask } = tasksSlice.actions;
+export const { setTasks, createTask, updateTask, deleteTask, deleteTasksByCategory, updateSubtasksCategory, updateCategoryNameOfTasksByCategory } = tasksSlice.actions;
 
 export default tasksSlice.reducer;

@@ -1,42 +1,35 @@
 import * as React from 'react';
-import { useDispatch } from 'react-redux';
-import { AppDispatch } from '../../store/store';
-import { setTasks } from '../../store/tasksSlice';
 
 import {
-  Card,
   Box,
 } from '@mui/material';
+
 import Task from '../../interfaces/Task.interface';
 import api from '../../axios';
 
 import TaskList from '../../components/TasksPage/TaskList';
 import TaskListSkeleton from '../../components/TasksPage/TasksListSkeleton';
-import { useLocation } from 'react-router';
 
-function useHashAwareLocation() {
-  const location = useLocation();
-  const [ hash, setHash ] = React.useState(() => window.location.hash);
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../../store/store';
+import { setTasks } from '../../store/tasksSlice';
+import { useSelector } from 'react-redux';
+import { createSelector } from '@reduxjs/toolkit';
 
-  React.useEffect(() => {
-    const onHashChange = () => {
-      setHash(window.location.hash);
-    };
+// selector to get the currently selected category from the state
+const selectCategories = (state: any) => state.categories;
 
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
-  return { ...location, hash };
-}
+const selectSelectedCategoryId = () => createSelector(
+  [selectCategories],
+  (categories) => categories.selectedCategoryId
+);
 
 export default function TasksPage() {
   const dispatch = useDispatch<AppDispatch>();
 
   const [ ready, setReady ] = React.useState<boolean>(false);
-  const [ categoryId, setCategoryId ] = React.useState<number | null>(null);
 
-  const { pathname, hash } = useHashAwareLocation();
+  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
   const fetchTasks = async (categoryId?: number | null) => {
     setReady(false);
@@ -65,22 +58,9 @@ export default function TasksPage() {
   };
 
   React.useEffect(() => {
-    if (hash === '#all') {
-      fetchTasks();
-    } else if (hash === '#refresh') {
-      window.location.hash = 'all';
-    } else {
-      const categoryIdFromHash: number | null = Number(hash.split('#')[1]) || null;
-      fetchTasks(categoryIdFromHash);
-      setCategoryId(categoryIdFromHash);
-    }
-  }, [location, hash]);
-
-  React.useEffect(() => {
-    if (window.location.hash === '') {
-      window.location.hash = 'all';
-    }
-  }, []);
+    // when selected category ID changes
+    fetchTasks(localSelectedCategoryId);
+  }, [localSelectedCategoryId]);
 
   return (
     <Box
@@ -88,15 +68,14 @@ export default function TasksPage() {
       justifyContent="center"
       minHeight="100%"
     >
-      <Card sx={{ width: '100%', m: 0, background: '#121212' }}>
+      <Box sx={{ width: '100%', m: 0, background: '#121212' }}>
         { ready ?
           <TaskList
-            categoryId={categoryId}
             parentTaskId={null}
             padding={-2}
           />
         : <TaskListSkeleton />}
-      </Card>
+      </Box>
     </Box>
   );
 }

@@ -13,10 +13,21 @@ import {
   DialogTitle,
   useTheme,
   useMediaQuery,
+  Breadcrumbs,
+  Skeleton,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
 } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+
+import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
+import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
+import FlagIcon from '@mui/icons-material/Flag';
+
 import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from "dayjs/plugin/customParseFormat";
 dayjs.extend(customParseFormat);
@@ -24,8 +35,11 @@ import 'dayjs/locale/en-gb';
 import Task from '../../interfaces/Task.interface';
 import api from '../../axios';
 
-import { useDispatch } from 'react-redux';
-import { createTask, updateTask } from '../../store/tasksSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { createTask, updateSubtasksCategory, updateTask } from '../../store/tasksSlice';
+import Category from '../../interfaces/Category.interface';
+import { createSelector } from '@reduxjs/toolkit';
+import { setSelectedCategory } from '../../store/categoriesSlice';
 
 const editTaskSliderMarks = {
   energy: [
@@ -144,26 +158,78 @@ const editTaskSliderMarksMobile = {
   time: editTaskSliderMarks.time
 };
 
+const emptyTaskData: Task = {
+  id: 0,
+  title: '',
+  description: '',
+  energy: 3,
+  time: 2,
+  priority: 3,
+  dueDate: null,
+  parentTaskId: null,
+  categoryId: null,
+  completed: false,
+  touchDate: '',
+  subtaskIds: []
+}
+
+// selector to get the tasks list from the state
+const selectTasks = (state: any) => state.tasks;
+
+// memoized selector to find a task by its ID
+const selectTaskById = (id: number) => createSelector(
+  [selectTasks],
+  (tasks) => {
+    return tasks.normalizedTasks.find((task: Task) => task.id === id)
+  }
+);
+
+// selector to get the categories list from the state
+const selectCategories = (state: any) => state.categories;
+
+const selectSelectedCategoryId = () => createSelector(
+  [selectCategories],
+  (categories) => categories.selectedCategoryId
+);
+
 interface TaskDialogProps {
-  originalTaskData: Task;
   onSave: (task: Task) => void;
   onCancel: () => void;
-  categoryId?: number | null
   addMode: Boolean;
-  parentTaskId: number | null
+  parentTaskId: number | null;
+  taskId: number | null; // can be null if dialog in add mode
 }
 
 export default function TaskDialog(props: TaskDialogProps) {
-  const { originalTaskData, onSave, onCancel, addMode, parentTaskId, categoryId } = props;
+  const { onSave, onCancel, addMode, parentTaskId, taskId } = props;
 
   const dispatch = useDispatch();
-
-  const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
-  const [ taskData, setTaskData ] = React.useState<Task>(originalTaskData);
-  const [ loading, setLoading ] = React.useState(false);
-
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+  // redux
+  const localTasks: Task[] = useSelector(selectTasks).normalizedTasks;
+  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) : null;
+  const originalTaskData: Task = taskId !== null ? useSelector(selectTaskById(taskId)) : emptyTaskData;
+  const localCategories: Category[] = useSelector(selectCategories).categories;
+  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
+
+  let categoryIdToUse: number | null = 0;
+  if (parentTaskData) { // first try parent category
+    categoryIdToUse = parentTaskData.categoryId;
+  } else if (addMode) { // second try selected category
+    categoryIdToUse = localSelectedCategoryId;
+  } else { // thirdly try existing category (generally the case for parentless tasks and will default null)
+    categoryIdToUse = originalTaskData.categoryId;
+  }
+  const [ taskData, setTaskData ] = React.useState<Task>({
+    ...originalTaskData,
+    parentTaskId: parentTaskId,
+    categoryId: categoryIdToUse === null ? 0 : categoryIdToUse // shift null to 0 for use in select component
+  });
+  const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
+  const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);
+  const [ loading, setLoading ] = React.useState(false);
 
   const handleDialogClose = () => {
     onCancel();
@@ -171,10 +237,36 @@ export default function TaskDialog(props: TaskDialogProps) {
     setTaskData(originalTaskData);
   }
 
+  const buildReverseTree = (tasks: Task[], currentTaskId: number = taskData.id, reverseTree: Task[] = []): Task[] => {
+    if (tasks.length > 0) {
+      for (let i = 0; i < tasks.length; i += 1) {
+        if (tasks[i].subtaskIds.includes(currentTaskId)) {
+          reverseTree.push(tasks[i]);
+          return buildReverseTree(tasks, tasks[i].id, reverseTree);
+        }
+      }
+
+      return reverseTree;
+    } else {
+      return [];
+    }
+  }
+
+  const getParentTasksList = (reverseTree: Task[]): string[] => {
+    return reverseTree.map((task: Task) => {
+      return task.title;
+    }).reverse();
+  }
+
   const handleDialogSave = () => {
     setLoading(true);
     
     let saveData: Task = {...taskData};
+
+    // local components use 0 for null, replace this before posting to API
+    if (saveData.categoryId === 0) {
+      saveData.categoryId = null;
+    }
 
     if (addMode) {
       if (typeof parentTaskId === 'number') {
@@ -182,13 +274,6 @@ export default function TaskDialog(props: TaskDialogProps) {
           ...saveData,
           parentTaskId: parentTaskId
         };
-      }
-  
-      if (typeof categoryId === 'number') {
-        saveData = {
-          ...saveData,
-          categoryId: categoryId
-        }
       }
 
       api.post(`/tasks/normalized/create`, saveData)
@@ -200,6 +285,14 @@ export default function TaskDialog(props: TaskDialogProps) {
           setOpen(false);
           setTaskData(originalTaskData);
           setLoading(false);
+
+          // if the user has created or updated a task into a different category, change view to that category
+          if (localSelectedCategoryId !== null && localSelectedCategoryId !== saveData.categoryId) {
+            dispatch(setSelectedCategory(saveData.categoryId));
+          } else {
+            // otherwise update the local tasks list to reflect category cascade changes
+            dispatch(updateSubtasksCategory(savedTask));
+          }
 
           onSave(saveData);
         })
@@ -217,6 +310,14 @@ export default function TaskDialog(props: TaskDialogProps) {
           setOpen(false);
           setTaskData(originalTaskData);
           setLoading(false);
+
+          // if the user has created or updated a task into a different category, change view to that category
+          if (localSelectedCategoryId !== null && localSelectedCategoryId !== saveData.categoryId) {
+            dispatch(setSelectedCategory(saveData.categoryId));
+          } else {
+            // otherwise update the local tasks list to reflect category cascade changes
+            dispatch(updateSubtasksCategory(savedTask));
+          }
 
           onSave(saveData);
         })
@@ -238,6 +339,13 @@ export default function TaskDialog(props: TaskDialogProps) {
     setTaskData({
       ...taskData,
       description: event.target.value
+    });
+  }
+
+  const handleCategoryChange = (event: any) => {
+    setTaskData({
+      ...taskData,
+      categoryId: event.target.value
     });
   }
 
@@ -269,11 +377,18 @@ export default function TaskDialog(props: TaskDialogProps) {
     });
   }
 
+  React.useEffect(() => {
+    const reverseTree = buildReverseTree(localTasks, taskData.id);
+    const parentNames = getParentTasksList(reverseTree);
+    setParentTaskNames(parentNames);
+  }, [taskData.id]);
+
   return (
     <Dialog
       open={open}
       fullScreen={isMobile}
       onClose={handleDialogClose}
+      fullWidth
       slotProps={{
         paper: {
           component: 'form',
@@ -283,16 +398,33 @@ export default function TaskDialog(props: TaskDialogProps) {
         },
       }}
     >
-      <DialogTitle>{addMode ? 'Add' : 'Edit'} Task</DialogTitle>
+      <DialogTitle sx={{ pb: 1, pt: 1 }}>
+        { parentTaskNames !== null ?
+          <React.Fragment>
+            <Breadcrumbs>
+              <Typography>Tasks</Typography>
+              { parentTaskNames.map((name: String, index: number) => 
+                <Typography key={index} sx={{}}>{name}</Typography>
+              )}
+              <Typography> </Typography>
+            </Breadcrumbs>
+          </React.Fragment>
+        :
+          <Breadcrumbs>
+            <Skeleton variant="text" width={100} sx={{ fontSize: '1rem' }} />
+            <Skeleton variant="text" width={80} sx={{ fontSize: '1rem' }} />
+            <Skeleton variant="text" width={120} sx={{ fontSize: '1rem' }} />
+          </Breadcrumbs>
+        }
+      </DialogTitle>
       <Divider />
-      <DialogContent
-      >
-        <Grid container spacing={1}>
-          <Grid size={8} >
+      <DialogContent>
+        <Grid sx={{ mb: 2 }} container spacing={1}>
+          <Grid size={12} >
             <TextField
               value={taskData.title}
               onChange={handleTitleChange}
-              sx={{ paddingBottom: 2, paddingTop: 0 }}
+              sx={{ mt: 0 }}
               autoFocus
               required
               margin="dense"
@@ -302,7 +434,28 @@ export default function TaskDialog(props: TaskDialogProps) {
               variant="standard"
             />
           </Grid>
-          <Grid size={4}>
+        </Grid>
+
+        <Grid sx={{ mb: 2 }} container spacing={1}>
+          <Grid size={isMobile ? 7 : 8} >
+            <FormControl fullWidth>
+              <InputLabel id="demo-simple-select-label">Category</InputLabel>
+              <Select
+                labelId="demo-simple-select-label"
+                id="demo-simple-select"
+                value={taskData.categoryId}
+                label="Category"
+                disabled={parentTaskId !== null}
+                onChange={handleCategoryChange}
+              >
+                <MenuItem value={0}>None</MenuItem>
+                { localCategories.map((category: Category) => (
+                  <MenuItem key={category.id} value={category.id}>{category.name}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid size={isMobile ? 5 : 4}>
             <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
               <DatePicker
                 value={taskData.dueDate ? dayjs(taskData.dueDate, 'YYYY-MM-DD') : null}
@@ -322,48 +475,60 @@ export default function TaskDialog(props: TaskDialogProps) {
           rows={4}
           fullWidth
         />
-        <Typography gutterBottom>Energy</Typography>
-        <Box sx={{ paddingX: isMobile ? 1 : 3 }} width={isMobile ? 'auto' : 500}>
-          <Slider
-            aria-label="Energy"
-            value={taskData.energy}
-            onChange={handleEnergyChange}
-            defaultValue={1}
-            min={1}
-            max={5}
-            step={1}
-            valueLabelDisplay="auto"
-            marks={isMobile ? editTaskSliderMarksMobile.energy : editTaskSliderMarks.energy}
-          />
-        </Box>
-        <Typography gutterBottom>Priority</Typography>
-        <Box sx={{ paddingX: isMobile ? 1 : 3 }} width={isMobile ? 'auto' : 500}>
-          <Slider
-            aria-label="Priority"
-            value={taskData.priority}
-            onChange={handlePriorityChange}
-            defaultValue={1}
-            min={1}
-            max={5}
-            step={1}
-            valueLabelDisplay="auto"
-            marks={isMobile ? editTaskSliderMarksMobile.priority : editTaskSliderMarks.priority}
-          />
-        </Box>
-        <Typography gutterBottom>Time</Typography>
-        <Box sx={{ paddingX: isMobile ? 1 : 3 }} width={isMobile ? 'auto' : 500}>
-          <Slider
-            aria-label="Time"
-            value={taskData.time}
-            onChange={handleTimeChange}
-            defaultValue={2}
-            min={1}
-            max={5}
-            step={1}
-            valueLabelDisplay="auto"
-            marks={isMobile ? editTaskSliderMarksMobile.time : editTaskSliderMarks.time}
-          />
-        </Box>
+        <Grid container spacing={1} sx={{ paddingX: isMobile ? 1 : 3, pl: 0, paddingY: 1, width: '100%' }}>
+          <Grid size={1.5}>
+            <ElectricBoltIcon sx={{ mt: isMobile ? 1.5 : 0.5 }} />
+          </Grid>
+          <Grid size={10.5}>
+            <Slider
+              aria-label="Energy"
+              value={taskData.energy}
+              onChange={handleEnergyChange}
+              defaultValue={1}
+              min={1}
+              max={5}
+              step={1}
+              valueLabelDisplay="auto"
+              marks={isMobile ? editTaskSliderMarksMobile.energy : editTaskSliderMarks.energy}
+            />
+          </Grid>
+        </Grid>
+        <Grid container spacing={1} sx={{ paddingX: isMobile ? 1 : 3, pl: 0, paddingY: 1, width: '100%' }}>
+          <Grid size={1.5}>
+            <FlagIcon sx={{ mt: isMobile ? 1.5 : 0.5 }} />
+          </Grid>
+          <Grid size={10.5}>
+            <Slider
+              aria-label="Priority"
+              value={taskData.priority}
+              onChange={handlePriorityChange}
+              defaultValue={1}
+              min={1}
+              max={5}
+              step={1}
+              valueLabelDisplay="auto"
+              marks={isMobile ? editTaskSliderMarksMobile.priority : editTaskSliderMarks.priority}
+            />
+          </Grid>
+        </Grid>
+        <Grid container spacing={1} sx={{ paddingX: isMobile ? 1 : 3, pl: 0, paddingY: 1, width: '100%' }}>
+          <Grid size={1.5}>
+            <AccessAlarmIcon sx={{ mt: isMobile ? 1.5 : 0.5 }} />
+          </Grid>
+          <Grid size={10.5}>
+            <Slider
+              aria-label="Time"
+              value={taskData.time}
+              onChange={handleTimeChange}
+              defaultValue={2}
+              min={1}
+              max={5}
+              step={1}
+              valueLabelDisplay="auto"
+              marks={isMobile ? editTaskSliderMarksMobile.time : editTaskSliderMarks.time}
+            />
+          </Grid>
+        </Grid>
       </DialogContent>
       <DialogActions>
         <Button variant="outlined" onClick={handleDialogClose}>Cancel</Button>

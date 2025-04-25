@@ -62,6 +62,7 @@ export default function AppLayout() {
         }}
       >
         { isMobile ?
+          // mobile drawer
           <Drawer
             variant="temporary"
             open={mobileOpen}
@@ -90,6 +91,7 @@ export default function AppLayout() {
             </Box>
           </Drawer>
         :
+          // desktop drawer
           <Drawer
             variant="permanent"
             sx={{

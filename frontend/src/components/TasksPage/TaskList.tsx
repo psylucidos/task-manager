@@ -15,7 +15,7 @@ import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import AddIcon from '@mui/icons-material/Add';
 
-import Task from '../../interfaces/Task.interface'; 
+import Task from '../../interfaces/Task.interface';
 import { useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
 
@@ -41,31 +41,22 @@ const selectTasksByParentId = (parentTaskId: number | null) => createSelector(
   }
 );
 
-const emptyTaskData: Task = {
-  id: 0,
-  title: '',
-  description: '',
-  energy: 4,
-  time: 2,
-  priority: 4,
-  dueDate: null,
-  parentTaskId: null,
-  categoryId: null,
-  completed: false,
-  touchDate: '',
-  subtaskIds: []
-}
+// selector to get the currently selected category from the state
+const selectCategories = (state: any) => state.categories;
+
+const selectSelectedCategoryId = () => createSelector(
+  [selectCategories],
+  (categories) => categories.selectedCategoryId
+);
 
 interface TaskListProps {
   padding: number;
   parentTaskId: number | null;
-  categoryId: number | null;
 }
 
 export default function TaskList(props: TaskListProps) {
   const inheritedPadding: number = props.padding;
   const localParentTaskId: number | null = props.parentTaskId;
-  const categoryId: number | null = props.categoryId;
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -73,6 +64,7 @@ export default function TaskList(props: TaskListProps) {
   // get tasks from Redux store
   const localTasks = useSelector(selectTasksByParentId(localParentTaskId));
   const localParentTask: Task | null = localParentTaskId ? useSelector(selectTaskById(localParentTaskId)) : null;
+  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
   // local state for managing whether completed subtasks are shown, set to true if the parent task is completed
   const [ showCompletedSubtasks, setShowCompletedSubtasks ] = React.useState<boolean>(localParentTask ? localParentTask.completed : false);
@@ -161,15 +153,14 @@ export default function TaskList(props: TaskListProps) {
       </List>
 
       {/* dialog for adding subtask */}
-      { addTaskDialogStatus ?
+      { addTaskDialogStatus &&
         <TaskDialog
-          originalTaskData={emptyTaskData}
-          categoryId={categoryId}
           onSave={closeAddDialog}
           onCancel={closeAddDialog}
           parentTaskId={localParentTaskId}
+          taskId={null}
           addMode={true}
-        /> : '' }
+        /> }
     </Box>
   )
 }

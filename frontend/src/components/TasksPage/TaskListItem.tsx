@@ -85,11 +85,10 @@ export default function TaskListItem(props: TaskListItemProps) {
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(taskId));
   const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) : null;
 
-  const [showSubtasks, setShowSubtasks] = React.useState(false);
-  const [editTaskDialogStatus, setEditTaskDialogStatus] = React.useState(false);
-  const [confirmDeleteDialogStatus, setConfirmDeleteDialogStatus] = React.useState(false);
-  const [confirmDeleteLoading, setConfirmDeleteLoading] = React.useState(false);
-
+  const [ showSubtasks, setShowSubtasks ] = React.useState(false);
+  const [ editTaskDialogStatus, setEditTaskDialogStatus ] = React.useState(false);
+  const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
+  const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
   const [ hoveredDoneForTodayButtonTaskId, setHoveredDoneForTodayButtonTaskId ] = React.useState<number | null>(null);
 
   const openEditDialog = () => setEditTaskDialogStatus(true);
@@ -307,24 +306,31 @@ export default function TaskListItem(props: TaskListItemProps) {
         }
 
         {/* complete / uncomplete button */}
-        <Tooltip title={localTask.completed ? 'Undo Task Completion' : 'Complete Task'}>
-          <IconButton
-            sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-            disabled={
-              localSubtasks.filter((task: Task) => !task.completed).length > 0
-              || (localParentTask ? localParentTask.completed : false)
-            }
-            onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
-          >
-            { localTask.completed ?
-              <ReplayIcon />
-            :
-              <Done
-                color={ localSubtasks.filter((task: Task) => !task.completed).length > 0 ? 'disabled' : 'primary' }
-              />
-            }
-            
-          </IconButton>
+        <Tooltip title={
+          localTask.completed ?
+            'Undo Task Completion'
+          : (
+            localSubtasks.filter((task: Task) => !task.completed).length > 0 ? 'Cannot Complete Task' : 'Complete Task'
+          )}>
+          <span>
+            <IconButton
+              sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+              disabled={
+                localSubtasks.filter((task: Task) => !task.completed).length > 0
+                || (localParentTask ? localParentTask.completed : false)
+              }
+              onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
+            >
+              { localTask.completed ?
+                <ReplayIcon />
+              :
+                <Done
+                  color={ localSubtasks.filter((task: Task) => !task.completed).length > 0 ? 'disabled' : 'primary' }
+                />
+              }
+              
+            </IconButton>
+          </span>
         </Tooltip>
         
         {/* delete button */}
@@ -339,7 +345,6 @@ export default function TaskListItem(props: TaskListItemProps) {
       {/* subtasks list */}
       <Collapse in={showSubtasks} timeout="auto" unmountOnExit>
         <TaskList
-          categoryId={localTask.categoryId}
           parentTaskId={localTask.id}
           padding={inheritedPadding}
         />
@@ -348,10 +353,10 @@ export default function TaskListItem(props: TaskListItemProps) {
       {/* dialog for editing */}
       { editTaskDialogStatus ?
         <TaskDialog
-          originalTaskData={localTask}
           parentTaskId={parentTaskId}
           onSave={handleEditDialogSave}
           onCancel={closeEditDialog}
+          taskId={localTask.id}
           addMode={false}
         /> : '' }
 
