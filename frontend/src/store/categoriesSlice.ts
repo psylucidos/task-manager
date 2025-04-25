@@ -4,10 +4,12 @@ import Category from '../interfaces/Category.interface';
 
 interface CategoriesState {
   categories: Category[];
+  selectedCategoryId: number | null;
 }
 
 const initialState: CategoriesState = {
   categories: [],
+  selectedCategoryId: null
 };
 
 const categoriesSlice = createSlice({
@@ -16,6 +18,9 @@ const categoriesSlice = createSlice({
   reducers: {
     setCategories: (state, action: PayloadAction<Category[]>) => {
       state.categories = action.payload;
+    },
+    setSelectedCategory: (state, action: PayloadAction<number | null>) => {
+      state.selectedCategoryId = action.payload;
     },
     createCategory: (state, action: PayloadAction<Category>) => {
       state.categories.push(action.payload);
@@ -32,6 +37,6 @@ const categoriesSlice = createSlice({
   },
 });
 
-export const { setCategories, createCategory, updateCategory, deleteCategory } = categoriesSlice.actions;
+export const { setCategories, setSelectedCategory, createCategory, updateCategory, deleteCategory } = categoriesSlice.actions;
 
 export default categoriesSlice.reducer;

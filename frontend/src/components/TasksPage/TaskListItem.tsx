@@ -346,7 +346,6 @@ export default function TaskListItem(props: TaskListItemProps) {
       {/* subtasks list */}
       <Collapse in={showSubtasks} timeout="auto" unmountOnExit>
         <TaskList
-          categoryId={localTask.categoryId}
           parentTaskId={localTask.id}
           padding={inheritedPadding}
         />
