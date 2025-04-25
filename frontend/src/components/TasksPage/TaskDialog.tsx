@@ -39,6 +39,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { createTask, updateTask } from '../../store/tasksSlice';
 import Category from '../../interfaces/Category.interface';
 import { createSelector } from '@reduxjs/toolkit';
+import { setSelectedCategory } from '../../store/categoriesSlice';
 
 const editTaskSliderMarks = {
   energy: [
@@ -157,49 +158,70 @@ const editTaskSliderMarksMobile = {
   time: editTaskSliderMarks.time
 };
 
+const emptyTaskData: Task = {
+  id: 0,
+  title: '',
+  description: '',
+  energy: 3,
+  time: 2,
+  priority: 3,
+  dueDate: null,
+  parentTaskId: null,
+  categoryId: null,
+  completed: false,
+  touchDate: '',
+  subtaskIds: []
+}
+
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
+
+// memoized selector to find a task by its ID
+const selectTaskById = (id: number) => createSelector(
+  [selectTasks],
+  (tasks) => {
+    return tasks.normalizedTasks.find((task: Task) => task.id === id)
+  }
+);
 
 // selector to get the categories list from the state
 const selectCategories = (state: any) => state.categories;
 
-// memoized selector to find a category by its ID
-const selectCategoryById = (id: number) => createSelector(
+const selectSelectedCategoryId = () => createSelector(
   [selectCategories],
-  (categories) => {
-    return categories.categories.find((category: Category) => category.id === id)
-  }
+  (categories) => categories.selectedCategoryId
 );
 
 interface TaskDialogProps {
-  originalTaskData: Task;
   onSave: (task: Task) => void;
   onCancel: () => void;
-  categoryId: number | null
   addMode: Boolean;
-  parentTaskId: number | null
+  parentTaskId: number | null;
+  taskId: number | null; // can be null if dialog in add mode
 }
 
 export default function TaskDialog(props: TaskDialogProps) {
-  const { originalTaskData, onSave, onCancel, addMode, parentTaskId, categoryId } = props;
+  const { onSave, onCancel, addMode, parentTaskId, taskId } = props;
 
   const dispatch = useDispatch();
-
-  const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
-  const categoryIdToUse = originalTaskData.categoryId || categoryId;
-  const [ taskData, setTaskData ] = React.useState<Task>({
-    ...originalTaskData,
-    categoryId: categoryIdToUse === null ? 0 : categoryIdToUse
-  });
-  const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);
-  const [ loading, setLoading ] = React.useState(false);
-
-  // get tasks/categories from Redux store
-  const localTasks: Task[] = useSelector(selectTasks).normalizedTasks;
-  const localCategories: Category[] = useSelector(selectCategories).categories;
-
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+  // redux
+  const localTasks: Task[] = useSelector(selectTasks).normalizedTasks;
+  const originalTaskData: Task = taskId !== null ? useSelector(selectTaskById(taskId)) : emptyTaskData;
+  const localCategories: Category[] = useSelector(selectCategories).categories;
+  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
+
+  let categoryIdToUse = addMode ? localSelectedCategoryId : originalTaskData.categoryId;
+  const [ taskData, setTaskData ] = React.useState<Task>({
+    ...originalTaskData,
+    parentTaskId: parentTaskId,
+    categoryId: categoryIdToUse === null ? 0 : categoryIdToUse // shift null to 0 for use in select component
+  });
+  const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
+  const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);
+  const [ loading, setLoading ] = React.useState(false);
 
   const handleDialogClose = () => {
     onCancel();
@@ -256,6 +278,13 @@ export default function TaskDialog(props: TaskDialogProps) {
           setTaskData(originalTaskData);
           setLoading(false);
 
+          // if the user has created or updated a task into a different category, change view to that category
+          if (localSelectedCategoryId !== null) {
+            if (localSelectedCategoryId !== saveData.categoryId) {
+              dispatch(setSelectedCategory(saveData.categoryId));
+            }
+          }
+
           onSave(saveData);
         })
         .catch((err) => {
@@ -272,6 +301,13 @@ export default function TaskDialog(props: TaskDialogProps) {
           setOpen(false);
           setTaskData(originalTaskData);
           setLoading(false);
+
+          // if the user has created or updated a task into a different category, change view to that category
+          if (localSelectedCategoryId !== null) {
+            if (localSelectedCategoryId !== saveData.categoryId) {
+              dispatch(setSelectedCategory(saveData.categoryId));
+            }
+          }
 
           onSave(saveData);
         })

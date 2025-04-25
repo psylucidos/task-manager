@@ -49,21 +49,6 @@ const selectSelectedCategoryId = () => createSelector(
   (categories) => categories.selectedCategoryId
 );
 
-const emptyTaskData: Task = {
-  id: 0,
-  title: '',
-  description: '',
-  energy: 4,
-  time: 2,
-  priority: 4,
-  dueDate: null,
-  parentTaskId: null,
-  categoryId: null,
-  completed: false,
-  touchDate: '',
-  subtaskIds: []
-}
-
 interface TaskListProps {
   padding: number;
   parentTaskId: number | null;
@@ -168,15 +153,14 @@ export default function TaskList(props: TaskListProps) {
       </List>
 
       {/* dialog for adding subtask */}
-      { addTaskDialogStatus ?
+      { addTaskDialogStatus &&
         <TaskDialog
-          originalTaskData={emptyTaskData}
-          categoryId={localSelectedCategoryId}
           onSave={closeAddDialog}
           onCancel={closeAddDialog}
           parentTaskId={localParentTaskId}
+          taskId={null}
           addMode={true}
-        /> : '' }
+        /> }
     </Box>
   )
 }
