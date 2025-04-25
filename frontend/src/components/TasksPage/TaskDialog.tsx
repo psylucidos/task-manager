@@ -209,11 +209,19 @@ export default function TaskDialog(props: TaskDialogProps) {
 
   // redux
   const localTasks: Task[] = useSelector(selectTasks).normalizedTasks;
+  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) : null;
   const originalTaskData: Task = taskId !== null ? useSelector(selectTaskById(taskId)) : emptyTaskData;
   const localCategories: Category[] = useSelector(selectCategories).categories;
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
-  let categoryIdToUse = addMode ? localSelectedCategoryId : originalTaskData.categoryId;
+  let categoryIdToUse: number | null = 0;
+  if (parentTaskData) { // first try parent category
+    categoryIdToUse = parentTaskData.categoryId;
+  } else if (addMode) { // second try selected category
+    categoryIdToUse = localSelectedCategoryId;
+  } else { // thirdly try existing category (generally the case for parentless tasks and will default null)
+    categoryIdToUse = originalTaskData.categoryId;
+  }
   const [ taskData, setTaskData ] = React.useState<Task>({
     ...originalTaskData,
     parentTaskId: parentTaskId,
