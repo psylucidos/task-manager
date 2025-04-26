@@ -16,9 +16,6 @@ export class Task {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => TaskManagerUser)
-  owner: TaskManagerUser;
-
   @Column()
   title: string;
 
@@ -34,17 +31,6 @@ export class Task {
   @Column('int')
   priority: number;
 
-  @Column({ nullable: true })
-  parentTaskId: number;
-
-  // self-referential relationship to represent subtasks
-  @TreeParent({ onDelete: 'CASCADE' })
-  parentTask: Task;
-
-  // to keep track of subtasks that belong to this task
-  @TreeChildren()
-  subtasks: Task[];
-
   @Column({ type: 'date', nullable: true })
   touchDate: string;
 
@@ -54,12 +40,26 @@ export class Task {
   @Column({ default: false })
   completed: boolean;
 
+  @Column('int', { default: 0 })
+  points: number;
+
+  /* foreign keys */
+
+  @ManyToOne(() => TaskManagerUser)
+  owner: TaskManagerUser;
+
+  @Column({ nullable: true })
+  parentTaskId: number;
+
+  @TreeParent({ onDelete: 'CASCADE' })
+  parentTask: Task;
+
+  @TreeChildren()
+  subtasks: Task[];
+  
   @Column({ nullable: true })
   categoryId: number;
 
   @ManyToOne(() => Category, { onDelete: 'CASCADE' })
   category: Category;
-
-  @Column('int', { default: 0 })
-  points: number;
 }

@@ -13,6 +13,8 @@ export class Excuse {
   @Column({ type: 'date' })
   date: string;
 
+  /* foreign keys */
+
   @ManyToOne(() => TaskManagerUser)
   owner: TaskManagerUser;
 

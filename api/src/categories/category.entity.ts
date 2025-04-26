@@ -9,6 +9,8 @@ export class Category {
   @Column()
   name: string;
 
+  /* foreign keys */
+
   @ManyToOne(() => TaskManagerUser)
   owner: TaskManagerUser;
 }
