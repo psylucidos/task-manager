@@ -236,7 +236,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
                 key={category.id}
                 onClick={() => linkToTaskByCategory(category.id)}
                 sx={{ pl: 4 }}
-                selected={localSelectedCategoryId === category.id}
+                selected={window.location.href.includes('tasks') && localSelectedCategoryId === category.id}
               >
                 <ListItemText sx={{ color: 'text.secondary' }} secondary={category.name} />
                 <ListItemIcon sx={{ minWidth: '24px' }}>
