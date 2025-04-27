@@ -9,26 +9,23 @@ import { Category } from '../categories/category.entity';
 import { Task } from 'src/tasks/task.entity';
 
 @Entity()
-export class EventTask {
+export class Event {
   @PrimaryGeneratedColumn()
   id: number;
 
   @Column()
   title: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: 'text' , default: '' })
   description: string;
 
   @Column('int')
   priority: number;
 
-  @Column({ type: 'date' })
-  date: string;
-
-  @Column({ type: 'time' })
+  @Column({ type: 'timestamp' })
   startTime: string;
 
-  @Column({ type: 'time' })
+  @Column({ type: 'timestamp' })
   endTime: string;
 
   @Column({ default: false })

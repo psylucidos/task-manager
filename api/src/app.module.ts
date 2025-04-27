@@ -6,13 +6,13 @@ import { MailService } from './mail.service';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
+import { AuthModule } from './auth/auth.module';
+
 import { TasksModule } from './tasks/tasks.module';
 import { Task } from './tasks/task.entity';
 
 import { UsersModule } from './users/users.module';
 import { TaskManagerUser } from './users/user.entity';
-
-import { AuthModule } from './auth/auth.module';
 
 import { CategoriesModule } from './categories/categories.module';
 import { Category } from './categories/category.entity';
@@ -20,6 +20,8 @@ import { Category } from './categories/category.entity';
 import { ExcusesModule } from './excuses/excuses.module';
 import { Excuse } from './excuses/excuse.entity';
 
+import { EventsModule } from './events/events.module';
+import { Event } from './events/event.entity';
 
 @Module({
   imports: [
@@ -30,7 +32,7 @@ import { Excuse } from './excuses/excuse.entity';
       username: process.env.DB_USER,
       password: process.env.DB_PASS,
       database: process.env.DB_NAME,
-      entities: [Task, TaskManagerUser, Category, Excuse],
+      entities: [Task, Event, TaskManagerUser, Category, Excuse],
       synchronize: true,
     }),
     ConfigModule.forRoot({
@@ -40,7 +42,8 @@ import { Excuse } from './excuses/excuse.entity';
     UsersModule,
     CategoriesModule,
     AuthModule,
-    ExcusesModule
+    ExcusesModule,
+    EventsModule,
   ],
   providers: [AppService, MailService],
   controllers: [AppController]

@@ -19,7 +19,7 @@ export class Task {
   @Column()
   title: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: 'text', default: '' })
   description: string;
 
   @Column('int')

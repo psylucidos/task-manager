@@ -153,15 +153,21 @@ export class NormalizedTasksService {
   }
 
   async getTasksNormalizedByCategory(owner: TaskManagerUser, categoryId: number): Promise<NormalizedTask[]> {
-    const tasks: Task[] = await this.tasksRepository.find({
-      where: { owner: { id: owner.id }, categoryId: categoryId },
-      relations: ['subtasks', 'category'],
-      order: {
-        dueDate: 'ASC'
-      }
-    });
-  
-    return tasks.map(task => this.normalizeTask(task)) as NormalizedTask[];
+    const category: Category = await this.categoryRepository.findOneBy({ id: categoryId });
+
+    if (category) {
+      const tasks: Task[] = await this.tasksRepository.find({
+        where: { owner: { id: owner.id }, categoryId: categoryId },
+        relations: ['subtasks', 'category'],
+        order: {
+          dueDate: 'ASC'
+        }
+      });
+    
+      return tasks.map(task => this.normalizeTask(task)) as NormalizedTask[];
+    } else {
+      throw new NotFoundException('Cannot find tasks! Category does not exist!');
+    }
   }
 
   async getTaskByIdNormalized(owner: TaskManagerUser, taskId: number): Promise<NormalizedTask> {
@@ -207,7 +213,7 @@ export class NormalizedTasksService {
           updateData.category = category;
           delete updateData.categoryId;
         } else {
-          throw new NotFoundException('Cannot create task! Category does not exist!');
+          throw new NotFoundException('Cannot update task! Category does not exist!');
         }
       }
 
