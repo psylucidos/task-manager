@@ -31,16 +31,16 @@ import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from "dayjs/plugin/customParseFormat";
 dayjs.extend(customParseFormat);
 import 'dayjs/locale/en-gb';
-import Task from '../../interfaces/Task.interface';
-import api from '../../axios';
+import Task from '../../../interfaces/Task.interface';
+import api from '../../../axios';
 
 import { useDispatch, useSelector } from 'react-redux';
-import { createTask, updateSubtasksCategory, updateTask } from '../../store/tasksSlice';
-import Category from '../../interfaces/Category.interface';
+import { createTask, updateSubtasksCategory, updateTask } from '../../../store/tasksSlice';
+import Category from '../../../interfaces/Category.interface';
 import { createSelector } from '@reduxjs/toolkit';
-import { setSelectedCategory } from '../../store/categoriesSlice';
+import { setSelectedCategory } from '../../../store/categoriesSlice';
 
-import { editTaskSliderMarks, editTaskSliderMarksMobile } from './TaskDialog/editTaskSliderMarks';
+import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskDialog/editTaskSliderMarks';
 
 const emptyTaskData: Task = {
   id: 0,

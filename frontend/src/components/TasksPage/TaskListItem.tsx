@@ -26,7 +26,7 @@ import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import ClearIcon from '@mui/icons-material/Clear';
 
 import Task from '../../interfaces/Task.interface';
-import TaskDialog from './TaskDialog';
+import TaskDialog from './TaskListItem/TaskDialog';
 import api from '../../axios';
 import TaskList from './TaskList';
 

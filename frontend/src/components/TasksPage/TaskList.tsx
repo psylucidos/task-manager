@@ -16,11 +16,13 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import AddIcon from '@mui/icons-material/Add';
 
 import Task from '../../interfaces/Task.interface';
+import Event from '../../interfaces/Event.interface';
 import { useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
 
-import TaskDialog from './TaskDialog';
+import TaskDialog from './TaskListItem/TaskDialog';
 import TaskListItem from './TaskListItem';
+import TaskListEventItem from './TaskListEventItem';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -30,14 +32,6 @@ const selectTaskById = (id: number) => createSelector(
   [selectTasks],
   (tasks) => {
     return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
-
-// memoized selector to find tasks by parentId
-const selectTasksByParentId = (parentTaskId: number | null) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.filter((task: Task) => task.parentTaskId === parentTaskId)
   }
 );
 
@@ -64,9 +58,25 @@ const selectCompleteTasksByParentId = (parentTaskId: number | null) => createSel
 // selector to get the currently selected category from the state
 const selectCategories = (state: any) => state.categories;
 
-const selectSelectedCategoryId = () => createSelector(
-  [selectCategories],
-  (categories) => categories.selectedCategoryId
+// selector to get the tasks list from the state
+const selectEvents = (state: any) => state.events;
+
+const selectUncompleteEventsByParentId = (parentTaskId: number | null) => createSelector(
+  [selectEvents],
+  (events) => {
+    return events.events.filter((event: Task) => {
+      return event.parentTaskId === parentTaskId && event.completed === false;
+    })
+  }
+);
+
+const selectCompleteEventsByParentId = (parentTaskId: number | null) => createSelector(
+  [selectEvents],
+  (events) => {
+    return events.events.filter((event: Task) => {
+      return event.parentTaskId === parentTaskId && event.completed === true;
+    })
+  }
 );
 
 interface TaskListProps {
@@ -82,11 +92,12 @@ export default function TaskList(props: TaskListProps) {
   const isMobile: boolean = useMediaQuery(theme.breakpoints.down('sm'));
 
   // get tasks from Redux store
-  const localTasks: Task[] = useSelector(selectTasksByParentId(localParentTaskId));
   const localParentTask: Task | null = localParentTaskId ? useSelector(selectTaskById(localParentTaskId)) : null;
   const localUncompletedTasks: Task[] = useSelector(selectUncompleteTasksByParentId(localParentTaskId));
   const localCompletedTasks: Task[] = useSelector(selectCompleteTasksByParentId(localParentTaskId));
-  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
+
+  const localUncompletedEvents: Event[] = useSelector(selectUncompleteEventsByParentId(localParentTaskId));
+  const localCompletedEvents: Event[] = useSelector(selectCompleteEventsByParentId(localParentTaskId));
 
   // local state for managing whether completed subtasks are shown, set to true if the parent task is completed
   const [ showCompletedSubtasks, setShowCompletedSubtasks ] = React.useState<boolean>(localParentTask ? localParentTask.completed : false);
@@ -108,6 +119,16 @@ export default function TaskList(props: TaskListProps) {
           </ListSubheader>
         }
       >
+        {/* uncomplete events list */}
+        { localUncompletedEvents.map((event: Event) =>
+          <TaskListEventItem
+            key={event.id}
+            eventId={event.id}
+            parentTaskId={localParentTaskId}
+            padding={inheritedPadding + 4}
+          />
+        )}
+
         {/* uncomplete tasks list */}
         { localUncompletedTasks.map((task: Task) =>
           <TaskListItem
@@ -132,7 +153,7 @@ export default function TaskList(props: TaskListProps) {
         }
 
         {/* show completed tasks dropdown button */}
-        { localCompletedTasks.length > 0 && !localParentTask?.completed &&
+        { ((localCompletedTasks.length > 0 || localCompletedEvents.length > 0) && !localParentTask?.completed) &&
           <ListItemButton
             onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
             sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
@@ -144,13 +165,22 @@ export default function TaskList(props: TaskListProps) {
                 <KeyboardArrowRightIcon />
               }
             </ListItemIcon>
-            <ListItemText secondary={`Show Completed ${localParentTaskId === null ? 'Tasks' : 'Subtasks'}`} />
+            <ListItemText secondary={`Show Completed ${localParentTaskId === null ? 'Tasks' : 'Subtasks'} & Events`} />
           </ListItemButton>
         }
 
         {/* collapse that contains list of completed tasks */}
         <Collapse in={showCompletedSubtasks} timeout="auto" unmountOnExit>
           <List component="div" disablePadding>
+            {/* uncomplete events list */}
+            { localCompletedEvents.map((event: Event) =>
+              <TaskListEventItem
+                key={event.id}
+                eventId={event.id}
+                parentTaskId={localParentTaskId}
+                padding={inheritedPadding + 4}
+              />
+            )}
             {localCompletedTasks.map((task: Task) =>
               <TaskListItem
                 key={task.id}

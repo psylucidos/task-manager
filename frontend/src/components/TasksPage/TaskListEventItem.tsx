@@ -1,0 +1,211 @@
+import * as React from 'react';
+import {
+  Box,
+  IconButton,
+  ListItemButton,
+  ListItemIcon,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  Button,
+  DialogActions,
+  useTheme,
+  useMediaQuery,
+  Tooltip,
+} from '@mui/material';
+import {
+  Delete,
+  Done,
+} from '@mui/icons-material';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import ReplayIcon from '@mui/icons-material/Replay';
+
+import Event from '../../interfaces/Event.interface';
+import Task from '../../interfaces/Task.interface';
+import api from '../../axios';
+
+import { useDispatch, useSelector } from 'react-redux';
+import { createSelector } from '@reduxjs/toolkit';
+import { deleteEvent, updateEvent } from '../../store/eventsSlice';
+
+import TaskListEventItemContent from './TasksListEventItem/TaskListEventItemContent';
+
+// selector to get the tasks list from the state
+const selectEvents = (state: any) => state.events;
+
+// memoized selector to find a task by its ID
+const selectEventById = (id: number) => createSelector(
+  [selectEvents],
+  (events) => {
+    return events.events.find((event: Event) => event.id === id)
+  }
+);
+
+// selector to get the tasks list from the state
+const selectTasks = (state: any) => state.tasks;
+
+// memoized selector to find tasks by parentId
+const selectTaskById = (parentTaskId: number | null) => createSelector(
+  [selectTasks],
+  (tasks) => {
+    return tasks.normalizedTasks.filter((task: Task) => task.parentTaskId === parentTaskId)
+  }
+);
+
+interface TaskListEventItemProps {
+  padding: number;
+  parentTaskId: number | null;
+  eventId: number;
+}
+
+export default function TaskListEventItem(props: TaskListEventItemProps) {
+  const dispatch = useDispatch();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  
+  const currentISODate: string = new Date().toISOString().split('T')[0];
+  const eventId: number = props.eventId;
+  const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
+  const parentTaskId: number | null = props.parentTaskId;
+
+  // fetching task data from Redux state
+  const localEvent: Event = useSelector(selectEventById(eventId));
+  const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) : null;
+
+  const [ editEventDialogStatus, setEditEventDialogStatus ] = React.useState(false);
+  const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
+  const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
+
+  const openEditDialog = () => setEditEventDialogStatus(true);
+  const closeEditDialog = () => setEditEventDialogStatus(false);
+
+  const handleEditDialogSave = () => {
+    setEditEventDialogStatus(false);
+  }
+
+  const handleLocalCompleteToggle = () => {
+    const eventToUpdate: Event = { ...localEvent, completed: !localEvent.completed }; // do we need to include all this data?
+
+    api.put(`/events/update/${eventToUpdate.id}`, eventToUpdate)
+      .then((res) => {
+        console.log(res);
+        const updatedEvent: Event = res.data;
+        
+        dispatch(updateEvent(updatedEvent));
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }
+
+  const handleLocalConfirmDeleteButtonClick = () => {
+    setConfirmDeleteLoading(true);
+
+    api.delete(`/events/delete/${eventId}`)
+      .then((res) => {
+        console.log(res);
+
+        if (res.data.affected) {
+          dispatch(deleteEvent(localEvent.id));
+          setConfirmDeleteLoading(false);
+          setConfirmDeleteDialogStatus(false);
+        } else {
+          console.error('Something went wrong with deleting an event!');
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+      .finally(() => {
+        setConfirmDeleteLoading(false);
+      })
+  }
+
+  return (
+    <Box>
+      <ListItemButton
+        sx={{ pl: inheritedPadding, pr: isMobile ? 1 : '' }}
+        onClick={openEditDialog}
+        dense
+      >
+        {/* dropdown button with dynamic icon */}
+        <ListItemIcon
+          sx={{ minWidth: isMobile ? 36 : 46, color: 'lightgrey' }}
+        >
+          <IconButton
+            sx={{ p: isMobile ? 1 : '' }}
+            disableRipple
+          >
+            <CalendarMonthIcon
+            />
+          </IconButton>
+        </ListItemIcon>
+
+        {/* task information */}
+        <TaskListEventItemContent
+          event={localEvent}
+        />
+
+        {/* complete / uncomplete button */}
+        <Tooltip
+          title={ localEvent.completed ? 'Undo Event Completion' : 'Complete Event' }
+        >
+          <span>
+            <IconButton
+              sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+              disabled={ localParentTask ? localParentTask.completed : false }
+              onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
+            >
+              { localEvent.completed ?
+                <ReplayIcon />
+              :
+                <Done color="primary" />
+              }
+            </IconButton>
+          </span>
+        </Tooltip>
+        
+        {/* delete button */}
+        <IconButton
+          sx={{ color: 'lightgrey' }}
+          onClick={(e) => { e.stopPropagation(); setConfirmDeleteDialogStatus(true); }}
+        >
+          <Delete />
+        </IconButton>
+      </ListItemButton>
+
+      {/* dialog for editing
+      { editEventDialogStatus &&
+        <TaskDialog
+          parentTaskId={parentTaskId}
+          onSave={handleEditDialogSave}
+          onCancel={closeEditDialog}
+          taskId={localTask.id}
+          addMode={false}
+        />
+      } */}
+
+      {/* dialog to confirm task deletion */}
+      <Dialog
+        open={confirmDeleteDialogStatus}
+        onClose={() => setConfirmDeleteDialogStatus(false)}
+      >
+        <DialogTitle>
+          Delete "{localEvent.title}"?
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Deleting this event will be permanent!
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmDeleteDialogStatus(false)}>Cancel</Button>
+          <Button loading={confirmDeleteLoading} onClick={() => { handleLocalConfirmDeleteButtonClick(); }} autoFocus>
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+}
