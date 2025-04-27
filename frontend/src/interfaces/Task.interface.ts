@@ -1,18 +1,19 @@
-export default interface Task {
+import Category from "./Category.interface";
+
+export default interface NormalizedTask {
   id: number;
   title: string;
   description: string;
   energy: number;
   time: number;
   priority: number;
-  parentTaskId: number | null;
-  categoryId: number | null;
-  category?: {
-    id: number,
-    name: String,
-  };
   touchDate: string | null;
   dueDate: string | null;
   completed: boolean;
   subtaskIds: number[];
+
+  parentTaskId: number | null;
+  parentTask?: NormalizedTask;
+  categoryId: number | null;
+  category?: Category;
 }

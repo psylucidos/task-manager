@@ -7,7 +7,7 @@ export class Excuse {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ type: 'text', default: '' })
   content: string;
 
   @Column({ type: 'date' })
