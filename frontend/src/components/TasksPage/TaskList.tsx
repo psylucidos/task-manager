@@ -41,6 +41,26 @@ const selectTasksByParentId = (parentTaskId: number | null) => createSelector(
   }
 );
 
+// memoized selector to find tasks by parentId
+const selectUncompleteTasksByParentId = (parentTaskId: number | null) => createSelector(
+  [selectTasks],
+  (tasks) => {
+    return tasks.normalizedTasks.filter((task: Task) => {
+      return task.parentTaskId === parentTaskId && task.completed === false;
+    })
+  }
+);
+
+// memoized selector to find tasks by parentId
+const selectCompleteTasksByParentId = (parentTaskId: number | null) => createSelector(
+  [selectTasks],
+  (tasks) => {
+    return tasks.normalizedTasks.filter((task: Task) => {
+      return task.parentTaskId === parentTaskId && task.completed === true;
+    })
+  }
+);
+
 // selector to get the currently selected category from the state
 const selectCategories = (state: any) => state.categories;
 
@@ -59,11 +79,13 @@ export default function TaskList(props: TaskListProps) {
   const localParentTaskId: number | null = props.parentTaskId;
 
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isMobile: boolean = useMediaQuery(theme.breakpoints.down('sm'));
 
   // get tasks from Redux store
-  const localTasks = useSelector(selectTasksByParentId(localParentTaskId));
+  const localTasks: Task[] = useSelector(selectTasksByParentId(localParentTaskId));
   const localParentTask: Task | null = localParentTaskId ? useSelector(selectTaskById(localParentTaskId)) : null;
+  const localUncompletedTasks: Task[] = useSelector(selectUncompleteTasksByParentId(localParentTaskId));
+  const localCompletedTasks: Task[] = useSelector(selectCompleteTasksByParentId(localParentTaskId));
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
   // local state for managing whether completed subtasks are shown, set to true if the parent task is completed
@@ -86,61 +108,50 @@ export default function TaskList(props: TaskListProps) {
           </ListSubheader>
         }
       >
-        { // list of uncompleted tasks
-          localTasks.filter((task: Task) => {
-            return task.parentTaskId === localParentTaskId && task.completed === false;
-          }).map((task: Task) =>
-            <TaskListItem
-              key={task.id}
-              taskId={task.id}
-              parentTaskId={localParentTaskId}
-              padding={inheritedPadding + 4}
-            />
-          )
+        {/* uncomplete tasks list */}
+        { localUncompletedTasks.map((task: Task) =>
+          <TaskListItem
+            key={task.id}
+            taskId={task.id}
+            parentTaskId={localParentTaskId}
+            padding={inheritedPadding + 4}
+          />
+        )}
+
+        {/* add subtask button */}
+        { !localParentTask?.completed &&
+          <ListItemButton
+            onClick={openAddDialog}
+            sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
+          >
+            <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
+              <AddIcon />
+            </ListItemIcon>
+            <ListItemText secondary={`Add ${localParentTaskId === null ? 'Task' : 'Subtask'}`} />
+          </ListItemButton>
         }
 
-        { // show add subtask button if parent is not completed
-          !localParentTask?.completed ?
-            <ListItemButton
-              onClick={openAddDialog}
-              sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
-            >
-              <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
-                <AddIcon />
-              </ListItemIcon>
-              <ListItemText secondary={`Add ${localParentTaskId === null ? 'Task' : 'Subtask'}`} />
-            </ListItemButton>
-          :
-            ''
-        }
-
-        { // completed task dropdown
-          localTasks.filter((task: Task) => {
-            return task.parentTaskId === localParentTaskId && task.completed === true
-          }).length > 0 && !localParentTask?.completed ? 
-            <ListItemButton
-              onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
-              sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
-            >
-              <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
-                {showCompletedSubtasks ?
-                  <KeyboardArrowDownIcon />
-                : 
-                  <KeyboardArrowRightIcon />
-                }
-              </ListItemIcon>
-              <ListItemText secondary={`Show Completed ${localParentTaskId === null ? 'Tasks' : 'Subtasks'}`} />
-            </ListItemButton>
-          :
-            ''
+        {/* show completed tasks dropdown button */}
+        { localCompletedTasks.length > 0 && !localParentTask?.completed &&
+          <ListItemButton
+            onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
+            sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
+          >
+            <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
+              {showCompletedSubtasks ?
+                <KeyboardArrowDownIcon />
+              : 
+                <KeyboardArrowRightIcon />
+              }
+            </ListItemIcon>
+            <ListItemText secondary={`Show Completed ${localParentTaskId === null ? 'Tasks' : 'Subtasks'}`} />
+          </ListItemButton>
         }
 
         {/* collapse that contains list of completed tasks */}
         <Collapse in={showCompletedSubtasks} timeout="auto" unmountOnExit>
           <List component="div" disablePadding>
-            {localTasks.filter((task: Task) => {
-              return task.parentTaskId === localParentTaskId && task.completed === true
-            }).map((task: Task) =>
+            {localCompletedTasks.map((task: Task) =>
               <TaskListItem
                 key={task.id}
                 taskId={task.id}

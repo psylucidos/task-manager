@@ -1,7 +1,6 @@
 import * as React from 'react';
 import {
   Box,
-  ListItemText,
   Collapse,
   IconButton,
   ListItemButton,
@@ -12,7 +11,6 @@ import {
   DialogContentText,
   Button,
   DialogActions,
-  Typography,
   useTheme,
   useMediaQuery,
   Tooltip,
@@ -21,15 +19,9 @@ import {
   Delete,
   Done,
 } from '@mui/icons-material';
-import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
-import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
-import SubdirectoryArrowRightIcon from '@mui/icons-material/SubdirectoryArrowRight';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import ReplayIcon from '@mui/icons-material/Replay';
-import FlagIcon from '@mui/icons-material/Flag';
-import NotesIcon from '@mui/icons-material/Notes';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import ClearIcon from '@mui/icons-material/Clear';
 
@@ -41,8 +33,7 @@ import TaskList from './TaskList';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteTask, updateTask } from '../../store/tasksSlice';
 import { createSelector } from '@reduxjs/toolkit';
-import TaskListItemDate from './TaskListItemDate';
-import { createNonNullExpression } from 'typescript';
+import TaskListItemContent from './TaskListItem/TaskListItemContent';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -70,15 +61,14 @@ interface TaskListItemProps {
 }
 
 export default function TaskListItem(props: TaskListItemProps) {
+  const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  
   const currentISODate: string = new Date().toISOString().split('T')[0];
-
   const taskId: number = props.taskId;
   const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
   const parentTaskId: number | null = props.parentTaskId;
-
-  const dispatch = useDispatch();
 
   // fetching task data from Redux state
   const localTask: Task = useSelector(selectTaskById(taskId));
@@ -94,7 +84,7 @@ export default function TaskListItem(props: TaskListItemProps) {
   const openEditDialog = () => setEditTaskDialogStatus(true);
   const closeEditDialog = () => setEditTaskDialogStatus(false);
 
-  const handleEditDialogSave = (updatedTask: Task) => {
+  const handleEditDialogSave = () => {
     setEditTaskDialogStatus(false);
   }
 
@@ -156,36 +146,6 @@ export default function TaskListItem(props: TaskListItemProps) {
       })
   }
 
-  const computeTimeToMinutes = (time: number): string => {
-    return {
-      1: '5m',
-      2: '15m',
-      3: '30m',
-      4: '1h',
-      5: '2h+'
-    }[time] || '?m';
-  }
-
-  const computeEnergyToString = (energy: number): string => {
-    return {
-      1: 'Effortless',
-      2: 'Low',
-      3: 'Some',
-      4: 'Normal',
-      5: 'High'
-    }[energy] || '?m';
-  }
-
-  const computePriorityToString = (priority: number): string => {
-    return {
-      1: 'Optional',
-      2: 'Low',
-      3: 'Medium',
-      4: 'High',
-      5: 'Critical'
-    }[priority] || '?m';
-  }
-
   return (
     <Box>
       <ListItemButton
@@ -206,86 +166,10 @@ export default function TaskListItem(props: TaskListItemProps) {
         </ListItemIcon>
 
         {/* task information */}
-        <ListItemText
-          sx={{color: localTask.completed ? 'grey' : 'inherit'}}
-          primary={localTask.title}
-          secondary={
-            <Typography
-              fontSize={'small'}
-              sx={{color: localTask.completed ? 'grey' : '#9e9e9e'}}
-            >
-              {
-                localSubtasks.length > 0 ? // if there are subtasks display subtasks fraction
-                  <React.Fragment>
-                    <SubdirectoryArrowRightIcon
-                      sx={{ height: '18px', width: '18px', marginBottom: '-4px' }}
-                    />{`${localSubtasks.filter((task: Task) => task.completed).length}/${localSubtasks.length}`}
-                  </React.Fragment>
-                :
-                  ''
-              }
-
-              { localTask.description &&
-                <NotesIcon sx={{
-                  height: '18px',
-                  width: '20px',
-                  marginBottom: '-4px',
-                  marginLeft: localSubtasks.length > 0 ? '8px' : '',
-                  mr: '4px'
-                }}/>
-              }
-
-              {
-                localTask.dueDate ? // if the task has a due date show the due date
-                  <TaskListItemDate
-                    spaceLeft={false}
-                    ISOString={localTask.dueDate}
-                    completed={localTask.completed}
-                  />
-                :
-                  ''
-              }
-
-              {/* task info icons */}
-              <FlagIcon sx={{
-                height: '18px',
-                width: '20px',
-                color: localTask.priority,
-                marginBottom: '-4px',
-                marginLeft: localSubtasks.length > 0 || localTask.dueDate ? '8px' : ''
-              }} />{computePriorityToString(localTask.priority)} 
-
-              <ElectricBoltIcon sx={{
-                height: '18px',
-                width: '20px',
-                color: localTask.energy,
-                marginBottom: '-4px',
-                marginLeft: '8px'
-              }} />{computeEnergyToString(localTask.energy)} 
-
-              <AccessAlarmIcon sx={{
-                height: '18px',
-                width: '20px',
-                color: localTask.time,
-                marginBottom: '-4px',
-                marginLeft: '8px'
-              }} />{computeTimeToMinutes(localTask.time)}
-
-              {localTask.category &&
-                <React.Fragment>
-                <LocalOfferIcon sx={{
-                    height: '18px',
-                    width: '20px',
-                    marginBottom: '-4px',
-                    marginLeft: '8px'
-                  }} />{localTask.category?.name}
-                </React.Fragment>
-              }
-            </Typography>
-          }
+        <TaskListItemContent
+          task={localTask}
+          subtasks={localSubtasks}
         />
-
-        {/* # task action buttons # */}
 
         {/* 'marked as done for today' icon / removal button */}
         { (localTask.touchDate === currentISODate) &&
@@ -328,7 +212,6 @@ export default function TaskListItem(props: TaskListItemProps) {
                   color={ localSubtasks.filter((task: Task) => !task.completed).length > 0 ? 'disabled' : 'primary' }
                 />
               }
-              
             </IconButton>
           </span>
         </Tooltip>
@@ -351,14 +234,15 @@ export default function TaskListItem(props: TaskListItemProps) {
       </Collapse>
 
       {/* dialog for editing */}
-      { editTaskDialogStatus ?
+      { editTaskDialogStatus &&
         <TaskDialog
           parentTaskId={parentTaskId}
           onSave={handleEditDialogSave}
           onCancel={closeEditDialog}
           taskId={localTask.id}
           addMode={false}
-        /> : '' }
+        />
+      }
 
       {/* dialog to confirm task deletion */}
       <Dialog

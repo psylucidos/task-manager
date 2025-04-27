@@ -19,7 +19,7 @@ import {
   Done,
 } from '@mui/icons-material';
 import api from '../../axios';
-import TaskListItemDate from '../TasksPage/TaskListItemDate';
+import TaskListItemDate from '../TasksPage/TaskListItem/TaskListItemDate';
 
 interface TaskCardProps {
   taskData: Task;
@@ -187,12 +187,10 @@ export default function TaskCard(props: TaskCardProps) {
         title={taskData.title}
         subheader={
           <React.Fragment>
-            {taskData.dueDate ?
+            {taskData.dueDate &&
               <React.Fragment>
                 <TaskListItemDate ISOString={taskData.dueDate} /> 
               </React.Fragment>
-            :
-              ''
             }
             <FlagIcon sx={{
               height: '18px',
