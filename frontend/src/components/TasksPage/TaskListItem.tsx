@@ -26,6 +26,7 @@ import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import ClearIcon from '@mui/icons-material/Clear';
 
 import Task from '../../interfaces/Task.interface';
+import Event from '../../interfaces/Task.interface';
 import TaskDialog from './TaskListItem/TaskDialog';
 import api from '../../axios';
 import TaskList from './TaskList';
@@ -54,6 +55,18 @@ const selectTasksByParentId = (parentTaskId: number | null) => createSelector(
   }
 );
 
+// selector to get the tasks list from the state
+const selectEvents = (state: any) => state.events;
+
+const selectEventsByParentId = (parentTaskId: number | null) => createSelector(
+  [selectEvents],
+  (events) => {
+    return events.events.filter((event: Task) => {
+      return event.parentTaskId === parentTaskId;
+    })
+  }
+);
+
 interface TaskListItemProps {
   padding: number;
   parentTaskId: number | null;
@@ -73,6 +86,7 @@ export default function TaskListItem(props: TaskListItemProps) {
   // fetching task data from Redux state
   const localTask: Task = useSelector(selectTaskById(taskId));
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(taskId));
+  const localEvents: Task[] = useSelector(selectEventsByParentId(taskId));
   const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) : null;
 
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
@@ -167,8 +181,7 @@ export default function TaskListItem(props: TaskListItemProps) {
 
         {/* task information */}
         <TaskListItemContent
-          task={localTask}
-          subtasks={localSubtasks}
+          taskId={localTask.id}
         />
 
         {/* 'marked as done for today' icon / removal button */}
@@ -191,16 +204,18 @@ export default function TaskListItem(props: TaskListItemProps) {
 
         {/* complete / uncomplete button */}
         <Tooltip title={
-          localTask.completed ?
-            'Undo Task Completion'
-          : (
-            localSubtasks.filter((task: Task) => !task.completed).length > 0 ? 'Cannot Complete Task' : 'Complete Task'
+          localTask.completed ? (
+            localParentTask?.completed ? 'Cannot Undo Task Completion' : 'Undo Task Completion'
+          ) : (
+            localSubtasks.filter((task: Task) => !task.completed).length > 0 
+          || localEvents.filter((event: Event) => !event.completed).length > 0  ? 'Cannot Complete Task' : 'Complete Task'
           )}>
           <span>
             <IconButton
               sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
               disabled={
                 localSubtasks.filter((task: Task) => !task.completed).length > 0
+                || localEvents.filter((event: Event) => !event.completed).length > 0
                 || (localParentTask ? localParentTask.completed : false)
               }
               onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
@@ -209,7 +224,10 @@ export default function TaskListItem(props: TaskListItemProps) {
                 <ReplayIcon />
               :
                 <Done
-                  color={ localSubtasks.filter((task: Task) => !task.completed).length > 0 ? 'disabled' : 'primary' }
+                  color={
+                    localSubtasks.filter((task: Task) => !task.completed).length > 0
+                  || localEvents.filter((event: Event) => !event.completed).length > 0 ? 'disabled' : 'primary'
+                  }
                 />
               }
             </IconButton>

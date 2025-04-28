@@ -30,6 +30,7 @@ dayjs.extend(utc);
 import FlagIcon from '@mui/icons-material/Flag';
 
 import Event from '../../../interfaces/Event.interface';
+import Task from '../../../interfaces/Task.interface';
 import api from '../../../axios';
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -40,16 +41,14 @@ import { createSelector } from '@reduxjs/toolkit';
 import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskListItem/TaskDialog/editTaskSliderMarks';
 
 // Empty Event Data
-const emptyEventData: Event = {
-  id: 0,
+const emptyEventData: Partial<Event> = {
   title: '',
   description: '',
   priority: 3,
   startTime: '',
   endTime: '',
-  completed: false,
-  parentTaskId: 0,
-  categoryId: 0,
+  parentTaskId: null,
+  categoryId: null,
 };
 
 interface EventDialogProps {
@@ -62,16 +61,24 @@ interface EventDialogProps {
 
 // Redux Selectors
 const selectEvents = (state: any) => state.events;
-const selectCategories = (state: any) => state.categories;
-
 const selectEventById = (id: number) => createSelector(
   [selectEvents],
   (events) => events.events.find((event: Event) => event.id === id)
 );
 
+const selectCategories = (state: any) => state.categories;
 const selectSelectedCategoryId = () => createSelector(
   [selectCategories],
   (categories) => categories.selectedCategoryId
+);
+
+// selector to get the tasks list from the state
+const selectTasks = (state: any) => state.tasks;
+const selectTaskById = (id: number) => createSelector(
+  [selectTasks],
+  (tasks) => {
+    return tasks.normalizedTasks.find((task: Task) => task.id === id)
+  }
 );
 
 const isFullDaySpan = (start: dayjs.Dayjs, end: dayjs.Dayjs): boolean => {
@@ -86,14 +93,23 @@ export default function EventDialog(props: EventDialogProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
+  const originalEventData: Event = eventId !== null ? useSelector(selectEventById(eventId)) : emptyEventData;
+  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) : null;
   const localCategories: Category[] = useSelector(selectCategories).categories;
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
-  const originalEventData: Event = eventId !== null ? useSelector(selectEventById(eventId)) : emptyEventData;
 
+  let categoryIdToUse: number | null = 0;
+  if (parentTaskData) { // first try parent category
+    categoryIdToUse = parentTaskData.categoryId;
+  } else if (addMode) { // second try selected category
+    categoryIdToUse = localSelectedCategoryId;
+  } else { // thirdly try existing category (generally the case for parentless tasks and will default null)
+    categoryIdToUse = originalEventData.categoryId;
+  }
   const [eventData, setEventData] = React.useState<Event>({
     ...originalEventData,
-    parentTaskId: parentTaskId ?? 0,
-    categoryId: localSelectedCategoryId ?? 0,
+    parentTaskId: parentTaskId ?? null,
+    categoryId: categoryIdToUse === null ? 0 : categoryIdToUse,
   });
   const [open, setOpen] = React.useState(true);
   const [loading, setLoading] = React.useState(false);

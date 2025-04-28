@@ -10,17 +10,56 @@ import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
 
+import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
 import TaskListItemDate from './TaskListItemDate';
 
+import { createSelector } from '@reduxjs/toolkit';
+import { useSelector } from 'react-redux';
+
+// selector to get the tasks list from the state
+const selectTasks = (state: any) => state.tasks;
+
+// memoized selector to find a task by its ID
+const selectTaskById = (id: number) => createSelector(
+  [selectTasks],
+  (tasks) => {
+    return tasks.normalizedTasks.find((task: Task) => task.id === id)
+  }
+);
+
+const selectTasksByParentId = (parentTaskId: number | null) => createSelector(
+  [selectTasks],
+  (tasks) => {
+    return tasks.normalizedTasks.filter((task: Task) => {
+      return task.parentTaskId === parentTaskId;
+    })
+  }
+);
+
+const selectEvents = (state: any) => state.events;
+
+const selectEventsByParentId = (parentTaskId: number | null) => createSelector(
+  [selectEvents],
+  (events) => {
+    return events.events.filter((event: Task) => {
+      return event.parentTaskId === parentTaskId;
+    })
+  }
+);
+
 interface TaskListItemContentProps {
-  task: Task;
-  subtasks: Task[];
+  taskId: number;
 }
 
 export default function TaskListItemContent(props: TaskListItemContentProps) {
-  const localTask = props.task;
-  const localSubtasks = props.subtasks;
+  const { taskId } = props;
+  const localTask: Task = useSelector(selectTaskById(taskId));
+  const localSubtasks: Task[] = useSelector(selectTasksByParentId(localTask.id));
+  const localEvents: Event[] = useSelector(selectEventsByParentId(localTask.id));
+
+  const completedItemsCount = localSubtasks.filter((task: Task) => task.completed).length + localEvents.filter((event: Event) => event.completed).length;
+  const totalItemsCount = localSubtasks.length + localEvents.length;
 
   const computeTimeToMinutes = (time: number): string => {
     return {
@@ -61,15 +100,12 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
           fontSize={'small'}
           sx={{color: localTask.completed ? 'grey' : '#9e9e9e'}}
         >
-          {
-            localSubtasks.length > 0 ? // if there are subtasks display subtasks fraction
-              <React.Fragment>
-                <SubdirectoryArrowRightIcon
-                  sx={{ height: '18px', width: '18px', marginBottom: '-4px' }}
-                />{`${localSubtasks.filter((task: Task) => task.completed).length}/${localSubtasks.length}`}
-              </React.Fragment>
-            :
-              ''
+          { localSubtasks.length > 0 && // if there are subtasks display subtasks fraction
+            <React.Fragment>
+              <SubdirectoryArrowRightIcon
+                sx={{ height: '18px', width: '18px', marginBottom: '-4px' }}
+              />{`${completedItemsCount}/${totalItemsCount}`}
+            </React.Fragment>
           }
 
           { localTask.description &&
@@ -77,20 +113,16 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
               height: '18px',
               width: '20px',
               marginBottom: '-4px',
-              marginLeft: localSubtasks.length > 0 ? '8px' : '',
+              marginLeft: localSubtasks.length > 0 ? '4px' : '',
               mr: '4px'
             }}/>
           }
 
-          {
-            localTask.dueDate ? // if the task has a due date show the due date
-              <TaskListItemDate
-                spaceLeft={false}
-                ISOString={localTask.dueDate}
-                completed={localTask.completed}
-              />
-            :
-              ''
+          { localTask.dueDate &&
+            <TaskListItemDate
+              spaceLeft={false}
+              taskId={localTask.id}
+            />
           }
 
           {/* task info icons */}
@@ -99,7 +131,7 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
             width: '20px',
             color: localTask.priority,
             marginBottom: '-4px',
-            marginLeft: localSubtasks.length > 0 || localTask.dueDate ? '8px' : ''
+            marginLeft: localSubtasks.length > 0 || localTask.description || localTask.dueDate ? '4px' : ''
           }} />{computePriorityToString(localTask.priority)} 
 
           <ElectricBoltIcon sx={{
@@ -107,7 +139,7 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
             width: '20px',
             color: localTask.energy,
             marginBottom: '-4px',
-            marginLeft: '8px'
+            marginLeft: '4px'
           }} />{computeEnergyToString(localTask.energy)} 
 
           <AccessAlarmIcon sx={{

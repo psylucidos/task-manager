@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+  Box,
   ListItemText,
   Typography,
 } from '@mui/material';
@@ -55,7 +56,6 @@ export default function TaskListEventItemContent(props: TaskListEventItemContent
               height: '18px',
               width: '20px',
               marginBottom: '-4px',
-              marginLeft: '8px',
               mr: '4px'
             }}/>
           }
@@ -71,17 +71,17 @@ export default function TaskListEventItemContent(props: TaskListEventItemContent
             width: '20px',
             color: localEvent.priority,
             marginBottom: '-4px',
-            marginLeft: '8px'
+            ml: '4px'
           }} />{computePriorityToString(localEvent.priority)} 
 
           {localEvent.category &&
             <React.Fragment>
-            <LocalOfferIcon sx={{
-                height: '18px',
-                width: '20px',
-                marginBottom: '-4px',
-                marginLeft: '8px'
-              }} />{localEvent.category?.name}
+              <LocalOfferIcon sx={{
+                  height: '18px',
+                  width: '20px',
+                  marginBottom: '-4px',
+                  ml: '6px'
+                }} />{localEvent.category?.name}
             </React.Fragment>
           }
         </Typography>

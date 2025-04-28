@@ -18,7 +18,7 @@ import {
   Delete,
   Done,
 } from '@mui/icons-material';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import EventIcon from '@mui/icons-material/Event';
 import ReplayIcon from '@mui/icons-material/Replay';
 
 import Event from '../../interfaces/Event.interface';
@@ -46,11 +46,10 @@ const selectEventById = (id: number) => createSelector(
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
 
-// memoized selector to find tasks by parentId
-const selectTaskById = (parentTaskId: number | null) => createSelector(
+const selectTaskById = (id: number) => createSelector(
   [selectTasks],
   (tasks) => {
-    return tasks.normalizedTasks.filter((task: Task) => task.parentTaskId === parentTaskId)
+    return tasks.normalizedTasks.find((task: Task) => task.id === id)
   }
 );
 
@@ -136,10 +135,10 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
         >
           <IconButton
             sx={{ p: isMobile ? 1 : '' }}
-            disableRipple
+            disabled={localEvent.completed} // this is just to change the color
+            disableRipple // this stops it from functioning like a button
           >
-            <CalendarMonthIcon
-            />
+            <EventIcon />
           </IconButton>
         </ListItemIcon>
 
@@ -161,7 +160,7 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
               { localEvent.completed ?
                 <ReplayIcon />
               :
-                <Done color="primary" />
+                <Done color={localParentTask?.completed ? 'disabled' : 'primary'} />
               }
             </IconButton>
           </span>

@@ -101,8 +101,8 @@ export default function TaskListEventItemDateAndTime(props: TaskListItemDateProp
         height: '16px',
         width: '20px',
         marginBottom: '-3px',
-        marginLeft: spaceLeft ? '8px' : '0px',
-        mr: '4px'
+        marginLeft: '0px',
+        mr: '2px'
       }} />{dateTimeString}</span>
     </React.Fragment>
   )

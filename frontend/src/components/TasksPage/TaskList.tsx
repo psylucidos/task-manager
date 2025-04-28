@@ -24,6 +24,7 @@ import { createSelector } from '@reduxjs/toolkit';
 import TaskDialog from './TaskListItem/TaskDialog';
 import TaskListItem from './TaskListItem';
 import TaskListEventItem from './TaskListEventItem';
+import EventDialog from './TasksListEventItem/EventDialog';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -109,6 +110,12 @@ export default function TaskList(props: TaskListProps) {
   const openAddDialog = () => setAddTaskDialogStatus(true);
   const closeAddDialog = () => setAddTaskDialogStatus(false);
 
+  // add event dialog
+  const [ addEventDialogStatus, setAddEventDialogStatus ] = React.useState(false);
+
+  const openEventDialog = () => setAddEventDialogStatus(true);
+  const closeEventDialog = () => setAddEventDialogStatus(false);
+
   return (
     <Box>
       <List
@@ -129,6 +136,19 @@ export default function TaskList(props: TaskListProps) {
             padding={inheritedPadding + 4}
           />
         )}
+
+        {/* add event button */}
+        { !localParentTask?.completed &&
+          <ListItemButton
+            onClick={openEventDialog}
+            sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
+          >
+            <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
+              <AddIcon />
+            </ListItemIcon>
+            <ListItemText secondary={`Add Event`} />
+          </ListItemButton>
+        }
 
         {/* uncomplete tasks list */}
         { localUncompletedTasks.map((task: Task) =>
@@ -166,7 +186,7 @@ export default function TaskList(props: TaskListProps) {
                 <KeyboardArrowRightIcon />
               }
             </ListItemIcon>
-            <ListItemText secondary={`Show Completed ${localParentTaskId === null ? 'Tasks' : 'Subtasks'} & Events`} />
+            <ListItemText secondary={`Show Completed`} />
           </ListItemButton>
         }
 
@@ -201,6 +221,16 @@ export default function TaskList(props: TaskListProps) {
           onCancel={closeAddDialog}
           parentTaskId={localParentTaskId}
           taskId={null}
+          addMode={true}
+        /> }
+
+      {/* dialog for adding subtask */}
+      { addEventDialogStatus &&
+        <EventDialog
+          onSave={closeEventDialog}
+          onCancel={closeEventDialog}
+          parentTaskId={localParentTaskId}
+          eventId={null}
           addMode={true}
         /> }
     </Box>

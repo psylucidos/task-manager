@@ -189,7 +189,7 @@ export default function TaskCard(props: TaskCardProps) {
           <React.Fragment>
             {taskData.dueDate &&
               <React.Fragment>
-                <TaskListItemDate ISOString={taskData.dueDate} /> 
+                <TaskListItemDate taskId={taskData.id} /> 
               </React.Fragment>
             }
             <FlagIcon sx={{
