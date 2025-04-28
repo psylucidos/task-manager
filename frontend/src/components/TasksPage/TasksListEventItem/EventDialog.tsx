@@ -12,12 +12,13 @@ import {
   useTheme,
   useMediaQuery,
   Breadcrumbs,
-  Skeleton,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
   Slider,
+  Checkbox,
+  FormControlLabel,
 } from '@mui/material';
 import { DateTimePicker, LocalizationProvider, TimePicker } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -35,7 +36,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { createEvent, updateEvent } from '../../../store/eventsSlice';
 import Category from '../../../interfaces/Category.interface';
 import { createSelector } from '@reduxjs/toolkit';
-import { setSelectedCategory } from '../../../store/categoriesSlice';
 
 import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskListItem/TaskDialog/editTaskSliderMarks';
 
@@ -45,8 +45,8 @@ const emptyEventData: Event = {
   title: '',
   description: '',
   priority: 3,
-  startTime: '09:00',
-  endTime: '17:00',
+  startTime: '',
+  endTime: '',
   completed: false,
   parentTaskId: 0,
   categoryId: 0,
@@ -74,6 +74,11 @@ const selectSelectedCategoryId = () => createSelector(
   (categories) => categories.selectedCategoryId
 );
 
+const isFullDaySpan = (start: dayjs.Dayjs, end: dayjs.Dayjs): boolean => {
+  return start.isSame(start.startOf('day')) &&
+          end.isSame(start.endOf('day'));
+};
+
 export default function EventDialog(props: EventDialogProps) {
   const { onSave, onCancel, addMode, parentTaskId, eventId } = props;
 
@@ -92,6 +97,8 @@ export default function EventDialog(props: EventDialogProps) {
   });
   const [open, setOpen] = React.useState(true);
   const [loading, setLoading] = React.useState(false);
+
+  const [isAllDay, setIsAllDay] = React.useState(isFullDaySpan(dayjs(eventData.startTime), dayjs(eventData.endTime)));
 
   const handleDialogClose = () => {
     onCancel();
@@ -210,26 +217,90 @@ export default function EventDialog(props: EventDialogProps) {
         </Grid>
 
         <Grid container spacing={2} sx={{ marginTop: 2 }}>
-          <Grid size={6}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateTimePicker
-                label="Start Time"
-                sx={{ width: '100%' }}
-                value={dayjs.utc(eventData.startTime).local()}
-                onChange={(val) => { setEventData({ ...eventData, startTime: val ? val.utc().toISOString() : '' })}}
-              />
-            </LocalizationProvider>
+          <Grid size={12}>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={isAllDay}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setIsAllDay(checked);
+            
+                    if (checked) {
+                      const currentStart = eventData.startTime
+                        ? dayjs.utc(eventData.startTime).local()
+                        : dayjs(); // fallback to today
+            
+                      const startOfDay = currentStart.startOf('day');
+                      const endOfDay = currentStart.endOf('day');
+            
+                      setEventData({
+                        ...eventData,
+                        startTime: startOfDay.utc().toISOString(),
+                        endTime: endOfDay.utc().toISOString(),
+                      });
+                    }
+                  }}
+                  color="primary"
+                />
+              }
+              label="All Day Event"
+            />
           </Grid>
-          <Grid size={6}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateTimePicker
-                label="End Time"
-                sx={{ width: '100%' }}
-                value={dayjs.utc(eventData.endTime).local()}
-                onChange={(val) => { setEventData({ ...eventData, endTime: val ? val.utc().toISOString() : '' })}}
-              />
-            </LocalizationProvider>
-          </Grid>
+
+          {isAllDay ? (
+            <Grid size={12}>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DateTimePicker
+                  label="Date"
+                  sx={{ width: '100%' }}
+                  views={['year', 'month', 'day']}
+                  format="DD/MM/YYYY"
+                  value={eventData.startTime ? dayjs.utc(eventData.startTime).local() : null}
+                  onChange={(val) => {
+                    if (val) {
+                      const startOfDay = val.startOf('day');
+                      const endOfDay = val.endOf('day');
+                      setEventData({
+                        ...eventData,
+                        startTime: startOfDay.utc().toISOString(),
+                        endTime: endOfDay.utc().toISOString(),
+                      });
+                    }
+                  }}
+                />
+              </LocalizationProvider>
+            </Grid>
+          ) : (
+            <>
+              <Grid size={6}>
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DateTimePicker
+                    label="Start Time"
+                    sx={{ width: '100%' }}
+                    format="DD/MM/YYYY HH:mm"
+                    value={eventData.startTime ? dayjs.utc(eventData.startTime).local() : null}
+                    onChange={(val) => {
+                      setEventData({ ...eventData, startTime: val ? val.utc().toISOString() : '' });
+                    }}
+                  />
+                </LocalizationProvider>
+              </Grid>
+              <Grid size={6}>
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DateTimePicker
+                    label="End Time"
+                    sx={{ width: '100%' }}
+                    format="DD/MM/YYYY HH:mm"
+                    value={eventData.endTime ? dayjs.utc(eventData.endTime).local() : null}
+                    onChange={(val) => {
+                      setEventData({ ...eventData, endTime: val ? val.utc().toISOString() : '' });
+                    }}
+                  />
+                </LocalizationProvider>
+              </Grid>
+            </>
+          )}
         </Grid>
 
         <TextField

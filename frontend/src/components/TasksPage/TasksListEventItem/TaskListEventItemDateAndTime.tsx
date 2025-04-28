@@ -68,9 +68,9 @@ export default function TaskListEventItemDateAndTime(props: TaskListItemDateProp
   }
 
   const isFullDaySpan = (start: dayjs.Dayjs, end: dayjs.Dayjs): boolean => {
-    return start.isSame(start.startOf('day')) && 
-           end.isSame(start.startOf('day').add(23, 'hours').add(59, 'minutes').add(59, 'seconds'));
-  }
+    return start.isSame(start.startOf('day')) &&
+           end.isSame(start.endOf('day'));
+  };
 
   React.useEffect(() => {
     const startDateUTC: Dayjs = dayjs.utc(localEvent.startTime);
