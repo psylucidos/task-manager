@@ -1,6 +1,5 @@
 import * as React from 'react';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import { getTimezoneCurrentDate } from '../../../utils';
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 
@@ -75,7 +74,7 @@ export default function TaskListItemDate(props: TaskListItemDateProps) {
     const dueDateStringAndColor = determineDateStringAndColor(dueDateLocal);
     setColor(dueDateStringAndColor.color);
     setDateString(dueDateStringAndColor.dateString);
-  }, [])
+  }, [localTask])
 
   return (
     <React.Fragment><span style={{ color: color }}>

@@ -5,7 +5,6 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import Task from '../../interfaces/Task.interface';
 
-import { getTimezoneCurrentDate, dateToISODate } from '../../utils';
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
@@ -97,7 +96,7 @@ export default function TaskCard(props: TaskCardProps) {
     api.post('/excuses/create', {
       content: excuseValue,
       taskId: taskData.id,
-      date: dateToISODate(getTimezoneCurrentDate())
+      date: new Date().toISOString()
     })
       .then((res) => {
         console.log(res);
@@ -116,7 +115,7 @@ export default function TaskCard(props: TaskCardProps) {
   const handleConfirmTouchButton = () => {
     setTouchLoading(true);
     api.put(`/tasks/normalized/update/${taskData.id}`, {
-      touchDate: dateToISODate(getTimezoneCurrentDate())
+      touchDate: new Date().toISOString()
     })
       .then((res) => {
         console.log(res);

@@ -64,7 +64,6 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   
-  const currentISODate: string = new Date().toISOString().split('T')[0];
   const eventId: number = props.eventId;
   const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
   const parentTaskId: number | null = props.parentTaskId;

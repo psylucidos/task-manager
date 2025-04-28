@@ -271,7 +271,7 @@ export default function EventDialog(props: EventDialogProps) {
                   label="Date"
                   sx={{ width: '100%' }}
                   views={['year', 'month', 'day']}
-                  format="DD/MM/YYYY"
+                  format="YYYY/MM/DD"
                   value={eventData.startTime ? dayjs.utc(eventData.startTime).local() : null}
                   onChange={(val) => {
                     if (val) {
@@ -294,7 +294,7 @@ export default function EventDialog(props: EventDialogProps) {
                   <DateTimePicker
                     label="Start Time"
                     sx={{ width: '100%' }}
-                    format="DD/MM/YYYY HH:mm"
+                    format="YYYY/MM/DD HH:mm"
                     value={eventData.startTime ? dayjs.utc(eventData.startTime).local() : null}
                     onChange={(val) => {
                       setEventData({ ...eventData, startTime: val ? val.utc().toISOString() : '' });
@@ -307,7 +307,7 @@ export default function EventDialog(props: EventDialogProps) {
                   <DateTimePicker
                     label="End Time"
                     sx={{ width: '100%' }}
-                    format="DD/MM/YYYY HH:mm"
+                    format="YYYY/MM/DD HH:mm"
                     value={eventData.endTime ? dayjs.utc(eventData.endTime).local() : null}
                     onChange={(val) => {
                       setEventData({ ...eventData, endTime: val ? val.utc().toISOString() : '' });

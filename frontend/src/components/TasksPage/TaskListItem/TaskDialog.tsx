@@ -212,55 +212,6 @@ export default function TaskDialog(props: TaskDialogProps) {
     }
   }
 
-  const handleTitleChange = (event: any) => {
-    setTaskData({
-      ...taskData,
-      title: event.target.value
-    });
-  }
-
-  const handleDescriptionChange = (event: any) => {
-    setTaskData({
-      ...taskData,
-      description: event.target.value
-    });
-  }
-
-  const handleCategoryChange = (event: any) => {
-    setTaskData({
-      ...taskData,
-      categoryId: event.target.value
-    });
-  }
-
-  const handleDueDateChange = (value: Dayjs | null) => {
-    setTaskData({
-      ...taskData,
-      dueDate: value ? value.format('YYYY-MM-DD') : null
-    });
-  }
-
-  const handleEnergyChange = (event: any) => {
-    setTaskData({
-      ...taskData,
-      energy: event.target.value
-    });
-  }
-
-  const handlePriorityChange = (event: any) => {
-    setTaskData({
-      ...taskData,
-      priority: event.target.value
-    });
-  }
-
-  const handleTimeChange = (event: any) => {
-    setTaskData({
-      ...taskData,
-      time: event.target.value
-    });
-  }
-
   React.useEffect(() => {
     const reverseTree = buildReverseTree(localTasks, taskData.id);
     const parentNames = getParentTasksList(reverseTree);
@@ -307,7 +258,10 @@ export default function TaskDialog(props: TaskDialogProps) {
           <Grid size={12} >
             <TextField
               value={taskData.title}
-              onChange={handleTitleChange}
+              onChange={(e) => { setTaskData({
+                ...taskData,
+                title: e.target.value
+              }); }}
               sx={{ mt: 0 }}
               autoFocus
               required
@@ -330,7 +284,12 @@ export default function TaskDialog(props: TaskDialogProps) {
                 value={taskData.categoryId}
                 label="Category"
                 disabled={parentTaskId !== null}
-                onChange={handleCategoryChange}
+                onChange={(e) => {
+                  setTaskData({
+                    ...taskData,
+                    categoryId: e.target.value ? Number(e.target.value) : null
+                  });
+                }}
               >
                 <MenuItem value={0}>None</MenuItem>
                 { localCategories.map((category: Category) => (
@@ -340,10 +299,18 @@ export default function TaskDialog(props: TaskDialogProps) {
             </FormControl>
           </Grid>
           <Grid size={isMobile ? 5 : 4}>
-            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
-                value={taskData.dueDate ? dayjs(taskData.dueDate, 'YYYY-MM-DD') : null}
-                onChange={handleDueDateChange}
+                format="YYYY/MM/DD"
+                value={taskData.dueDate ? dayjs.utc(taskData.dueDate).local() : null}
+                onChange={(val) => {
+                  if (val) {
+                    setTaskData({
+                      ...taskData,
+                      dueDate: val.utc().toISOString(),
+                    });
+                  }
+                }}
                 label="Due Date"
               />
             </LocalizationProvider>
@@ -353,7 +320,12 @@ export default function TaskDialog(props: TaskDialogProps) {
         <TextField
           label="Description"
           value={taskData.description}
-          onChange={handleDescriptionChange}
+          onChange={(e) => {
+            setTaskData({
+              ...taskData,
+              description: e.target.value
+            });
+          }}
           sx={{ paddingBottom: 2 }}
           multiline
           rows={4}
@@ -367,7 +339,12 @@ export default function TaskDialog(props: TaskDialogProps) {
             <Slider
               aria-label="Energy"
               value={taskData.energy}
-              onChange={handleEnergyChange}
+              onChange={(e: any) => {
+                setTaskData({
+                  ...taskData,
+                  energy: e.target.value
+                });
+              }}
               defaultValue={1}
               min={1}
               max={5}
@@ -385,7 +362,12 @@ export default function TaskDialog(props: TaskDialogProps) {
             <Slider
               aria-label="Priority"
               value={taskData.priority}
-              onChange={handlePriorityChange}
+              onChange={(e: any) => {
+                setTaskData({
+                  ...taskData,
+                  priority: e.target.value
+                });
+              }}
               defaultValue={1}
               min={1}
               max={5}
@@ -403,7 +385,12 @@ export default function TaskDialog(props: TaskDialogProps) {
             <Slider
               aria-label="Time"
               value={taskData.time}
-              onChange={handleTimeChange}
+              onChange={(e: any) => {
+                setTaskData({
+                  ...taskData,
+                  time: e.target.value
+                });
+              }}
               defaultValue={2}
               min={1}
               max={5}
