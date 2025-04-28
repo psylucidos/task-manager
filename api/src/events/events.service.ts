@@ -25,6 +25,9 @@ export class EventsService {
     return this.eventsRepository.find({
       where: {
         owner: { id: owner.id }
+      },
+      order: {
+        startTime: 'ASC'
       }
     });
   }

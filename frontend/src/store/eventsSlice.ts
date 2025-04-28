@@ -12,9 +12,7 @@ const initialState: EventsState = {
 };
 
 function sortEvents(eventA: Event, eventB: Event) {
-  let a = eventA.startTime ? new Date(eventA.startTime).getTime() : 3000000000000;
-  let b = eventB.endTime ? new Date(eventB.endTime).getTime() : 3000000000000;
-  return a - b;
+  return new Date(eventA.startTime).getTime() - new Date(eventB.startTime).getTime();
 }
 
 const eventsSlice = createSlice({
