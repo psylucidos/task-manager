@@ -1,61 +1,99 @@
 import * as React from 'react';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import { getTimezoneCurrentDate } from '../../../utils';
+import Event from '../../../interfaces/Event.interface';
+import dayjs, { Dayjs } from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+
+dayjs.extend(utc);
+
+import { createSelector } from '@reduxjs/toolkit';
+import { useSelector } from 'react-redux';
+
+// selector to get the tasks list from the state
+const selectEvents = (state: any) => state.events;
+
+// memoized selector to find a task by its ID
+const selectEventById = (id: number) => createSelector(
+  [selectEvents],
+  (events) => {
+    return events.events.find((event: Event) => event.id === id)
+  }
+);
 
 interface TaskListItemDateProps {
-  ISOString: string;
+  eventId: number;
   spaceLeft?: boolean;
-  completed?: boolean;
 }
 
 export default function TaskListEventItemDateAndTime(props: TaskListItemDateProps) {
-  const { ISOString } = props;
+  const { eventId } = props;
   const spaceLeft = props.spaceLeft || false;
-  const completed = props.completed || false;
-  const [ YYYY, MM, DD ] = ISOString.split('-');
+  const localEvent: Event = useSelector(selectEventById(eventId));
 
-  const dueDate: number = new Date(ISOString).getTime();
-  let nowDateWithTimezone: Date = getTimezoneCurrentDate();
-  const nowDate: number = nowDateWithTimezone.getTime();
-  const difference: number = dueDate - nowDate;
-  const daysDifference: number = Math.floor(difference / (1000 * 60 * 60 * 24));
+  const [ dateTimeString, setDateTimeString ] = React.useState<string>('');
+  const [ color, setColor ] = React.useState<string>('');
 
-  const getDayName = (date: Date): string => {
-    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    return days[date.getDay()];
-  };
+  const determineDateStringAndColor = (targetLocalDate: Dayjs) => {
+    const today: Dayjs = dayjs(); // local time "now"
+    const diffInDays: number = targetLocalDate.startOf('day').diff(today.startOf('day'), 'day');
+    let dateString = '';
+    let color = '';
   
-  let dateString = '';
-  let color = '';
-
-  if (daysDifference < 7) {
-    if (daysDifference === -1) {
-      dateString = 'Yesterday';
-      color = '#ff7961';
-    } else if (daysDifference < 0) {
-      dateString = `${DD}/${MM}/${YYYY}`;
-      color = '#ff7961';
-    } else if (daysDifference === 0) {
-      dateString = 'Today';
-      color = '#556cd6';
-    } else if (daysDifference === 1) {
-      dateString = 'Tommorrow';
-      color = '#7986cb';
+    if (diffInDays < 7) {
+      if (diffInDays === -1) {
+        dateString = 'Yesterday';
+        color = '#ff7961';
+      } else if (diffInDays < 0) {
+        dateString = dayjs(targetLocalDate).format('MMM D');
+        color = '#ff7961';
+      } else if (diffInDays === 0) {
+        dateString = 'Today';
+        color = '#556cd6';
+      } else if (diffInDays === 1) {
+        dateString = 'Tommorrow';
+        color = '#7986cb';
+      } else {
+        const dayName = dayjs(targetLocalDate).format('dddd');
+        dateString = dayName;
+      }
     } else {
-      const now: Date = getTimezoneCurrentDate();
-      const daysFromNow: Date = getTimezoneCurrentDate();
-      daysFromNow.setDate(now.getDate() + daysDifference);
-
-      const dayName = getDayName(daysFromNow);
-      dateString = dayName;
+      dateString = dayjs(targetLocalDate).format('MMM D');
     }
-  } else {
-    dateString = `${DD}/${MM}/${YYYY}`;
+  
+    if (localEvent.completed) {
+      color = '';
+    }
+
+    return { color, dateString };
   }
 
-  if (completed) {
-    color = '';
+  const isFullDaySpan = (start: dayjs.Dayjs, end: dayjs.Dayjs): boolean => {
+    return start.isSame(start.startOf('day')) && 
+           end.isSame(start.startOf('day').add(23, 'hours').add(59, 'minutes').add(59, 'seconds'));
   }
+
+  React.useEffect(() => {
+    const startDateUTC: Dayjs = dayjs.utc(localEvent.startTime);
+    const endDateUTC: Dayjs = dayjs.utc(localEvent.endTime);
+    const startDateLocal: Dayjs = startDateUTC.local();
+    const endDateLocal: Dayjs = endDateUTC.local();
+
+    if (startDateLocal.isSame(endDateLocal, 'day')) {
+      const dateStringAndColor = determineDateStringAndColor(startDateLocal);
+      setColor(dateStringAndColor.color);
+
+      if (isFullDaySpan(startDateLocal, endDateLocal)) {
+        setDateTimeString(dateStringAndColor.dateString);
+      } else {
+        setDateTimeString(`${dateStringAndColor.dateString} ${startDateLocal.format('HH:mm')} - ${endDateLocal.format('HH:mm')}`);
+      }
+    } else {
+      const startStringAndColor = determineDateStringAndColor(startDateLocal);
+      const endStringAndColor = determineDateStringAndColor(endDateLocal);
+      setColor(startStringAndColor.color);
+      setDateTimeString(`${startStringAndColor.dateString} ${startDateLocal.format('HH:mm')} - ${endStringAndColor.dateString} ${endDateLocal.format('HH:mm')}`);
+    }
+  }, [localEvent]);
 
   return (
     <React.Fragment><span style={{ color: color }}>
@@ -65,7 +103,7 @@ export default function TaskListEventItemDateAndTime(props: TaskListItemDateProp
         marginBottom: '-3px',
         marginLeft: spaceLeft ? '8px' : '0px',
         mr: '4px'
-      }} />{ISOString.split('T')[0]} - {ISOString.split('T')[1].split('.')[0]}</span>
+      }} />{dateTimeString}</span>
     </React.Fragment>
   )
 }

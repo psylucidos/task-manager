@@ -1,0 +1,278 @@
+import * as React from 'react';
+import {
+  Typography,
+  Button,
+  Divider,
+  DialogContent,
+  TextField,
+  DialogActions,
+  Grid,
+  Dialog,
+  DialogTitle,
+  useTheme,
+  useMediaQuery,
+  Breadcrumbs,
+  Skeleton,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  Slider,
+} from '@mui/material';
+import { DateTimePicker, LocalizationProvider, TimePicker } from '@mui/x-date-pickers';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs, { Dayjs } from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+
+dayjs.extend(utc);
+
+import FlagIcon from '@mui/icons-material/Flag';
+
+import Event from '../../../interfaces/Event.interface';
+import api from '../../../axios';
+
+import { useDispatch, useSelector } from 'react-redux';
+import { createEvent, updateEvent } from '../../../store/eventsSlice';
+import Category from '../../../interfaces/Category.interface';
+import { createSelector } from '@reduxjs/toolkit';
+import { setSelectedCategory } from '../../../store/categoriesSlice';
+
+import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskListItem/TaskDialog/editTaskSliderMarks';
+
+// Empty Event Data
+const emptyEventData: Event = {
+  id: 0,
+  title: '',
+  description: '',
+  priority: 3,
+  startTime: '09:00',
+  endTime: '17:00',
+  completed: false,
+  parentTaskId: 0,
+  categoryId: 0,
+};
+
+interface EventDialogProps {
+  onSave: (event: Event) => void;
+  onCancel: () => void;
+  addMode: boolean;
+  parentTaskId: number | null;
+  eventId: number | null; // can be null if adding
+}
+
+// Redux Selectors
+const selectEvents = (state: any) => state.events;
+const selectCategories = (state: any) => state.categories;
+
+const selectEventById = (id: number) => createSelector(
+  [selectEvents],
+  (events) => events.events.find((event: Event) => event.id === id)
+);
+
+const selectSelectedCategoryId = () => createSelector(
+  [selectCategories],
+  (categories) => categories.selectedCategoryId
+);
+
+export default function EventDialog(props: EventDialogProps) {
+  const { onSave, onCancel, addMode, parentTaskId, eventId } = props;
+
+  const dispatch = useDispatch();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+  const localCategories: Category[] = useSelector(selectCategories).categories;
+  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
+  const originalEventData: Event = eventId !== null ? useSelector(selectEventById(eventId)) : emptyEventData;
+
+  const [eventData, setEventData] = React.useState<Event>({
+    ...originalEventData,
+    parentTaskId: parentTaskId ?? 0,
+    categoryId: localSelectedCategoryId ?? 0,
+  });
+  const [open, setOpen] = React.useState(true);
+  const [loading, setLoading] = React.useState(false);
+
+  const handleDialogClose = () => {
+    onCancel();
+    setOpen(false);
+    setEventData(originalEventData);
+  }
+
+  const handleCategoryChange = (event: any) => {
+    setEventData({
+      ...eventData,
+      categoryId: event.target.value
+    });
+  }
+
+  const handlePriorityChange = (event: any) => {
+    setEventData({
+      ...eventData,
+      priority: event.target.value
+    });
+  }
+
+  const handleDialogSave = () => {
+    setLoading(true);
+
+    let saveData = { ...eventData };
+
+    if (saveData.categoryId === 0) {
+      saveData.categoryId = null;
+    }
+
+    if (addMode) {
+      api.post(`/events/create`, saveData)
+        .then((res) => {
+          console.log(res);
+          const savedEvent: Event = res.data;
+          dispatch(createEvent(savedEvent));
+          setOpen(false);
+          setEventData(originalEventData);
+          setLoading(false);
+          onSave(savedEvent);
+        })
+        .catch((err) => {
+          console.error(err);
+          setLoading(false);
+        });
+    } else {
+      api.put(`/events/update/${saveData.id}`, saveData)
+        .then((res) => {
+          console.log(res);
+          const savedEvent: Event = res.data;
+          dispatch(updateEvent(savedEvent));
+          setOpen(false);
+          setEventData(originalEventData);
+          setLoading(false);
+          onSave(savedEvent);
+        })
+        .catch((err) => {
+          console.error(err);
+          setLoading(false);
+        });
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      fullScreen={isMobile}
+      onClose={handleDialogClose}
+      fullWidth
+      slotProps={{
+        paper: {
+          component: 'form',
+          onSubmit: (e: React.FormEvent<HTMLFormElement>) => e.preventDefault(),
+        },
+      }}
+    >
+      <DialogTitle>
+        <Breadcrumbs>
+          <Typography>Events</Typography>
+          <Typography>{addMode ? 'Create Event' : 'Edit Event'}</Typography>
+        </Breadcrumbs>
+      </DialogTitle>
+      <Divider />
+      <DialogContent>
+        <Grid container spacing={2} sx={{ marginTop: 2 }}>
+          <Grid size={8}>
+            <TextField
+              label="Title"
+              value={eventData.title}
+              onChange={(e) => setEventData({ ...eventData, title: e.target.value })}
+              margin="dense"
+              fullWidth
+              required
+              variant="standard"
+              autoFocus
+            />
+          </Grid>
+          <Grid size={4}>
+            <FormControl fullWidth>
+              <InputLabel id="demo-simple-select-label">Category</InputLabel>
+              <Select
+                labelId="demo-simple-select-label"
+                id="demo-simple-select"
+                value={eventData.categoryId}
+                label="Category"
+                disabled={parentTaskId !== null}
+                onChange={handleCategoryChange}
+              >
+                <MenuItem value={0}>None</MenuItem>
+                { localCategories.map((category: Category) => (
+                  <MenuItem key={category.id} value={category.id}>{category.name}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Grid>
+        </Grid>
+
+        <Grid container spacing={2} sx={{ marginTop: 2 }}>
+          <Grid size={6}>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DateTimePicker
+                label="Start Time"
+                sx={{ width: '100%' }}
+                value={dayjs.utc(eventData.startTime).local()}
+                onChange={(val) => { setEventData({ ...eventData, startTime: val ? val.utc().toISOString() : '' })}}
+              />
+            </LocalizationProvider>
+          </Grid>
+          <Grid size={6}>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DateTimePicker
+                label="End Time"
+                sx={{ width: '100%' }}
+                value={dayjs.utc(eventData.endTime).local()}
+                onChange={(val) => { setEventData({ ...eventData, endTime: val ? val.utc().toISOString() : '' })}}
+              />
+            </LocalizationProvider>
+          </Grid>
+        </Grid>
+
+        <TextField
+          label="Description"
+          value={eventData.description}
+          onChange={(e) => setEventData({ ...eventData, description: e.target.value })}
+          margin="dense"
+          fullWidth
+          multiline
+          rows={4}
+          variant="standard"
+        />
+
+        <Grid container spacing={1} sx={{ paddingX: isMobile ? 1 : 3, pl: 0, paddingY: 1, width: '100%' }}>
+          <Grid size={1.5}>
+            <FlagIcon sx={{ mt: isMobile ? 1.5 : 0.5 }} />
+          </Grid>
+          <Grid size={10.5}>
+            <Slider
+              aria-label="Priority"
+              value={eventData.priority}
+              onChange={handlePriorityChange}
+              defaultValue={1}
+              min={1}
+              max={5}
+              step={1}
+              valueLabelDisplay="auto"
+              marks={isMobile ? editTaskSliderMarksMobile.priority : editTaskSliderMarks.priority}
+            />
+          </Grid>
+        </Grid>
+      </DialogContent>
+      <DialogActions>
+        <Button variant="outlined" onClick={handleDialogClose}>Cancel</Button>
+        <Button
+          variant="contained"
+          onClick={handleDialogSave}
+          disabled={!eventData.title}
+          loading={loading}
+        >
+          {addMode ? 'Create' : 'Save'}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  )
+}

@@ -30,6 +30,7 @@ import { createSelector } from '@reduxjs/toolkit';
 import { deleteEvent, updateEvent } from '../../store/eventsSlice';
 
 import TaskListEventItemContent from './TasksListEventItem/TaskListEventItemContent';
+import EventDialog from './TasksListEventItem/EventDialog';
 
 // selector to get the tasks list from the state
 const selectEvents = (state: any) => state.events;
@@ -144,7 +145,7 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
 
         {/* task information */}
         <TaskListEventItemContent
-          event={localEvent}
+          eventId={localEvent.id}
         />
 
         {/* complete / uncomplete button */}
@@ -175,16 +176,16 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
         </IconButton>
       </ListItemButton>
 
-      {/* dialog for editing
+      {/* dialog for editing */}
       { editEventDialogStatus &&
-        <TaskDialog
+        <EventDialog
           parentTaskId={parentTaskId}
           onSave={handleEditDialogSave}
           onCancel={closeEditDialog}
-          taskId={localTask.id}
+          eventId={localEvent.id}
           addMode={false}
         />
-      } */}
+      }
 
       {/* dialog to confirm task deletion */}
       <Dialog

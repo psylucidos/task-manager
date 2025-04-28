@@ -40,7 +40,7 @@ import Category from '../../../interfaces/Category.interface';
 import { createSelector } from '@reduxjs/toolkit';
 import { setSelectedCategory } from '../../../store/categoriesSlice';
 
-import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskDialog/editTaskSliderMarks';
+import { editTaskSliderMarks, editTaskSliderMarksMobile } from './TaskDialog/editTaskSliderMarks';
 
 const emptyTaskData: Task = {
   id: 0,

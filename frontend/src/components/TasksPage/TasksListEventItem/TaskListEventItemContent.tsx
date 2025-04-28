@@ -9,13 +9,27 @@ import NotesIcon from '@mui/icons-material/Notes';
 
 import Event from '../../../interfaces/Event.interface';
 import TaskListEventItemDateAndTime from './TaskListEventItemDateAndTime';
+import { createSelector } from '@reduxjs/toolkit';
+import { useSelector } from 'react-redux';
+
+// selector to get the tasks list from the state
+const selectEvents = (state: any) => state.events;
+
+// memoized selector to find a task by its ID
+const selectEventById = (id: number) => createSelector(
+  [selectEvents],
+  (events) => {
+    return events.events.find((event: Event) => event.id === id)
+  }
+);
 
 interface TaskListEventItemContentProps {
-  event: Event;
+  eventId: number;
 }
 
 export default function TaskListEventItemContent(props: TaskListEventItemContentProps) {
-  const localEvent = props.event;
+  const { eventId } = props;
+  const localEvent: Event = useSelector(selectEventById(eventId));
   
   const computePriorityToString = (priority: number): string => {
     return {
@@ -48,8 +62,7 @@ export default function TaskListEventItemContent(props: TaskListEventItemContent
 
           <TaskListEventItemDateAndTime
             spaceLeft={!!localEvent.description}
-            ISOString={localEvent.startTime}
-            completed={localEvent.completed}
+            eventId={localEvent.id}
           />
 
           {/* task info icons */}
@@ -58,6 +71,7 @@ export default function TaskListEventItemContent(props: TaskListEventItemContent
             width: '20px',
             color: localEvent.priority,
             marginBottom: '-4px',
+            marginLeft: '8px'
           }} />{computePriorityToString(localEvent.priority)} 
 
           {localEvent.category &&
