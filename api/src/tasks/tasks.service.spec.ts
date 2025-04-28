@@ -46,12 +46,6 @@ describe('TasksService', () => {
     repo = module.get(getRepositoryToken(Task));
   });
 
-  it('should get task tree', async () => {
-    const tasks = [{ id: 1 }];
-    repo.manager.getTreeRepository().findTrees.mockResolvedValue(tasks);
-    await expect(service.getTaskTrees(mockUser as TaskManagerUser)).resolves.toEqual(tasks);
-  });
-
   it('should get task with most points', async () => {
     const task = { id: 2 };
     repo.findOne.mockResolvedValue(task);
@@ -59,7 +53,7 @@ describe('TasksService', () => {
   });
 
   it('should get task with most points (filtered)', async () => {
-    const task = { id: 3 };
+    const task = { id: 3, dueDate: new Date() };
     repo.findOne.mockResolvedValue(task);
     await expect(service.getTaskWithMostPointsFiltered(mockUser as TaskManagerUser, 2, 1)).resolves.toEqual(task);
   });

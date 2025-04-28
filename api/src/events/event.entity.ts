@@ -6,7 +6,7 @@ import {
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
-import { Task } from 'src/tasks/task.entity';
+import { Task } from '../tasks/task.entity';
 
 @Entity()
 export class Event {

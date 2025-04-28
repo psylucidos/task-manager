@@ -24,6 +24,7 @@ import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
 import { createCategory, setSelectedCategory, deleteCategory, setCategories, updateCategory } from '../../store/categoriesSlice';
 import { updateCategoryNameOfTasksByCategory, deleteTasksByCategory } from '../../store/tasksSlice';
+import { deleteEventsByCategory, updateCategoryNameOfEventsByCategory } from '../../store/eventsSlice';
 
 interface LayoutMenuProps {
   onClickCallback?: () => void;
@@ -137,6 +138,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
 
           dispatch(deleteCategory(focusedCategory.id));
           dispatch(deleteTasksByCategory(focusedCategory.id));
+          dispatch(deleteEventsByCategory(focusedCategory.id));
           setShowConfirmDeleteDialog(false);
 
           if (focusedCategory.id === localSelectedCategoryId) { // if the user was viewing the category being deleted
@@ -169,6 +171,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
           const updatedCategory: Category = res.data;
           dispatch(updateCategory(updatedCategory));
           dispatch(updateCategoryNameOfTasksByCategory(updatedCategory));
+          dispatch(updateCategoryNameOfEventsByCategory(updatedCategory));
         })
         .catch((err) => {
           console.log(err);
