@@ -203,37 +203,37 @@ export default function TaskListItem(props: TaskListItemProps) {
         }
 
         {/* complete / uncomplete button */}
-        <Tooltip title={
-          localTask.completed ? (
-            localParentTask?.completed ? 'Cannot Undo Task Completion' : 'Undo Task Completion'
-          ) : (
-            localSubtasks.filter((task: Task) => !task.completed).length > 0 
-          || localEvents.filter((event: Event) => !event.completed).length > 0  ? 'Cannot Complete Task' : 'Complete Task'
-          )}>
-          <span>
-            <IconButton
-              sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-              disabled={
-                localSubtasks.filter((task: Task) => !task.completed).length > 0
-                || localEvents.filter((event: Event) => !event.completed).length > 0
-                || (localParentTask ? localParentTask.completed : false)
-              }
-              onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
-            >
-              { localTask.completed ?
-                <ReplayIcon />
-              :
-                <Done
-                  color={
-                    localSubtasks.filter((task: Task) => !task.completed).length > 0
-                  || localEvents.filter((event: Event) => !event.completed).length > 0 ? 'disabled' : 'primary'
-                  }
-                />
-              }
-            </IconButton>
-          </span>
-        </Tooltip>
-        
+        { !localParentTask?.completed &&
+          <Tooltip title={
+            localTask.completed ? 'Undo Task Completion' : (
+              localSubtasks.filter((task: Task) => !task.completed).length > 0 
+            || localEvents.filter((event: Event) => !event.completed).length > 0  ? 'Cannot Complete Task' : 'Complete Task'
+            )}>
+            <span>
+              <IconButton
+                sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+                disabled={
+                  localSubtasks.filter((task: Task) => !task.completed).length > 0
+                  || localEvents.filter((event: Event) => !event.completed).length > 0
+                  || (localParentTask ? localParentTask.completed : false)
+                }
+                onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
+              >
+                { localTask.completed ?
+                  <ReplayIcon />
+                :
+                  <Done
+                    color={
+                      localSubtasks.filter((task: Task) => !task.completed).length > 0
+                    || localEvents.filter((event: Event) => !event.completed).length > 0 ? 'disabled' : 'primary'
+                    }
+                  />
+                }
+              </IconButton>
+            </span>
+          </Tooltip>
+        }
+
         {/* delete button */}
         <IconButton
           sx={{ color: 'lightgrey' }}

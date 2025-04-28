@@ -82,7 +82,7 @@ export default function TaskListItemDate(props: TaskListItemDateProps) {
         height: '16px',
         width: '20px',
         marginBottom: '-3px',
-        marginLeft: spaceLeft ? '8px' : '0px',
+        marginLeft: spaceLeft ? '4px' : '0px',
         mr: '2px'
       }} />{dateString}</span>
     </React.Fragment>

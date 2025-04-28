@@ -213,10 +213,22 @@ export default function TaskDialog(props: TaskDialogProps) {
   }
 
   React.useEffect(() => {
-    const reverseTree = buildReverseTree(localTasks, taskData.id);
-    const parentNames = getParentTasksList(reverseTree);
-    setParentTaskNames(parentNames);
-  }, [taskData.id]);
+    if (addMode) {
+      if (taskData.parentTaskId && parentTaskData) {
+        const reverseTree = buildReverseTree(localTasks, taskData.parentTaskId);
+        const parentNames = getParentTasksList(reverseTree);
+        parentNames.push(parentTaskData.title);
+        setParentTaskNames(parentNames);
+      } else {
+        setParentTaskNames([]); // no parents
+      }
+    } else {
+      const reverseTree = buildReverseTree(localTasks, taskData.id);
+      const parentNames = getParentTasksList(reverseTree);
+      console.log(reverseTree, parentNames);
+      setParentTaskNames(parentNames);
+    }
+  }, [localTasks]);
 
   return (
     <Dialog
@@ -304,10 +316,15 @@ export default function TaskDialog(props: TaskDialogProps) {
                 format="YYYY/MM/DD"
                 value={taskData.dueDate ? dayjs.utc(taskData.dueDate).local() : null}
                 onChange={(val) => {
-                  if (val) {
+                  if (val && val.isValid()) {
                     setTaskData({
                       ...taskData,
                       dueDate: val.utc().toISOString(),
+                    });
+                  } else {
+                    setTaskData({
+                      ...taskData,
+                      dueDate: '',
                     });
                   }
                 }}
@@ -407,7 +424,7 @@ export default function TaskDialog(props: TaskDialogProps) {
           variant="contained"
           loading={loading}
           onClick={(e) => { e.preventDefault(); handleDialogSave() }}
-          disabled={taskData.title.length < 1}
+          disabled={!taskData.title || (taskData.dueDate === '' && !dayjs(taskData.dueDate).isValid())}
         >{addMode ? 'Create' : 'Save'}</Button>
       </DialogActions>
     </Dialog>

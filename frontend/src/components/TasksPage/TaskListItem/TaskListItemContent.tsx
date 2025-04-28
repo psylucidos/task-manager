@@ -100,7 +100,7 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
           fontSize={'small'}
           sx={{color: localTask.completed ? 'grey' : '#9e9e9e'}}
         >
-          { localSubtasks.length > 0 && // if there are subtasks display subtasks fraction
+          { totalItemsCount > 0 && // if there are subtasks display subtasks fraction
             <React.Fragment>
               <SubdirectoryArrowRightIcon
                 sx={{ height: '18px', width: '18px', marginBottom: '-4px' }}
@@ -113,14 +113,14 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
               height: '18px',
               width: '20px',
               marginBottom: '-4px',
-              marginLeft: localSubtasks.length > 0 ? '4px' : '',
+              marginLeft: totalItemsCount > 0 ? '4px' : '',
               mr: '4px'
             }}/>
           }
 
           { localTask.dueDate &&
             <TaskListItemDate
-              spaceLeft={false}
+              spaceLeft={totalItemsCount > 0 || !!localTask.description}
               taskId={localTask.id}
             />
           }

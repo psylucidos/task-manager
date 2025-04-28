@@ -26,6 +26,10 @@ const tasksSlice = createSlice({
     },
     createTask: (state, action: PayloadAction<Task>) => {
       state.normalizedTasks.push(action.payload);
+      if (action.payload.parentTaskId) {
+        const parentIndex = state.normalizedTasks.findIndex((task) => task.id === action.payload.parentTaskId);
+        state.normalizedTasks[parentIndex].subtaskIds.push(action.payload.id);
+      }
       state.normalizedTasks.sort(sortTasks);
     },
     updateTask: (state, action: PayloadAction<Task>) => {

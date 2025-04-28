@@ -147,23 +147,24 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
         />
 
         {/* complete / uncomplete button */}
-        <Tooltip
-          title={ localEvent.completed ? 'Undo Event Completion' : 'Complete Event' }
-        >
-          <span>
-            <IconButton
-              sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-              disabled={ localParentTask ? localParentTask.completed : false }
-              onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
-            >
-              { localEvent.completed ?
-                <ReplayIcon />
-              :
-                <Done color={localParentTask?.completed ? 'disabled' : 'primary'} />
-              }
-            </IconButton>
-          </span>
-        </Tooltip>
+        { !localParentTask?.completed &&
+          <Tooltip
+            title={ localEvent.completed ? 'Undo Event Completion' : 'Complete Event' }
+          >
+            <span>
+              <IconButton
+                sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+                onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
+              >
+                { localEvent.completed ?
+                  <ReplayIcon />
+                :
+                  <Done color={localParentTask?.completed ? 'disabled' : 'primary'} />
+                }
+              </IconButton>
+            </span>
+          </Tooltip>
+        }
         
         {/* delete button */}
         <IconButton
