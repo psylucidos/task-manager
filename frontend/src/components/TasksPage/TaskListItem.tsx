@@ -14,8 +14,11 @@ import {
   useTheme,
   useMediaQuery,
   Tooltip,
+  Divider,
 } from '@mui/material';
 import {
+  Add,
+  AddBox,
   Delete,
   Done,
 } from '@mui/icons-material';
@@ -35,6 +38,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { deleteTask, updateTask } from '../../store/tasksSlice';
 import { createSelector } from '@reduxjs/toolkit';
 import TaskListItemContent from './TaskListItem/TaskListItemContent';
+import EventDialog from './TasksListEventItem/EventDialog';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -90,13 +94,22 @@ export default function TaskListItem(props: TaskListItemProps) {
   const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) : null;
 
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
-  const [ editTaskDialogStatus, setEditTaskDialogStatus ] = React.useState(false);
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
   const [ hoveredDoneForTodayButtonTaskId, setHoveredDoneForTodayButtonTaskId ] = React.useState<number | null>(null);
-
+  const [ itemIsHovered, setItemIsHovered ] = React.useState<boolean>(false);
+  // edit task dialog
+  const [ editTaskDialogStatus, setEditTaskDialogStatus ] = React.useState(false);
   const openEditDialog = () => setEditTaskDialogStatus(true);
   const closeEditDialog = () => setEditTaskDialogStatus(false);
+  // add task dialog
+  const [ addTaskDialogStatus, setAddTaskDialogStatus ] = React.useState(false);
+  const openAddDialog = () => setAddTaskDialogStatus(true);
+  const closeAddDialog = () => setAddTaskDialogStatus(false);
+  // add event dialog
+  const [ addEventDialogStatus, setAddEventDialogStatus ] = React.useState(false);
+  const openEventDialog = () => setAddEventDialogStatus(true);
+  const closeEventDialog = () => setAddEventDialogStatus(false);
 
   const handleEditDialogSave = () => {
     setEditTaskDialogStatus(false);
@@ -164,6 +177,8 @@ export default function TaskListItem(props: TaskListItemProps) {
     <Box>
       <ListItemButton
         sx={{ pl: inheritedPadding, pr: isMobile ? 1 : '' }}
+        onMouseEnter={() => setItemIsHovered(true)}
+        onMouseLeave={() => setItemIsHovered(false)}
         onClick={openEditDialog}
       >
         {/* dropdown button with dynamic icon */}
@@ -171,7 +186,7 @@ export default function TaskListItem(props: TaskListItemProps) {
           sx={{ minWidth: isMobile ? 36 : 46, color: 'lightgrey' }}
         >
           <IconButton
-            disabled={localTask.completed && localSubtasks.length === 0}
+            disabled={localSubtasks.length === 0}
             sx={{ p: isMobile ? 1 : '' }}
             onClick={handleLocalDropdownClick}
           >
@@ -184,64 +199,94 @@ export default function TaskListItem(props: TaskListItemProps) {
           taskId={localTask.id}
         />
 
-        {/* 'marked as done for today' icon / removal button */}
-        { (localTask.touchDate === currentISODate) &&
-          <Tooltip title="Remove 'Marked as Done for Today'">
-            <IconButton
-              sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-              onClick={(e) => { e.stopPropagation(); handleLocalDoneForTodayRemoval(); }}
-              onMouseEnter={() => setHoveredDoneForTodayButtonTaskId(localTask.id)}
-              onMouseLeave={() => setHoveredDoneForTodayButtonTaskId(null)}
-            >
-              { hoveredDoneForTodayButtonTaskId === localTask.id ?
-                <ClearIcon />
-              :
-                <EventAvailableIcon />
-              }
-            </IconButton>
-          </Tooltip>
-        }
+        {/* conditionally render buttons if user is hovering over task */}
+        { itemIsHovered &&
+          <React.Fragment>
+            {/* 'marked as done for today' icon / removal button */}
+            { (localTask.touchDate === currentISODate) &&
+              <Tooltip title="Remove 'Marked as Done for Today'">
+                <IconButton
+                  sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+                  onClick={(e) => { e.stopPropagation(); handleLocalDoneForTodayRemoval(); }}
+                  onMouseEnter={() => setHoveredDoneForTodayButtonTaskId(localTask.id)}
+                  onMouseLeave={() => setHoveredDoneForTodayButtonTaskId(null)}
+                >
+                  { hoveredDoneForTodayButtonTaskId === localTask.id ?
+                    <ClearIcon />
+                  :
+                    <EventAvailableIcon />
+                  }
+                </IconButton>
+              </Tooltip>
+            }
 
-        {/* complete / uncomplete button */}
-        { !localParentTask?.completed &&
-          <Tooltip title={
-            localTask.completed ? 'Undo Task Completion' : (
-              localSubtasks.filter((task: Task) => !task.completed).length > 0 
-            || localEvents.filter((event: Event) => !event.completed).length > 0  ? 'Cannot Complete Task' : 'Complete Task'
-            )}>
-            <span>
-              <IconButton
-                sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-                disabled={
-                  localSubtasks.filter((task: Task) => !task.completed).length > 0
-                  || localEvents.filter((event: Event) => !event.completed).length > 0
-                  || (localParentTask ? localParentTask.completed : false)
-                }
-                onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
-              >
-                { localTask.completed ?
-                  <ReplayIcon />
-                :
-                  <Done
-                    color={
+            {/* add subtask button */}
+            { !localTask.completed &&
+              <Tooltip title="Add Subtask">
+                <IconButton
+                  sx={{ color: 'lightgrey' }}
+                  onClick={(e) => { e.stopPropagation(); openAddDialog(); }}
+                >
+                  <Add />
+                </IconButton>
+              </Tooltip>
+            }
+            
+            {/* add event button */}
+            { !localTask.completed &&
+              <Tooltip title="Add Event">
+                <IconButton
+                  sx={{ color: 'lightgrey' }}
+                  onClick={(e) => { e.stopPropagation(); openEventDialog(); }}
+                >
+                  <AddBox />
+                </IconButton>
+              </Tooltip>
+            }
+
+            {/* complete / uncomplete button */}
+            { !localParentTask?.completed &&
+              <Tooltip title={
+                localTask.completed ? 'Undo Task Completion' : (
+                  localSubtasks.filter((task: Task) => !task.completed).length > 0 
+                || localEvents.filter((event: Event) => !event.completed).length > 0  ? 'Cannot Complete Task' : 'Complete Task'
+                )}>
+                <span>
+                  <IconButton
+                    sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+                    disabled={
                       localSubtasks.filter((task: Task) => !task.completed).length > 0
-                    || localEvents.filter((event: Event) => !event.completed).length > 0 ? 'disabled' : 'primary'
+                      || localEvents.filter((event: Event) => !event.completed).length > 0
+                      || (localParentTask ? localParentTask.completed : false)
                     }
-                  />
-                }
-              </IconButton>
-            </span>
-          </Tooltip>
-        }
+                    onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
+                  >
+                    { localTask.completed ?
+                      <ReplayIcon />
+                    :
+                      <Done
+                        color={
+                          localSubtasks.filter((task: Task) => !task.completed).length > 0
+                        || localEvents.filter((event: Event) => !event.completed).length > 0 ? 'disabled' : 'primary'
+                        }
+                      />
+                    }
+                  </IconButton>
+                </span>
+              </Tooltip>
+            }
 
-        {/* delete button */}
-        <IconButton
-          sx={{ color: 'lightgrey' }}
-          onClick={(e) => { e.stopPropagation(); setConfirmDeleteDialogStatus(true); }}
-        >
-          <Delete />
-        </IconButton>
+            {/* delete button */}
+            <IconButton
+              sx={{ color: 'lightgrey' }}
+              onClick={(e) => { e.stopPropagation(); setConfirmDeleteDialogStatus(true); }}
+            >
+              <Delete />
+            </IconButton>
+          </React.Fragment>
+        }
       </ListItemButton>
+      <Divider sx={{ ml: inheritedPadding }} />
 
       {/* subtasks list */}
       <Collapse in={showSubtasks} timeout="auto" unmountOnExit>
@@ -261,6 +306,26 @@ export default function TaskListItem(props: TaskListItemProps) {
           addMode={false}
         />
       }
+
+      {/* dialog for adding subtask */}
+      { addTaskDialogStatus &&
+        <TaskDialog
+          onSave={closeAddDialog}
+          onCancel={closeAddDialog}
+          parentTaskId={localTask.id}
+          taskId={null}
+          addMode={true}
+        /> }
+
+      {/* dialog for adding event */}
+      { addEventDialogStatus &&
+        <EventDialog
+          onSave={closeEventDialog}
+          onCancel={closeEventDialog}
+          parentTaskId={localTask.id}
+          eventId={null}
+          addMode={true}
+        /> }
 
       {/* dialog to confirm task deletion */}
       <Dialog

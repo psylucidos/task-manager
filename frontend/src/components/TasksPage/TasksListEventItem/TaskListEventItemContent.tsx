@@ -48,7 +48,7 @@ export default function TaskListEventItemContent(props: TaskListEventItemContent
       primary={localEvent.title}
       secondary={
         <Typography
-          fontSize={'small'}
+          variant={'caption'}
           sx={{color: localEvent.completed ? 'grey' : '#9e9e9e'}}
         >
           { localEvent.description &&

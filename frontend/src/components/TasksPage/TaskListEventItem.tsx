@@ -13,6 +13,7 @@ import {
   useTheme,
   useMediaQuery,
   Tooltip,
+  Divider,
 } from '@mui/material';
 import {
   Delete,
@@ -75,6 +76,7 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
   const [ editEventDialogStatus, setEditEventDialogStatus ] = React.useState(false);
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
+  const [ itemIsHovered, setItemIsHovered ] = React.useState<boolean>(false);
 
   const openEditDialog = () => setEditEventDialogStatus(true);
   const closeEditDialog = () => setEditEventDialogStatus(false);
@@ -126,7 +128,8 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
       <ListItemButton
         sx={{ pl: inheritedPadding, pr: isMobile ? 1 : '' }}
         onClick={openEditDialog}
-        dense
+        onMouseEnter={() => setItemIsHovered(true)}
+        onMouseLeave={() => setItemIsHovered(false)}
       >
         {/* dropdown button with dynamic icon */}
         <ListItemIcon
@@ -146,34 +149,40 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
           eventId={localEvent.id}
         />
 
-        {/* complete / uncomplete button */}
-        { !localParentTask?.completed &&
-          <Tooltip
-            title={ localEvent.completed ? 'Undo Event Completion' : 'Complete Event' }
-          >
-            <span>
-              <IconButton
-                sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-                onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
+        {/* conditionally render buttons if user is hovering event item */}
+        { itemIsHovered &&
+          <React.Fragment>
+            {/* complete / uncomplete button */}
+            { !localParentTask?.completed &&
+              <Tooltip
+                title={ localEvent.completed ? 'Undo Event Completion' : 'Complete Event' }
               >
-                { localEvent.completed ?
-                  <ReplayIcon />
-                :
-                  <Done color={localParentTask?.completed ? 'disabled' : 'primary'} />
-                }
-              </IconButton>
-            </span>
-          </Tooltip>
+                <span>
+                  <IconButton
+                    sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+                    onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
+                  >
+                    { localEvent.completed ?
+                      <ReplayIcon />
+                    :
+                      <Done color={localParentTask?.completed ? 'disabled' : 'primary'} />
+                    }
+                  </IconButton>
+                </span>
+              </Tooltip>
+            }
+            
+            {/* delete button */}
+            <IconButton
+              sx={{ color: 'lightgrey' }}
+              onClick={(e) => { e.stopPropagation(); setConfirmDeleteDialogStatus(true); }}
+            >
+              <Delete />
+            </IconButton>
+          </React.Fragment>
         }
-        
-        {/* delete button */}
-        <IconButton
-          sx={{ color: 'lightgrey' }}
-          onClick={(e) => { e.stopPropagation(); setConfirmDeleteDialogStatus(true); }}
-        >
-          <Delete />
-        </IconButton>
       </ListItemButton>
+      <Divider sx={{ ml: inheritedPadding }} />
 
       {/* dialog for editing */}
       { editEventDialogStatus &&

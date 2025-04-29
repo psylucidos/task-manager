@@ -9,7 +9,7 @@ import {
   ListSubheader,
   useTheme,
   useMediaQuery,
-  Divider,
+  Grid,
 } from '@mui/material';
 
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
@@ -138,16 +138,42 @@ export default function TaskList(props: TaskListProps) {
         )}
 
         {/* add event button */}
-        { !localParentTask?.completed &&
-          <ListItemButton
-            onClick={openEventDialog}
-            sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
-          >
-            <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
-              <AddIcon />
-            </ListItemIcon>
-            <ListItemText secondary={`Add Event`} />
-          </ListItemButton>
+        { localParentTaskId === null &&
+          <Grid container>
+            <Grid size={4}>
+              <ListItemButton
+                onClick={openEventDialog}
+                sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
+              >
+                <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
+                  <AddIcon />
+                </ListItemIcon>
+                <ListItemText secondary={`Add Event`} />
+              </ListItemButton>
+            </Grid>
+            <Grid size={4}>
+              <ListItemButton
+                onClick={openAddDialog}
+                sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
+              >
+                <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
+                  <AddIcon />
+                </ListItemIcon>
+                <ListItemText secondary={`Add ${localParentTaskId === null ? 'Task' : 'Subtask'}`} />
+              </ListItemButton>
+            </Grid>
+            <Grid size={4}>
+              <ListItemButton
+                onClick={openAddDialog}
+                sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
+              >
+                <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
+                  <AddIcon />
+                </ListItemIcon>
+                <ListItemText secondary={`Add Reoccuring Task`} />
+              </ListItemButton>
+            </Grid>
+          </Grid>
         }
 
         {/* uncomplete tasks list */}
@@ -159,19 +185,6 @@ export default function TaskList(props: TaskListProps) {
             padding={inheritedPadding + 4}
           />
         )}
-
-        {/* add subtask button */}
-        { !localParentTask?.completed &&
-          <ListItemButton
-            onClick={openAddDialog}
-            sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
-          >
-            <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
-              <AddIcon />
-            </ListItemIcon>
-            <ListItemText secondary={`Add ${localParentTaskId === null ? 'Task' : 'Subtask'}`} />
-          </ListItemButton>
-        }
 
         {/* show completed tasks dropdown button */}
         { ((localCompletedTasks.length > 0 || localCompletedEvents.length > 0) && !localParentTask?.completed) &&
@@ -224,7 +237,7 @@ export default function TaskList(props: TaskListProps) {
           addMode={true}
         /> }
 
-      {/* dialog for adding subtask */}
+      {/* dialog for adding event */}
       { addEventDialogStatus &&
         <EventDialog
           onSave={closeEventDialog}

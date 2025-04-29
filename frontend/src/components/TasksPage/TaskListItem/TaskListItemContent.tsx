@@ -97,7 +97,7 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
       primary={localTask.title}
       secondary={
         <Typography
-          fontSize={'small'}
+          variant={'caption'}
           sx={{color: localTask.completed ? 'grey' : '#9e9e9e'}}
         >
           { totalItemsCount > 0 && // if there are subtasks display subtasks fraction
