@@ -1,0 +1,96 @@
+import { IsInt, Min, Max, IsNotEmpty, IsBoolean, IsString, IsOptional, IsNumber, IsISO8601 } from 'class-validator';
+
+export class CreateRecurringTaskDto {
+  @IsNotEmpty()
+  @IsString()
+  title: string;
+
+  @IsString()
+  description: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  energy: number;
+
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  time: number;
+
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  priority: number;
+
+  @IsOptional()
+  @IsInt()
+  parentTaskId?: number;
+
+  @IsString()
+  @IsISO8601() // ensure date format is correct
+  startDate: string;
+
+  @IsString()
+  interval: string;
+
+  @IsNumber()
+  @IsOptional()
+  categoryId: number;
+}
+
+export class UpdateRecurringTaskDto {
+  @IsOptional()
+  @IsNotEmpty()
+  @IsString()
+  title?: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  energy?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  time?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  priority?: number;
+
+  @IsOptional()
+  @IsInt()
+  parentTaskId?: number;
+
+  @IsOptional()
+  @IsString()
+  @IsISO8601() // ensure date format is correct
+  startDate?: string;
+
+  @IsOptional()
+  @IsString()
+  interval?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsISO8601() // ensure date format is correct
+  touchDate?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  completed?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  @IsOptional()
+  categoryId?: number;
+}
