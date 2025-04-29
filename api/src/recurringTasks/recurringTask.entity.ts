@@ -37,8 +37,8 @@ export class RecurringTask {
   @Column({ type: 'varchar' })
   interval: string;
 
-  @Column({ default: false })
-  completed: boolean;
+  @Column({ type: 'date', nullable: true })
+  completionDates: string[];
 
   @Column('int', { default: 0 })
   points: number;

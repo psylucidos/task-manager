@@ -15,6 +15,8 @@ import { setTasks } from '../../store/tasksSlice';
 import { useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
 import { setEvents } from '../../store/eventsSlice';
+import { setRecurringTasks } from '../../store/recurringTaskSlice';
+import RecurringTask from '../../interfaces/RecurringTask.interface';
 
 // selector to get the currently selected category from the state
 const selectCategories = (state: any) => state.categories;
@@ -29,6 +31,7 @@ export default function TasksPage() {
 
   const [ tasksReady, setTasksReady ] = React.useState<boolean>(false);
   const [ eventsReady, setEventsReady ] = React.useState<boolean>(false);
+  const [ recurringTasksReady, setRecurringTasksReady ] = React.useState<boolean>(false);
 
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
@@ -84,10 +87,37 @@ export default function TasksPage() {
     }
   };
 
+  const fetchRecurringTasks = async (categoryId?: number | null) => {
+    setEventsReady(false);
+
+    if (categoryId) {
+      api.get(`/recurring/get/category/${categoryId}`)
+        .then((res) => {
+          console.log(res);
+          const fetchedEvents: RecurringTask[] = res.data;
+
+          dispatch(setRecurringTasks(fetchedEvents));
+          setRecurringTasksReady(true);
+        })
+        .catch(console.log);
+    } else {
+      api.get('/recurring/get')
+        .then((res) => {
+          console.log(res);
+          const fetchedEvents: RecurringTask[] = res.data;
+
+          dispatch(setRecurringTasks(fetchedEvents));
+          setRecurringTasksReady(true);
+        })
+        .catch(console.log);
+    }
+  };
+
   React.useEffect(() => {
     // when selected category ID changes
     fetchTasks(localSelectedCategoryId);
     fetchEvents(localSelectedCategoryId);
+    fetchRecurringTasks(localSelectedCategoryId);
   }, [localSelectedCategoryId]);
 
   return (
@@ -97,7 +127,7 @@ export default function TasksPage() {
       minHeight="100%"
     >
       <Box sx={{ width: '100%', m: 0, background: '#121212' }}>
-        { tasksReady && eventsReady ?
+        { tasksReady && eventsReady && recurringTasksReady ?
           <TaskList
             parentTaskId={null}
             padding={-2}

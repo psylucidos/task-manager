@@ -25,6 +25,10 @@ import TaskDialog from './TaskListItem/TaskDialog';
 import TaskListItem from './TaskListItem';
 import TaskListEventItem from './TaskListEventItem';
 import EventDialog from './TasksListEventItem/EventDialog';
+import { AddBox } from '@mui/icons-material';
+import AddCircleIcon from '@mui/icons-material/AddCircle';
+import RecurringTask from '../../interfaces/RecurringTask.interface';
+import TaskListRecurringItem from './TaskListRecurringItem';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -57,8 +61,17 @@ const selectCompleteTasksByParentId = (parentTaskId: number | null) => createSel
   }
 );
 
-// selector to get the currently selected category from the state
-const selectCategories = (state: any) => state.categories;
+// selector to get the tasks list from the state
+const selectRecurringTasks = (state: any) => state.recurringTasks;
+
+const selectUncompleteRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
+  [selectRecurringTasks],
+  (recurringTasks) => {
+    return recurringTasks.recurringTasks.filter((task: Task) => {
+      return task.parentTaskId === parentTaskId; // TODO: implement logic to check if task completed
+    })
+  }
+);
 
 // selector to get the tasks list from the state
 const selectEvents = (state: any) => state.events;
@@ -66,7 +79,7 @@ const selectEvents = (state: any) => state.events;
 const selectUncompleteEventsByParentId = (parentTaskId: number | null) => createSelector(
   [selectEvents],
   (events) => {
-    return events.events.filter((event: Task) => {
+    return events.events.filter((event: Event) => {
       return event.parentTaskId === parentTaskId && event.completed === false;
     })
   }
@@ -75,7 +88,7 @@ const selectUncompleteEventsByParentId = (parentTaskId: number | null) => create
 const selectCompleteEventsByParentId = (parentTaskId: number | null) => createSelector(
   [selectEvents],
   (events) => {
-    return events.events.filter((event: Task) => {
+    return events.events.filter((event: Event) => {
       return event.parentTaskId === parentTaskId && event.completed === true;
     })
   }
@@ -100,6 +113,9 @@ export default function TaskList(props: TaskListProps) {
 
   const localUncompletedEvents: Event[] = useSelector(selectUncompleteEventsByParentId(localParentTaskId));
   const localCompletedEvents: Event[] = useSelector(selectCompleteEventsByParentId(localParentTaskId));
+
+  // const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasks).recurringTasks;
+  const localUncompleteRecurringTasks: RecurringTask[] = useSelector(selectUncompleteRecurringTasksByParentId(localParentTaskId));
 
   // local state for managing whether completed subtasks are shown, set to true if the parent task is completed
   const [ showCompletedSubtasks, setShowCompletedSubtasks ] = React.useState<boolean>(localParentTask ? localParentTask.completed : false);
@@ -127,26 +143,27 @@ export default function TaskList(props: TaskListProps) {
           </ListSubheader>
         }
       >
-        {/* uncomplete events list */}
-        { localUncompletedEvents.map((event: Event) =>
-          <TaskListEventItem
-            key={event.id}
-            eventId={event.id}
-            parentTaskId={localParentTaskId}
-            padding={inheritedPadding + 4}
-          />
-        )}
-
         {/* add event button */}
         { localParentTaskId === null &&
           <Grid container>
+            <Grid size={4}>
+              <ListItemButton
+                onClick={openAddDialog}
+                sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
+              >
+                <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
+                  <AddIcon />
+                </ListItemIcon>
+                <ListItemText secondary={`Add Task`} />
+              </ListItemButton>
+            </Grid>
             <Grid size={4}>
               <ListItemButton
                 onClick={openEventDialog}
                 sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
               >
                 <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
-                  <AddIcon />
+                  <AddBox />
                 </ListItemIcon>
                 <ListItemText secondary={`Add Event`} />
               </ListItemButton>
@@ -157,24 +174,34 @@ export default function TaskList(props: TaskListProps) {
                 sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
               >
                 <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
-                  <AddIcon />
+                  <AddCircleIcon />
                 </ListItemIcon>
-                <ListItemText secondary={`Add ${localParentTaskId === null ? 'Task' : 'Subtask'}`} />
-              </ListItemButton>
-            </Grid>
-            <Grid size={4}>
-              <ListItemButton
-                onClick={openAddDialog}
-                sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
-              >
-                <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
-                  <AddIcon />
-                </ListItemIcon>
-                <ListItemText secondary={`Add Reoccuring Task`} />
+                <ListItemText secondary={`Add Recurring Task`} />
               </ListItemButton>
             </Grid>
           </Grid>
         }
+
+        {/* uncomplete events list */}
+        { localUncompletedEvents.map((event: Event) =>
+          <TaskListEventItem
+            key={event.id}
+            eventId={event.id}
+            parentTaskId={localParentTaskId}
+            padding={inheritedPadding + 4}
+          />
+        )}
+
+
+        {/* uncomplete events list */}
+        { localUncompleteRecurringTasks.map((task: RecurringTask) =>
+          <TaskListRecurringItem
+            key={task.id}
+            recurringTaskId={task.id}
+            parentTaskId={localParentTaskId}
+            padding={inheritedPadding + 4}
+          />
+        )}
 
         {/* uncomplete tasks list */}
         { localUncompletedTasks.map((task: Task) =>

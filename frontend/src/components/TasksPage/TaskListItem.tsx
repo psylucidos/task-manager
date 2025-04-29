@@ -19,6 +19,7 @@ import {
 import {
   Add,
   AddBox,
+  AddCircle,
   Delete,
   Done,
 } from '@mui/icons-material';
@@ -39,6 +40,8 @@ import { deleteTask, updateTask } from '../../store/tasksSlice';
 import { createSelector } from '@reduxjs/toolkit';
 import TaskListItemContent from './TaskListItem/TaskListItemContent';
 import EventDialog from './TasksListEventItem/EventDialog';
+import RecurringTaskDialog from './TaskListRecurringItem/RecurringTaskDialog';
+import RecurringTask from '../../interfaces/RecurringTask.interface';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -56,6 +59,16 @@ const selectTasksByParentId = (parentTaskId: number | null) => createSelector(
   [selectTasks],
   (tasks) => {
     return tasks.normalizedTasks.filter((task: Task) => task.parentTaskId === parentTaskId)
+  }
+);
+
+const selectRecurringTasks = (state: any) => state.recurringTasks;
+
+// memoized selector to find tasks by parentId
+const selectRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
+  [selectRecurringTasks],
+  (recurringTasks) => {
+    return recurringTasks.recurringTasks.filter((task: RecurringTask) => task.parentTaskId === parentTaskId)
   }
 );
 
@@ -91,6 +104,7 @@ export default function TaskListItem(props: TaskListItemProps) {
   const localTask: Task = useSelector(selectTaskById(taskId));
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(taskId));
   const localEvents: Task[] = useSelector(selectEventsByParentId(taskId));
+  const localRecurringTasks: Task[] = useSelector(selectRecurringTasksByParentId(taskId));
   const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) : null;
 
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
@@ -110,6 +124,10 @@ export default function TaskListItem(props: TaskListItemProps) {
   const [ addEventDialogStatus, setAddEventDialogStatus ] = React.useState(false);
   const openEventDialog = () => setAddEventDialogStatus(true);
   const closeEventDialog = () => setAddEventDialogStatus(false);
+  // add recurring task dialog
+  const [ addRecurringTaskDialogStatus, setAddRecurringTaskDialogStatus ] = React.useState(false);
+  const openRecurringTaskDialog = () => setAddRecurringTaskDialogStatus(true);
+  const closeRecurringTaskDialog = () => setAddRecurringTaskDialogStatus(false);
 
   const handleEditDialogSave = () => {
     setEditTaskDialogStatus(false);
@@ -186,7 +204,9 @@ export default function TaskListItem(props: TaskListItemProps) {
           sx={{ minWidth: isMobile ? 36 : 46, color: 'lightgrey' }}
         >
           <IconButton
-            disabled={localSubtasks.length === 0}
+            disabled={
+              (localSubtasks.length + localEvents.length + localRecurringTasks.length) === 0
+            }
             sx={{ p: isMobile ? 1 : '' }}
             onClick={handleLocalDropdownClick}
           >
@@ -240,6 +260,18 @@ export default function TaskListItem(props: TaskListItemProps) {
                   onClick={(e) => { e.stopPropagation(); openEventDialog(); }}
                 >
                   <AddBox />
+                </IconButton>
+              </Tooltip>
+            }
+
+            {/* add recurring task button */}
+            { !localTask.completed &&
+              <Tooltip title="Add Recurring Task">
+                <IconButton
+                  sx={{ color: 'lightgrey' }}
+                  onClick={(e) => { e.stopPropagation(); openRecurringTaskDialog(); }}
+                >
+                  <AddCircle />
                 </IconButton>
               </Tooltip>
             }
@@ -324,6 +356,16 @@ export default function TaskListItem(props: TaskListItemProps) {
           onCancel={closeEventDialog}
           parentTaskId={localTask.id}
           eventId={null}
+          addMode={true}
+        /> }
+
+      {/* dialog for adding event */}
+      { addRecurringTaskDialogStatus &&
+        <RecurringTaskDialog
+          onSave={closeRecurringTaskDialog}
+          onCancel={closeRecurringTaskDialog}
+          parentTaskId={localTask.id}
+          recurringTaskId={null}
           addMode={true}
         /> }
 
