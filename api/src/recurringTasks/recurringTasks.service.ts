@@ -32,14 +32,14 @@ export class RecurringTasksService {
       where: {
         owner: { id: owner.id },
       },
-      relations: ['completions']
+      relations: ['completions', 'category']
     });
   }
 
   async getRecurringTaskById(owner: TaskManagerUser, taskId: number): Promise<RecurringTask> {
     const task: RecurringTask = await this.recurringTasksRepository.findOne({
       where: { owner: { id: owner.id }, id: taskId },
-      relations: ['completions']
+      relations: ['completions', 'category']
     });
 
     if (task) {
@@ -55,7 +55,7 @@ export class RecurringTasksService {
     if (category) {
       const tasks: RecurringTask[] = await this.recurringTasksRepository.find({
         where: { owner: { id: owner.id }, categoryId: categoryId },
-        relations: ['completions']
+        relations: ['completions', 'category']
       });
     
       return tasks;
@@ -111,7 +111,7 @@ export class RecurringTasksService {
   async updateRecurringTask(owner: TaskManagerUser, id: number, updateData: Partial<Task>): Promise<RecurringTask> {
     const taskToBeUpdated: RecurringTask = await this.recurringTasksRepository.findOne({
       where: { id, owner: { id: owner.id } },
-      relations: ['completions']
+      relations: ['completions', 'category']
     });
 
     let parentTaskCategoryId = null;
@@ -172,7 +172,7 @@ export class RecurringTasksService {
         if (savedCompletion) {
           const updartedRecurringTask = await this.recurringTasksRepository.findOne({
             where: { id: taskId },
-            relations: ['completions']
+            relations: ['completions', 'category']
           });
           return updartedRecurringTask;
         } else {
@@ -239,7 +239,7 @@ export class RecurringTasksService {
     // Refetch updated task if needed
     return this.recurringTasksRepository.findOne({
       where: { id: taskId },
-      relations: ['completions'],
+      relations: ['completions', 'category'],
     });
   }
 

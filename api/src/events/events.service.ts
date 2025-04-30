@@ -26,6 +26,7 @@ export class EventsService {
       where: {
         owner: { id: owner.id }
       },
+      relations: ['category'],
       order: {
         startTime: 'ASC'
       }

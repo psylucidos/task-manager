@@ -25,6 +25,7 @@ import { AppDispatch } from '../../store/store';
 import { createCategory, setSelectedCategory, deleteCategory, setCategories, updateCategory } from '../../store/categoriesSlice';
 import { updateCategoryNameOfTasksByCategory, deleteTasksByCategory } from '../../store/tasksSlice';
 import { deleteEventsByCategory, updateCategoryNameOfEventsByCategory } from '../../store/eventsSlice';
+import { deleteRecurringTasksByCategory, updateCategoryNameOfRecurringTasksByCategory } from '../../store/recurringTaskSlice';
 
 interface LayoutMenuProps {
   onClickCallback?: () => void;
@@ -139,6 +140,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
           dispatch(deleteCategory(focusedCategory.id));
           dispatch(deleteTasksByCategory(focusedCategory.id));
           dispatch(deleteEventsByCategory(focusedCategory.id));
+          dispatch(deleteRecurringTasksByCategory(focusedCategory.id));
           setShowConfirmDeleteDialog(false);
 
           if (focusedCategory.id === localSelectedCategoryId) { // if the user was viewing the category being deleted
@@ -172,6 +174,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
           dispatch(updateCategory(updatedCategory));
           dispatch(updateCategoryNameOfTasksByCategory(updatedCategory));
           dispatch(updateCategoryNameOfEventsByCategory(updatedCategory));
+          dispatch(updateCategoryNameOfRecurringTasksByCategory(updatedCategory));
         })
         .catch((err) => {
           console.log(err);

@@ -160,7 +160,7 @@ export default function TaskList(props: TaskListProps) {
           </ListSubheader>
         }
       >
-        {/* add event button */}
+        {/* add task/event/recurring buttons */}
         { localParentTaskId === null &&
           <Grid container>
             <Grid size={4}>
