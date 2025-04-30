@@ -32,7 +32,7 @@ import customParseFormat from "dayjs/plugin/customParseFormat";
 dayjs.extend(customParseFormat);
 import 'dayjs/locale/en-gb';
 
-import RecurringTask from '../../../interfaces/RecurringTask.interface';
+import RecurringTask, { Interval } from '../../../interfaces/RecurringTask.interface';
 import Task from '../../../interfaces/Task.interface';
 import Category from '../../../interfaces/Category.interface';
 import api from '../../../axios';
@@ -53,7 +53,6 @@ const emptyTaskData: RecurringTask = {
   touchDate: null,
   startDate: '',
   interval: 'daily',
-  completionDates: [],
   parentTaskId: null,
   categoryId: null,
 }
@@ -329,14 +328,14 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
                 onChange={(e) => {
                   setRecurringTaskData({
                     ...recurringTaskData,
-                    interval: e.target.value
+                    interval: e.target.value as Interval
                   });
                 }}
               >
                 <MenuItem value={'daily'}>Daily</MenuItem>
                 <MenuItem value={'weekly'}>Weekly</MenuItem>
-                <MenuItem value={'fortnightly'}>Fortnightly</MenuItem>
                 <MenuItem value={'monthly'}>Monthly</MenuItem>
+                <MenuItem value={'yearly'}>Yearly</MenuItem>
               </Select>
             </FormControl>
           </Grid>

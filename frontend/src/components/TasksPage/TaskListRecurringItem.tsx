@@ -31,6 +31,7 @@ import { createSelector } from '@reduxjs/toolkit';
 import TaskListRecurringItemContent from './TaskListRecurringItem/TaskListRecurringItemContent';
 import RecurringTaskDialog from './TaskListRecurringItem/RecurringTaskDialog';
 import { deleteRecurringTask, updateRecurringTask } from '../../store/recurringTaskSlice';
+import dayjs from 'dayjs';
 
 // selector to get the tasks list from the state
 const selectRecurringTasks = (state: any) => state.recurringTasks;
@@ -70,7 +71,7 @@ export default function TaskListRecurringItem(props: RecurringTaskListItemProps)
   const parentTaskId: number | null = props.parentTaskId;
 
   // fetching task data from Redux state
-  const localRecurringTask: Task = useSelector(selectRecurringTaskById(recurringTaskId));
+  const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId));
   const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) : null;
 
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
@@ -87,18 +88,31 @@ export default function TaskListRecurringItem(props: RecurringTaskListItemProps)
   }
 
   const handleLocalCompleteToggle = () => {
-    const taskToUpdate: Task = { ...localRecurringTask, completed: !localRecurringTask.completed }; // do we need to include all this data?
-
-    api.put(`/recurring/update/${taskToUpdate.id}`, taskToUpdate)
-      .then((res) => {
-        console.log(res);
-        const updatedTask: RecurringTask = res.data;
-        
-        dispatch(updateRecurringTask(updatedTask));
+    if (localRecurringTask.completed) {
+      api.put(`/recurring/uncomplete/${localRecurringTask.id}`)
+        .then((res) => {
+          console.log(res);
+          const updatedTask: RecurringTask = res.data;
+          
+          dispatch(updateRecurringTask(updatedTask));
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    } else {
+      api.put(`/recurring/complete/${localRecurringTask.id}`, {
+        date: dayjs().startOf('day').utc().toISOString()
       })
-      .catch((err) => {
-        console.log(err);
-      });
+        .then((res) => {
+          console.log(res);
+          const updatedTask: RecurringTask = res.data;
+          
+          dispatch(updateRecurringTask(updatedTask));
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
   }
 
   const handleLocalConfirmDeleteButtonClick = () => {

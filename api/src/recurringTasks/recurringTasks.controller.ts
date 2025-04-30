@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, Ht
 import { RecurringTasksService } from './recurringTasks.service';
 import { RecurringTask } from './recurringTask.entity';
 import { AuthGuard } from '@nestjs/passport';
-import { CreateRecurringTaskDto, UpdateRecurringTaskDto } from './recurringTasks.dtos';
+import { CompleteRecurringTaskDto, CreateRecurringTaskDto, UpdateRecurringTaskDto } from './recurringTasks.dtos';
 
 @Controller('recurring')
 @UseGuards(AuthGuard('jwt'))
@@ -44,6 +44,25 @@ export class RecurringTasksController {
     @Body() updateData: UpdateRecurringTaskDto,
   ): Promise<RecurringTask> {
     return this.recurringTasksService.updateRecurringTask(req.user, id, updateData);
+  }
+
+  @Put('complete/:id')
+  @HttpCode(200)
+  completeRecurringTask(
+    @Request() req,
+    @Param('id') id: number,
+    @Body() updateData: CompleteRecurringTaskDto,
+  ): Promise<RecurringTask> {
+    return this.recurringTasksService.completeRecurringTask(req.user, id, updateData);
+  }
+
+  @Put('uncomplete/:id')
+  @HttpCode(200)
+  uncompleteRecurringTask(
+    @Request() req,
+    @Param('id') id: number,
+  ): Promise<RecurringTask> {
+    return this.recurringTasksService.uncompleteRecurringTask(req.user, id);
   }
   
   @Delete('delete/:id')

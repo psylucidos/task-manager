@@ -1,6 +1,8 @@
 import Task from './Task.interface';
 import Category from './Category.interface';
 
+export type Interval = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
 export default interface RecurringTask {
   id: number;
   title: string;
@@ -10,11 +12,19 @@ export default interface RecurringTask {
   priority: number;
   touchDate: string | null;
   startDate: string;
-  interval: string;
-  completionDates: string[];
+  interval: Interval;
+  completions?: TaskCompletion[];
 
   parentTaskId: number | null;
   parentTask?: Task;
   categoryId: number | null;
   category?: Category;
+
+  // frontend only computed property
+  completed?: boolean;
+}
+
+export interface TaskCompletion {
+  id: number;
+  completedDate: string;
 }

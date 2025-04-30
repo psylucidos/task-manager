@@ -31,10 +31,10 @@ export class Task {
   @Column('int')
   priority: number;
 
-  @Column({ type: 'date', nullable: true })
+  @Column({ type: 'timestamp', nullable: true })
   touchDate: string;
 
-  @Column({ type: 'date', nullable: true })
+  @Column({ type: 'timestamp', nullable: true })
   dueDate: string;
 
   @Column({ default: false })

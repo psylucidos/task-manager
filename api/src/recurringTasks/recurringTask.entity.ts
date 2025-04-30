@@ -2,7 +2,8 @@ import {
   Entity,
   Column,
   PrimaryGeneratedColumn,
-  ManyToOne
+  ManyToOne,
+  OneToMany
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
@@ -28,17 +29,14 @@ export class RecurringTask {
   @Column('int')
   priority: number;
 
-  @Column({ type: 'date', nullable: true })
+  @Column({ type: 'timestamp', nullable: true })
   touchDate: string;
 
-  @Column({ type: 'date' })
+  @Column({ type: 'timestamp' })
   startDate: string;
 
   @Column({ type: 'varchar' })
   interval: string;
-
-  @Column({ type: 'date', nullable: true })
-  completionDates: string[];
 
   @Column('int', { default: 0 })
   points: number;
@@ -47,6 +45,9 @@ export class RecurringTask {
 
   @ManyToOne(() => TaskManagerUser)
   owner: TaskManagerUser;
+
+  @OneToMany(() => RecurringTaskCompletion, completion => completion.recurringTask)
+  completions: RecurringTaskCompletion[];
 
   @Column({ nullable: true })
   parentTaskId: number;
@@ -59,4 +60,19 @@ export class RecurringTask {
 
   @ManyToOne(() => Category, { onDelete: 'CASCADE' })
   category: Category;
+}
+
+@Entity()
+export class RecurringTaskCompletion {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @ManyToOne(() => RecurringTask, task => task.completions, { onDelete: 'CASCADE' })
+  recurringTask: RecurringTask;
+
+  @ManyToOne(() => TaskManagerUser, { onDelete: 'CASCADE' })
+  owner: TaskManagerUser;
+
+  @Column({ type: 'timestamp' })
+  completedDate: string;
 }

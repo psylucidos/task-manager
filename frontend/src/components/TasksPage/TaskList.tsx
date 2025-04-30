@@ -29,6 +29,7 @@ import { AddBox } from '@mui/icons-material';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import RecurringTask from '../../interfaces/RecurringTask.interface';
 import TaskListRecurringItem from './TaskListRecurringItem';
+import RecurringTaskDialog from './TaskListRecurringItem/RecurringTaskDialog';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -68,7 +69,16 @@ const selectUncompleteRecurringTasksByParentId = (parentTaskId: number | null) =
   [selectRecurringTasks],
   (recurringTasks) => {
     return recurringTasks.recurringTasks.filter((task: Task) => {
-      return task.parentTaskId === parentTaskId; // TODO: implement logic to check if task completed
+      return task.parentTaskId === parentTaskId && task.completed === false;
+    })
+  }
+);
+
+const selectCompleteRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
+  [selectRecurringTasks],
+  (recurringTasks) => {
+    return recurringTasks.recurringTasks.filter((task: Task) => {
+      return task.parentTaskId === parentTaskId && task.completed === true;
     })
   }
 );
@@ -116,6 +126,7 @@ export default function TaskList(props: TaskListProps) {
 
   // const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasks).recurringTasks;
   const localUncompleteRecurringTasks: RecurringTask[] = useSelector(selectUncompleteRecurringTasksByParentId(localParentTaskId));
+  const localCompleteRecurringTasks: RecurringTask[] = useSelector(selectCompleteRecurringTasksByParentId(localParentTaskId));
 
   // local state for managing whether completed subtasks are shown, set to true if the parent task is completed
   const [ showCompletedSubtasks, setShowCompletedSubtasks ] = React.useState<boolean>(localParentTask ? localParentTask.completed : false);
@@ -125,6 +136,12 @@ export default function TaskList(props: TaskListProps) {
 
   const openAddDialog = () => setAddTaskDialogStatus(true);
   const closeAddDialog = () => setAddTaskDialogStatus(false);
+
+  // add recurring task dialog
+  const [ addRecurringTaskDialogStatus, setAddRecurringTaskDialogStatus ] = React.useState(false);
+
+  const openAddRecurringDialog = () => setAddRecurringTaskDialogStatus(true);
+  const closeAddRecurringDialog = () => setAddRecurringTaskDialogStatus(false);
 
   // add event dialog
   const [ addEventDialogStatus, setAddEventDialogStatus ] = React.useState(false);
@@ -170,7 +187,7 @@ export default function TaskList(props: TaskListProps) {
             </Grid>
             <Grid size={4}>
               <ListItemButton
-                onClick={openAddDialog}
+                onClick={openAddRecurringDialog}
                 sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
               >
                 <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
@@ -191,7 +208,6 @@ export default function TaskList(props: TaskListProps) {
             padding={inheritedPadding + 4}
           />
         )}
-
 
         {/* uncomplete events list */}
         { localUncompleteRecurringTasks.map((task: RecurringTask) =>
@@ -214,7 +230,8 @@ export default function TaskList(props: TaskListProps) {
         )}
 
         {/* show completed tasks dropdown button */}
-        { ((localCompletedTasks.length > 0 || localCompletedEvents.length > 0) && !localParentTask?.completed) &&
+        { ((localCompletedTasks.length > 0 || localCompletedEvents.length > 0 || localCompleteRecurringTasks.length > 0)
+          && !localParentTask?.completed) &&
           <ListItemButton
             onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
             sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
@@ -233,7 +250,7 @@ export default function TaskList(props: TaskListProps) {
         {/* collapse that contains list of completed tasks */}
         <Collapse in={showCompletedSubtasks} timeout="auto" unmountOnExit>
           <List component="div" disablePadding>
-            {/* uncomplete events list */}
+            {/* complete events list */}
             { localCompletedEvents.map((event: Event) =>
               <TaskListEventItem
                 key={event.id}
@@ -242,6 +259,16 @@ export default function TaskList(props: TaskListProps) {
                 padding={inheritedPadding + 4}
               />
             )}
+            {/* complete recurring tasks list */}
+            { localCompleteRecurringTasks.map((task: RecurringTask) =>
+              <TaskListRecurringItem
+                key={task.id}
+                recurringTaskId={task.id}
+                parentTaskId={localParentTaskId}
+                padding={inheritedPadding + 4}
+              />
+            )}
+            {/* complete tasks list */}
             {localCompletedTasks.map((task: Task) =>
               <TaskListItem
                 key={task.id}
@@ -271,6 +298,16 @@ export default function TaskList(props: TaskListProps) {
           onCancel={closeEventDialog}
           parentTaskId={localParentTaskId}
           eventId={null}
+          addMode={true}
+        /> }
+
+      {/* dialog for adding event */}
+      { addRecurringTaskDialogStatus &&
+        <RecurringTaskDialog
+          onSave={closeAddRecurringDialog}
+          onCancel={closeAddRecurringDialog}
+          parentTaskId={localParentTaskId}
+          recurringTaskId={null}
           addMode={true}
         /> }
     </Box>

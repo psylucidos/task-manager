@@ -86,11 +86,13 @@ export class UpdateRecurringTaskDto {
   touchDate?: string;
 
   @IsOptional()
-  @IsBoolean()
-  completed?: boolean;
-
-  @IsOptional()
   @IsNumber()
   @IsOptional()
   categoryId?: number;
+}
+
+export class CompleteRecurringTaskDto {
+  @IsString()
+  @IsISO8601()
+  date: string;
 }

@@ -342,7 +342,7 @@ export default function TaskListItem(props: TaskListItemProps) {
       {/* dialog for adding subtask */}
       { addTaskDialogStatus &&
         <TaskDialog
-          onSave={closeAddDialog}
+          onSave={() => { setShowSubtasks(true); closeAddDialog () }}
           onCancel={closeAddDialog}
           parentTaskId={localTask.id}
           taskId={null}
@@ -352,7 +352,7 @@ export default function TaskListItem(props: TaskListItemProps) {
       {/* dialog for adding event */}
       { addEventDialogStatus &&
         <EventDialog
-          onSave={closeEventDialog}
+          onSave={() => { setShowSubtasks(true); closeEventDialog(); }}
           onCancel={closeEventDialog}
           parentTaskId={localTask.id}
           eventId={null}
@@ -362,7 +362,7 @@ export default function TaskListItem(props: TaskListItemProps) {
       {/* dialog for adding event */}
       { addRecurringTaskDialogStatus &&
         <RecurringTaskDialog
-          onSave={closeRecurringTaskDialog}
+          onSave={() => { setShowSubtasks(true); closeRecurringTaskDialog(); }}
           onCancel={closeRecurringTaskDialog}
           parentTaskId={localTask.id}
           recurringTaskId={null}

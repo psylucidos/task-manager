@@ -22,8 +22,9 @@ import { Excuse } from './excuses/excuse.entity';
 
 import { EventsModule } from './events/events.module';
 import { Event } from './events/event.entity';
+
 import { RecurringTasksModule } from './recurringTasks/recurringTasks.module';
-import { RecurringTask } from './recurringTasks/recurringTask.entity';
+import { RecurringTask, RecurringTaskCompletion } from './recurringTasks/recurringTask.entity';
 
 @Module({
   imports: [
@@ -34,7 +35,7 @@ import { RecurringTask } from './recurringTasks/recurringTask.entity';
       username: process.env.DB_USER,
       password: process.env.DB_PASS,
       database: process.env.DB_NAME,
-      entities: [Task, RecurringTask, Event, TaskManagerUser, Category, Excuse],
+      entities: [Task, RecurringTask, RecurringTaskCompletion, Event, TaskManagerUser, Category, Excuse],
       synchronize: true,
     }),
     ConfigModule.forRoot({
