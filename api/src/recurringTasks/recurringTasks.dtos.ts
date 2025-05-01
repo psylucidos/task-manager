@@ -86,6 +86,10 @@ export class UpdateRecurringTaskDto {
   touchDate?: string;
 
   @IsOptional()
+  @IsBoolean()
+  permanentlyCompleted: boolean;
+
+  @IsOptional()
   @IsNumber()
   @IsOptional()
   categoryId?: number;

@@ -29,17 +29,17 @@ export class RecurringTask {
   @Column('int')
   priority: number;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   touchDate: string;
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: 'timestamptz' })
   startDate: string;
 
   @Column({ type: 'varchar' })
   interval: string;
 
-  @Column('int', { default: 0 })
-  points: number;
+  @Column({ type: 'boolean', default: false })
+  permanentlyCompleted: boolean;
 
   /* foreign keys */
 
@@ -70,9 +70,9 @@ export class RecurringTaskCompletion {
   @ManyToOne(() => RecurringTask, task => task.completions, { onDelete: 'CASCADE' })
   recurringTask: RecurringTask;
 
-  @ManyToOne(() => TaskManagerUser, { onDelete: 'CASCADE' })
+  @ManyToOne(() => TaskManagerUser)
   owner: TaskManagerUser;
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: 'timestamptz' })
   completedDate: string;
 }

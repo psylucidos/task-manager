@@ -43,14 +43,13 @@ import { createSelector } from '@reduxjs/toolkit';
 import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskListItem/TaskDialog/editTaskSliderMarks';
 import { createRecurringTask, updateRecurringTask } from '../../../store/recurringTaskSlice';
 
-const emptyTaskData: RecurringTask = {
+const emptyTaskData: Partial<RecurringTask> = {
   id: 0,
   title: '',
   description: '',
   energy: 4,
   time: 2,
   priority: 1,
-  touchDate: null,
   startDate: '',
   interval: 'daily',
   parentTaskId: null,

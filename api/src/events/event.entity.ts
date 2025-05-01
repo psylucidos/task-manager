@@ -22,10 +22,10 @@ export class Event {
   @Column('int')
   priority: number;
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: 'timestamptz' })
   startTime: string;
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: 'timestamptz' })
   endTime: string;
 
   @Column({ default: false })

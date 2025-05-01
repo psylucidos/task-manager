@@ -5,10 +5,13 @@ import {
   PrimaryGeneratedColumn,
   TreeChildren,
   TreeParent,
-  ManyToOne
+  ManyToOne,
+  OneToMany
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
+import { Event } from 'src/events/event.entity';
+import { RecurringTask } from 'src/recurringTasks/recurringTask.entity';
 
 @Entity()
 @Tree("closure-table")
@@ -31,35 +34,38 @@ export class Task {
   @Column('int')
   priority: number;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   touchDate: string;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   dueDate: string;
 
   @Column({ default: false })
   completed: boolean;
-
-  @Column('int', { default: 0 })
-  points: number;
 
   /* foreign keys */
 
   @ManyToOne(() => TaskManagerUser)
   owner: TaskManagerUser;
 
+  @TreeChildren()
+  subtasks: Task[];
+
   @Column({ nullable: true })
   parentTaskId: number;
 
   @TreeParent({ onDelete: 'CASCADE' })
   parentTask: Task;
-
-  @TreeChildren()
-  subtasks: Task[];
   
   @Column({ nullable: true })
   categoryId: number;
 
   @ManyToOne(() => Category, { onDelete: 'CASCADE' })
   category: Category;
+
+  @OneToMany(() => Event, (event) => event.parentTask)
+  events: Event[];
+
+  @OneToMany(() => RecurringTask, (task) => task.parentTask)
+  recurringTasks: RecurringTask[];
 }

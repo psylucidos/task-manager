@@ -14,6 +14,7 @@ export default interface RecurringTask {
   startDate: string;
   interval: Interval;
   completions?: TaskCompletion[];
+  permanentlyCompleted: boolean;
 
   parentTaskId: number | null;
   parentTask?: Task;

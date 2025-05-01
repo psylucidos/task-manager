@@ -21,6 +21,7 @@ import {
 } from '@mui/icons-material';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import ReplayIcon from '@mui/icons-material/Replay';
+import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
 
 import RecurringTask from '../../interfaces/RecurringTask.interface';
 import Task from '../../interfaces/Task.interface';
@@ -115,6 +116,34 @@ export default function TaskListRecurringItem(props: RecurringTaskListItemProps)
     }
   }
 
+  const handleLocalPermCompleteToggle = () => {
+    if (localRecurringTask.permanentlyCompleted) {
+      api.put(`/recurring/permuncomplete/${localRecurringTask.id}`)
+        .then((res) => {
+          console.log(res);
+          const updatedTask: RecurringTask = res.data;
+          
+          dispatch(updateRecurringTask(updatedTask));
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    } else {
+      api.put(`/recurring/permcomplete/${localRecurringTask.id}`, {
+        date: dayjs().startOf('day').utc().toISOString()
+      })
+        .then((res) => {
+          console.log(res);
+          const updatedTask: RecurringTask = res.data;
+          
+          dispatch(updateRecurringTask(updatedTask));
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+  }
+
   const handleLocalConfirmDeleteButtonClick = () => {
     setConfirmDeleteLoading(true);
 
@@ -168,7 +197,7 @@ export default function TaskListRecurringItem(props: RecurringTaskListItemProps)
         { itemIsHovered &&
           <React.Fragment>
             {/* complete / uncomplete button */}
-            { !localParentTask?.completed &&
+            { (!localParentTask?.completed && !localRecurringTask.permanentlyCompleted) &&
               <Tooltip
                 title={ localRecurringTask.completed ? 'Undo Task Completion' : 'Complete Task' }
               >
@@ -182,6 +211,28 @@ export default function TaskListRecurringItem(props: RecurringTaskListItemProps)
                       <ReplayIcon />
                     :
                       <Done
+                        color='primary'
+                      />
+                    }
+                  </IconButton>
+                </span>
+              </Tooltip>
+            }
+
+            { !localParentTask?.completed &&
+              <Tooltip
+                title={ localRecurringTask.permanentlyCompleted ? 'Undo Permanent Completion' : 'Permanently Complete' }
+              >
+                <span>
+                  <IconButton
+                    sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+                    disabled={ localParentTask ? localParentTask.completed : false }
+                    onClick={(e) => { e.stopPropagation(); handleLocalPermCompleteToggle(); }}
+                  >
+                    { localRecurringTask.permanentlyCompleted ?
+                      <ReplayIcon />
+                    :
+                      <PublishedWithChangesIcon
                         color='primary'
                       />
                     }

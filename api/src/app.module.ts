@@ -26,6 +26,8 @@ import { Event } from './events/event.entity';
 import { RecurringTasksModule } from './recurringTasks/recurringTasks.module';
 import { RecurringTask, RecurringTaskCompletion } from './recurringTasks/recurringTask.entity';
 
+import { TodoModule } from './todo/todo.module';
+
 @Module({
   imports: [
     TypeOrmModule.forRoot({
@@ -48,6 +50,7 @@ import { RecurringTask, RecurringTaskCompletion } from './recurringTasks/recurri
     ExcusesModule,
     EventsModule,
     RecurringTasksModule,
+    TodoModule
   ],
   providers: [AppService, MailService],
   controllers: [AppController]

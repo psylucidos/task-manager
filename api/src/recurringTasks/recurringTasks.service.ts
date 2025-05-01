@@ -164,7 +164,7 @@ export class RecurringTasksService {
         const completionToBeSaved: RecurringTaskCompletion = this.recurringTaskCompletionsRepository.create({
           recurringTask: recurringTask,
           owner: user,
-          completedDate: completionData.date
+          completedDate: dayjs.utc(completionData.date).set('millisecond', 0).toISOString()
         });
 
         const savedCompletion = await this.recurringTaskCompletionsRepository.save(completionToBeSaved);
@@ -183,6 +183,41 @@ export class RecurringTasksService {
       }
     } else {
       throw new NotFoundException('Cannot complete task! User does not exist!');
+    }
+  }
+
+  async permanentlyCompleteRecurringTask(owner: TaskManagerUser, taskId: number, completionData: CompleteRecurringTaskDto): Promise<RecurringTask> {
+    // check task is not already complete for this interval
+    const existingCompletion = await this.recurringTaskCompletionsRepository.find({
+      where: {
+        owner: { id: owner.id },
+        recurringTask: { id: taskId },
+        completedDate: completionData.date
+      }
+    });
+
+    let fetchedRecurringTask: RecurringTask;
+    if (!existingCompletion) {
+      fetchedRecurringTask = await this.completeRecurringTask(owner, taskId, completionData); // create a completion entry
+    } else {
+      fetchedRecurringTask = await this.recurringTasksRepository.findOne({
+        where: {
+          id: taskId,
+          owner: { id: owner.id },
+        },
+        relations: ['category', 'completions']
+      });
+    }
+    const savedRecurringTask = await this.recurringTasksRepository.save({
+      ...fetchedRecurringTask,
+      permanentlyCompleted: true, // mark recurring task as permanently completed
+    }); 
+
+    if (savedRecurringTask) {
+      delete savedRecurringTask.owner;
+      return savedRecurringTask;
+    } else {
+      throw new InternalServerErrorException('Unable to permanently complete task!');
     }
   }
 
@@ -241,6 +276,33 @@ export class RecurringTasksService {
       where: { id: taskId },
       relations: ['completions', 'category'],
     });
+  }
+
+  async permanentlyUncompleteRecurringTask(owner: TaskManagerUser, taskId: number): Promise<RecurringTask> {
+    let populatedRecurringTask: RecurringTask;
+    try {
+      // if there is no completion entry, an error will be thrown
+      populatedRecurringTask = await this.uncompleteRecurringTask(owner, taskId);
+    } catch {
+      populatedRecurringTask = await this.recurringTasksRepository.findOne({
+        where: {
+          id: taskId,
+          owner: { id: owner.id }
+        },
+      });
+    }
+
+    const savedRecurringTask = await this.recurringTasksRepository.save({
+      ...populatedRecurringTask,
+      permanentlyCompleted: false, // remove permanent completion label
+    });
+
+    if (savedRecurringTask) {
+      delete savedRecurringTask.owner;
+      return savedRecurringTask;
+    } else {
+      throw new InternalServerErrorException('Unable to permanently uncomplete task!');
+    }
   }
 
   async deleteRecurringTask(owner: TaskManagerUser, id: number): Promise<Object> {

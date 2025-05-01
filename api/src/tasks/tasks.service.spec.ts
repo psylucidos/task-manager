@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { TasksService, NormalizedTasksService } from './tasks.service';
+import { NormalizedTasksService } from './tasks.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
@@ -27,47 +27,6 @@ const mockUserRepo = () => ({
 
 const mockCategoryRepo = () => ({
   findOneBy: jest.fn(),
-});
-
-describe('TasksService', () => {
-  let service: TasksService;
-  let repo: ReturnType<typeof mockTaskRepo>;
-  const mockUser = { id: 1 };
-
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        TasksService,
-        { provide: getRepositoryToken(Task), useFactory: mockTaskRepo },
-      ],
-    }).compile();
-
-    service = module.get(TasksService);
-    repo = module.get(getRepositoryToken(Task));
-  });
-
-  it('should get task with most points', async () => {
-    const task = { id: 2 };
-    repo.findOne.mockResolvedValue(task);
-    await expect(service.getTaskWithMostPoints(mockUser as TaskManagerUser)).resolves.toEqual(task);
-  });
-
-  it('should get task with most points (filtered)', async () => {
-    const task = { id: 3, dueDate: new Date().toISOString() };
-    repo.findOne.mockResolvedValue(task);
-    await expect(service.getTaskWithMostPointsFiltered(mockUser as TaskManagerUser, 2, 1)).resolves.toEqual(task);
-  });
-
-  it('should delete task if exists', async () => {
-    repo.findOne.mockResolvedValue({ id: 1 });
-    repo.delete.mockResolvedValue({ affected: 1 });
-    await expect(service.deleteTask(mockUser as TaskManagerUser, 1)).resolves.toEqual({ affected: 1 });
-  });
-
-  it('should throw when deleting non-existent task', async () => {
-    repo.findOne.mockResolvedValue(null);
-    await expect(service.deleteTask(mockUser as TaskManagerUser, 1)).rejects.toThrow(NotFoundException);
-  });
 });
 
 describe('NormalizedTasksService', () => {

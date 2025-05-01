@@ -68,8 +68,8 @@ const selectRecurringTasks = (state: any) => state.recurringTasks;
 const selectUncompleteRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
   [selectRecurringTasks],
   (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: Task) => {
-      return task.parentTaskId === parentTaskId && task.completed === false;
+    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
+      return task.parentTaskId === parentTaskId && task.permanentlyCompleted === false;
     })
   }
 );
@@ -77,8 +77,8 @@ const selectUncompleteRecurringTasksByParentId = (parentTaskId: number | null) =
 const selectCompleteRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
   [selectRecurringTasks],
   (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: Task) => {
-      return task.parentTaskId === parentTaskId && task.completed === true;
+    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
+      return task.parentTaskId === parentTaskId && task.permanentlyCompleted === true;
     })
   }
 );

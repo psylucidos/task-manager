@@ -10,7 +10,7 @@ export class Excuse {
   @Column({ type: 'text', default: '' })
   content: string;
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: 'timestamptz' })
   date: string;
 
   /* foreign keys */

@@ -113,7 +113,7 @@ export default function TaskListItem(props: TaskListItemProps) {
 
   const canCompleteTask: boolean = localSubtasks.filter(uncompleteFilter).length == 0 
     && localEvents.filter(uncompleteFilter).length == 0
-    && localRecurringTasks.filter(uncompleteFilter).length == 0;
+    && localRecurringTasks.filter((task: RecurringTask) => !task.permanentlyCompleted).length == 0;
 
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
@@ -179,7 +179,7 @@ export default function TaskListItem(props: TaskListItemProps) {
   const handleLocalConfirmDeleteButtonClick = () => {
     setConfirmDeleteLoading(true);
 
-    api.delete(`/tasks/delete/${taskId}`)
+    api.delete(`/tasks/normalized/delete/${taskId}`)
       .then((res) => {
         console.log(res);
 

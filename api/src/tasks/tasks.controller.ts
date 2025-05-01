@@ -1,32 +1,8 @@
 import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode } from '@nestjs/common';
-import { TasksService, NormalizedTasksService } from './tasks.service';
+import { NormalizedTasksService } from './tasks.service';
 import { Task } from './task.entity';
 import { AuthGuard } from '@nestjs/passport';
 import { CreateTaskDto, RequirmentsDto, UpdateTaskDto, NormalizedTask } from './tasks.dtos';
-
-@Controller('tasks')
-@UseGuards(AuthGuard('jwt'))
-export class TasksController {
-  constructor(private readonly tasksService: TasksService) {}
-
-  @Get('todo')
-  @HttpCode(200)
-  getTaskToDo(@Request() req): Promise<Task> {
-    return this.tasksService.getTaskWithMostPoints(req.user);
-  }
-
-  @Post('todo/filtered')
-  @HttpCode(200)
-  getTaskToDoFiltered(@Request() req, @Body() requirements: RequirmentsDto): Promise<Task[]> {
-    return this.tasksService.getTaskWithMostPointsFiltered(req.user, requirements.time, requirements.energy);
-  }
-
-  @Delete('delete/:id')
-  @HttpCode(200)
-  deleteTask(@Request() req, @Param('id') id: number): Promise<Object> {
-    return this.tasksService.deleteTask(req.user, id);
-  }
-}
 
 @Controller('tasks/normalized')
 @UseGuards(AuthGuard('jwt'))
@@ -68,5 +44,11 @@ export class NormalizedTasksController {
     @Body() updateData: UpdateTaskDto,
   ): Promise<NormalizedTask> {
     return this.normalizedTasksService.updateTaskNormalized(req.user, id, updateData);
+  }
+
+  @Delete('delete/:id')
+  @HttpCode(200)
+  deleteTask(@Request() req, @Param('id') id: number): Promise<Object> {
+    return this.normalizedTasksService.deleteTask(req.user, id);
   }
 }

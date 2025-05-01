@@ -78,7 +78,7 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
   const completedItemsCount =
     localSubtasks.filter(completedFilter).length +
     localEvents.filter(completedFilter).length +
-    localRecurringTasks.filter(completedFilter).length;
+    localRecurringTasks.filter((task: RecurringTask) => task.permanentlyCompleted).length;
   const totalItemsCount = localSubtasks.length + localEvents.length + localRecurringTasks.length;
 
   const computeTimeToMinutes = (time: number): string => {

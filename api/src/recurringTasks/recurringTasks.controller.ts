@@ -56,6 +56,16 @@ export class RecurringTasksController {
     return this.recurringTasksService.completeRecurringTask(req.user, id, updateData);
   }
 
+  @Put('permcomplete/:id')
+  @HttpCode(200)
+  permanentlyCompleteRecurringTask(
+    @Request() req,
+    @Param('id') id: number,
+    @Body() updateData: CompleteRecurringTaskDto,
+  ): Promise<RecurringTask> {
+    return this.recurringTasksService.permanentlyCompleteRecurringTask(req.user, Number(id), updateData);
+  }
+
   @Put('uncomplete/:id')
   @HttpCode(200)
   uncompleteRecurringTask(
@@ -63,6 +73,15 @@ export class RecurringTasksController {
     @Param('id') id: number,
   ): Promise<RecurringTask> {
     return this.recurringTasksService.uncompleteRecurringTask(req.user, id);
+  }
+
+  @Put('permuncomplete/:id')
+  @HttpCode(200)
+  permanentlyUncompleteRecurringTask(
+    @Request() req,
+    @Param('id') id: number,
+  ): Promise<RecurringTask> {
+    return this.recurringTasksService.permanentlyUncompleteRecurringTask(req.user, id);
   }
   
   @Delete('delete/:id')
