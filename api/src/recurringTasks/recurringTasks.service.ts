@@ -7,7 +7,7 @@ import { Category } from '../categories/category.entity';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
-import { Task } from 'src/tasks/task.entity';
+import { Task } from '../tasks/task.entity';
 import { CompleteRecurringTaskDto } from './recurringTasks.dtos';
 
 const POINTINHERITANCE = 0.4; // 40%

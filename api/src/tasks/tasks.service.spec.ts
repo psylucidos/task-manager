@@ -53,7 +53,7 @@ describe('TasksService', () => {
   });
 
   it('should get task with most points (filtered)', async () => {
-    const task = { id: 3, dueDate: new Date() };
+    const task = { id: 3, dueDate: new Date().toISOString() };
     repo.findOne.mockResolvedValue(task);
     await expect(service.getTaskWithMostPointsFiltered(mockUser as TaskManagerUser, 2, 1)).resolves.toEqual(task);
   });
