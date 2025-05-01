@@ -16,6 +16,7 @@ import TaskListItemDate from './TaskListItemDate';
 
 import { createSelector } from '@reduxjs/toolkit';
 import { useSelector } from 'react-redux';
+import RecurringTask from '../../../interfaces/RecurringTask.interface';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -25,6 +26,17 @@ const selectTaskById = (id: number) => createSelector(
   [selectTasks],
   (tasks) => {
     return tasks.normalizedTasks.find((task: Task) => task.id === id)
+  }
+);
+
+const selectRecurringTasks = (state: any) => state.recurringTasks;
+
+const selectRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
+  [selectRecurringTasks],
+  (recurringTasks) => {
+    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
+      return task.parentTaskId === parentTaskId;
+    })
   }
 );
 
@@ -57,9 +69,17 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
   const localTask: Task = useSelector(selectTaskById(taskId));
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(localTask.id));
   const localEvents: Event[] = useSelector(selectEventsByParentId(localTask.id));
+  const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(localTask.id));
 
-  const completedItemsCount = localSubtasks.filter((task: Task) => task.completed).length + localEvents.filter((event: Event) => event.completed).length;
-  const totalItemsCount = localSubtasks.length + localEvents.length;
+  const completedFilter = (item: Task | Event | RecurringTask) => {
+    return item.completed;
+  }
+
+  const completedItemsCount =
+    localSubtasks.filter(completedFilter).length +
+    localEvents.filter(completedFilter).length +
+    localRecurringTasks.filter(completedFilter).length;
+  const totalItemsCount = localSubtasks.length + localEvents.length + localRecurringTasks.length;
 
   const computeTimeToMinutes = (time: number): string => {
     return {

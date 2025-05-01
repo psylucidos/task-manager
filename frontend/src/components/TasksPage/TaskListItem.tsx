@@ -104,8 +104,16 @@ export default function TaskListItem(props: TaskListItemProps) {
   const localTask: Task = useSelector(selectTaskById(taskId));
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(taskId));
   const localEvents: Task[] = useSelector(selectEventsByParentId(taskId));
-  const localRecurringTasks: Task[] = useSelector(selectRecurringTasksByParentId(taskId));
+  const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(taskId));
   const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) : null;
+
+  const uncompleteFilter = (item: Task | Event | RecurringTask): boolean => {
+    return !item.completed;
+  }
+
+  const canCompleteTask: boolean = localSubtasks.filter(uncompleteFilter).length == 0 
+    && localEvents.filter(uncompleteFilter).length == 0
+    && localRecurringTasks.filter(uncompleteFilter).length == 0;
 
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
@@ -279,28 +287,20 @@ export default function TaskListItem(props: TaskListItemProps) {
             {/* complete / uncomplete button */}
             { !localParentTask?.completed &&
               <Tooltip title={
-                localTask.completed ? 'Undo Task Completion' : (
-                  localSubtasks.filter((task: Task) => !task.completed).length > 0 
-                || localEvents.filter((event: Event) => !event.completed).length > 0  ? 'Cannot Complete Task' : 'Complete Task'
-                )}>
+                localTask.completed ? 'Undo Task Completion'
+                  : (!canCompleteTask ? 'Cannot Complete Task' : 'Complete Task')
+                }>
                 <span>
                   <IconButton
                     sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-                    disabled={
-                      localSubtasks.filter((task: Task) => !task.completed).length > 0
-                      || localEvents.filter((event: Event) => !event.completed).length > 0
-                      || (localParentTask ? localParentTask.completed : false)
-                    }
+                    disabled={!canCompleteTask}
                     onClick={(e) => { e.stopPropagation(); handleLocalCompleteToggle(); }}
                   >
                     { localTask.completed ?
                       <ReplayIcon />
                     :
                       <Done
-                        color={
-                          localSubtasks.filter((task: Task) => !task.completed).length > 0
-                        || localEvents.filter((event: Event) => !event.completed).length > 0 ? 'disabled' : 'primary'
-                        }
+                        color={!canCompleteTask ? 'disabled' : 'primary'}
                       />
                     }
                   </IconButton>
