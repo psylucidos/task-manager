@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Equal, LessThanOrEqual, Not, Repository, TreeRepository } from 'typeorm';
 
 import { Task } from '../tasks/task.entity';
 import { TaskManagerUser } from '../users/user.entity';
@@ -9,197 +9,275 @@ import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 
 dayjs.extend(utc);
+dayjs.extend(timezone);
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
 
-type CombinedTaskTypeArray = (Task | Event | RecurringTask)[];
+type Interval = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+interface TaskWithPointsAndTypeName extends Task {
+  points: number;
+  type: string;
+}
+
+interface RecurringTaskWithPointsAndTypeName extends RecurringTask {
+  points: number;
+  type: string;
+}
+
+interface EventWithTypeName extends Event {
+  type: string;
+}
+type CombinedTaskTypeArray = (TaskWithPointsAndTypeName | RecurringTaskWithPointsAndTypeName | EventWithTypeName)[];
 
 @Injectable()
 export class TodoService {
   constructor(
     @InjectRepository(Task)
     private tasksRepository: Repository<Task>,
+    @InjectRepository(Task)
+    private tasksTreeRepository: TreeRepository<Task>,
     @InjectRepository(Event)
     private eventsRepository: Repository<Event>,
     @InjectRepository(RecurringTask)
     private recurringTasksRepository: Repository<RecurringTask>
   ) {}
 
-  private isRecurringTaskCompleted(task: RecurringTask): boolean {
-    const now: Dayjs = dayjs().utc();
-    const startDate: Dayjs = dayjs.utc(task.startDate);
-  
-    if (now.isBefore(startDate)) {
-      return false; // task hasn't started yet
-    }
-  
-    let intervalStart: dayjs.Dayjs;
-  
-    switch (task.interval) {
-      case 'daily':
-        intervalStart = now.startOf('day');
-        break;
-      case 'weekly':
-        intervalStart = now.startOf('week'); // sunday is start
-        break;
-      case 'monthly':
-        intervalStart = now.startOf('month');
-        break;
-      case 'yearly':
-        intervalStart = now.startOf('year');
-        break;
-      default:
-        throw new Error(`Unsupported interval: ${task.interval}`);
-    }
-  
-    // filter completions that fall within current interval
-    if (task.completions) {
-      return task.completions.some(c => {
-        const completedDate = dayjs(c.completedDate);
-        return completedDate.isSameOrAfter(intervalStart) && completedDate.isSameOrBefore(now);
-      });
-    } else {
-      return false; // if completions isn't populated return false
-    }
+  private parabolaPointFunction(x: number): number {
+    return (x**2) / 5
   }
 
-  async getItemsWithPoints(owner: TaskManagerUser): Promise<CombinedTaskTypeArray> {
-    // const uncompleteTasks = await this.tasksRepository.find({
-    //   where: { owner: { id: owner.id }, completed: false },
-    // });
-    const currentDate = dayjs.utc().startOf('day');
-
-    const uncompleteTasks = await this.tasksRepository
-      .createQueryBuilder('task')
-      .leftJoin('task.subtasks', 'subtask')
-      .leftJoin('task.events', 'event')
-      .leftJoin('task.recurringTasks', 'recurringTask')
-      .where('task.ownerId = :ownerId', { ownerId: owner.id })
-      .andWhere('task.completed = false')
-      // .andWhere('task.time <= :maxTime', { maxTime })
-      // .andWhere('task.energy <= :maxEnergy', { maxEnergy })
-      .andWhere('(task.touchDate IS NULL OR task.touchDate != :currentDate)', {
-        currentDate: currentDate,
-      })
-      .groupBy('task.id')
-      .having(`
-        COUNT(subtask.id) = 0 OR
-        SUM(CASE WHEN subtask.completed = false THEN 1 ELSE 0 END) = 0
-      `)
-      .andHaving(`
-        COUNT(event.id) = 0 OR
-        SUM(CASE WHEN event.completed = false THEN 1 ELSE 0 END) = 0
-      `)
-      .andHaving(`
-        COUNT(recurringTask.id) = 0 OR
-        SUM(CASE WHEN recurringTask.permanentlyCompleted = false THEN 1 ELSE 0 END) = 0
-      `)
-      .getMany();
-
-    const uncompleteEvents = await this.eventsRepository.find({
-      where: { owner: { id: owner.id }, completed: false },
-    });
-
-    const activeRecurringTasks = await this.recurringTasksRepository.find({
-      where: { owner: { id: owner.id }, permanentlyCompleted: false },
-    });
-    
-    const uncompleteRecurringTasks = activeRecurringTasks.filter((task: RecurringTask) => {
-      return !this.isRecurringTaskCompleted(task);
-    });
-
-    console.log('uncomplete tasks');
-    console.log(uncompleteTasks);
-    console.log('uncomplete events');
-    console.log(uncompleteEvents);
-    console.log('uncomplete recurring');
-    console.log(uncompleteRecurringTasks);
-
-    return [];
-  }
-
-  async getItemsWithPointsFiltered(owner: TaskManagerUser, maxTime: number, maxEnergy: number): Promise<CombinedTaskTypeArray> {
-    return [];
-  }
-}
-
-/*
-
-const query = this.tasksRepository
-  .createQueryBuilder('task')
-  .leftJoin('task.subtasks', 'subtask')
-  .where('task.ownerId = :ownerId', { ownerId: owner.id })
-  .andWhere('task.completed = false')
-  .andWhere('task.time <= :maxTime', { maxTime })
-  .andWhere('task.energy <= :maxEnergy', { maxEnergy })
-  .andWhere('(task.touchDate IS NULL OR task.touchDate != :currentDate)', {
-    currentDate: currentDateInISO8601,
-  })
-  .groupBy('task.id')
-  .having(`
-    COUNT(subtask.id) = 0 OR
-    SUM(CASE WHEN subtask.completed = false THEN 1 ELSE 0 END) = 0
-  `);
-
-const POINTINHERITANCE = 0.4; // 40%
-
-private async updatePointsAndSubtasksPoints(currentTask: Task, allTasksOfOwner: Task[]): Promise<Task> {
-    const parentTask: Task = allTasksOfOwner.find((task) => task.id === currentTask.parentTaskId);
-    currentTask.points = await this.calculateTaskPoints(currentTask, parentTask);
-    const savedTask: Task = await this.tasksRepository.save(currentTask);
-
-    const subtasks: Task[] = allTasksOfOwner.filter((task) => task.parentTaskId === savedTask.id);
-    
-    for (const subtask of subtasks) {
-      await this.updatePointsAndSubtasksPoints(subtask, allTasksOfOwner);
-    }
-
-    return savedTask; // return original task with points included
+  private duedatePointFunction(daysDifference: number): number {
+    return (6 / (daysDifference + 3)) * Number(process.env.POINTS_DUEDATE_MULTIPLIER);
   }
   
-  private async calculateTaskPoints(task: Task, parentTask: Task): Promise<number> {
+  private getBasePointsForTask(task: Task, userTimezone: string): number {
     let points: number = 0;
 
     // base points calculation for the task
-    points += task.energy;
-    points += task.time;
-    points += task.priority * 2;
-
-    // check to see if the task has not been touched within a week
-    let touchDate: Date = new Date(task.touchDate);
-    let weekAgoDate: Date = new Date();
-    weekAgoDate.setDate(new Date().getDate() - 7);
-    if (touchDate < weekAgoDate) {
-      points += 2;
-    }
+    points += this.parabolaPointFunction(task.energy) * Number(process.env.POINTS_ENERGY_MULTIPLIER);
+    points += this.parabolaPointFunction(task.time) * Number(process.env.POINTS_TIME_MULTIPLIER);
+    points += this.parabolaPointFunction(task.priority) * Number(process.env.POINTS_PRIORITY_MULTIPLIER);
 
     // add points proportional to how close the due date is
     if (task.dueDate) {
-      const dueDate: number = new Date(task.dueDate).getTime();
-      const nowDate: number = new Date(new Date().toISOString().split('T')[0]).getTime();
-      const difference: number = dueDate - nowDate;
-      const daysDifference: number = Math.floor(difference / (1000 * 60 * 60 * 24));
+      const dueDate = dayjs.utc(task.dueDate);
+      const userCurrentDate = dayjs().tz(userTimezone).startOf('day').utc();
+      const daysDifference: number = dueDate.diff(userCurrentDate, 'days');
 
       if (daysDifference >= 0) { // ensure due date is in future
-        const daysDifference: number = Math.floor(difference / (1000 * 60 * 60 * 24));
-
-        points += (4 / (daysDifference + 1)) * 5;
+        points += this.duedatePointFunction(daysDifference);
       } else {
-        points += 30; // if task due date is overdue
+        points += Number(process.env.POINTS_DUEDATE_OVERDUE); // if task due date is overdue
       }
     }
 
-    // inherit points from parent task
-    if (parentTask) {
-      const parentPoints: number = parentTask.points || 0;
-      points += parentPoints * POINTINHERITANCE;
+    return points;
+  }
+
+  private getRecurringTaskDueDate(task: RecurringTask): Dayjs {
+    const now = dayjs.utc().startOf('day');
+    let dueDate = dayjs.utc(task.startDate);
+  
+    const unitMap: Record<Interval, dayjs.ManipulateType> = {
+      daily: 'day',
+      weekly: 'week',
+      monthly: 'month',
+      yearly: 'year',
+    };
+  
+    const intervalUnit = unitMap[task.interval];
+  
+    while (dueDate.isBefore(now)) {
+      dueDate = dueDate.add(1, intervalUnit);
+    }
+  
+    return dueDate;
+  }
+
+  private getBasePointsForRecurringTask(task: RecurringTask, userTimezone: string): number {
+    let points: number = 0;
+
+    // base points calculation for the task
+    points += this.parabolaPointFunction(task.energy) * Number(process.env.POINTS_ENERGY_MULTIPLIER);
+    points += this.parabolaPointFunction(task.time) * Number(process.env.POINTS_TIME_MULTIPLIER);
+    points += this.parabolaPointFunction(task.priority) * Number(process.env.POINTS_PRIORITY_MULTIPLIER);
+
+    // add points proportional to how close the due date is
+    const duedate = this.getRecurringTaskDueDate(task);
+    const userCurrentDate = dayjs().tz(userTimezone).startOf('day').utc();
+    const daysDifference: number = duedate.diff(userCurrentDate, 'days');
+
+    if (daysDifference >= 0) { // ensure due date is in future
+      points += this.duedatePointFunction(daysDifference);
+    } else {
+      points += Number(process.env.POINTS_DUEDATE_OVERDUE); // if task due date is overdue
     }
 
     return Math.round(points);
   }
 
-*/
+  private async getPointsForTask(task: Task, userTimezone: string): Promise<number> {
+    const ancestors = (await this.tasksTreeRepository.findAncestors(task)).reverse();
+
+    let lastTaskPoints = 0;
+    for (let i = 0; i < ancestors.length; i += 1) {
+      let currentTask: Task = ancestors[i];
+      const basePoints: number = this.getBasePointsForTask(currentTask, userTimezone);
+      lastTaskPoints = basePoints + (lastTaskPoints * Number(process.env.POINTS_INHERITENCE));
+
+      if (currentTask.id === task.id) {
+        return Math.round(lastTaskPoints);
+      }
+    }
+  }
+
+  private async getPointsForRecurringTask(task: RecurringTask, userTimezone: string): Promise<number> {
+    const parentPoints = task.parentTask ? await this.getPointsForTask(task.parentTask, userTimezone) : 0;
+    const basePoints = await this.getBasePointsForRecurringTask(task, userTimezone);
+    return parentPoints + basePoints;
+  }
+
+  private isRecurringTaskCompleted(task: RecurringTask, userTimezone: string): boolean {
+    const nowLocal: Dayjs = dayjs().tz(userTimezone);
+    const startDate: Dayjs = dayjs.utc(task.startDate); // assume stored in UTC
+  
+    if (nowLocal.isBefore(startDate)) {
+      return false; // task hasn't started yet
+    }
+  
+    let intervalStartLocal: Dayjs;
+  
+    switch (task.interval) {
+      case 'daily':
+        intervalStartLocal = nowLocal.startOf('day');
+        break;
+      case 'weekly':
+        intervalStartLocal = nowLocal.startOf('week');
+        break;
+      case 'monthly':
+        intervalStartLocal = nowLocal.startOf('month');
+        break;
+      case 'yearly':
+        intervalStartLocal = nowLocal.startOf('year');
+        break;
+      default:
+        throw new Error(`Unsupported interval: ${task.interval}`);
+    }
+  
+    // convert local interval range to UTC for comparison with stored completions
+    const intervalStartUTC = intervalStartLocal.utc();
+    const nowUTC = nowLocal.utc();
+  
+    if (task.completions) {
+      return task.completions.some(c => {
+        const completedDateUTC = dayjs.utc(c.completedDate);
+        return (
+          completedDateUTC.isSameOrAfter(intervalStartUTC) &&
+          completedDateUTC.isSameOrBefore(nowUTC)
+        );
+      });
+    } else {
+      return false; // if completions aren't loaded
+    }
+  }
+
+  async getItemsWithPointsFiltered(owner: TaskManagerUser, maxTime: number, maxEnergy: number): Promise<CombinedTaskTypeArray> {
+    // tasks
+    const currentDate = dayjs().tz(owner.timezone).startOf('day').utc().toISOString();
+    const query = this.tasksRepository
+      .createQueryBuilder('task')
+      .where('task.ownerId = :ownerId', { ownerId: owner.id })
+      .andWhere('task.completed = false')
+      .andWhere('(task.touchDate IS NULL OR task.touchDate != :currentDate)', {
+        currentDate: currentDate,
+      })
+      .andWhere('task.time <= :maxTime', { maxTime })
+      .andWhere('task.energy <= :maxEnergy', { maxEnergy })
+      .andWhere(qb => {
+        const subtaskSubquery = qb.subQuery()
+          .select('1')
+          .from('task', 'subtask')
+          .where('subtask.parentTaskId = task.id')
+          .andWhere('subtask.completed = false')
+          .getQuery();
+        return `NOT EXISTS ${subtaskSubquery}`;
+      })
+      .andWhere(qb => {
+        const eventSubquery = qb.subQuery()
+          .select('1')
+          .from('event', 'event')
+          .where('event.parentTaskId = task.id')
+          .andWhere('event.completed = false')
+          .getQuery();
+        return `NOT EXISTS ${eventSubquery}`;
+      })
+      .andWhere(qb => {
+        const recurringSubquery = qb.subQuery()
+          .select('1')
+          .from('recurring_task', 'recurringTask')
+          .where('recurringTask.parentTaskId = task.id')
+          .andWhere('recurringTask.permanentlyCompleted = false')
+          .getQuery();
+        return `NOT EXISTS ${recurringSubquery}`;
+      });
+    const uncompleteTasks: Task[] = await query.getMany();
+    const uncompleteTasksWithPoints: TaskWithPointsAndTypeName[] = await Promise.all(uncompleteTasks.map(async (task: Task) => {
+      return {
+        ...task,
+        points: await this.getPointsForTask(task, owner.timezone),
+        type: 'task'
+      }
+    }));
+
+    // recurring tasks
+    const activeRecurringTasks = await this.recurringTasksRepository
+      .createQueryBuilder('recurringTask')
+      .leftJoinAndSelect('recurringTask.completions', 'completion')
+      .leftJoinAndSelect('recurringTask.parentTask', 'parentTask')
+      .where('recurringTask.ownerId = :ownerId', { ownerId: owner.id })
+      .andWhere('recurringTask.permanentlyCompleted = false')
+      .andWhere('recurringTask.energy <= :maxEnergy', { maxEnergy })
+      .andWhere('recurringTask.time <= :maxTime', { maxTime })
+      .andWhere('(recurringTask.touchDate IS NULL OR recurringTask.touchDate != :currentDate)', {
+        currentDate: currentDate,
+      })
+      .getMany();    
+    const uncompleteRecurringTasks = activeRecurringTasks.filter((task: RecurringTask) => {
+      return !this.isRecurringTaskCompleted(task, owner.timezone);
+    });
+    const activeRecurringTasksWithPoints: RecurringTaskWithPointsAndTypeName[] = await Promise.all(uncompleteRecurringTasks.map(async (task: RecurringTask) => {
+      return {
+        ...task,
+        points: await this.getPointsForRecurringTask(task, owner.timezone),
+        type: 'recurring'
+      }
+    }));
+
+    // events
+    const nowUtc = dayjs().utc().toISOString();
+    const uncompleteEventsForCurrentTime = await this.eventsRepository
+      .createQueryBuilder('event')
+      .where('event.ownerId = :ownerId', { ownerId: owner.id })
+      .andWhere('event.completed = false')
+      .andWhere(':nowUtc BETWEEN event.startTime AND event.endTime', { nowUtc })
+      .getMany();
+    const uncompleteEventsForCurrentTimeWithType: EventWithTypeName[] = uncompleteEventsForCurrentTime.map((event: Event) => {
+      return {
+        ...event,
+        type: 'event',
+      };
+    });
+    const uncompleteEventsForCurrentTimeByPriority: EventWithTypeName[] = uncompleteEventsForCurrentTimeWithType.sort((a: EventWithTypeName, b: EventWithTypeName) => b.priority - a.priority);
+
+    let combinedArray: any = [...uncompleteTasksWithPoints, ...activeRecurringTasksWithPoints];
+    combinedArray = combinedArray.sort((a: any, b: any) => b.points - a.points);
+    let sortedArrayWithEventsFirst = [...uncompleteEventsForCurrentTimeByPriority, ...combinedArray];
+    return sortedArrayWithEventsFirst;
+  }
+}

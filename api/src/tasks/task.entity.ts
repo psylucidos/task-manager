@@ -66,6 +66,6 @@ export class Task {
   @OneToMany(() => Event, (event) => event.parentTask)
   events: Event[];
 
-  @OneToMany(() => RecurringTask, (task) => task.parentTask)
+  @OneToMany(() => RecurringTask, (recurringTask) => recurringTask.parentTask)
   recurringTasks: RecurringTask[];
 }

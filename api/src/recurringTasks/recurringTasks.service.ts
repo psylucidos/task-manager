@@ -161,6 +161,7 @@ export class RecurringTasksService {
       const recurringTask = await this.recurringTasksRepository.findOneBy({ id: taskId });
 
       if (recurringTask) {
+        // need to check if a completion already exists
         const completionToBeSaved: RecurringTaskCompletion = this.recurringTaskCompletionsRepository.create({
           recurringTask: recurringTask,
           owner: user,

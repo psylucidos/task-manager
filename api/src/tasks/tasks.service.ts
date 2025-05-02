@@ -169,9 +169,7 @@ export class NormalizedTasksService {
       }
 
       // update completed column
-      console.log('hitting condition');
       if (taskToBeUpdated.completed !== updateData?.completed) {
-        console.log('ther must be an update in completion status')
         if (updateData.completed) { // if task is being set to completed
           const allSubtasksCompleted: Boolean = taskToBeUpdated.subtasks.every(subtask => subtask.completed);
           if (!allSubtasksCompleted) {
