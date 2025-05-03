@@ -162,12 +162,19 @@ export class RecurringTasksService {
 
       if (recurringTask) {
         // need to check if a completion already exists
-        const completionToBeSaved: RecurringTaskCompletion = this.recurringTaskCompletionsRepository.create({
+        const preSaveCompletionData = {
           recurringTask: recurringTask,
           owner: user,
           completedDate: dayjs.utc(completionData.date).set('millisecond', 0).toISOString()
+        };
+
+        const existingCompletion = await this.recurringTaskCompletionsRepository.findOne({
+          where: preSaveCompletionData
         });
 
+        if (existingCompletion) { throw new ForbiddenException('Task already completed for this interval!'); }
+
+        const completionToBeSaved: RecurringTaskCompletion = this.recurringTaskCompletionsRepository.create(preSaveCompletionData);
         const savedCompletion = await this.recurringTaskCompletionsRepository.save(completionToBeSaved);
 
         if (savedCompletion) {
