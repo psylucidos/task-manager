@@ -176,16 +176,6 @@ export class NormalizedTasksService {
             throw new ForbiddenException('Cannot complete task! All subtasks must be completed first!');
           }
         }
-
-        // TODO: determine whether this logic is needed
-        
-        // update all recurring tasks to reflect change in completion status
-        // await this.recurringTasksRepository.update({
-        //   parentTaskId: id
-        // }, {
-        //   inactive: updateData.completed
-        // });
-        // continue to assign complete: true to new object
       }
 
       Object.assign(taskToBeUpdated, updateData); // update the existing task object locally

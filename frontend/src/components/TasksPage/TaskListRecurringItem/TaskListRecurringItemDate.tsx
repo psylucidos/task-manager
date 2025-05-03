@@ -9,7 +9,7 @@ dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
 import { useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
-import RecurringTask, { Interval } from '../../../interfaces/RecurringTask.interface';
+import RecurringTask from '../../../interfaces/RecurringTask.interface';
 
 // selector to get the tasks list from the state
 const selectRecurringTasks = (state: any) => state.recurringTasks;
@@ -35,26 +35,6 @@ export default function TaskListRecurringItemDate(props: TaskListRecurringItemDa
 
   const [ dateString, setDateString ] = React.useState<string>('');
   const [ color, setColor ] = React.useState<string>('');
-
-  function getNextDueDate(task: RecurringTask): Dayjs {
-    const now = dayjs().startOf('day');
-    let dueDate = dayjs(task.startDate); // do NOT need to convert to local time
-  
-    const unitMap: Record<Interval, dayjs.ManipulateType> = {
-      daily: 'day',
-      weekly: 'week',
-      monthly: 'month',
-      yearly: 'year',
-    };
-  
-    const intervalUnit = unitMap[task.interval];
-  
-    while (dueDate.isBefore(now)) {
-      dueDate = dueDate.add(1, intervalUnit);
-    }
-  
-    return dueDate; // in local time
-  }
 
   const determineDateStringAndColor = (targetLocalDate: Dayjs) => {
     const today: Dayjs = dayjs(); // local time "now"
@@ -91,7 +71,7 @@ export default function TaskListRecurringItemDate(props: TaskListRecurringItemDa
   }
 
   React.useEffect(() => {
-    const nextDueDate: Dayjs = getNextDueDate(localRecurringTask);
+    const nextDueDate: Dayjs = dayjs(localRecurringTask.dueDate);
 
     const dueDateStringAndColor = determineDateStringAndColor(nextDueDate);
     setColor(dueDateStringAndColor.color);

@@ -12,11 +12,13 @@ import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
+import isBetween from 'dayjs/plugin/isBetween';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
+dayjs.extend(isBetween);
 
 type Interval = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
@@ -144,47 +146,68 @@ export class TodoService {
   }
 
   private isRecurringTaskCompleted(task: RecurringTask, userTimezone: string): boolean {
-    const nowLocal: Dayjs = dayjs().tz(userTimezone);
-    const startDate: Dayjs = dayjs.utc(task.startDate); // assume stored in UTC
-  
-    if (nowLocal.isBefore(startDate)) {
-      return false; // task hasn't started yet
+    const nowLocal: Dayjs = dayjs().utc().tz(userTimezone);
+    const startDate: Dayjs = dayjs.utc(task.startDate).tz(userTimezone);
+
+    if (!task.completions || task.completions.length === 0) {
+      return false;
     }
-  
-    let intervalStartLocal: Dayjs;
-  
+
+    // check for any early completion before or on startDate (counts for first interval)
+    const hasEarlyCompletion = task.completions.some(c => {
+      const completedDate = dayjs(c.completedDate);
+      return completedDate.isSameOrBefore(startDate);
+    });
+
+    if (hasEarlyCompletion && nowLocal.isBefore(startDate)) {
+      return true; // user completed before it even began
+    }
+
+    if (nowLocal.isBefore(startDate)) {
+      return false; // task hasn't started yet and wasn't completed early
+    }
+
+    let intervalStart: Dayjs;
+    let intervalEnd: Dayjs;
+
     switch (task.interval) {
-      case 'daily':
-        intervalStartLocal = nowLocal.startOf('day');
+      case 'daily': {
+        const daysPassed = nowLocal.diff(startDate, 'day');
+        intervalStart = startDate.add(daysPassed, 'day').startOf('day');
+        intervalEnd = intervalStart.endOf('day');
         break;
-      case 'weekly':
-        intervalStartLocal = nowLocal.startOf('week');
+      }
+      case 'weekly': {
+        const weeksPassed = nowLocal.diff(startDate, 'week');
+        intervalStart = startDate.add(weeksPassed, 'week').startOf('day');
+        intervalEnd = intervalStart.add(1, 'week').subtract(1, 'second');
         break;
-      case 'monthly':
-        intervalStartLocal = nowLocal.startOf('month');
+      }
+      case 'monthly': {
+        const monthsPassed = nowLocal.diff(startDate, 'month');
+        intervalStart = startDate.add(monthsPassed, 'month').startOf('day');
+        intervalEnd = intervalStart.add(1, 'month').subtract(1, 'second');
         break;
-      case 'yearly':
-        intervalStartLocal = nowLocal.startOf('year');
+      }
+      case 'yearly': {
+        const yearsPassed = nowLocal.diff(startDate, 'year');
+        intervalStart = startDate.add(yearsPassed, 'year').startOf('day');
+        intervalEnd = intervalStart.add(1, 'year').subtract(1, 'second');
         break;
+      }
       default:
         throw new Error(`Unsupported interval: ${task.interval}`);
     }
-  
-    // convert local interval range to UTC for comparison with stored completions
-    const intervalStartUTC = intervalStartLocal.utc();
-    const nowUTC = nowLocal.utc();
-  
+
+    // check for any completion within the current interval
     if (task.completions) {
       return task.completions.some(c => {
-        const completedDateUTC = dayjs.utc(c.completedDate);
-        return (
-          completedDateUTC.isSameOrAfter(intervalStartUTC) &&
-          completedDateUTC.isSameOrBefore(nowUTC)
-        );
+        const completedDate = dayjs(c.completedDate);
+        return completedDate.isBetween(intervalStart, intervalEnd, null, '[]'); // inclusive
       });
-    } else {
-      return false; // if completions aren't loaded
     }
+
+    return false;
   }
 
   async getItemsWithPointsFiltered(owner: TaskManagerUser, maxTime: number, maxEnergy: number): Promise<CombinedTaskTypeArray> {

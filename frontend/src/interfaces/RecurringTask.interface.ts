@@ -23,6 +23,7 @@ export default interface RecurringTask {
 
   // frontend only computed property
   completed?: boolean;
+  dueDate?: string;
 }
 
 export interface TaskCompletion {
