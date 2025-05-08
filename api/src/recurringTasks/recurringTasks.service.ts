@@ -244,7 +244,7 @@ export class RecurringTasksService {
       throw new NotFoundException('Task not found!');
     }
 
-    const now = dayjs.utc();
+    const now = dayjs().tz(owner.timezone).startOf('day').utc();
     let intervalStart: dayjs.Dayjs;
 
     switch (recurringTask.interval) {

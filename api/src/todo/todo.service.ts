@@ -22,20 +22,13 @@ dayjs.extend(isBetween);
 
 type Interval = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
-interface TaskWithPointsAndTypeName extends Task {
-  points: number;
-  type: string;
-}
+interface TaskWithPoints extends Task { points: number; };
+interface RecurringTaskWithPoints extends RecurringTask { points: number; };
 
-interface RecurringTaskWithPointsAndTypeName extends RecurringTask {
-  points: number;
+interface TodoResponse {
   type: string;
-}
-
-interface EventWithTypeName extends Event {
-  type: string;
-}
-type CombinedTaskTypeArray = (TaskWithPointsAndTypeName | RecurringTaskWithPointsAndTypeName | EventWithTypeName)[];
+  item: Task | Event | RecurringTask | null;
+};
 
 @Injectable()
 export class TodoService {
@@ -210,10 +203,63 @@ export class TodoService {
     return false;
   }
 
-  async getItemsWithPointsFiltered(owner: TaskManagerUser, maxTime: number, maxEnergy: number): Promise<CombinedTaskTypeArray> {
+  private getTopItem(sortedTasks: TaskWithPoints[], sortedRecuringTasks: RecurringTaskWithPoints[]) {
+    const hasTask = sortedTasks.length > 0;
+    const hasRecurring = sortedRecuringTasks.length > 0;
+  
+    if (!hasTask && !hasRecurring) {
+      return { type: 'none', item: null };
+    }
+  
+    if (hasTask && !hasRecurring) {
+      return { type: 'task', item: sortedTasks[0] };
+    }
+  
+    if (!hasTask && hasRecurring) {
+      return { type: 'recurring', item: sortedRecuringTasks[0] };
+    }
+  
+    // both exist, compare points
+    return sortedTasks[0].points > sortedRecuringTasks[0].points
+      ? { type: 'task', item: sortedTasks[0] }
+      : { type: 'recurring', item: sortedRecuringTasks[0] };
+  }
+
+  async findItemToDo(
+    owner: TaskManagerUser,
+    maxTime: number,
+    maxEnergy: number,
+    excludedEventIds: number[],
+    excludedTaskIds: number[],
+    excludedRecurringTaskIds: number[],
+  ): Promise<TodoResponse> {
+    console.log(excludedEventIds);
+    // events
+    const nowUtc = dayjs().utc().toISOString();
+
+    let eventsQuery = this.eventsRepository
+      .createQueryBuilder('event')
+      .where('event.ownerId = :ownerId', { ownerId: owner.id })
+      .andWhere('event.completed = false')
+      .andWhere(':nowUtc BETWEEN event.startTime AND event.endTime', { nowUtc });
+    
+    if (excludedEventIds.length > 0) {
+      eventsQuery.andWhere(`event.id NOT IN (${excludedEventIds.join(', ')})`);
+    }
+    
+    const uncompleteEventsForCurrentTime = await eventsQuery.getMany();
+    const uncompleteEventsForCurrentTimeByPriority: Event[] = uncompleteEventsForCurrentTime.sort((a: Event, b: Event) => b.priority - a.priority);
+
+    if (uncompleteEventsForCurrentTimeByPriority.length > 0) {
+      return {
+        type: 'event',
+        item: uncompleteEventsForCurrentTimeByPriority[0],
+      };
+    }
+        
     // tasks
     const currentDate = dayjs().tz(owner.timezone).startOf('day').utc().toISOString();
-    const query = this.tasksRepository
+    let tasksQuery = this.tasksRepository
       .createQueryBuilder('task')
       .where('task.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('task.completed = false')
@@ -249,17 +295,21 @@ export class TodoService {
           .getQuery();
         return `NOT EXISTS ${recurringSubquery}`;
       });
-    const uncompleteTasks: Task[] = await query.getMany();
-    const uncompleteTasksWithPoints: TaskWithPointsAndTypeName[] = await Promise.all(uncompleteTasks.map(async (task: Task) => {
+    if (excludedTaskIds.length > 0) {
+      tasksQuery.andWhere(`task.id NOT IN (${excludedTaskIds.join(', ')})`);
+    }
+
+    const uncompleteTasks: Task[] = await tasksQuery.getMany();
+    const uncompleteTasksWithPoints: TaskWithPoints[] = await Promise.all(uncompleteTasks.map(async (task: Task) => {
       return {
         ...task,
-        points: await this.getPointsForTask(task, owner.timezone),
-        type: 'task'
+        points: await this.getPointsForTask(task, owner.timezone)
       }
     }));
+    const sortedTasks = uncompleteTasksWithPoints.sort((a: TaskWithPoints, b: TaskWithPoints) => b.points - a.points);
 
     // recurring tasks
-    const activeRecurringTasks = await this.recurringTasksRepository
+    let recurringTasksQuery = await this.recurringTasksRepository
       .createQueryBuilder('recurringTask')
       .leftJoinAndSelect('recurringTask.completions', 'completion')
       .leftJoinAndSelect('recurringTask.parentTask', 'parentTask')
@@ -270,37 +320,22 @@ export class TodoService {
       .andWhere('(recurringTask.touchDate IS NULL OR recurringTask.touchDate != :currentDate)', {
         currentDate: currentDate,
       })
-      .getMany();    
+
+    if (excludedRecurringTaskIds.length > 0) {
+      recurringTasksQuery.andWhere(`recurringTask.id NOT IN (${excludedRecurringTaskIds.join(', ')})`);
+    }
+    const activeRecurringTasks = await recurringTasksQuery.getMany();
     const uncompleteRecurringTasks = activeRecurringTasks.filter((task: RecurringTask) => {
       return !this.isRecurringTaskCompleted(task, owner.timezone);
     });
-    const activeRecurringTasksWithPoints: RecurringTaskWithPointsAndTypeName[] = await Promise.all(uncompleteRecurringTasks.map(async (task: RecurringTask) => {
+    const activeRecurringTasksWithPoints: RecurringTaskWithPoints[] = await Promise.all(uncompleteRecurringTasks.map(async (task: RecurringTask) => {
       return {
         ...task,
-        points: await this.getPointsForRecurringTask(task, owner.timezone),
-        type: 'recurring'
+        points: await this.getPointsForRecurringTask(task, owner.timezone)
       }
     }));
+    const sortedRecuringTasks = activeRecurringTasksWithPoints.sort((a: RecurringTaskWithPoints, b: RecurringTaskWithPoints) => b.points - a.points);
 
-    // events
-    const nowUtc = dayjs().utc().toISOString();
-    const uncompleteEventsForCurrentTime = await this.eventsRepository
-      .createQueryBuilder('event')
-      .where('event.ownerId = :ownerId', { ownerId: owner.id })
-      .andWhere('event.completed = false')
-      .andWhere(':nowUtc BETWEEN event.startTime AND event.endTime', { nowUtc })
-      .getMany();
-    const uncompleteEventsForCurrentTimeWithType: EventWithTypeName[] = uncompleteEventsForCurrentTime.map((event: Event) => {
-      return {
-        ...event,
-        type: 'event',
-      };
-    });
-    const uncompleteEventsForCurrentTimeByPriority: EventWithTypeName[] = uncompleteEventsForCurrentTimeWithType.sort((a: EventWithTypeName, b: EventWithTypeName) => b.priority - a.priority);
-
-    let combinedArray: any = [...uncompleteTasksWithPoints, ...activeRecurringTasksWithPoints];
-    combinedArray = combinedArray.sort((a: any, b: any) => b.points - a.points);
-    let sortedArrayWithEventsFirst = [...uncompleteEventsForCurrentTimeByPriority, ...combinedArray];
-    return sortedArrayWithEventsFirst;
+    return this.getTopItem(sortedTasks, sortedRecuringTasks);
   }
 }

@@ -3,7 +3,7 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import Task from '../../interfaces/Task.interface';
+import Task from '../../../interfaces/Task.interface';
 
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
@@ -12,21 +12,25 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 import FlagIcon from '@mui/icons-material/Flag';
 import ClearIcon from '@mui/icons-material/Clear';
-import { Breadcrumbs, CardHeader, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, ListItemButton, Skeleton, TextField, useMediaQuery, useTheme } from '@mui/material';
+import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
+import { Breadcrumbs, CardHeader, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Icon, ListItemButton, Skeleton, TextField, useMediaQuery, useTheme } from '@mui/material';
 
 import {
   Done,
 } from '@mui/icons-material';
-import api from '../../axios';
-import TaskListItemDate from '../TasksPage/TaskListItem/TaskListItemDate';
+import api from '../../../axios';
+import dayjs, { Dayjs } from 'dayjs';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import RecurringTask from '../../../interfaces/RecurringTask.interface';
+import TaskListRecurringItemDate from '../../TasksPage/TaskListRecurringItem/TaskListRecurringItemDate';
 
-interface TaskCardProps {
-  taskData: Task;
+interface RecurringTaskCardProps {
+  taskData: RecurringTask;
   onMoveToNextTask: () => void;
 }
 
-export default function TaskCard(props: TaskCardProps) {
-  const taskData = props.taskData;
+export default function RecurringTaskCard(props: RecurringTaskCardProps) {
+  const taskData: RecurringTask = props.taskData;
   const moveToNextTaskCallback = props.onMoveToNextTask;
 
   const [ showExcuseForm, setShowExcuseForm ] = React.useState(false);
@@ -96,7 +100,7 @@ export default function TaskCard(props: TaskCardProps) {
     api.post('/excuses/create', {
       content: excuseValue,
       taskId: taskData.id,
-      date: new Date().toISOString()
+      date: dayjs.utc().toISOString()
     })
       .then((res) => {
         console.log(res);
@@ -114,8 +118,8 @@ export default function TaskCard(props: TaskCardProps) {
 
   const handleConfirmTouchButton = () => {
     setTouchLoading(true);
-    api.put(`/tasks/normalized/update/${taskData.id}`, {
-      touchDate: new Date().toISOString()
+    api.put(`/recurring/update/${taskData.id}`, {
+      touchDate: dayjs.utc().toISOString()
     })
       .then((res) => {
         console.log(res);
@@ -130,8 +134,23 @@ export default function TaskCard(props: TaskCardProps) {
 
   const handleComplete = () => {
     setCompleteLoading(true);
-    api.put(`/tasks/normalized/update/${taskData.id}`, {
-      completed: true
+    api.put(`/recurring/complete/${taskData.id}`, {
+      date: dayjs().startOf('day').utc().toISOString()
+    })
+      .then((res) => {
+        console.log(res);
+        moveToNextTaskCallback();
+      })
+      .catch(console.log)
+      .finally(() => {
+        setCompleteLoading(false);
+      });
+  }
+
+  const handlePermComplete = () => {
+    setCompleteLoading(true);
+    api.put(`/recurring/permcomplete/${taskData.id}`, {
+      date: dayjs().startOf('day').utc().toISOString()
     })
       .then((res) => {
         console.log(res);
@@ -171,6 +190,15 @@ export default function TaskCard(props: TaskCardProps) {
       </Button>
 
       <Button
+        loading={touchLoading}
+        onClick={handlePermComplete}
+        sx={{ mr: 2 }}
+        variant='outlined'
+      >
+        <PublishedWithChangesIcon sx={{ pr: 1 }} /> Permanently Complete
+      </Button>
+
+      <Button
         variant='contained'
         loading={completeLoading}
         onClick={handleComplete}
@@ -182,13 +210,20 @@ export default function TaskCard(props: TaskCardProps) {
 
   return (
     <Card sx={{ width: '100%', m: 0, p: 2, pt: isMobile ? 0 : 2, minHeight: 'auto', border: isMobile ? 'none' : '' }} variant='outlined'>
-      <CardHeader 
-        title={taskData.title}
+      <CardHeader
+        title={
+          <React.Fragment>
+            <RestartAltIcon sx={{
+              mb: '-3px',
+              mr: '2px'
+            }} />{taskData.title}
+          </React.Fragment>
+        }
         subheader={
           <React.Fragment>
             {taskData.dueDate &&
               <React.Fragment>
-                <TaskListItemDate taskId={taskData.id} /> 
+                <TaskListRecurringItemDate recurringTaskId={taskData.id} /> 
               </React.Fragment>
             }
             <FlagIcon sx={{

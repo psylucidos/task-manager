@@ -9,37 +9,63 @@ import {
 } from '@mui/material';
 
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
-import TaskCard from '../../components/ToDoPage/TaskCard';
+import TaskCard from '../../components/ToDoPage/cards/TaskCard';
 import ToDoForm from '../../components/ToDoPage/ToDoForm';
 import NoTask from '../../components/ToDoPage/NoTask';
 import Task from '../../interfaces/Task.interface';
 import api from '../../axios';
+import RecurringTask from '../../interfaces/RecurringTask.interface';
+import Event from '../../interfaces/Event.interface';
+import RecurringTaskCard from '../../components/ToDoPage/cards/RecurringTaskCard';
+
+type TaskTypes = 'task' | 'event' | 'recurring' | 'none' | 'form';
+
+interface TodoResponse {
+  type: TaskTypes;
+  item: Task | Event | RecurringTask | null;
+};
+
+interface ExcludeList {
+  events: number[];
+  tasks: number[];
+  recurringTasks: number[];
+}
+
+const emptyExcludeList: ExcludeList = {
+  events: [],
+  tasks: [],
+  recurringTasks: []
+}
 
 export default function ToDoPage() {
-  const [ page, setPage ] = React.useState<'form' | 'task' | 'notask'>('form');
-  const [ timePreference, setTimePreference ] = React.useState<number>(0);
-  const [ energyPreference, setEnergyPreference ] = React.useState<number>(0);
-  const [ localIgnoreList, setLocalIgnoreList ] = React.useState<number[]>([]);
-  const [ taskData, setTaskData ] = React.useState<Task>();
-  
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const fetchTask = (time: number, energy: number, ignoreList: number[]) => {
-    api.post('/tasks/todo/filtered', {
+  const [ page, setPage ] = React.useState<TaskTypes>('form');
+
+  const [ timePreference, setTimePreference ] = React.useState<number>(0);
+  const [ energyPreference, setEnergyPreference ] = React.useState<number>(0);
+
+  const [ localExcludeList, setLocalExcludeList ] = React.useState<ExcludeList>(emptyExcludeList);
+  const [ itemData, setItemData ] = React.useState<TodoResponse>();
+  
+  const fetchItem = (time: number, energy: number, excludeList: ExcludeList) => {
+    api.post('/todo', {
       time,
-      energy
+      energy,
+      excludedEventIds: excludeList.events,
+      excludedTaskIds: excludeList.tasks,
+      excludedRecurringTaskIds: excludeList.recurringTasks,
     })
       .then((res) => {
         console.log(res);
-        let tasksToDo: Task[] = res.data;
-        tasksToDo = tasksToDo.filter((task: Task) => !ignoreList.includes(task.id)) // remove tasks in ignore list
-
-        if (tasksToDo.length > 0) {
-          setTaskData(tasksToDo[0]);
-          setPage('task');
+        let todoRes: TodoResponse = res.data;
+        
+        if (todoRes) {
+          setItemData(todoRes);
+          setPage(todoRes.type);
         } else {
-          setPage('notask');
+          throw new Error('API response did not contain data!');
         }
       })
       .catch(console.log);
@@ -48,22 +74,37 @@ export default function ToDoPage() {
   const handlePreferencesSubmitted = (time: number, energy: number) => {
     setTimePreference(time);
     setEnergyPreference(energy);
-
-    fetchTask(time, energy, []);
+    fetchItem(time, energy, emptyExcludeList);
   }
 
   const handleBackToForm = () => {
     setPage('form');
-    setLocalIgnoreList([]);
+    setLocalExcludeList(emptyExcludeList);
   }
 
   const handleMoveToNextTask = () => {
-    if (taskData) {
-      setLocalIgnoreList([...localIgnoreList, taskData.id]); // update this and pass seperately below due to delay
-      fetchTask(timePreference, energyPreference, [...localIgnoreList, taskData.id]);
+    let updatedExcludeList;
+    if (itemData?.type === 'task' && itemData.item?.id) {
+      updatedExcludeList = {
+        ...localExcludeList,
+        tasks: [...localExcludeList.tasks, itemData.item.id],
+      };
+    } if (itemData?.type === 'event' && itemData.item?.id) {
+      updatedExcludeList = {
+        ...localExcludeList,
+        events: [...localExcludeList.events, itemData.item.id],
+      };
+    } if (itemData?.type === 'recurring' && itemData.item?.id) {
+      updatedExcludeList = {
+        ...localExcludeList,
+        recurringTasks: [...localExcludeList.recurringTasks, itemData.item.id],
+      };
     } else {
-      console.error('Cannot move to next task if no data present for first task!');
+      throw new Error('Cannot move to next task if no data present for first task!');
     }
+
+    setLocalExcludeList(updatedExcludeList); // update this and pass seperately below due to delay
+    fetchItem(timePreference, energyPreference, updatedExcludeList);
   }
 
   return (
@@ -72,7 +113,7 @@ export default function ToDoPage() {
         <ToDoForm onPreferencesSubmitted={handlePreferencesSubmitted} />
       }
 
-      { (page === 'task' && taskData !== undefined) && (
+      { ((page === 'task' || page === 'recurring' || page === 'event') && itemData?.item) && (
         <React.Fragment>
           <ListItem sx={{ width: '100%', pl: '0 !important', pr: '0 !important', pt: isMobile ? 2 : '', pb: isMobile ? 0 : '' }}>
             <ListItemButton
@@ -83,16 +124,21 @@ export default function ToDoPage() {
             </ListItemButton>
             <ListItemText sx={{ color: 'grey', width: '100%', textAlign: 'center'}}>
               Task To Do
-            </ListItemText>
+            </ListItemText> 
             <ListItemText sx={{ color: 'grey', minWidth: '100px' }}>
-              Task #{localIgnoreList.length + 1}
+              Task #XXX
             </ListItemText>
           </ListItem>
-          <TaskCard onMoveToNextTask={handleMoveToNextTask} taskData={taskData} />
+          { itemData.type === 'task' &&
+            <TaskCard onMoveToNextTask={handleMoveToNextTask} taskData={itemData.item as Task} />
+          }
+          { itemData.type === 'recurring' &&
+            <RecurringTaskCard onMoveToNextTask={handleMoveToNextTask} taskData={itemData.item as RecurringTask} />
+          }
         </React.Fragment>
       )}
 
-      { page === 'notask' &&
+      { page === 'none' &&
         <React.Fragment>
           <ListItem sx={{ width: '100%', pl: '0 !important', pr: '0 !important', pt: isMobile ? 2 : '', pb: isMobile ? 0 : '' }}>
             <ListItemButton
