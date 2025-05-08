@@ -17,6 +17,7 @@ import api from '../../axios';
 import RecurringTask from '../../interfaces/RecurringTask.interface';
 import Event from '../../interfaces/Event.interface';
 import RecurringTaskCard from '../../components/ToDoPage/cards/RecurringTaskCard';
+import EventCard from '../../components/ToDoPage/cards/EventCard';
 
 type TaskTypes = 'task' | 'event' | 'recurring' | 'none' | 'form';
 
@@ -89,12 +90,12 @@ export default function ToDoPage() {
         ...localExcludeList,
         tasks: [...localExcludeList.tasks, itemData.item.id],
       };
-    } if (itemData?.type === 'event' && itemData.item?.id) {
+    } else if (itemData?.type === 'event' && itemData.item?.id) {
       updatedExcludeList = {
         ...localExcludeList,
         events: [...localExcludeList.events, itemData.item.id],
       };
-    } if (itemData?.type === 'recurring' && itemData.item?.id) {
+    } else if (itemData?.type === 'recurring' && itemData.item?.id) {
       updatedExcludeList = {
         ...localExcludeList,
         recurringTasks: [...localExcludeList.recurringTasks, itemData.item.id],
@@ -135,6 +136,9 @@ export default function ToDoPage() {
           { itemData.type === 'recurring' &&
             <RecurringTaskCard onMoveToNextTask={handleMoveToNextTask} taskData={itemData.item as RecurringTask} />
           }
+          { itemData.type === 'event' &&
+            <EventCard onMoveToNextTask={handleMoveToNextTask} eventData={itemData.item as Event} />
+          }
         </React.Fragment>
       )}
 
@@ -148,7 +152,9 @@ export default function ToDoPage() {
               <KeyboardArrowLeftIcon /> BACK
             </ListItemButton>
           </ListItem>
+
           <NoTask />
+
         </React.Fragment>
       }
     </Box>
