@@ -89,18 +89,6 @@ export class UpdateTaskDto {
   categoryId?: number;
 }
 
-export class RequirmentsDto {
-  @IsNumber()
-  @Min(1)
-  @Max(5)
-  time: number;
-
-  @IsNumber()
-  @Min(1)
-  @Max(5)
-  energy: number;
-}
-
 type TaskWithoutSubtasks = Omit<Task, 'subtasks'>;
 
 export interface NormalizedTask extends TaskWithoutSubtasks {

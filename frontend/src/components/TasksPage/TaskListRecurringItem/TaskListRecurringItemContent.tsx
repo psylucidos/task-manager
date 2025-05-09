@@ -33,7 +33,7 @@ interface TaskListItemContentProps {
 
 export default function TaskListRecurringItemContent(props: TaskListItemContentProps) {
   const { recurringTaskId } = props;
-  const localRecurringTask: Task = useSelector(selectRecurringTaskById(recurringTaskId));
+  const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId));
 
   const computeTimeToMinutes = (time: number): string => {
     return {
@@ -67,12 +67,12 @@ export default function TaskListRecurringItemContent(props: TaskListItemContentP
 
   return (
     <ListItemText
-      sx={{color: localRecurringTask.completed ? 'grey' : 'inherit'}}
+      sx={{color: localRecurringTask.completed || localRecurringTask.permanentlyCompleted ? 'grey' : 'inherit'}}
       primary={localRecurringTask.title}
       secondary={
         <Typography
           variant={'caption'}
-          sx={{color: localRecurringTask.completed ? 'grey' : '#9e9e9e'}}
+          sx={{color: localRecurringTask.completed || localRecurringTask.permanentlyCompleted ? 'grey' : '#9e9e9e'}}
         >
           { localRecurringTask.description &&
             <NotesIcon sx={{

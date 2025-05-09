@@ -1,8 +1,7 @@
 import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode } from '@nestjs/common';
 import { NormalizedTasksService } from './tasks.service';
-import { Task } from './task.entity';
 import { AuthGuard } from '@nestjs/passport';
-import { CreateTaskDto, RequirmentsDto, UpdateTaskDto, NormalizedTask } from './tasks.dtos';
+import { CreateTaskDto, UpdateTaskDto, NormalizedTask } from './tasks.dtos';
 
 @Controller('tasks/normalized')
 @UseGuards(AuthGuard('jwt'))

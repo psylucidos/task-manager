@@ -93,7 +93,7 @@ export default function TaskCard(props: TaskCardProps) {
 
   const handleExcuseSubmission = () => {
     setExcuseLoading(true);
-    api.post('/excuses/create', {
+    api.post('/tasks/excuses/create', {
       content: excuseValue,
       taskId: taskData.id,
       date: new Date().toISOString()

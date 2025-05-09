@@ -233,7 +233,6 @@ export class TodoService {
     excludedTaskIds: number[],
     excludedRecurringTaskIds: number[],
   ): Promise<TodoResponse> {
-    console.log(excludedEventIds);
     // events
     const nowUtc = dayjs().utc().toISOString();
 

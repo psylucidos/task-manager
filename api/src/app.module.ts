@@ -17,9 +17,6 @@ import { TaskManagerUser } from './users/user.entity';
 import { CategoriesModule } from './categories/categories.module';
 import { Category } from './categories/category.entity';
 
-import { ExcusesModule } from './excuses/excuses.module';
-import { Excuse } from './excuses/excuse.entity';
-
 import { EventsModule } from './events/events.module';
 import { Event } from './events/event.entity';
 
@@ -27,6 +24,9 @@ import { RecurringTasksModule } from './recurringTasks/recurringTasks.module';
 import { RecurringTask, RecurringTaskCompletion } from './recurringTasks/recurringTask.entity';
 
 import { TodoModule } from './todo/todo.module';
+
+import { TaskExcuse } from './tasks/taskExcuses/taskExcuse.entity';
+import { RecurringTaskExcuse } from './recurringTasks/recurringTaskExcuses/recurringTaskExcuse.entity';
 
 @Module({
   imports: [
@@ -37,7 +37,7 @@ import { TodoModule } from './todo/todo.module';
       username: process.env.DB_USER,
       password: process.env.DB_PASS,
       database: process.env.DB_NAME,
-      entities: [Task, RecurringTask, RecurringTaskCompletion, Event, TaskManagerUser, Category, Excuse],
+      entities: [Task, RecurringTask, RecurringTaskCompletion, Event, TaskManagerUser, Category, TaskExcuse, RecurringTaskExcuse],
       synchronize: true,
     }),
     ConfigModule.forRoot({
@@ -47,7 +47,6 @@ import { TodoModule } from './todo/todo.module';
     UsersModule,
     CategoriesModule,
     AuthModule,
-    ExcusesModule,
     EventsModule,
     RecurringTasksModule,
     TodoModule

@@ -1,28 +1,28 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ExcusesService } from './excuses.service';
+import { TaskExcusesService } from './taskExcuses.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Excuse } from './excuse.entity';
-import { Task } from '../tasks/task.entity';
-import { TaskManagerUser } from '../users/user.entity';
+import { TaskExcuse } from './taskExcuse.entity';
+import { Task } from '../task.entity';
+import { TaskManagerUser } from '../../users/user.entity';
 import { NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 
-describe('ExcusesService', () => {
-  let service: ExcusesService;
-  let excusesRepo: Repository<Excuse>;
+describe('TaskExcusesService', () => {
+  let service: TaskExcusesService;
+  let excusesRepo: Repository<TaskExcuse>;
   let tasksRepo: Repository<Task>;
   let usersRepo: Repository<TaskManagerUser>;
 
   const mockUser: TaskManagerUser = { id: 1, email: 'user@example.com' } as TaskManagerUser;
   const mockTask: Task = { id: 1 } as Task;
-  const mockExcuse: Excuse = {
+  const mockExcuse: TaskExcuse = {
     id: 1,
     content: 'Forgot the deadline',
     date: new Date().toString(),
     owner: mockUser,
     taskId: mockTask.id,
     task: mockTask,
-  } as Excuse;
+  } as TaskExcuse;
 
   const createMockRepo = () => ({
     find: jest.fn(),
@@ -36,15 +36,15 @@ describe('ExcusesService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        ExcusesService,
-        { provide: getRepositoryToken(Excuse), useValue: createMockRepo() },
+        TaskExcusesService,
+        { provide: getRepositoryToken(TaskExcuse), useValue: createMockRepo() },
         { provide: getRepositoryToken(Task), useValue: createMockRepo() },
         { provide: getRepositoryToken(TaskManagerUser), useValue: createMockRepo() },
       ],
     }).compile();
 
-    service = module.get<ExcusesService>(ExcusesService);
-    excusesRepo = module.get(getRepositoryToken(Excuse));
+    service = module.get<TaskExcusesService>(TaskExcusesService);
+    excusesRepo = module.get(getRepositoryToken(TaskExcuse));
     tasksRepo = module.get(getRepositoryToken(Task));
     usersRepo = module.get(getRepositoryToken(TaskManagerUser));
   });

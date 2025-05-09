@@ -5,7 +5,7 @@ import { EventsController } from './events.controller';
 import { Event } from './event.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
-import { Task } from 'src/tasks/task.entity';
+import { Task } from '../tasks/task.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Event, Task, TaskManagerUser, Category])],

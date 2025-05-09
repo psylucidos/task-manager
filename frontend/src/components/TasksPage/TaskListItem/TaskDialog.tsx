@@ -225,7 +225,6 @@ export default function TaskDialog(props: TaskDialogProps) {
     } else {
       const reverseTree = buildReverseTree(localTasks, taskData.id);
       const parentNames = getParentTasksList(reverseTree);
-      console.log(reverseTree, parentNames);
       setParentTaskNames(parentNames);
     }
   }, [localTasks]);

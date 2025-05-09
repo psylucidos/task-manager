@@ -3,7 +3,7 @@ import { NormalizedTasksController } from './tasks.controller';
 import { NormalizedTasksService } from './tasks.service';
 import { AuthGuard } from '@nestjs/passport';
 import { ExecutionContext } from '@nestjs/common';
-import { CreateTaskDto, NormalizedTask, RequirmentsDto, UpdateTaskDto } from './tasks.dtos';
+import { CreateTaskDto, NormalizedTask, UpdateTaskDto } from './tasks.dtos';
 import { Task } from './task.entity';
 
 const mockUser = { id: 1 };

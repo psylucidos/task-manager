@@ -1,17 +1,17 @@
 import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode, NotFoundException } from '@nestjs/common';
-import { ExcusesService } from './excuses.service';
-import { Excuse } from './excuse.entity';
+import { TaskExcusesService } from './taskExcuses.service';
+import { TaskExcuse } from './taskExcuse.entity';
 import { AuthGuard } from '@nestjs/passport';
-import { CreateExcuseDto, UpdateExcuseDto } from './excuses.dtos';
+import { CreateExcuseDto, UpdateExcuseDto } from './taskExcuses.dtos';
 
-@Controller('excuses')
+@Controller('tasks/excuses')
 @UseGuards(AuthGuard('jwt'))
-export class ExcusesController {
-  constructor(private readonly excusesService: ExcusesService) {}
+export class TaskExcusesController {
+  constructor(private readonly excusesService: TaskExcusesService) {}
 
   @Get('get')
   @HttpCode(200)
-  getExcuses(@Request() req): Promise<Excuse[]> {
+  getExcuses(@Request() req): Promise<TaskExcuse[]> {
     return this.excusesService.findExcuses(req.user);
   }
 
@@ -35,13 +35,13 @@ export class ExcusesController {
   getExcuseById(
     @Request() req, 
     @Param('id') id: number
-  ): Promise<Excuse> {
+  ): Promise<TaskExcuse> {
     return this.excusesService.findExcuseById(req.user, id);
   }
 
   @Post('create')
   @HttpCode(201)
-  createExcuse(@Request() req, @Body() excuseData: CreateExcuseDto): Promise<Excuse> {
+  createExcuse(@Request() req, @Body() excuseData: CreateExcuseDto): Promise<TaskExcuse> {
     return this.excusesService.createExcuse(req.user, excuseData);
   }
 
@@ -51,7 +51,7 @@ export class ExcusesController {
     @Request() req,
     @Param('id') id: number,
     @Body() updateData: UpdateExcuseDto,
-  ): Promise<Excuse> {
+  ): Promise<TaskExcuse> {
     const { content } = updateData;
     return this.excusesService.updateExcuse(req.user, id, content);
   }

@@ -97,9 +97,9 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
 
   const handleExcuseSubmission = () => {
     setExcuseLoading(true);
-    api.post('/excuses/create', {
+    api.post('/recurring/excuses/create', {
       content: excuseValue,
-      taskId: taskData.id,
+      recurringTaskId: taskData.id,
       date: dayjs.utc().toISOString()
     })
       .then((res) => {

@@ -1,9 +1,9 @@
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
-import { TaskManagerUser } from '../users/user.entity';
-import { Task } from '../tasks/task.entity';
+import { TaskManagerUser } from '../../users/user.entity';
+import { RecurringTask } from '../recurringTask.entity';
 
 @Entity()
-export class Excuse {
+export class RecurringTaskExcuse {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -19,8 +19,8 @@ export class Excuse {
   owner: TaskManagerUser;
 
   @Column()
-  taskId: number;
+  recurringTaskId: number;
 
-  @ManyToOne(() => Task, { onDelete: 'CASCADE' })
-  task: Task;
+  @ManyToOne(() => RecurringTask, { onDelete: 'CASCADE' })
+  recurringTask: RecurringTask;
 }

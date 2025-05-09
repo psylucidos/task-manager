@@ -3,8 +3,8 @@ import { Task } from '../tasks/task.entity';
 import { AuthGuard } from '@nestjs/passport';
 import { TodoDto } from './todo.dtos';
 import { TodoService } from './todo.service';
-import { Event } from 'src/events/event.entity';
-import { RecurringTask } from 'src/recurringTasks/recurringTask.entity';
+import { Event } from '../events/event.entity';
+import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 
 interface TodoResponse {
   type: string;

@@ -181,7 +181,7 @@ export default function TaskListRecurringItem(props: RecurringTaskListItemProps)
         >
           <IconButton
             sx={{ p: isMobile ? 1 : '' }}
-            disabled={localRecurringTask.completed} // this is just to change the color
+            disabled={localRecurringTask.completed || localRecurringTask.permanentlyCompleted} // this is just to change the color
             disableRipple // this stops it from functioning like a button
           >
             <RestartAltIcon />

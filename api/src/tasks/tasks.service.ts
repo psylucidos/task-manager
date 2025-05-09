@@ -1,20 +1,17 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, LessThanOrEqual, Not, Or, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { NormalizedTask } from './tasks.dtos';
 import { Category } from '../categories/category.entity';
-import { getLocalizedDate } from '../utils';
-import { RecurringTask } from 'src/recurringTasks/recurringTask.entity';
+import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 
 @Injectable()
 export class NormalizedTasksService {
   constructor(
     @InjectRepository(Task)
     private tasksRepository: Repository<Task>,
-    @InjectRepository(RecurringTask)
-    private recurringTasksRepository: Repository<RecurringTask>,
     @InjectRepository(TaskManagerUser)
     private usersRepository: Repository<TaskManagerUser>,
     @InjectRepository(Category)
