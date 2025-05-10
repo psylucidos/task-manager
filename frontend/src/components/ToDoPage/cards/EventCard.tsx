@@ -94,9 +94,9 @@ export default function EventCard(props: EventCardProps) {
 
   const handleExcuseSubmission = () => {
     setExcuseLoading(true);
-    api.post('/excuses/create', {
+    api.post('/events/excuses/create', {
       content: excuseValue,
-      taskId: eventData.id,
+      eventId: eventData.id,
       date: dayjs.utc().toISOString()
     })
       .then((res) => {

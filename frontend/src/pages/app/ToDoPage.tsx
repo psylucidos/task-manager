@@ -127,7 +127,7 @@ export default function ToDoPage() {
               Task To Do
             </ListItemText> 
             <ListItemText sx={{ color: 'grey', minWidth: '100px' }}>
-              Task #XXX
+              Task #{localExcludeList.tasks.length + localExcludeList.recurringTasks.length + localExcludeList.events.length + 1}
             </ListItemText>
           </ListItem>
           { itemData.type === 'task' &&

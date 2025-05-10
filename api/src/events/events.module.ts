@@ -6,9 +6,13 @@ import { Event } from './event.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
 import { Task } from '../tasks/task.entity';
+import { EventExcusesModule } from './eventExcuses/eventExcuses.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Event, Task, TaskManagerUser, Category])],
+  imports: [
+    TypeOrmModule.forFeature([Event, Task, TaskManagerUser, Category]),
+    EventExcusesModule
+  ],
   providers: [EventsService],
   controllers: [EventsController],
 })

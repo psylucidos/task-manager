@@ -10,6 +10,7 @@ import { AuthModule } from './auth/auth.module';
 
 import { TasksModule } from './tasks/tasks.module';
 import { Task } from './tasks/task.entity';
+import { TaskExcuse } from './tasks/taskExcuses/taskExcuse.entity';
 
 import { UsersModule } from './users/users.module';
 import { TaskManagerUser } from './users/user.entity';
@@ -19,14 +20,13 @@ import { Category } from './categories/category.entity';
 
 import { EventsModule } from './events/events.module';
 import { Event } from './events/event.entity';
+import { EventExcuse } from './events/eventExcuses/eventExcuse.entity';
 
 import { RecurringTasksModule } from './recurringTasks/recurringTasks.module';
 import { RecurringTask, RecurringTaskCompletion } from './recurringTasks/recurringTask.entity';
+import { RecurringTaskExcuse } from './recurringTasks/recurringTaskExcuses/recurringTaskExcuse.entity';
 
 import { TodoModule } from './todo/todo.module';
-
-import { TaskExcuse } from './tasks/taskExcuses/taskExcuse.entity';
-import { RecurringTaskExcuse } from './recurringTasks/recurringTaskExcuses/recurringTaskExcuse.entity';
 
 @Module({
   imports: [
@@ -37,7 +37,17 @@ import { RecurringTaskExcuse } from './recurringTasks/recurringTaskExcuses/recur
       username: process.env.DB_USER,
       password: process.env.DB_PASS,
       database: process.env.DB_NAME,
-      entities: [Task, RecurringTask, RecurringTaskCompletion, Event, TaskManagerUser, Category, TaskExcuse, RecurringTaskExcuse],
+      entities: [
+        Task,
+        RecurringTask,
+        RecurringTaskCompletion,
+        Event,
+        TaskManagerUser,
+        Category,
+        TaskExcuse,
+        RecurringTaskExcuse,
+        EventExcuse
+      ],
       synchronize: true,
     }),
     ConfigModule.forRoot({
