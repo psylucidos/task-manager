@@ -126,7 +126,7 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
   return (
     <Box>
       <ListItemButton
-        sx={{ pl: inheritedPadding, pr: isMobile ? 1 : '' }}
+        sx={{ pl: inheritedPadding+1, pr: isMobile ? 1 : '' }}
         onClick={openEditDialog}
         onMouseEnter={() => setItemIsHovered(true)}
         onMouseLeave={() => setItemIsHovered(false)}
@@ -182,7 +182,7 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
           </React.Fragment>
         }
       </ListItemButton>
-      <Divider sx={{ ml: inheritedPadding }} />
+      <Divider sx={{ ml: (isMobile ? inheritedPadding+1 : inheritedPadding), mr: isMobile ? '8px' : 'auto' }} />
 
       {/* dialog for editing */}
       { editEventDialogStatus &&

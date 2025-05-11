@@ -19,6 +19,7 @@ import {
 } from '@mui/icons-material';
 import api from '../../../axios';
 import TaskListItemDate from '../../TasksPage/TaskListItem/TaskListItemDate';
+import dayjs from 'dayjs';
 
 interface TaskCardProps {
   taskData: Task;
@@ -96,7 +97,7 @@ export default function TaskCard(props: TaskCardProps) {
     api.post('/tasks/excuses/create', {
       content: excuseValue,
       taskId: taskData.id,
-      date: new Date().toISOString()
+      date: dayjs.utc().toISOString()
     })
       .then((res) => {
         console.log(res);
@@ -115,7 +116,7 @@ export default function TaskCard(props: TaskCardProps) {
   const handleConfirmTouchButton = () => {
     setTouchLoading(true);
     api.put(`/tasks/normalized/update/${taskData.id}`, {
-      touchDate: new Date().toISOString()
+      touchDate: dayjs().startOf('day').utc().toISOString()
     })
       .then((res) => {
         console.log(res);
@@ -164,7 +165,7 @@ export default function TaskCard(props: TaskCardProps) {
       <Button
         loading={touchLoading}
         onClick={() => setConfirmTouchDialogStatus(true)}
-        sx={{ mr: 2 }}
+        sx={{ mr: 2, width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0 }}
         variant='outlined'
       >
         <KeyboardDoubleArrowRightIcon sx={{ pr: 1 }} /> Done for Today
@@ -174,6 +175,7 @@ export default function TaskCard(props: TaskCardProps) {
         variant='contained'
         loading={completeLoading}
         onClick={handleComplete}
+        sx={{ width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0}}
       >
         <Done sx={{ pr: 1 }} /> Complete
       </Button>
@@ -181,7 +183,7 @@ export default function TaskCard(props: TaskCardProps) {
   )
 
   return (
-    <Card sx={{ width: '100%', m: 0, p: 2, pt: isMobile ? 0 : 2, minHeight: 'auto', border: isMobile ? 'none' : '' }} variant='outlined'>
+    <Card sx={{ width: '100%', m: 0, p: isMobile ? 0 : 2, pt: isMobile ? 0 : 2, minHeight: 'auto', border: isMobile ? 'none' : '' }} variant='outlined'>
       <CardHeader 
         title={taskData.title}
         subheader={
@@ -239,7 +241,6 @@ export default function TaskCard(props: TaskCardProps) {
                 <Skeleton variant="text" width={120} sx={{ fontSize: '1rem' }} />
               </Breadcrumbs>
             }
-            <br />
           </React.Fragment>
         }
 

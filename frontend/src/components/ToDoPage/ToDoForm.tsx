@@ -37,16 +37,21 @@ export default function ToDoForm(props: ToDoFormProps) {
       display="flex"
       justifyContent="center"
       minHeight="calc(100vh - 112px)"
+      width="100%"
+      margin="0"
+      padding="0"
     >
       <Container
         sx={{
           width: '100%',
+          marging: 0,
+          padding: 0,
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center'
         }}
       >
-        <Box width="100%">
+        <Box width="calc(100% - 32px)">
           <Box my={4} mx={isMobile ? 1 : 10}>
             <Typography textAlign='center' variant="h6" gutterBottom>
               Find A Task To Do

@@ -130,7 +130,7 @@ export default function TasksPage() {
         { tasksReady && eventsReady && recurringTasksReady ?
           <TaskList
             parentTaskId={null}
-            padding={-2}
+            padding={-4}
           />
         : <TaskListSkeleton />}
       </Box>

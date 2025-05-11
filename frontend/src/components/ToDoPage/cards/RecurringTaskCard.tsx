@@ -119,7 +119,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
   const handleConfirmTouchButton = () => {
     setTouchLoading(true);
     api.put(`/recurring/update/${taskData.id}`, {
-      touchDate: dayjs.utc().toISOString()
+      touchDate: dayjs().startOf('day').utc().toISOString()
     })
       .then((res) => {
         console.log(res);
@@ -183,7 +183,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
       <Button
         loading={touchLoading}
         onClick={() => setConfirmTouchDialogStatus(true)}
-        sx={{ mr: 2 }}
+        sx={{ mr: 2, width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0 }}
         variant='outlined'
       >
         <KeyboardDoubleArrowRightIcon sx={{ pr: 1 }} /> Done for Today
@@ -192,7 +192,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
       <Button
         loading={touchLoading}
         onClick={handlePermComplete}
-        sx={{ mr: 2 }}
+        sx={{ mr: 2, width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0 }}
         variant='outlined'
       >
         <PublishedWithChangesIcon sx={{ pr: 1 }} /> Permanently Complete
@@ -202,6 +202,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
         variant='contained'
         loading={completeLoading}
         onClick={handleComplete}
+        sx={{ width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0 }}
       >
         <Done sx={{ pr: 1 }} /> Complete
       </Button>
@@ -209,7 +210,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
   )
 
   return (
-    <Card sx={{ width: '100%', m: 0, p: 2, pt: isMobile ? 0 : 2, minHeight: 'auto', border: isMobile ? 'none' : '' }} variant='outlined'>
+    <Card sx={{ width: '100%', m: 0, p: isMobile ? 0 : 2, pt: isMobile ? 0 : 2, minHeight: 'auto', border: isMobile ? 'none' : '' }} variant='outlined'>
       <CardHeader
         title={
           <React.Fragment>

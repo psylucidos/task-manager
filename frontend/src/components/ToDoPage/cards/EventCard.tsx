@@ -11,7 +11,7 @@ import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArro
 import FlagIcon from '@mui/icons-material/Flag';
 import ClearIcon from '@mui/icons-material/Clear';
 import EventIcon from '@mui/icons-material/Event';
-import { Breadcrumbs, CardHeader, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Icon, ListItemButton, Skeleton, TextField, useMediaQuery, useTheme } from '@mui/material';
+import { Breadcrumbs, CardHeader, Collapse, ListItemButton, Skeleton, TextField, useMediaQuery, useTheme } from '@mui/material';
 
 import {
   Done,
@@ -31,11 +31,9 @@ export default function EventCard(props: EventCardProps) {
   const moveToNextTaskCallback = props.onMoveToNextTask;
 
   const [ showExcuseForm, setShowExcuseForm ] = React.useState(false);
-  const [ confirmTouchDialogStatus, setConfirmTouchDialogStatus ] = React.useState(false);
   const [ excuseValue, setExcuseValue ] = React.useState<String>('');
   const [ excuseLoading, setExcuseLoading ] = React.useState<boolean>(false);
   const [ completeLoading, setCompleteLoading ] = React.useState<boolean>(false);
-  const [ touchLoading, setTouchLoading ] = React.useState<boolean>(false);
   const [ parentTaskNames, setParentTaskNames ] = React.useState<String[]>([]);
 
   const theme = useTheme();
@@ -93,22 +91,6 @@ export default function EventCard(props: EventCardProps) {
       })
   }
 
-  const handleConfirmTouchButton = () => {
-    setTouchLoading(true);
-    api.put(`/events/update/${eventData.id}`, {
-      touchDate: dayjs.utc().toISOString()
-    })
-      .then((res) => {
-        console.log(res);
-        moveToNextTaskCallback();
-      })
-      .catch(console.log)
-      .finally(() => {
-        setTouchLoading(false);
-        setConfirmTouchDialogStatus(false);
-      });
-  }
-
   const handleComplete = () => {
     setCompleteLoading(true);
     api.put(`/events/update/${eventData.id}`, {
@@ -143,18 +125,10 @@ export default function EventCard(props: EventCardProps) {
   const actions = (
     <React.Fragment>
       <Button
-        loading={touchLoading}
-        onClick={() => setConfirmTouchDialogStatus(true)}
-        sx={{ mr: 2 }}
-        variant='outlined'
-      >
-        <KeyboardDoubleArrowRightIcon sx={{ pr: 1 }} /> Done for Today
-      </Button>
-
-      <Button
         variant='contained'
         loading={completeLoading}
         onClick={handleComplete}
+        sx={{ width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0 }}
       >
         <Done sx={{ pr: 1 }} /> Complete
       </Button>
@@ -241,26 +215,6 @@ export default function EventCard(props: EventCardProps) {
           </Button>
         </Collapse>
       </CardContent>
-
-      <Dialog
-        open={confirmTouchDialogStatus}
-        onClose={() => setConfirmTouchDialogStatus(false)}
-      >
-        <DialogTitle>
-          Mark Task as Done for Today?
-        </DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            Have you truly done everything that can be done for this task today? If not, submit an excuse for why you cannot complete it.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button variant='outlined' loading={touchLoading} onClick={() => { handleConfirmTouchButton(); }} autoFocus>
-            Mark As Done
-          </Button>
-          <Button variant='contained' onClick={() => setConfirmTouchDialogStatus(false)}>Cancel</Button>
-        </DialogActions>
-      </Dialog>
     </Card>
   );
 }

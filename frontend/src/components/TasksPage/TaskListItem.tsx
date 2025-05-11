@@ -42,6 +42,7 @@ import TaskListItemContent from './TaskListItem/TaskListItemContent';
 import EventDialog from './TasksListEventItem/EventDialog';
 import RecurringTaskDialog from './TaskListRecurringItem/RecurringTaskDialog';
 import RecurringTask from '../../interfaces/RecurringTask.interface';
+import dayjs from 'dayjs';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -95,7 +96,7 @@ export default function TaskListItem(props: TaskListItemProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   
-  const currentISODate: string = new Date().toISOString().split('T')[0];
+  const currentISODate: string = dayjs().startOf('day').utc().toISOString();
   const taskId: number = props.taskId;
   const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
   const parentTaskId: number | null = props.parentTaskId;
@@ -202,7 +203,7 @@ export default function TaskListItem(props: TaskListItemProps) {
   return (
     <Box>
       <ListItemButton
-        sx={{ pl: inheritedPadding, pr: isMobile ? 1 : '' }}
+        sx={{ pl: inheritedPadding+1, pr: isMobile ? 1 : '' }}
         onMouseEnter={() => setItemIsHovered(true)}
         onMouseLeave={() => setItemIsHovered(false)}
         onClick={openEditDialog}
@@ -318,7 +319,7 @@ export default function TaskListItem(props: TaskListItemProps) {
           </React.Fragment>
         }
       </ListItemButton>
-      <Divider sx={{ ml: inheritedPadding }} />
+      <Divider sx={{ ml: (isMobile ? inheritedPadding+1 : inheritedPadding), mr: isMobile ? '8px' : 'auto' }} />
 
       {/* subtasks list */}
       <Collapse in={showSubtasks} timeout="auto" unmountOnExit>

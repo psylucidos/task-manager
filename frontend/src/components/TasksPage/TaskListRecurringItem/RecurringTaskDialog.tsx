@@ -249,7 +249,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
         }
       </DialogTitle>
       <Divider />
-      <DialogContent>
+      <DialogContent sx={{ px: isMobile ? 2 : '' }}>
         <Grid sx={{ mb: 2 }} container spacing={1}>
           <Grid size={12} >
             <TextField
@@ -354,7 +354,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
           rows={4}
           fullWidth
         />
-        <Grid container spacing={1} sx={{ paddingX: isMobile ? 1 : 3, pl: 0, paddingY: 1, width: '100%' }}>
+        <Grid container spacing={1} sx={{ paddingX: isMobile ? 2 : 3, pl: 0, paddingY: 1, width: '100%' }}>
           <Grid size={1.5}>
             <ElectricBoltIcon sx={{ mt: isMobile ? 1.5 : 0.5 }} />
           </Grid>
@@ -377,7 +377,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
             />
           </Grid>
         </Grid>
-        <Grid container spacing={1} sx={{ paddingX: isMobile ? 1 : 3, pl: 0, paddingY: 1, width: '100%' }}>
+        <Grid container spacing={1} sx={{ paddingX: isMobile ? 2 : 3, pl: 0, paddingY: 1, width: '100%' }}>
           <Grid size={1.5}>
             <FlagIcon sx={{ mt: isMobile ? 1.5 : 0.5 }} />
           </Grid>
@@ -400,7 +400,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
             />
           </Grid>
         </Grid>
-        <Grid container spacing={1} sx={{ paddingX: isMobile ? 1 : 3, pl: 0, paddingY: 1, width: '100%' }}>
+        <Grid container spacing={1} sx={{ paddingX: isMobile ? 2 : 3, pl: 0, paddingY: 1, width: '100%' }}>
           <Grid size={1.5}>
             <AccessAlarmIcon sx={{ mt: isMobile ? 1.5 : 0.5 }} />
           </Grid>

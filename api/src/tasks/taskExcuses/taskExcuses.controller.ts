@@ -14,22 +14,7 @@ export class TaskExcusesController {
   getExcuses(@Request() req): Promise<TaskExcuse[]> {
     return this.excusesService.findExcuses(req.user);
   }
-
-  @Get('count/:timescale')
-  @HttpCode(200)
-  getExcusesCountByTimerange(
-    @Request() req, 
-    @Param('timescale') timescale: string
-  ): Promise<Object[]> {
-    if (timescale === 'weeks') {
-      return this.excusesService.findExcusesCountByWeeks(req.user);
-    } else if (timescale === 'days') {
-      return this.excusesService.findExcusesCountByDays(req.user);
-    } else {
-      throw new NotFoundException('Time scale not known!');
-    }
-  }
-
+  
   @Get('get/:id')
   @HttpCode(200)
   getExcuseById(

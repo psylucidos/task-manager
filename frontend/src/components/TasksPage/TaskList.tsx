@@ -166,34 +166,34 @@ export default function TaskList(props: TaskListProps) {
             <Grid size={4}>
               <ListItemButton
                 onClick={openAddDialog}
-                sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
+                sx={{ paddingLeft: 2 }}
               >
-                <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
+                <ListItemIcon sx={{ minWidth: isMobile ? 30 : 40 }}>
                   <AddIcon />
                 </ListItemIcon>
-                <ListItemText secondary={`Add Task`} />
+                <ListItemText secondary={isMobile ? 'Task' : `Add Task`} />
               </ListItemButton>
             </Grid>
             <Grid size={4}>
               <ListItemButton
                 onClick={openEventDialog}
-                sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
+                sx={{ paddingLeft: 2 }}
               >
-                <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
+                <ListItemIcon sx={{ minWidth: isMobile ? 30 : 40 }}>
                   <AddBox />
                 </ListItemIcon>
-                <ListItemText secondary={`Add Event`} />
+                <ListItemText secondary={isMobile ? 'Event' : `Add Event`} />
               </ListItemButton>
             </Grid>
             <Grid size={4}>
               <ListItemButton
                 onClick={openAddRecurringDialog}
-                sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
+                sx={{ paddingLeft: 2 }}
               >
-                <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
+                <ListItemIcon sx={{ minWidth: isMobile ? 30 : 40 }}>
                   <AddCircleIcon />
                 </ListItemIcon>
-                <ListItemText secondary={`Add Recurring Task`} />
+                <ListItemText secondary={isMobile ? 'Recurring' : `Add Recurring Task`} />
               </ListItemButton>
             </Grid>
           </Grid>

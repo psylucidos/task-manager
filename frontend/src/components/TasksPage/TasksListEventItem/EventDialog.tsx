@@ -245,7 +245,7 @@ export default function EventDialog(props: EventDialogProps) {
         }
       </DialogTitle>
       <Divider />
-      <DialogContent>
+      <DialogContent sx={{ px: isMobile ? 2 : '' }}>
         <Grid container spacing={2} sx={{ marginTop: 0 }}>
           <Grid size={8}>
             <TextField
@@ -388,10 +388,10 @@ export default function EventDialog(props: EventDialogProps) {
           fullWidth
           multiline
           rows={4}
-          variant="standard"
+          variant="outlined"
         />
 
-        <Grid container spacing={1} sx={{ paddingX: isMobile ? 1 : 3, pl: 0, paddingY: 1, width: '100%' }}>
+        <Grid container spacing={1} sx={{ paddingX: isMobile ? 2 : 3, pl: 0, paddingY: 1, width: '100%' }}>
           <Grid size={1.5}>
             <FlagIcon sx={{ mt: isMobile ? 1.5 : 0.5 }} />
           </Grid>
