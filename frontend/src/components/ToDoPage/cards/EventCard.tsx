@@ -41,26 +41,6 @@ export default function EventCard(props: EventCardProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const computeTimeToMinutes = (time: number) => {
-    return {
-      1: '5m',
-      2: '15m',
-      3: '30m',
-      4: '1h',
-      5: '2h+'
-    }[time] || '?m';
-  }
-
-  const computeEnergyToString = (energy: number): string => {
-    return {
-      1: 'Effortless',
-      2: 'Low',
-      3: 'Some',
-      4: 'Normal',
-      5: 'High'
-    }[energy] || '?m';
-  }
-
   const computePriorityToString = (priority: number): string => {
     return {
       1: 'Optional',

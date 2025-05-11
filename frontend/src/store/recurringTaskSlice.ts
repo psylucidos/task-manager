@@ -20,7 +20,7 @@ const initialState: RecurringTasksState = {
 };
 
 function getRecurringTaskDueDate(task: RecurringTask): Dayjs {
-  const now = dayjs.utc().startOf('day');
+  const now = dayjs().startOf('day').utc();
   let dueDate = dayjs.utc(task.startDate);
 
   const unitMap: Record<Interval, dayjs.ManipulateType> = {
