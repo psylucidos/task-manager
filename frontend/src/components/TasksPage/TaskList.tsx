@@ -166,7 +166,7 @@ export default function TaskList(props: TaskListProps) {
             <Grid size={4}>
               <ListItemButton
                 onClick={openAddDialog}
-                sx={{ paddingLeft: 2 }}
+                sx={{ paddingLeft: 2, pt: isMobile ? 0 : 'auto' }}
               >
                 <ListItemIcon sx={{ minWidth: isMobile ? 30 : 40 }}>
                   <AddIcon />
@@ -177,7 +177,7 @@ export default function TaskList(props: TaskListProps) {
             <Grid size={4}>
               <ListItemButton
                 onClick={openEventDialog}
-                sx={{ paddingLeft: 2 }}
+                sx={{ paddingLeft: 2, pt: isMobile ? 0 : 'auto' }}
               >
                 <ListItemIcon sx={{ minWidth: isMobile ? 30 : 40 }}>
                   <AddBox />
@@ -188,7 +188,7 @@ export default function TaskList(props: TaskListProps) {
             <Grid size={4}>
               <ListItemButton
                 onClick={openAddRecurringDialog}
-                sx={{ paddingLeft: 2 }}
+                sx={{ paddingLeft: 2, pt: isMobile ? 0 : 'auto' }}
               >
                 <ListItemIcon sx={{ minWidth: isMobile ? 30 : 40 }}>
                   <AddCircleIcon />
@@ -234,12 +234,12 @@ export default function TaskList(props: TaskListProps) {
           && !localParentTask?.completed) &&
           <ListItemButton
             onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
-            sx={{ paddingLeft: isMobile ? (inheritedPadding + 5) / 2 : inheritedPadding + 5 }}
+            sx={{ paddingLeft: (localParentTaskId ? inheritedPadding + (isMobile ? 3 : 6) : 2) }} // TODO: make this mess clearer
           >
             <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
               {showCompletedSubtasks ?
                 <KeyboardArrowDownIcon />
-              : 
+              :
                 <KeyboardArrowRightIcon />
               }
             </ListItemIcon>

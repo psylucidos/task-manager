@@ -15,6 +15,7 @@ import {
   useMediaQuery,
   Tooltip,
   Divider,
+  ListItemText,
 } from '@mui/material';
 import {
   Add,
@@ -42,6 +43,9 @@ import TaskListItemContent from './TaskListItem/TaskListItemContent';
 import EventDialog from './TasksListEventItem/EventDialog';
 import RecurringTaskDialog from './TaskListRecurringItem/RecurringTaskDialog';
 import RecurringTask from '../../interfaces/RecurringTask.interface';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import dayjs from 'dayjs';
 
 // selector to get the tasks list from the state
@@ -121,6 +125,17 @@ export default function TaskListItem(props: TaskListItemProps) {
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
   const [ hoveredDoneForTodayButtonTaskId, setHoveredDoneForTodayButtonTaskId ] = React.useState<number | null>(null);
   const [ itemIsHovered, setItemIsHovered ] = React.useState<boolean>(false);
+
+  const [ mobileMenuAnchorEl, setMobileMenuAnchorEl ] = React.useState<null | HTMLElement>(null);
+  const handleMobileMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
+    setMobileMenuAnchorEl(event.currentTarget);
+  };
+  const handleMobileMenuClose = (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
+    setMobileMenuAnchorEl(null);
+  };
+
   // edit task dialog
   const [ editTaskDialogStatus, setEditTaskDialogStatus ] = React.useState(false);
   const openEditDialog = () => setEditTaskDialogStatus(true);
@@ -229,7 +244,7 @@ export default function TaskListItem(props: TaskListItemProps) {
         />
 
         {/* conditionally render buttons if user is hovering over task */}
-        { itemIsHovered &&
+        { (itemIsHovered && !isMobile) &&
           <React.Fragment>
             {/* 'marked as done for today' icon / removal button */}
             { (localTask.touchDate === currentISODate) &&
@@ -316,6 +331,114 @@ export default function TaskListItem(props: TaskListItemProps) {
             >
               <Delete />
             </IconButton>
+          </React.Fragment>
+        }
+
+        { isMobile &&
+          <React.Fragment>
+            <IconButton
+              onClick={handleMobileMenuClick}
+            >
+              <MoreVertIcon />
+            </IconButton>
+            <Menu anchorEl={mobileMenuAnchorEl} open={Boolean(mobileMenuAnchorEl)} onClose={handleMobileMenuClose}>
+              {localTask.touchDate === currentISODate && (
+                <MenuItem
+                  onClick={(e) => {
+                    handleMobileMenuClose(e);
+                    handleLocalDoneForTodayRemoval();
+                  }}
+                  onMouseEnter={() => setHoveredDoneForTodayButtonTaskId(localTask.id)}
+                  onMouseLeave={() => setHoveredDoneForTodayButtonTaskId(null)}
+                >
+                  <ListItemIcon>
+                    {hoveredDoneForTodayButtonTaskId === localTask.id ? (
+                      <ClearIcon />
+                    ) : (
+                      <EventAvailableIcon />
+                    )}
+                  </ListItemIcon>
+                  <ListItemText primary="Remove 'Done for Today'" />
+                </MenuItem>
+              )}
+
+              {!localTask.completed && (
+                <>
+                  <MenuItem
+                    onClick={(e) => {
+                      handleMobileMenuClose(e);
+                      openAddDialog();
+                    }}
+                  >
+                    <ListItemIcon>
+                      <Add />
+                    </ListItemIcon>
+                    <ListItemText primary="Add Subtask" />
+                  </MenuItem>
+                  <MenuItem
+                    onClick={(e) => {
+                      handleMobileMenuClose(e);
+                      openEventDialog();
+                    }}
+                  >
+                    <ListItemIcon>
+                      <AddBox />
+                    </ListItemIcon>
+                    <ListItemText primary="Add Event" />
+                  </MenuItem>
+                  <MenuItem
+                    onClick={(e) => {
+                      handleMobileMenuClose(e);
+                      openRecurringTaskDialog();
+                    }}
+                  >
+                    <ListItemIcon>
+                      <AddCircle />
+                    </ListItemIcon>
+                    <ListItemText primary="Add Recurring Task" />
+                  </MenuItem>
+                </>
+              )}
+
+              {!localParentTask?.completed && (
+                <MenuItem
+                  disabled={!canCompleteTask}
+                  onClick={(e) => {
+                    if (canCompleteTask) {
+                      handleMobileMenuClose(e);
+                      handleLocalCompleteToggle();
+                    }
+                  }}
+                >
+                  <ListItemIcon>
+                    {localTask.completed ? (
+                      <ReplayIcon />
+                    ) : (
+                      <Done color={!canCompleteTask ? 'disabled' : 'primary'} />
+                    )}
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={
+                      localTask.completed
+                        ? 'Undo Task Completion'
+                        : 'Complete Task'
+                    }
+                  />
+                </MenuItem>
+              )}
+
+              <MenuItem
+                onClick={(e) => {
+                  handleMobileMenuClose(e);
+                  setConfirmDeleteDialogStatus(true);
+                }}
+              >
+                <ListItemIcon>
+                  <Delete />
+                </ListItemIcon>
+                <ListItemText primary="Delete Task" />
+              </MenuItem>
+            </Menu>
           </React.Fragment>
         }
       </ListItemButton>

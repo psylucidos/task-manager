@@ -14,6 +14,7 @@ import {
   useMediaQuery,
   Tooltip,
   Divider,
+  ListItemText,
 } from '@mui/material';
 import {
   Delete,
@@ -32,6 +33,9 @@ import { deleteEvent, updateEvent } from '../../store/eventsSlice';
 
 import TaskListEventItemContent from './TasksListEventItem/TaskListEventItemContent';
 import EventDialog from './TasksListEventItem/EventDialog';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 // selector to get the tasks list from the state
 const selectEvents = (state: any) => state.events;
@@ -77,6 +81,16 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
   const [ itemIsHovered, setItemIsHovered ] = React.useState<boolean>(false);
+
+  const [ mobileMenuAnchorEl, setMobileMenuAnchorEl ] = React.useState<null | HTMLElement>(null);
+  const handleMobileMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
+    setMobileMenuAnchorEl(event.currentTarget);
+  };
+  const handleMobileMenuClose = (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
+    setMobileMenuAnchorEl(null);
+  };
 
   const openEditDialog = () => setEditEventDialogStatus(true);
   const closeEditDialog = () => setEditEventDialogStatus(false);
@@ -150,7 +164,7 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
         />
 
         {/* conditionally render buttons if user is hovering event item */}
-        { itemIsHovered &&
+        { (itemIsHovered && !isMobile) &&
           <React.Fragment>
             {/* complete / uncomplete button */}
             { !localParentTask?.completed &&
@@ -181,6 +195,49 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
             </IconButton>
           </React.Fragment>
         }
+
+        { isMobile && (
+          <React.Fragment>
+            <IconButton
+              onClick={handleMobileMenuClick}
+            >
+              <MoreVertIcon />
+            </IconButton>
+            <Menu anchorEl={mobileMenuAnchorEl} open={Boolean(mobileMenuAnchorEl)} onClose={handleMobileMenuClose}>
+              {!localParentTask?.completed && (
+                <MenuItem
+                  onClick={(e) => {
+                    handleMobileMenuClose(e);
+                    handleLocalCompleteToggle();
+                  }}
+                >
+                  <ListItemIcon>
+                    {localEvent.completed ? (
+                      <ReplayIcon />
+                    ) : (
+                      <Done color={localParentTask?.completed ? 'disabled' : 'primary'} />
+                    )}
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={localEvent.completed ? 'Undo Event Completion' : 'Complete Event'}
+                  />
+                </MenuItem>
+              )}
+        
+              <MenuItem
+                onClick={(e) => {
+                  handleMobileMenuClose(e);
+                  setConfirmDeleteDialogStatus(true);
+                }}
+              >
+                <ListItemIcon>
+                  <Delete />
+                </ListItemIcon>
+                <ListItemText primary="Delete Event" />
+              </MenuItem>
+            </Menu>
+          </React.Fragment>
+        )}
       </ListItemButton>
       <Divider sx={{ ml: (isMobile ? inheritedPadding+1 : inheritedPadding), mr: isMobile ? '8px' : 'auto' }} />
 
