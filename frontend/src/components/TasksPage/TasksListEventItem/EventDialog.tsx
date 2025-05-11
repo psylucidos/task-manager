@@ -21,7 +21,7 @@ import {
   FormControlLabel,
   Skeleton,
 } from '@mui/material';
-import { DateTimePicker, LocalizationProvider, TimePicker } from '@mui/x-date-pickers';
+import { DatePicker, DateTimePicker, LocalizationProvider, TimePicker } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -247,7 +247,7 @@ export default function EventDialog(props: EventDialogProps) {
       <Divider />
       <DialogContent sx={{ px: isMobile ? 2 : '' }}>
         <Grid container spacing={2} sx={{ marginTop: 0 }}>
-          <Grid size={8}>
+          <Grid size={isMobile ? 12 : 8}>
             <TextField
               label="Title"
               value={eventData.title}
@@ -259,7 +259,7 @@ export default function EventDialog(props: EventDialogProps) {
               autoFocus
             />
           </Grid>
-          <Grid size={4}>
+          <Grid size={isMobile ? 12 : 4}>
             <FormControl fullWidth>
               <InputLabel id="demo-simple-select-label">Category</InputLabel>
               <Select
@@ -312,12 +312,11 @@ export default function EventDialog(props: EventDialogProps) {
           </Grid>
 
           {isAllDay ? (
-            <Grid size={12}>
+            <Grid size={12} sx={{ pb: 1 }}>
               <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DateTimePicker
+                <DatePicker
                   label="Date"
                   sx={{ width: '100%' }}
-                  views={['year', 'month', 'day']}
                   format="YYYY/MM/DD"
                   value={eventData.startTime ? dayjs.utc(eventData.startTime).local() : null}
                   onChange={(val) => {
@@ -341,7 +340,7 @@ export default function EventDialog(props: EventDialogProps) {
               </LocalizationProvider>
             </Grid>
           ) : (
-            <>
+            <Grid container sx={{ pb: 1, width: '100%' }}>
               <Grid size={6}>
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <DateTimePicker
@@ -376,7 +375,7 @@ export default function EventDialog(props: EventDialogProps) {
                   />
                 </LocalizationProvider>
               </Grid>
-            </>
+            </Grid>
           )}
         </Grid>
 

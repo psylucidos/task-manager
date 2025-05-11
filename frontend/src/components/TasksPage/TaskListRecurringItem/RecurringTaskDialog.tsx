@@ -271,7 +271,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
         </Grid>
 
         <Grid sx={{ mb: 2 }} container spacing={1}>
-          <Grid size={4} >
+          <Grid size={isMobile ? 6 : 4} >
             <FormControl fullWidth>
               <InputLabel id="demo-simple-select-label">Category</InputLabel>
               <Select
@@ -294,7 +294,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
               </Select>
             </FormControl>
           </Grid>
-          <Grid size={4}>
+          <Grid size={isMobile ? 6 : 4}>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
                 format="YYYY/MM/DD"
@@ -316,7 +316,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
               />
             </LocalizationProvider>
           </Grid>
-          <Grid size={4} >
+          <Grid size={isMobile ? 12 : 4} sx={{ pt: isMobile ? 1 : 0 }}>
             <FormControl fullWidth>
               <InputLabel id="demo-simple-select-label">Interval</InputLabel>
               <Select

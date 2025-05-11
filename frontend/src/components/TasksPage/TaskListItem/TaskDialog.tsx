@@ -286,7 +286,7 @@ export default function TaskDialog(props: TaskDialogProps) {
         </Grid>
 
         <Grid sx={{ mb: 2 }} container spacing={1}>
-          <Grid size={isMobile ? 7 : 8} >
+          <Grid size={7} >
             <FormControl fullWidth>
               <InputLabel id="demo-simple-select-label">Category</InputLabel>
               <Select
@@ -309,10 +309,15 @@ export default function TaskDialog(props: TaskDialogProps) {
               </Select>
             </FormControl>
           </Grid>
-          <Grid size={isMobile ? 5 : 4}>
+          <Grid size={5}>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
                 format="YYYY/MM/DD"
+                slotProps={{
+                  actionBar: {
+                    actions: ['clear', 'cancel', 'accept'], // enables clear button
+                  },
+                }}
                 value={taskData.dueDate ? dayjs.utc(taskData.dueDate).local() : null}
                 onChange={(val) => {
                   if (val && val.isValid()) {
@@ -342,7 +347,7 @@ export default function TaskDialog(props: TaskDialogProps) {
               description: e.target.value
             });
           }}
-          sx={{ paddingBottom: 2 }}
+          sx={{ paddingBottom: 1 }}
           multiline
           rows={4}
           fullWidth
