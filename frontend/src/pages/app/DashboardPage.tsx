@@ -16,8 +16,6 @@ import EnergyChart from '../../components/DashboardPage/EnergyChart';
 import PriorityChart from '../../components/DashboardPage/PriorityChart';
 import TimeChart from '../../components/DashboardPage/TimeChart';
 import Task from '../../interfaces/Task.interface';
-import TotalExcuses from '../../components/DashboardPage/TotalExcuses';
-import ExcusesOverTimeChart from '../../components/DashboardPage/ExcusesOverTimeChart';
 
 const BasicMasonry = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -55,8 +53,6 @@ const BasicMasonry = () => {
           <EnergyChart />
           <PriorityChart />
           <TimeChart />
-          <ExcusesOverTimeChart />
-          <TotalExcuses />
         </React.Fragment>
       ) : (
         loading ?
@@ -73,8 +69,6 @@ const BasicMasonry = () => {
           <EnergyChart />
           <PriorityChart />
           <TimeChart />
-          <ExcusesOverTimeChart />
-          <TotalExcuses />
         </Masonry>
       )}
       
