@@ -67,6 +67,10 @@ export default function TaskListRecurringItemDate(props: TaskListRecurringItemDa
       color = '';
     }
 
+    if (today.year() !== targetLocalDate.year()) {
+      dateString += ', '+targetLocalDate.year();
+    }
+
     return { color, dateString };
   }
 

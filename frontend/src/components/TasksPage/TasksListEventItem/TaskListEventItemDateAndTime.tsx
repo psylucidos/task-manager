@@ -3,7 +3,6 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import Event from '../../../interfaces/Event.interface';
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-
 dayjs.extend(utc);
 
 import { createSelector } from '@reduxjs/toolkit';
@@ -58,6 +57,10 @@ export default function TaskListEventItemDateAndTime(props: TaskListItemDateProp
       }
     } else {
       dateString = dayjs(targetLocalDate).format('MMM D');
+    }
+
+    if (today.year() !== targetLocalDate.year()) {
+      dateString += ', '+targetLocalDate.year();
     }
   
     if (localEvent.completed) {

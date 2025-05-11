@@ -2,7 +2,6 @@ import * as React from 'react';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-
 dayjs.extend(utc);
 
 import { useSelector } from 'react-redux';
@@ -59,6 +58,10 @@ export default function TaskListItemDate(props: TaskListItemDateProps) {
       }
     } else {
       dateString = dayjs(targetLocalDate).format('MMM D');
+    }
+
+    if (today.year() !== targetLocalDate.year()) {
+      dateString += ', '+targetLocalDate.year();
     }
   
     if (localTask.completed) {
