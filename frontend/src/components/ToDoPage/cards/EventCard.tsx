@@ -113,8 +113,10 @@ export default function EventCard(props: EventCardProps) {
         const fetchedTasks: Task[] = res.data;
         
         if (eventData.parentTaskId !== null) {
-          const reverseTree: Task[] = buildReverseTree(fetchedTasks, eventData.id);
-          const parentNameList: string[] = getParentTasksList(reverseTree);
+          const reverseTree: Task[] = buildReverseTree(fetchedTasks, eventData.parentTaskId);
+          const parentTask = fetchedTasks.find((task: Task) => task.id === eventData.parentTaskId);
+          let parentNameList: string[] = getParentTasksList(reverseTree);
+          if (parentTask) { parentNameList.push(parentTask.title); }
   
           setParentTaskNames(parentNameList);
         }
@@ -148,7 +150,7 @@ export default function EventCard(props: EventCardProps) {
         }
         subheader={
           <React.Fragment>
-            <TaskListEventItemDateAndTime eventId={eventData.id} />
+            <TaskListEventItemDateAndTime eventId={eventData.id} eventDataForTodoCard={eventData} />
             <FlagIcon sx={{
               height: '18px',
               width: '20px',

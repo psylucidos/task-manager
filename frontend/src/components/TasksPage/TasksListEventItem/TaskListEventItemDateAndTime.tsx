@@ -21,13 +21,12 @@ const selectEventById = (id: number) => createSelector(
 
 interface TaskListItemDateProps {
   eventId: number;
-  spaceLeft?: boolean;
+  eventDataForTodoCard?: Event;
 }
 
 export default function TaskListEventItemDateAndTime(props: TaskListItemDateProps) {
-  const { eventId } = props;
-  const spaceLeft = props.spaceLeft || false;
-  const localEvent: Event = useSelector(selectEventById(eventId));
+  const { eventId, eventDataForTodoCard } = props;
+  const localEvent: Event = eventDataForTodoCard ? eventDataForTodoCard : useSelector(selectEventById(eventId));
 
   const [ dateTimeString, setDateTimeString ] = React.useState<string>('');
   const [ color, setColor ] = React.useState<string>('');

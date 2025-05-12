@@ -25,13 +25,16 @@ const selectRecurringTaskById = (id: number) => createSelector(
 interface TaskListRecurringItemDateProps {
   recurringTaskId: number;
   spaceLeft?: boolean;
+  recurringTaskDataForTodoCard?: RecurringTask;
 }
 
 export default function TaskListRecurringItemDate(props: TaskListRecurringItemDateProps) {
-  const { recurringTaskId } = props;
+  const { recurringTaskId, recurringTaskDataForTodoCard } = props;
   const spaceLeft = props.spaceLeft || false;
 
-  const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId));
+  const localRecurringTask: RecurringTask = recurringTaskDataForTodoCard
+    ? recurringTaskDataForTodoCard
+    : useSelector(selectRecurringTaskById(recurringTaskId));
 
   const [ dateString, setDateString ] = React.useState<string>('');
   const [ color, setColor ] = React.useState<string>('');

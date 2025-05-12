@@ -155,7 +155,7 @@ export class NormalizedTasksService {
       }
       
       // if there is a change in category
-      if (updateData.categoryId !== taskToBeUpdated.categoryId) {
+      if (updateData.categoryId && updateData.categoryId !== taskToBeUpdated.categoryId) {
         // if category is being removed
         if (updateData.categoryId === null) {
           updateData.category = null;

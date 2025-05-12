@@ -61,7 +61,6 @@ export default function TaskListEventItemContent(props: TaskListEventItemContent
           }
 
           <TaskListEventItemDateAndTime
-            spaceLeft={!!localEvent.description}
             eventId={localEvent.id}
           />
 

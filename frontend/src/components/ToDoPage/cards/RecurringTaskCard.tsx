@@ -170,7 +170,10 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
         
         if (taskData.parentTaskId !== null) {
           const reverseTree: Task[] = buildReverseTree(fetchedTasks, taskData.id);
-          const parentNameList: string[] = getParentTasksList(reverseTree);
+          const parentTask = fetchedTasks.find((task: Task) => task.id === taskData.parentTaskId);
+          let parentNameList: string[] = getParentTasksList(reverseTree);
+          if (parentTask) { parentNameList.push(parentTask.title); }
+
           setParentTaskNames(parentNameList);
         }
       })
@@ -223,7 +226,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
           <React.Fragment>
             {taskData.dueDate &&
               <React.Fragment>
-                <TaskListRecurringItemDate recurringTaskId={taskData.id} /> 
+                <TaskListRecurringItemDate recurringTaskId={taskData.id} recurringTaskDataForTodoCard={taskData} /> 
               </React.Fragment>
             }
             <FlagIcon sx={{
