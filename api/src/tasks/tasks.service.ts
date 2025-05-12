@@ -5,13 +5,18 @@ import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { NormalizedTask } from './tasks.dtos';
 import { Category } from '../categories/category.entity';
-import { RecurringTask } from '../recurringTasks/recurringTask.entity';
+import { Event } from 'src/events/event.entity';
+import { RecurringTask } from 'src/recurringTasks/recurringTask.entity';
 
 @Injectable()
 export class NormalizedTasksService {
   constructor(
     @InjectRepository(Task)
     private tasksRepository: Repository<Task>,
+    @InjectRepository(Event)
+    private eventsRepository: Repository<Event>,
+    @InjectRepository(RecurringTask)
+    private recurringTasksRepository: Repository<RecurringTask>,
     @InjectRepository(TaskManagerUser)
     private usersRepository: Repository<TaskManagerUser>,
     @InjectRepository(Category)
@@ -149,19 +154,25 @@ export class NormalizedTasksService {
         }
       }
       
-      // update category
-      if (updateData.categoryId) {
-        if (parentTaskCategoryId && parentTaskCategoryId !== updateData.categoryId) {
-          throw new ForbiddenException('Cannot update task! Task category does not match parent!');
-        }
-
-        const category: Category = await this.categoryRepository.findOneBy({ id: updateData.categoryId });
-
-        if (category) {
-          updateData.category = category;
-          delete updateData.categoryId;
+      // if there is a change in category
+      if (updateData.categoryId !== taskToBeUpdated.categoryId) {
+        // if category is being removed
+        if (updateData.categoryId === null) {
+          updateData.category = null;
         } else {
-          throw new NotFoundException('Cannot update task! Category does not exist!');
+          // if new category being set
+          if (parentTaskCategoryId && parentTaskCategoryId !== updateData.categoryId) {
+            throw new ForbiddenException('Cannot update task! Task category does not match parent!');
+          }
+
+          const category: Category = await this.categoryRepository.findOneBy({ id: updateData.categoryId });
+
+          if (category) {
+            updateData.category = category;
+            delete updateData.categoryId;
+          } else {
+            throw new NotFoundException('Cannot update task! Category does not exist!');
+          }
         }
       }
 
@@ -206,6 +217,14 @@ export class NormalizedTasksService {
 
   private async updateSubtasksCategory(currentTask: Task, allTasksOfOwner: Task[]): Promise<void> {
     const subtasks: Task[] = allTasksOfOwner.filter((task) => task.parentTaskId === currentTask.id);
+
+    // update child events and recurring tasks to reflect category change
+    this.eventsRepository.update({ parentTaskId: currentTask.id }, {
+      categoryId: currentTask.categoryId
+    });
+    this.recurringTasksRepository.update({ parentTaskId: currentTask.id }, {
+      categoryId: currentTask.categoryId
+    });
 
     for (const subtask of subtasks) {
       if (subtask.categoryId !== currentTask.categoryId) {

@@ -6,8 +6,6 @@ import { TaskManagerUser } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
 import { Task } from '../tasks/task.entity';
 
-const POINTINHERITANCE = 0.4; // 40%
-
 @Injectable()
 export class EventsService {
   constructor(

@@ -151,7 +151,7 @@ export default function TaskCard(props: TaskCardProps) {
         const fetchedTasks: Task[] = res.data;
         
         if (taskData.parentTaskId !== null) {
-          const reverseTree: Task[] = buildReverseTree(fetchedTasks);
+          const reverseTree: Task[] = buildReverseTree(fetchedTasks, taskData.id);
           const parentNameList: string[] = getParentTasksList(reverseTree);
   
           setParentTaskNames(parentNameList);

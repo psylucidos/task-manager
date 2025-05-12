@@ -49,6 +49,7 @@ const tasksSlice = createSlice({
         const recursivelyUpdateSubtasksCategory = (currentTask: Task): void => {
           const subtasks: Task[] = state.normalizedTasks.filter((task) => task.parentTaskId === currentTask.id);
           for (const subtask of subtasks) {
+            // todo: update events and recurring tasks aswell
             if (subtask.categoryId !== currentTask.categoryId) {
               const index = state.normalizedTasks.findIndex((task) => task.id === subtask.id);
               state.normalizedTasks[index].categoryId = currentTask.categoryId;

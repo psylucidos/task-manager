@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Equal, LessThanOrEqual, Not, Repository, TreeRepository } from 'typeorm';
+import { Repository, TreeRepository } from 'typeorm';
 
 import { Task } from '../tasks/task.entity';
 import { TaskManagerUser } from '../users/user.entity';

@@ -36,6 +36,8 @@ import api from '../../../axios';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { createTask, updateSubtasksCategory, updateTask } from '../../../store/tasksSlice';
+import { updateRecurringTasksCategoryByParentList } from '../../../store/recurringTaskSlice';
+import { updateEventsCategoryByParentList } from '../../../store/eventsSlice';
 import Category from '../../../interfaces/Category.interface';
 import { createSelector } from '@reduxjs/toolkit';
 import { setSelectedCategory } from '../../../store/categoriesSlice';
@@ -136,6 +138,24 @@ export default function TaskDialog(props: TaskDialogProps) {
     }
   }
 
+  const buildChildIdList = (tasks: Task[], currentTaskId: number = taskData.id, childIdList: number[] = []): number[] => {
+    if (tasks.length > 0) {
+      for (let i = 0; i < tasks.length; i += 1) {
+        if (tasks[i].id == currentTaskId) {
+          childIdList.push(tasks[i].id);
+          const subtasks: number[] = tasks[i].subtaskIds;
+          for (let n = 0; n < subtasks.length; n += 1) {
+            childIdList = buildChildIdList(tasks, subtasks[n], childIdList);
+          }
+        }
+      }
+
+      return childIdList;
+    } else {
+      return [];
+    }
+  }
+
   const getParentTasksList = (reverseTree: Task[]): string[] => {
     return reverseTree.map((task: Task) => {
       return task.title;
@@ -201,6 +221,15 @@ export default function TaskDialog(props: TaskDialogProps) {
           } else {
             // otherwise update the local tasks list to reflect category cascade changes
             dispatch(updateSubtasksCategory(savedTask));
+            const childIdList = buildChildIdList(localTasks, saveData.id);
+            dispatch(updateRecurringTasksCategoryByParentList({
+              category: savedTask.category,
+              parentIds: childIdList
+            }));
+            dispatch(updateEventsCategoryByParentList({
+              category: savedTask.category,
+              parentIds: childIdList
+            }));
           }
 
           onSave(saveData);
@@ -292,7 +321,7 @@ export default function TaskDialog(props: TaskDialogProps) {
               <Select
                 labelId="demo-simple-select-label"
                 id="demo-simple-select"
-                value={taskData.categoryId}
+                value={taskData.categoryId ? taskData.categoryId : 0}
                 label="Category"
                 disabled={parentTaskId !== null}
                 onChange={(e) => {

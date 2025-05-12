@@ -4,7 +4,6 @@ import { Repository } from 'typeorm';
 import { TaskExcuse } from './taskExcuse.entity';
 import { TaskManagerUser } from '../../users/user.entity';
 import { Task } from '../task.entity';
-import { getLocalizedDate } from '../../utils';
 
 @Injectable()
 export class TaskExcusesService {

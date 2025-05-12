@@ -169,9 +169,8 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
         const fetchedTasks: Task[] = res.data;
         
         if (taskData.parentTaskId !== null) {
-          const reverseTree: Task[] = buildReverseTree(fetchedTasks);
+          const reverseTree: Task[] = buildReverseTree(fetchedTasks, taskData.id);
           const parentNameList: string[] = getParentTasksList(reverseTree);
-  
           setParentTaskNames(parentNameList);
         }
       })
@@ -275,7 +274,6 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
                 <Skeleton variant="text" width={120} sx={{ fontSize: '1rem' }} />
               </Breadcrumbs>
             }
-            <br />
           </React.Fragment>
         }
 

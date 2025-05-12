@@ -15,6 +15,11 @@ function sortEvents(eventA: Event, eventB: Event) {
   return new Date(eventA.startTime).getTime() - new Date(eventB.startTime).getTime();
 }
 
+interface updateEventsCategoryByParentListPayload {
+  parentIds: number[];
+  category: Category | undefined;
+}
+
 const eventsSlice = createSlice({
   name: 'events',
   initialState,
@@ -32,6 +37,17 @@ const eventsSlice = createSlice({
         state.events[index] = action.payload;
       }
       state.events.sort(sortEvents);
+    },
+    updateEventsCategoryByParentList: (state, action: PayloadAction<updateEventsCategoryByParentListPayload>) => {
+      const { parentIds, category } = action.payload;
+      for (let i = 0; i < state.events.length; i += 1) {
+        if (state.events[i].parentTaskId !== null) {
+          if (parentIds.includes(state.events[i].parentTaskId as number)) {
+            state.events[i].categoryId = category ? category.id : null;
+            state.events[i].category = category;
+          }
+        }
+      }
     },
     updateCategoryNameOfEventsByCategory: (state, action: PayloadAction<Category>) => {
       const updatedCategory = action.payload;
@@ -54,6 +70,14 @@ const eventsSlice = createSlice({
   },
 });
 
-export const { setEvents, createEvent, updateEvent, updateCategoryNameOfEventsByCategory, deleteEvent, deleteEventsByCategory } = eventsSlice.actions;
+export const {
+  setEvents,
+  createEvent,
+  updateEvent,
+  updateCategoryNameOfEventsByCategory,
+  deleteEvent,
+  deleteEventsByCategory,
+  updateEventsCategoryByParentList
+} = eventsSlice.actions;
 
 export default eventsSlice.reducer;

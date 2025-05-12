@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, LessThanOrEqual, Not, Or, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { RecurringTask, RecurringTaskCompletion } from './recurringTask.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
@@ -9,8 +9,6 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 import { Task } from '../tasks/task.entity';
 import { CompleteRecurringTaskDto } from './recurringTasks.dtos';
-
-const POINTINHERITANCE = 0.4; // 40%
 
 @Injectable()
 export class RecurringTasksService {

@@ -113,7 +113,7 @@ export default function EventCard(props: EventCardProps) {
         const fetchedTasks: Task[] = res.data;
         
         if (eventData.parentTaskId !== null) {
-          const reverseTree: Task[] = buildReverseTree(fetchedTasks);
+          const reverseTree: Task[] = buildReverseTree(fetchedTasks, eventData.id);
           const parentNameList: string[] = getParentTasksList(reverseTree);
   
           setParentTaskNames(parentNameList);
@@ -185,7 +185,6 @@ export default function EventCard(props: EventCardProps) {
                 <Skeleton variant="text" width={120} sx={{ fontSize: '1rem' }} />
               </Breadcrumbs>
             }
-            <br />
           </React.Fragment>
         }
 
