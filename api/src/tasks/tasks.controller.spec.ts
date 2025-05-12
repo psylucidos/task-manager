@@ -1,9 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { TasksController, NormalizedTasksController } from './tasks.controller';
-import { TasksService, NormalizedTasksService } from './tasks.service';
+import { NormalizedTasksController } from './tasks.controller';
+import { NormalizedTasksService } from './tasks.service';
 import { AuthGuard } from '@nestjs/passport';
 import { ExecutionContext } from '@nestjs/common';
-import { CreateTaskDto, NormalizedTask, RequirmentsDto, UpdateTaskDto } from './tasks.dtos';
+import { CreateTaskDto, NormalizedTask, UpdateTaskDto } from './tasks.dtos';
 import { Task } from './task.entity';
 
 const mockUser = { id: 1 };
@@ -11,61 +11,6 @@ const mockUser = { id: 1 };
 const mockRequest = {
   user: mockUser,
 };
-
-describe('TasksController', () => {
-  let controller: TasksController;
-  let service: TasksService;
-
-  const mockTasksService = {
-    getTaskTrees: jest.fn(),
-    getTaskWithMostPoints: jest.fn(),
-    getTaskWithMostPointsFiltered: jest.fn(),
-    deleteTask: jest.fn(),
-  };
-
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [TasksController],
-      providers: [{ provide: TasksService, useValue: mockTasksService }],
-    })
-      .overrideGuard(AuthGuard('jwt'))
-      .useValue({
-        canActivate: (context: ExecutionContext) => {
-          context.switchToHttp().getRequest().user = mockUser;
-          return true;
-        },
-      })
-      .compile();
-
-    controller = module.get<TasksController>(TasksController);
-    service = module.get<TasksService>(TasksService);
-  });
-
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-
-  it('should get top priority task', async () => {
-    const task = { id: 1 } as Task;
-    mockTasksService.getTaskWithMostPoints.mockResolvedValue(task);
-    expect(await controller.getTaskToDo(mockRequest)).toEqual(task);
-  });
-
-  it('should get filtered task', async () => {
-    const task = { id: 2 } as Task;
-    const requirements: RequirmentsDto = { energy: 5, time: 60 };
-    mockTasksService.getTaskWithMostPointsFiltered.mockResolvedValue(task);
-
-    expect(await controller.getTaskToDoFiltered(mockRequest, requirements)).toEqual(task);
-    expect(mockTasksService.getTaskWithMostPointsFiltered).toHaveBeenCalledWith(mockUser, 60, 5);
-  });
-
-  it('should delete a task', async () => {
-    const result = { affected: 1 };
-    mockTasksService.deleteTask.mockResolvedValue(result);
-    expect(await controller.deleteTask(mockRequest, 1)).toEqual(result);
-  });
-});
 
 describe('NormalizedTasksController', () => {
   let controller: NormalizedTasksController;

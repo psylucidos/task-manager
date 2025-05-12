@@ -26,6 +26,10 @@ const tasksSlice = createSlice({
     },
     createTask: (state, action: PayloadAction<Task>) => {
       state.normalizedTasks.push(action.payload);
+      if (action.payload.parentTaskId) {
+        const parentIndex = state.normalizedTasks.findIndex((task) => task.id === action.payload.parentTaskId);
+        state.normalizedTasks[parentIndex].subtaskIds.push(action.payload.id);
+      }
       state.normalizedTasks.sort(sortTasks);
     },
     updateTask: (state, action: PayloadAction<Task>) => {
@@ -45,6 +49,7 @@ const tasksSlice = createSlice({
         const recursivelyUpdateSubtasksCategory = (currentTask: Task): void => {
           const subtasks: Task[] = state.normalizedTasks.filter((task) => task.parentTaskId === currentTask.id);
           for (const subtask of subtasks) {
+            // todo: update events and recurring tasks aswell
             if (subtask.categoryId !== currentTask.categoryId) {
               const index = state.normalizedTasks.findIndex((task) => task.id === subtask.id);
               state.normalizedTasks[index].categoryId = currentTask.categoryId;

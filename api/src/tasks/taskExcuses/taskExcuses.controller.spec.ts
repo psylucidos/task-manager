@@ -1,16 +1,16 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ExcusesController } from './excuses.controller';
-import { ExcusesService } from './excuses.service';
-import { CreateExcuseDto, UpdateExcuseDto } from './excuses.dtos';
-import { Excuse } from './excuse.entity';
+import { TaskExcusesController } from './taskExcuses.controller';
+import { TaskExcusesService } from './taskExcuses.service';
+import { CreateExcuseDto, UpdateExcuseDto } from './taskExcuses.dtos';
+import { TaskExcuse } from './taskExcuse.entity';
 
 describe('ExcusesController', () => {
-  let controller: ExcusesController;
-  let service: ExcusesService;
+  let controller: TaskExcusesController;
+  let service: TaskExcusesService;
 
   const mockUser = { id: 1, email: 'user@example.com' };
 
-  const mockExcuse: Excuse = {
+  const mockExcuse: TaskExcuse = {
     id: 1,
     content: 'I was sick',
     date: new Date(),
@@ -28,14 +28,14 @@ describe('ExcusesController', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [ExcusesController],
+      controllers: [TaskExcusesController],
       providers: [
-        { provide: ExcusesService, useValue: mockExcusesService },
+        { provide: TaskExcusesService, useValue: mockExcusesService },
       ],
     }).compile();
 
-    controller = module.get<ExcusesController>(ExcusesController);
-    service = module.get<ExcusesService>(ExcusesService);
+    controller = module.get<TaskExcusesController>(TaskExcusesController);
+    service = module.get<TaskExcusesService>(TaskExcusesService);
   });
 
   describe('getExcuses', () => {

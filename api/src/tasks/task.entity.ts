@@ -5,10 +5,13 @@ import {
   PrimaryGeneratedColumn,
   TreeChildren,
   TreeParent,
-  ManyToOne
+  ManyToOne,
+  OneToMany
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
+import { Event } from '../events/event.entity';
+import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 
 @Entity()
 @Tree("closure-table")
@@ -16,13 +19,10 @@ export class Task {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => TaskManagerUser)
-  owner: TaskManagerUser;
-
   @Column()
   title: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: 'text', default: '' })
   description: string;
 
   @Column('int')
@@ -34,32 +34,38 @@ export class Task {
   @Column('int')
   priority: number;
 
-  @Column({ nullable: true })
-  parentTaskId: number;
-
-  // self-referential relationship to represent subtasks
-  @TreeParent({ onDelete: 'CASCADE' })
-  parentTask: Task;
-
-  // to keep track of subtasks that belong to this task
-  @TreeChildren()
-  subtasks: Task[];
-
-  @Column({ type: 'date', nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   touchDate: string;
 
-  @Column({ type: 'date', nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   dueDate: string;
 
   @Column({ default: false })
   completed: boolean;
 
+  /* foreign keys */
+
+  @ManyToOne(() => TaskManagerUser)
+  owner: TaskManagerUser;
+
+  @TreeChildren()
+  subtasks: Task[];
+
+  @Column({ nullable: true })
+  parentTaskId: number;
+
+  @TreeParent({ onDelete: 'CASCADE' })
+  parentTask: Task;
+  
   @Column({ nullable: true })
   categoryId: number;
 
   @ManyToOne(() => Category, { onDelete: 'CASCADE' })
   category: Category;
 
-  @Column('int', { default: 0 })
-  points: number;
+  @OneToMany(() => Event, (event) => event.parentTask)
+  events: Event[];
+
+  @OneToMany(() => RecurringTask, (recurringTask) => recurringTask.parentTask)
+  recurringTasks: RecurringTask[];
 }

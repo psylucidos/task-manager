@@ -1,0 +1,22 @@
+import { Min, Max, IsString, IsNumber, IsISO8601, IsObject, IsArray } from 'class-validator';
+
+export class TodoDto {
+  @IsNumber()
+  @Min(1)
+  @Max(5)
+  time: number;
+
+  @IsNumber()
+  @Min(1)
+  @Max(5)
+  energy: number;
+
+  @IsNumber({}, { each: true })
+  excludedEventIds: number[];
+
+  @IsNumber({}, { each: true })
+  excludedTaskIds: number[];
+
+  @IsNumber({}, { each: true })
+  excludedRecurringTaskIds: number[];
+}

@@ -1,17 +1,19 @@
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
-import { TaskManagerUser } from '../users/user.entity';
-import { Task } from '../tasks/task.entity';
+import { TaskManagerUser } from '../../users/user.entity';
+import { Task } from '../task.entity';
 
 @Entity()
-export class Excuse {
+export class TaskExcuse {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ type: 'text', default: '' })
   content: string;
 
-  @Column({ type: 'date' })
+  @Column({ type: 'timestamptz' })
   date: string;
+
+  /* foreign keys */
 
   @ManyToOne(() => TaskManagerUser)
   owner: TaskManagerUser;

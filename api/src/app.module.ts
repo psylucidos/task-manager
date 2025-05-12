@@ -6,20 +6,27 @@ import { MailService } from './mail.service';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
+import { AuthModule } from './auth/auth.module';
+
 import { TasksModule } from './tasks/tasks.module';
 import { Task } from './tasks/task.entity';
+import { TaskExcuse } from './tasks/taskExcuses/taskExcuse.entity';
 
 import { UsersModule } from './users/users.module';
 import { TaskManagerUser } from './users/user.entity';
 
-import { AuthModule } from './auth/auth.module';
-
 import { CategoriesModule } from './categories/categories.module';
 import { Category } from './categories/category.entity';
 
-import { ExcusesModule } from './excuses/excuses.module';
-import { Excuse } from './excuses/excuse.entity';
+import { EventsModule } from './events/events.module';
+import { Event } from './events/event.entity';
+import { EventExcuse } from './events/eventExcuses/eventExcuse.entity';
 
+import { RecurringTasksModule } from './recurringTasks/recurringTasks.module';
+import { RecurringTask, RecurringTaskCompletion } from './recurringTasks/recurringTask.entity';
+import { RecurringTaskExcuse } from './recurringTasks/recurringTaskExcuses/recurringTaskExcuse.entity';
+
+import { TodoModule } from './todo/todo.module';
 
 @Module({
   imports: [
@@ -30,7 +37,17 @@ import { Excuse } from './excuses/excuse.entity';
       username: process.env.DB_USER,
       password: process.env.DB_PASS,
       database: process.env.DB_NAME,
-      entities: [Task, TaskManagerUser, Category, Excuse],
+      entities: [
+        Task,
+        RecurringTask,
+        RecurringTaskCompletion,
+        Event,
+        TaskManagerUser,
+        Category,
+        TaskExcuse,
+        RecurringTaskExcuse,
+        EventExcuse
+      ],
       synchronize: true,
     }),
     ConfigModule.forRoot({
@@ -40,7 +57,9 @@ import { Excuse } from './excuses/excuse.entity';
     UsersModule,
     CategoriesModule,
     AuthModule,
-    ExcusesModule
+    EventsModule,
+    RecurringTasksModule,
+    TodoModule
   ],
   providers: [AppService, MailService],
   controllers: [AppController]

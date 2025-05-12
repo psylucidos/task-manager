@@ -15,6 +15,12 @@ export class TaskManagerUser {
   @Column({ default: false })
   isEmailConfirmed: boolean;
 
+  @Column({ default: 'Australia/Sydney' })
+  timezone: string;
+
+
+  /* foreign keys */
+
   // keep track of all tasks belonging to user
   @OneToMany(() => Task, task => task.owner)
   tasks: Task[]

@@ -1,10 +1,9 @@
 import * as React from 'react';
-
 import {
   Box,
 } from '@mui/material';
-
 import Task from '../../interfaces/Task.interface';
+import Event from '../../interfaces/Event.interface';
 import api from '../../axios';
 
 import TaskList from '../../components/TasksPage/TaskList';
@@ -15,6 +14,9 @@ import { AppDispatch } from '../../store/store';
 import { setTasks } from '../../store/tasksSlice';
 import { useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
+import { setEvents } from '../../store/eventsSlice';
+import { setRecurringTasks } from '../../store/recurringTaskSlice';
+import RecurringTask from '../../interfaces/RecurringTask.interface';
 
 // selector to get the currently selected category from the state
 const selectCategories = (state: any) => state.categories;
@@ -27,12 +29,14 @@ const selectSelectedCategoryId = () => createSelector(
 export default function TasksPage() {
   const dispatch = useDispatch<AppDispatch>();
 
-  const [ ready, setReady ] = React.useState<boolean>(false);
+  const [ tasksReady, setTasksReady ] = React.useState<boolean>(false);
+  const [ eventsReady, setEventsReady ] = React.useState<boolean>(false);
+  const [ recurringTasksReady, setRecurringTasksReady ] = React.useState<boolean>(false);
 
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
   const fetchTasks = async (categoryId?: number | null) => {
-    setReady(false);
+    setTasksReady(false);
 
     if (categoryId) {
       api.get(`/tasks/normalized/get/category/${categoryId}`)
@@ -41,7 +45,7 @@ export default function TasksPage() {
           const fetchedTasks: Task[] = res.data;
 
           dispatch(setTasks(fetchedTasks));
-          setReady(true);
+          setTasksReady(true);
         })
         .catch(console.log);
     } else {
@@ -51,7 +55,59 @@ export default function TasksPage() {
           const fetchedTasks: Task[] = res.data;
 
           dispatch(setTasks(fetchedTasks));
-          setReady(true);
+          setTasksReady(true);
+        })
+        .catch(console.log);
+    }
+  };
+
+  const fetchEvents = async (categoryId?: number | null) => {
+    setEventsReady(false);
+
+    if (categoryId) {
+      api.get(`/events/get/category/${categoryId}`)
+        .then((res) => {
+          console.log(res);
+          const fetchedEvents: Event[] = res.data;
+
+          dispatch(setEvents(fetchedEvents));
+          setEventsReady(true);
+        })
+        .catch(console.log);
+    } else {
+      api.get('/events/get')
+        .then((res) => {
+          console.log(res);
+          const fetchedEvents: Event[] = res.data;
+
+          dispatch(setEvents(fetchedEvents));
+          setEventsReady(true);
+        })
+        .catch(console.log);
+    }
+  };
+
+  const fetchRecurringTasks = async (categoryId?: number | null) => {
+    setEventsReady(false);
+
+    if (categoryId) {
+      api.get(`/recurring/get/category/${categoryId}`)
+        .then((res) => {
+          console.log(res);
+          const fetchedEvents: RecurringTask[] = res.data;
+
+          dispatch(setRecurringTasks(fetchedEvents));
+          setRecurringTasksReady(true);
+        })
+        .catch(console.log);
+    } else {
+      api.get('/recurring/get')
+        .then((res) => {
+          console.log(res);
+          const fetchedEvents: RecurringTask[] = res.data;
+
+          dispatch(setRecurringTasks(fetchedEvents));
+          setRecurringTasksReady(true);
         })
         .catch(console.log);
     }
@@ -60,6 +116,8 @@ export default function TasksPage() {
   React.useEffect(() => {
     // when selected category ID changes
     fetchTasks(localSelectedCategoryId);
+    fetchEvents(localSelectedCategoryId);
+    fetchRecurringTasks(localSelectedCategoryId);
   }, [localSelectedCategoryId]);
 
   return (
@@ -69,10 +127,10 @@ export default function TasksPage() {
       minHeight="100%"
     >
       <Box sx={{ width: '100%', m: 0, background: '#121212' }}>
-        { ready ?
+        { tasksReady && eventsReady && recurringTasksReady ?
           <TaskList
             parentTaskId={null}
-            padding={-2}
+            padding={-4}
           />
         : <TaskListSkeleton />}
       </Box>

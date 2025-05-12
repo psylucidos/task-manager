@@ -9,114 +9,8 @@ import {
   useTheme,
   useMediaQuery
 } from '@mui/material';
-import api from '../../axios';
-import Task from '../../interfaces/Task.interface';
-
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
-
-interface Mark {
-  value: number;
-  label: React.ReactNode;
-}
-
-const energyMarks: Mark[] = [
-  {
-    value: 1,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">None</Typography>
-        <Typography variant="caption" color="text.secondary">Can barely think</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 2,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Low Energy</Typography>
-        <Typography variant="caption" color="text.secondary">Low focus available</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 3,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Slightly Off</Typography>
-        <Typography variant="caption" color="text.secondary">Not fully there</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 4,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Normal</Typography>
-        <Typography variant="caption" color="text.secondary">Feeling good!</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 5,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Energized</Typography>
-        <Typography variant="caption" color="text.secondary">On a roll!</Typography>
-      </Box>
-    ),
-  },
-];
-
-const mobileEnergyMarks: Mark[] = [
-  {
-    value: 1,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">None</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 2,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Low</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 3,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Some</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 4,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">Normal</Typography>
-      </Box>
-    ),
-  },
-  {
-    value: 5,
-    label: (
-      <Box textAlign="center">
-        <Typography variant="body2" fontWeight="bold">High</Typography>
-      </Box>
-    ),
-  },
-];
-
-const timeMarks: Mark[] = [
-  { value: 1, label: '5m' },
-  { value: 2, label: '15m' },
-  { value: 3, label: '30m' },
-  { value: 4, label: '1h' },
-  { value: 5, label: '2h+' },
-];
+import { toDoFormEnergyMarks, toDoFormMobileEnergyMarks, toDoFormTimeMarks } from './ToDoForm/ToDoFormSliderMarks';
 
 interface ToDoFormProps {
   onPreferencesSubmitted: (time: number, energy: number) => void;
@@ -143,16 +37,21 @@ export default function ToDoForm(props: ToDoFormProps) {
       display="flex"
       justifyContent="center"
       minHeight="calc(100vh - 112px)"
+      width="100%"
+      margin="0"
+      padding="0"
     >
       <Container
         sx={{
           width: '100%',
+          marging: 0,
+          padding: 0,
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center'
         }}
       >
-        <Box width="100%">
+        <Box width="calc(100% - 32px)">
           <Box my={4} mx={isMobile ? 1 : 10}>
             <Typography textAlign='center' variant="h6" gutterBottom>
               Find A Task To Do
@@ -167,7 +66,7 @@ export default function ToDoForm(props: ToDoFormProps) {
               step={1}
               min={1}
               max={5}
-              marks={isMobile ? mobileEnergyMarks : energyMarks}
+              marks={isMobile ? toDoFormMobileEnergyMarks : toDoFormEnergyMarks}
               valueLabelDisplay="off"
             />
           </Box>
@@ -182,7 +81,7 @@ export default function ToDoForm(props: ToDoFormProps) {
               step={1}
               min={1}
               max={5}
-              marks={timeMarks}
+              marks={toDoFormTimeMarks}
               valueLabelDisplay="off"
             />
           </Box>

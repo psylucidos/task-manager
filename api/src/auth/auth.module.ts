@@ -18,7 +18,7 @@ import { MailService } from '../mail.service';
       useFactory: async function(configService: ConfigService) {
         return {
           secret: configService.get<string>('JWT_SECRET'),
-          signOptions: { expiresIn: '8h' }
+          signOptions: { expiresIn: configService.get<string>('JWT_EXPIRY') }
         }
       },
     }),
