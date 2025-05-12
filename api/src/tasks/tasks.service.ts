@@ -5,8 +5,8 @@ import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { NormalizedTask } from './tasks.dtos';
 import { Category } from '../categories/category.entity';
-import { Event } from 'src/events/event.entity';
-import { RecurringTask } from 'src/recurringTasks/recurringTask.entity';
+import { Event } from '../events/event.entity';
+import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 
 @Injectable()
 export class NormalizedTasksService {

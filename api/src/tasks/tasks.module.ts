@@ -7,7 +7,7 @@ import { TaskManagerUser } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
 import { TaskExcusesModule } from './taskExcuses/taskExcuses.module';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
-import { Event } from 'src/events/event.entity';
+import { Event } from '../events/event.entity';
 
 @Module({
   imports: [
