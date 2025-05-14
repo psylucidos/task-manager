@@ -1,20 +1,22 @@
 import * as React from 'react';
+// mui
 import {
   ListItemText,
   Typography,
 } from '@mui/material';
+// icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
-
-import Task from '../../../interfaces/Task.interface';
-import RecurringTask from '../../../interfaces/RecurringTask.interface';
-import TaskListRecurringItemDate from './TaskListRecurringItemDate';
-
+// redux
 import { createSelector } from '@reduxjs/toolkit';
 import { useSelector } from 'react-redux';
+// types
+import RecurringTask from '../../../interfaces/RecurringTask.interface';
+// components
+import TaskListRecurringItemDate from './TaskListRecurringItemDate';
 
 // selector to get the tasks list from the state
 const selectRecurringTasks = (state: any) => state.recurringTasks;

@@ -1,11 +1,19 @@
 import * as React from 'react';
+// router
 import { Outlet } from 'react-router';
-import Box from '@mui/material/Box';
-import Drawer from '@mui/material/Drawer';
-import AppBar from '@mui/material/AppBar';
-import Toolbar from '@mui/material/Toolbar';
+// mui
+import {
+  IconButton,
+  Typography,
+  useMediaQuery,
+  useTheme,
+  Box,
+  Drawer,
+  AppBar,
+  Toolbar,
+} from '@mui/material';
 import LayoutMenu from '../components/Layout/LayoutMenu';
-import { IconButton, Typography, useMediaQuery, useTheme } from '@mui/material';
+// icons
 import MenuIcon from '@mui/icons-material/Menu';
 
 const drawerWidth = 240;

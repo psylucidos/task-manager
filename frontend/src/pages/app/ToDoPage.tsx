@@ -1,4 +1,5 @@
 import * as React from 'react';
+// mui
 import {
   Box,
   ListItem,
@@ -7,15 +8,18 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-
+// icons
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
+// axios
+import api from '../../axios';
+// types
+import RecurringTask from '../../interfaces/RecurringTask.interface';
+import Task from '../../interfaces/Task.interface';
+import Event from '../../interfaces/Event.interface';
+// components
 import TaskCard from '../../components/ToDoPage/cards/TaskCard';
 import ToDoForm from '../../components/ToDoPage/ToDoForm';
 import NoTask from '../../components/ToDoPage/NoTask';
-import Task from '../../interfaces/Task.interface';
-import api from '../../axios';
-import RecurringTask from '../../interfaces/RecurringTask.interface';
-import Event from '../../interfaces/Event.interface';
 import RecurringTaskCard from '../../components/ToDoPage/cards/RecurringTaskCard';
 import EventCard from '../../components/ToDoPage/cards/EventCard';
 

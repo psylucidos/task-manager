@@ -1,12 +1,15 @@
 import * as React from 'react';
+// icons
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import Event from '../../../interfaces/Event.interface';
+// redux
+import { createSelector } from '@reduxjs/toolkit';
+import { useSelector } from 'react-redux';
+// dayjs
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
-
-import { createSelector } from '@reduxjs/toolkit';
-import { useSelector } from 'react-redux';
+// types
+import Event from '../../../interfaces/Event.interface';
 
 // selector to get the tasks list from the state
 const selectEvents = (state: any) => state.events;
@@ -19,12 +22,12 @@ const selectEventById = (id: number) => createSelector(
   }
 );
 
-interface TaskListItemDateProps {
+interface EventItemDateAndTimeProps {
   eventId: number;
   eventDataForTodoCard?: Event;
 }
 
-export default function TaskListEventItemDateAndTime(props: TaskListItemDateProps) {
+export default function EventItemDateAndTime(props: EventItemDateAndTimeProps) {
   const { eventId, eventDataForTodoCard } = props;
   const localEvent: Event = eventDataForTodoCard ? eventDataForTodoCard : useSelector(selectEventById(eventId));
 

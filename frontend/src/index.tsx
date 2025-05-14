@@ -1,14 +1,15 @@
 import * as React from 'react';
 import * as ReactDOM from 'react-dom/client';
+// router
 import { BrowserRouter, Route, Routes, Navigate } from "react-router";
-
+// redux
 import { Provider } from 'react-redux';
 import { store } from './store/store';
-
+// mui
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import theme from './theme';
-
+// pages
 import PageNotFound from './pages/PageNotFound';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/auth/AuthPage';

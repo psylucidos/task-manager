@@ -1,4 +1,5 @@
 import * as React from 'react';
+// mui
 import {
   Typography,
   Button,
@@ -21,25 +22,29 @@ import {
   FormControlLabel,
   Skeleton,
 } from '@mui/material';
-import { DatePicker, DateTimePicker, LocalizationProvider, TimePicker } from '@mui/x-date-pickers';
+import {
+  DatePicker,
+  DateTimePicker,
+  LocalizationProvider
+} from '@mui/x-date-pickers';
+// icons
+import FlagIcon from '@mui/icons-material/Flag';
+// redux
+import { useDispatch, useSelector } from 'react-redux';
+import { createSelector } from '@reduxjs/toolkit';
+import { createEvent, updateEvent } from '../../../store/eventsSlice';
+import Category from '../../../interfaces/Category.interface';
+// dayjs
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-
 dayjs.extend(utc);
-
-import FlagIcon from '@mui/icons-material/Flag';
-
+// types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
 import api from '../../../axios';
-
-import { useDispatch, useSelector } from 'react-redux';
-import { createEvent, updateEvent } from '../../../store/eventsSlice';
-import Category from '../../../interfaces/Category.interface';
-import { createSelector } from '@reduxjs/toolkit';
-
-import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskListItem/TaskDialog/editTaskSliderMarks';
+// components
+import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskItem/TaskDialog/editTaskSliderMarks';
 
 // Empty Event Data
 const emptyEventData: Partial<Event> = {

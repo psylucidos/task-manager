@@ -1,12 +1,26 @@
 import * as React from 'react';
-import Box from '@mui/material/Box';
+// mui
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  Container,
+  FormControlLabel,
+  Snackbar,
+  Tab,
+  Tabs,
+  TextField,
+  Typography,
+  Box,
+  AppBar
+} from '@mui/material';
+// router
 import { useNavigate } from 'react-router';
-import { Alert, Button, Card, Checkbox, Container, FormControlLabel, Snackbar, Tab, Tabs, TextField, Typography } from '@mui/material';
-import AppBar from '@mui/material/AppBar';
-
+// redux
 import { useAppDispatch } from '../../store/hooks';
 import { setToken } from '../../store/authSlice';
-
+// axios
 import api from '../../axios';
 
 function a11yProps(index: number) {

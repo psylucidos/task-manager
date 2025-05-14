@@ -1,22 +1,25 @@
 import * as React from 'react';
+// mui
 import {
   ListItemText,
   Typography,
 } from '@mui/material';
+// icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import SubdirectoryArrowRightIcon from '@mui/icons-material/SubdirectoryArrowRight';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
-
-import Event from '../../../interfaces/Event.interface';
-import Task from '../../../interfaces/Task.interface';
-import TaskListItemDate from './TaskListItemDate';
-
+// redux
 import { createSelector } from '@reduxjs/toolkit';
 import { useSelector } from 'react-redux';
+// types
+import Event from '../../../interfaces/Event.interface';
+import Task from '../../../interfaces/Task.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
+// components
+import TaskItemContentDate from './TaskItemContentDate';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -64,7 +67,7 @@ interface TaskListItemContentProps {
   taskId: number;
 }
 
-export default function TaskListItemContent(props: TaskListItemContentProps) {
+export default function TaskItemContent(props: TaskListItemContentProps) {
   const { taskId } = props;
   const localTask: Task = useSelector(selectTaskById(taskId));
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(localTask.id));
@@ -139,7 +142,7 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
           }
 
           { localTask.dueDate &&
-            <TaskListItemDate
+            <TaskItemContentDate
               spaceLeft={totalItemsCount > 0 || !!localTask.description}
               taskId={localTask.id}
             />

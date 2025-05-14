@@ -1,7 +1,16 @@
 import * as React from 'react';
-import Box from '@mui/material/Box';
-import { Card, CardContent, CardHeader, Grid, Typography, useMediaQuery, useTheme } from '@mui/material';
-
+// mui
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  Grid,
+  Typography,
+  useMediaQuery,
+  useTheme,
+  Box
+} from '@mui/material';
+// components
 import AuthCard from '../../components/AuthPage/AuthCard';
 
 export default function AuthPage() {

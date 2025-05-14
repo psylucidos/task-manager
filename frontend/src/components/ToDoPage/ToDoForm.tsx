@@ -1,4 +1,5 @@
 import * as React from 'react';
+// mui
 import {
   Box,
   Typography,
@@ -9,7 +10,9 @@ import {
   useTheme,
   useMediaQuery
 } from '@mui/material';
+// icons
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+// components
 import { toDoFormEnergyMarks, toDoFormMobileEnergyMarks, toDoFormTimeMarks } from './ToDoForm/ToDoFormSliderMarks';
 
 interface ToDoFormProps {

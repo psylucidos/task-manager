@@ -1,11 +1,14 @@
 import * as React from 'react';
+// icons
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+// dayjs
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
-
+// redux
 import { useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
+// types
 import Task from '../../../interfaces/Task.interface';
 
 // selector to get the tasks list from the state
@@ -19,13 +22,13 @@ const selectTaskById = (id: number) => createSelector(
   }
 );
 
-interface TaskListItemDateProps {
+interface TaskItemContentDateProps {
   taskId: number;
   spaceLeft?: boolean;
   taskDataForEventCard?: Task;
 }
 
-export default function TaskListItemDate(props: TaskListItemDateProps) {
+export default function TaskItemContentDate(props: TaskItemContentDateProps) {
   const { taskId, taskDataForEventCard } = props;
   const spaceLeft = props.spaceLeft || false;
 

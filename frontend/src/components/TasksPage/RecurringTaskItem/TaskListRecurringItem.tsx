@@ -1,4 +1,5 @@
 import * as React from 'react';
+// mui
 import {
   Box,
   IconButton,
@@ -14,31 +15,35 @@ import {
   useMediaQuery,
   Tooltip,
   Divider,
-  ListItemText
+  ListItemText,
+  Menu,
+  MenuItem,
 } from '@mui/material';
-import {
-  Delete,
-  Done,
-} from '@mui/icons-material';
+// icons
+import DeleteIcon from '@mui/icons-material/Delete';
+import DoneIcon from '@mui/icons-material/Done';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import ReplayIcon from '@mui/icons-material/Replay';
 import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import ClearIcon from '@mui/icons-material/Clear';
-
-import RecurringTask from '../../interfaces/RecurringTask.interface';
-import Task from '../../interfaces/Task.interface';
-import api from '../../axios';
-
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+// redux
 import { useDispatch, useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
-import TaskListRecurringItemContent from './TaskListRecurringItem/TaskListRecurringItemContent';
-import RecurringTaskDialog from './TaskListRecurringItem/RecurringTaskDialog';
-import { deleteRecurringTask, updateRecurringTask } from '../../store/recurringTaskSlice';
+import { deleteRecurringTask, updateRecurringTask } from '../../../store/recurringTaskSlice';
+// dayjs
 import dayjs from 'dayjs';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
+import utc from 'dayjs/plugin/utc';
+dayjs.extend(utc);
+// types
+import RecurringTask from '../../../interfaces/RecurringTask.interface';
+import Task from '../../../interfaces/Task.interface';
+// axios
+import api from '../../../axios';
+// components
+import TaskListRecurringItemContent from './TaskListRecurringItemContent';
+import RecurringTaskDialog from './RecurringTaskDialog';
 
 // selector to get the tasks list from the state
 const selectRecurringTasks = (state: any) => state.recurringTasks;
@@ -260,7 +265,7 @@ export default function TaskListRecurringItem(props: RecurringTaskListItemProps)
                     { localRecurringTask.completed ?
                       <ReplayIcon />
                     :
-                      <Done
+                      <DoneIcon
                         color='primary'
                       />
                     }
@@ -296,7 +301,7 @@ export default function TaskListRecurringItem(props: RecurringTaskListItemProps)
               sx={{ color: 'lightgrey' }}
               onClick={(e) => { e.stopPropagation(); setConfirmDeleteDialogStatus(true); }}
             >
-              <Delete />
+              <DeleteIcon />
             </IconButton>
           </React.Fragment>
         }
@@ -341,7 +346,7 @@ export default function TaskListRecurringItem(props: RecurringTaskListItemProps)
                   {localRecurringTask.completed ? (
                     <ReplayIcon />
                   ) : (
-                    <Done color="primary" />
+                    <DoneIcon color="primary" />
                   )}
                 </ListItemIcon>
                 <ListItemText
@@ -384,7 +389,7 @@ export default function TaskListRecurringItem(props: RecurringTaskListItemProps)
               }}
             >
               <ListItemIcon>
-                <Delete />
+                <DeleteIcon />
               </ListItemIcon>
               <ListItemText primary="Delete Task" />
             </MenuItem>

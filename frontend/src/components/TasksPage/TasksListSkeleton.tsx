@@ -1,4 +1,5 @@
 import * as React from 'react';
+// mui
 import {
   Box,
   Skeleton,
@@ -9,6 +10,7 @@ import {
   Collapse,
   IconButton
 } from '@mui/material';
+// icons
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 
 interface TaskListSkeletonProps {

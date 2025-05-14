@@ -1,4 +1,5 @@
 import * as React from 'react';
+// mui
 import {
   Typography,
   Button,
@@ -19,41 +20,50 @@ import {
   MenuItem,
   Select,
 } from '@mui/material';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import {
+  LocalizationProvider,
+  DatePicker
+} from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-
+// icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
-
-import dayjs, { Dayjs } from 'dayjs';
-import customParseFormat from "dayjs/plugin/customParseFormat";
-dayjs.extend(customParseFormat);
-import 'dayjs/locale/en-gb';
-
-import RecurringTask, { Interval } from '../../../interfaces/RecurringTask.interface';
-import Task from '../../../interfaces/Task.interface';
-import Category from '../../../interfaces/Category.interface';
-import api from '../../../axios';
-
+// redux
 import { useDispatch, useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
+import { createTask, updateSubtasksCategory, updateTask } from '../../../store/tasksSlice';
+import { updateRecurringTasksCategoryByParentList } from '../../../store/recurringTaskSlice';
+import { updateEventsCategoryByParentList } from '../../../store/eventsSlice';
+import Category from '../../../interfaces/Category.interface';
+import { setSelectedCategory } from '../../../store/categoriesSlice';
+// dayjs
+import dayjs, { Dayjs } from 'dayjs';
+import customParseFormat from "dayjs/plugin/customParseFormat";
+import utc from 'dayjs/plugin/utc';
+dayjs.extend(utc);
+dayjs.extend(customParseFormat);
+import 'dayjs/locale/en-gb';
+// types
+import Task from '../../../interfaces/Task.interface';
+// axios
+import api from '../../../axios';
+// components
+import { editTaskSliderMarks, editTaskSliderMarksMobile } from './TaskDialog/editTaskSliderMarks';
 
-import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskListItem/TaskDialog/editTaskSliderMarks';
-import { createRecurringTask, updateRecurringTask } from '../../../store/recurringTaskSlice';
-
-const emptyTaskData: Partial<RecurringTask> = {
+const emptyTaskData: Task = {
   id: 0,
   title: '',
   description: '',
-  energy: 4,
+  energy: 3,
   time: 2,
-  priority: 1,
-  startDate: '',
-  interval: 'daily',
+  priority: 3,
+  dueDate: null,
   parentTaskId: null,
   categoryId: null,
+  completed: false,
+  touchDate: '',
+  subtaskIds: []
 }
 
 // selector to get the tasks list from the state
@@ -67,17 +77,6 @@ const selectTaskById = (id: number) => createSelector(
   }
 );
 
-// selector to get the tasks list from the state
-const selectRecurringTasks = (state: any) => state.recurringTasks;
-
-// memoized selector to find a task by its ID
-const selectRecurringTaskById = (id: number) => createSelector(
-  [selectRecurringTasks],
-  (tasks) => {
-    return tasks.recurringTasks.find((task: RecurringTask) => task.id === id)
-  }
-);
-
 // selector to get the categories list from the state
 const selectCategories = (state: any) => state.categories;
 
@@ -86,16 +85,16 @@ const selectSelectedCategoryId = () => createSelector(
   (categories) => categories.selectedCategoryId
 );
 
-interface RecurringTaskDialogProps {
-  onSave: () => void;
+interface TaskDialogProps {
+  onSave: (task: Task) => void;
   onCancel: () => void;
   addMode: Boolean;
   parentTaskId: number | null;
-  recurringTaskId: number | null; // can be null if dialog in add mode
+  taskId: number | null; // can be null if dialog in add mode
 }
 
-export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
-  const { onSave, onCancel, addMode, parentTaskId, recurringTaskId } = props;
+export default function TaskDialog(props: TaskDialogProps) {
+  const { onSave, onCancel, addMode, parentTaskId, taskId } = props;
 
   const dispatch = useDispatch();
   const theme = useTheme();
@@ -104,7 +103,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   // redux
   const localTasks: Task[] = useSelector(selectTasks).normalizedTasks;
   const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) : null;
-  const originalRecurringTaskData: RecurringTask = recurringTaskId !== null ? useSelector(selectRecurringTaskById(recurringTaskId)) : emptyTaskData;
+  const originalTaskData: Task = taskId !== null ? useSelector(selectTaskById(taskId)) : emptyTaskData;
   const localCategories: Category[] = useSelector(selectCategories).categories;
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
@@ -114,10 +113,10 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   } else if (addMode) { // second try selected category
     categoryIdToUse = localSelectedCategoryId;
   } else { // thirdly try existing category (generally the case for parentless tasks and will default null)
-    categoryIdToUse = originalRecurringTaskData.categoryId;
+    categoryIdToUse = originalTaskData.categoryId;
   }
-  const [ recurringTaskData, setRecurringTaskData ] = React.useState<RecurringTask>({
-    ...originalRecurringTaskData,
+  const [ taskData, setTaskData ] = React.useState<Task>({
+    ...originalTaskData,
     parentTaskId: parentTaskId,
     categoryId: categoryIdToUse === null ? 0 : categoryIdToUse // shift null to 0 for use in select component
   });
@@ -128,9 +127,10 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   const handleDialogClose = () => {
     onCancel();
     setOpen(false);
+    setTaskData(originalTaskData);
   }
 
-  const buildReverseTree = (tasks: Task[], currentTaskId: number, reverseTree: Task[] = []): Task[] => {
+  const buildReverseTree = (tasks: Task[], currentTaskId: number = taskData.id, reverseTree: Task[] = []): Task[] => {
     if (tasks.length > 0) {
       for (let i = 0; i < tasks.length; i += 1) {
         if (tasks[i].subtaskIds.includes(currentTaskId)) {
@@ -145,6 +145,24 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
     }
   }
 
+  const buildChildIdList = (tasks: Task[], currentTaskId: number = taskData.id, childIdList: number[] = []): number[] => {
+    if (tasks.length > 0) {
+      for (let i = 0; i < tasks.length; i += 1) {
+        if (tasks[i].id == currentTaskId) {
+          childIdList.push(tasks[i].id);
+          const subtasks: number[] = tasks[i].subtaskIds;
+          for (let n = 0; n < subtasks.length; n += 1) {
+            childIdList = buildChildIdList(tasks, subtasks[n], childIdList);
+          }
+        }
+      }
+
+      return childIdList;
+    } else {
+      return [];
+    }
+  }
+
   const getParentTasksList = (reverseTree: Task[]): string[] => {
     return reverseTree.map((task: Task) => {
       return task.title;
@@ -154,7 +172,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   const handleDialogSave = () => {
     setLoading(true);
     
-    let saveData: RecurringTask = {...recurringTaskData};
+    let saveData: Task = {...taskData};
 
     // local components use 0 for null, replace this before posting to API
     if (saveData.categoryId === 0) {
@@ -169,32 +187,59 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
         };
       }
 
-      api.post(`/recurring/create`, saveData)
+      api.post(`/tasks/normalized/create`, saveData)
         .then((res) => {
           console.log(res);
-          const savedTask: RecurringTask = res.data;
+          const savedTask: Task = res.data;
 
-          dispatch(createRecurringTask(savedTask));
+          dispatch(createTask(savedTask));
           setOpen(false);
+          setTaskData(originalTaskData);
           setLoading(false);
 
-          onSave();
+          // if the user has created or updated a task into a different category, change view to that category
+          if (localSelectedCategoryId !== null && localSelectedCategoryId !== saveData.categoryId) {
+            dispatch(setSelectedCategory(saveData.categoryId));
+          } else {
+            // otherwise update the local tasks list to reflect category cascade changes
+            dispatch(updateSubtasksCategory(savedTask));
+          }
+
+          onSave(saveData);
         })
         .catch((err) => {
           console.log(err);
           setLoading(false);
         });
     } else {
-      api.put(`/recurring/update/${saveData.id}`, saveData)
+      api.put(`/tasks/normalized/update/${saveData.id}`, saveData)
         .then((res) => {
           console.log(res);
-          const savedTask: RecurringTask = res.data;
+          const savedTask: Task = res.data;
 
-          dispatch(updateRecurringTask(savedTask));
+          dispatch(updateTask(savedTask));
           setOpen(false);
+          setTaskData(originalTaskData);
           setLoading(false);
 
-          onSave();
+          // if the user has created or updated a task into a different category, change view to that category
+          if (localSelectedCategoryId !== null && localSelectedCategoryId !== saveData.categoryId) {
+            dispatch(setSelectedCategory(saveData.categoryId));
+          } else {
+            // otherwise update the local tasks list to reflect category cascade changes
+            dispatch(updateSubtasksCategory(savedTask));
+            const childIdList = buildChildIdList(localTasks, saveData.id);
+            dispatch(updateRecurringTasksCategoryByParentList({
+              category: savedTask.category,
+              parentIds: childIdList
+            }));
+            dispatch(updateEventsCategoryByParentList({
+              category: savedTask.category,
+              parentIds: childIdList
+            }));
+          }
+
+          onSave(saveData);
         })
         .catch((err) => {
           console.log(err);
@@ -204,13 +249,19 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   }
 
   React.useEffect(() => {
-    if (recurringTaskData.parentTaskId && parentTaskData) {
-      const reverseTree = buildReverseTree(localTasks, recurringTaskData.parentTaskId);
-      const parentNames = getParentTasksList(reverseTree);
-      parentNames.push(parentTaskData.title);
-      setParentTaskNames(parentNames);
+    if (addMode) {
+      if (taskData.parentTaskId && parentTaskData) {
+        const reverseTree = buildReverseTree(localTasks, taskData.parentTaskId);
+        const parentNames = getParentTasksList(reverseTree);
+        parentNames.push(parentTaskData.title);
+        setParentTaskNames(parentNames);
+      } else {
+        setParentTaskNames([]); // no parents
+      }
     } else {
-      setParentTaskNames([]); // no parents
+      const reverseTree = buildReverseTree(localTasks, taskData.id);
+      const parentNames = getParentTasksList(reverseTree);
+      setParentTaskNames(parentNames);
     }
   }, [localTasks]);
 
@@ -253,9 +304,9 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
         <Grid sx={{ mb: 2 }} container spacing={1}>
           <Grid size={12} >
             <TextField
-              value={recurringTaskData.title}
-              onChange={(e) => { setRecurringTaskData({
-                ...recurringTaskData,
+              value={taskData.title}
+              onChange={(e) => { setTaskData({
+                ...taskData,
                 title: e.target.value
               }); }}
               sx={{ mt: 0 }}
@@ -271,18 +322,18 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
         </Grid>
 
         <Grid sx={{ mb: 2 }} container spacing={1}>
-          <Grid size={isMobile ? 6 : 4} >
+          <Grid size={7} >
             <FormControl fullWidth>
               <InputLabel id="demo-simple-select-label">Category</InputLabel>
               <Select
                 labelId="demo-simple-select-label"
                 id="demo-simple-select"
-                value={recurringTaskData.categoryId}
+                value={taskData.categoryId ? taskData.categoryId : 0}
                 label="Category"
                 disabled={parentTaskId !== null}
                 onChange={(e) => {
-                  setRecurringTaskData({
-                    ...recurringTaskData,
+                  setTaskData({
+                    ...taskData,
                     categoryId: e.target.value ? Number(e.target.value) : null
                   });
                 }}
@@ -294,62 +345,45 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
               </Select>
             </FormControl>
           </Grid>
-          <Grid size={isMobile ? 6 : 4}>
+          <Grid size={5}>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
                 format="YYYY/MM/DD"
-                value={recurringTaskData.startDate ? dayjs.utc(recurringTaskData.startDate).local() : null}
+                slotProps={{
+                  actionBar: {
+                    actions: ['clear', 'cancel', 'accept'], // enables clear button
+                  },
+                }}
+                value={taskData.dueDate ? dayjs.utc(taskData.dueDate).local() : null}
                 onChange={(val) => {
                   if (val && val.isValid()) {
-                    setRecurringTaskData({
-                      ...recurringTaskData,
-                      startDate: val.utc().toISOString(),
+                    setTaskData({
+                      ...taskData,
+                      dueDate: val.utc().toISOString(),
                     });
                   } else {
-                    setRecurringTaskData({
-                      ...recurringTaskData,
-                      startDate: '',
+                    setTaskData({
+                      ...taskData,
+                      dueDate: '',
                     });
                   }
                 }}
-                label="Start Date"
+                label="Due Date"
               />
             </LocalizationProvider>
-          </Grid>
-          <Grid size={isMobile ? 12 : 4} sx={{ pt: isMobile ? 1 : 0 }}>
-            <FormControl fullWidth>
-              <InputLabel id="demo-simple-select-label">Interval</InputLabel>
-              <Select
-                labelId="demo-simple-select-label"
-                id="demo-simple-select"
-                value={recurringTaskData.interval}
-                label="Interval"
-                onChange={(e) => {
-                  setRecurringTaskData({
-                    ...recurringTaskData,
-                    interval: e.target.value as Interval
-                  });
-                }}
-              >
-                <MenuItem value={'daily'}>Daily</MenuItem>
-                <MenuItem value={'weekly'}>Weekly</MenuItem>
-                <MenuItem value={'monthly'}>Monthly</MenuItem>
-                <MenuItem value={'yearly'}>Yearly</MenuItem>
-              </Select>
-            </FormControl>
           </Grid>
         </Grid>
         
         <TextField
           label="Description"
-          value={recurringTaskData.description}
+          value={taskData.description}
           onChange={(e) => {
-            setRecurringTaskData({
-              ...recurringTaskData,
+            setTaskData({
+              ...taskData,
               description: e.target.value
             });
           }}
-          sx={{ paddingBottom: 2 }}
+          sx={{ paddingBottom: 1 }}
           multiline
           rows={4}
           fullWidth
@@ -361,10 +395,10 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
           <Grid size={10.5}>
             <Slider
               aria-label="Energy"
-              value={recurringTaskData.energy}
+              value={taskData.energy}
               onChange={(e: any) => {
-                setRecurringTaskData({
-                  ...recurringTaskData,
+                setTaskData({
+                  ...taskData,
                   energy: e.target.value
                 });
               }}
@@ -384,10 +418,10 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
           <Grid size={10.5}>
             <Slider
               aria-label="Priority"
-              value={recurringTaskData.priority}
+              value={taskData.priority}
               onChange={(e: any) => {
-                setRecurringTaskData({
-                  ...recurringTaskData,
+                setTaskData({
+                  ...taskData,
                   priority: e.target.value
                 });
               }}
@@ -407,10 +441,10 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
           <Grid size={10.5}>
             <Slider
               aria-label="Time"
-              value={recurringTaskData.time}
+              value={taskData.time}
               onChange={(e: any) => {
-                setRecurringTaskData({
-                  ...recurringTaskData,
+                setTaskData({
+                  ...taskData,
                   time: e.target.value
                 });
               }}
@@ -430,7 +464,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
           variant="contained"
           loading={loading}
           onClick={(e) => { e.preventDefault(); handleDialogSave() }}
-          disabled={!recurringTaskData.title || (recurringTaskData.startDate === '' && !dayjs(recurringTaskData.startDate).isValid())}
+          disabled={!taskData.title || (taskData.dueDate === '' && !dayjs(taskData.dueDate).isValid())}
         >{addMode ? 'Create' : 'Save'}</Button>
       </DialogActions>
     </Dialog>

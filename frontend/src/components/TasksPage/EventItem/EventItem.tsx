@@ -1,4 +1,5 @@
 import * as React from 'react';
+// mui
 import {
   Box,
   IconButton,
@@ -15,27 +16,26 @@ import {
   Tooltip,
   Divider,
   ListItemText,
+  Menu,
+  MenuItem
 } from '@mui/material';
-import {
-  Delete,
-  Done,
-} from '@mui/icons-material';
+// icons
 import EventIcon from '@mui/icons-material/Event';
 import ReplayIcon from '@mui/icons-material/Replay';
-
-import Event from '../../interfaces/Event.interface';
-import Task from '../../interfaces/Task.interface';
-import api from '../../axios';
-
+import DeleteIcon from '@mui/icons-material/Delete';
+import DoneIcon from '@mui/icons-material/Done';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+// redux
 import { useDispatch, useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
-import { deleteEvent, updateEvent } from '../../store/eventsSlice';
-
-import TaskListEventItemContent from './TasksListEventItem/TaskListEventItemContent';
-import EventDialog from './TasksListEventItem/EventDialog';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { deleteEvent, updateEvent } from '../../../store/eventsSlice';
+// types
+import Event from '../../../interfaces/Event.interface';
+import Task from '../../../interfaces/Task.interface';
+import api from '../../../axios';
+// components
+import EventItemContent from './EventItemContent';
+import EventDialog from './EventDialog';
 
 // selector to get the tasks list from the state
 const selectEvents = (state: any) => state.events;
@@ -58,13 +58,13 @@ const selectTaskById = (id: number) => createSelector(
   }
 );
 
-interface TaskListEventItemProps {
+interface EventItemProps {
   padding: number;
   parentTaskId: number | null;
   eventId: number;
 }
 
-export default function TaskListEventItem(props: TaskListEventItemProps) {
+export default function EventItem(props: EventItemProps) {
   const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -159,7 +159,7 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
         </ListItemIcon>
 
         {/* task information */}
-        <TaskListEventItemContent
+        <EventItemContent
           eventId={localEvent.id}
         />
 
@@ -179,7 +179,7 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
                     { localEvent.completed ?
                       <ReplayIcon />
                     :
-                      <Done color={localParentTask?.completed ? 'disabled' : 'primary'} />
+                      <DoneIcon color={localParentTask?.completed ? 'disabled' : 'primary'} />
                     }
                   </IconButton>
                 </span>
@@ -191,7 +191,7 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
               sx={{ color: 'lightgrey' }}
               onClick={(e) => { e.stopPropagation(); setConfirmDeleteDialogStatus(true); }}
             >
-              <Delete />
+              <DeleteIcon />
             </IconButton>
           </React.Fragment>
         }
@@ -215,7 +215,7 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
                     {localEvent.completed ? (
                       <ReplayIcon />
                     ) : (
-                      <Done color={localParentTask?.completed ? 'disabled' : 'primary'} />
+                      <DoneIcon color={localParentTask?.completed ? 'disabled' : 'primary'} />
                     )}
                   </ListItemIcon>
                   <ListItemText
@@ -231,7 +231,7 @@ export default function TaskListEventItem(props: TaskListEventItemProps) {
                 }}
               >
                 <ListItemIcon>
-                  <Delete />
+                  <DeleteIcon />
                 </ListItemIcon>
                 <ListItemText primary="Delete Event" />
               </MenuItem>

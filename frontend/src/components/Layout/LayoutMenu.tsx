@@ -1,10 +1,30 @@
 import * as React from 'react';
-import Box from '@mui/material/Box';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
+// mui
+import {
+  Box,
+  Button,
+  Collapse,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  IconButton,
+  List,
+  ListSubheader,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  TextField,
+  useMediaQuery,
+  useTheme
+} from '@mui/material';
+// icons
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AddIcon from '@mui/icons-material/Add';
@@ -12,20 +32,20 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import BugReportIcon from '@mui/icons-material/BugReport';
 import AddCommentIcon from '@mui/icons-material/AddComment';
-import { Button, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, ListSubheader, Menu, MenuItem, TextField, useMediaQuery, useTheme } from '@mui/material';
+// router
 import { useNavigate } from 'react-router';
-import { ExpandLess, ExpandMore } from '@mui/icons-material';
-import Category from '../../interfaces/Category.interface';
-import api from '../../axios';
-
-import { useSelector } from 'react-redux';
+// redux
+import { useSelector, useDispatch } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
-import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
 import { createCategory, setSelectedCategory, deleteCategory, setCategories, updateCategory } from '../../store/categoriesSlice';
 import { updateCategoryNameOfTasksByCategory, deleteTasksByCategory } from '../../store/tasksSlice';
 import { deleteEventsByCategory, updateCategoryNameOfEventsByCategory } from '../../store/eventsSlice';
 import { deleteRecurringTasksByCategory, updateCategoryNameOfRecurringTasksByCategory } from '../../store/recurringTaskSlice';
+// types
+import Category from '../../interfaces/Category.interface';
+// axios
+import api from '../../axios';
 
 interface LayoutMenuProps {
   onClickCallback?: () => void;
@@ -227,8 +247,8 @@ export default function LayoutMenu(props: LayoutMenuProps) {
 
             <IconButton onClick={(e) => { e.stopPropagation(); setCategoriesDropdownOpen(!categoriesDropdownOpen); }}>
               {categoriesDropdownOpen ?
-                <ExpandLess sx={{ minWidth: '24px' }}/>
-              : <ExpandMore sx={{ minWidth: '24px' }}/>}
+                <ExpandLessIcon sx={{ minWidth: '24px' }}/>
+              : <ExpandMoreIcon sx={{ minWidth: '24px' }}/>}
             </IconButton>
           </ListItemButton>
         </ListItem>

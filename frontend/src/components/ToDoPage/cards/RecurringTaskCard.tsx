@@ -1,10 +1,25 @@
 import * as React from 'react';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-import Task from '../../../interfaces/Task.interface';
-
+// mui
+import {
+  Breadcrumbs,
+  CardHeader,
+  Collapse,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  ListItemButton,
+  Skeleton,
+  TextField,
+  useMediaQuery,
+  useTheme,
+  Card,
+  CardContent,
+  Button,
+  Typography,
+} from '@mui/material';
+// icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
@@ -13,16 +28,19 @@ import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArro
 import FlagIcon from '@mui/icons-material/Flag';
 import ClearIcon from '@mui/icons-material/Clear';
 import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
-import { Breadcrumbs, CardHeader, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Icon, ListItemButton, Skeleton, TextField, useMediaQuery, useTheme } from '@mui/material';
-
-import {
-  Done,
-} from '@mui/icons-material';
-import api from '../../../axios';
-import dayjs, { Dayjs } from 'dayjs';
+import DoneIcon from '@mui/icons-material/Done';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
+// dayjs
+import dayjs, { Dayjs } from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+dayjs.extend(utc);
+// axios
+import api from '../../../axios';
+// types
+import Task from '../../../interfaces/Task.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
-import TaskListRecurringItemDate from '../../TasksPage/TaskListRecurringItem/TaskListRecurringItemDate';
+// components
+import TaskListRecurringItemDate from '../../TasksPage/RecurringTaskItem/TaskListRecurringItemDate';
 
 interface RecurringTaskCardProps {
   taskData: RecurringTask;
@@ -206,7 +224,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
         onClick={handleComplete}
         sx={{ width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0 }}
       >
-        <Done sx={{ pr: 1 }} /> Complete
+        <DoneIcon sx={{ pr: 1 }} /> Complete
       </Button>
     </React.Fragment>
   )

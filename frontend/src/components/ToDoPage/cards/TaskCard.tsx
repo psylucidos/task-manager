@@ -1,10 +1,25 @@
 import * as React from 'react';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-import Task from '../../../interfaces/Task.interface';
-
+// mui
+import {
+  Breadcrumbs,
+  CardHeader,
+  Collapse,
+  Dialog,
+  DialogActions, 
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  ListItemButton,
+  Skeleton,
+  TextField,
+  useMediaQuery,
+  useTheme,
+  Card,
+  CardContent,
+  Button,
+  Typography,
+} from '@mui/material';
+// icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
@@ -12,14 +27,17 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 import FlagIcon from '@mui/icons-material/Flag';
 import ClearIcon from '@mui/icons-material/Clear';
-import { Breadcrumbs, CardHeader, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, ListItemButton, Skeleton, TextField, useMediaQuery, useTheme } from '@mui/material';
-
-import {
-  Done,
-} from '@mui/icons-material';
-import api from '../../../axios';
-import TaskListItemDate from '../../TasksPage/TaskListItem/TaskListItemDate';
+import DoneIcon from '@mui/icons-material/Done';
+// dayjs
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+dayjs.extend(utc);
+// types
+import Task from '../../../interfaces/Task.interface';
+// axios
+import api from '../../../axios';
+// components
+import TaskListItemDate from '../../TasksPage/TaskItem/TaskItemContentDate';
 
 interface TaskCardProps {
   taskData: Task;
@@ -177,7 +195,7 @@ export default function TaskCard(props: TaskCardProps) {
         onClick={handleComplete}
         sx={{ width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0}}
       >
-        <Done sx={{ pr: 1 }} /> Complete
+        <DoneIcon sx={{ pr: 1 }} /> Complete
       </Button>
     </React.Fragment>
   )

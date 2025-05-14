@@ -1,9 +1,11 @@
 import * as React from 'react';
-import Card from '@mui/material/Card';
-import Typography from '@mui/material/Typography';
+// mui
+import { Card, Typography } from '@mui/material';
+// redux
 import { useSelector } from 'react-redux';
-import Task from '../../interfaces/Task.interface';
 import { createSelector } from '@reduxjs/toolkit';
+// types
+import Task from '../../interfaces/Task.interface';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;

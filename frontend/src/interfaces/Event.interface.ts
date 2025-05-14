@@ -9,6 +9,7 @@ export default interface Event {
   startTime: string;
   endTime: string;
   completed: boolean;
+  
   categoryId: number | null;
   category?: Category;
   parentTaskId: number | null;

@@ -1,22 +1,24 @@
 import * as React from 'react';
+// mui
 import {
   Box,
 } from '@mui/material';
-import Task from '../../interfaces/Task.interface';
-import Event from '../../interfaces/Event.interface';
-import api from '../../axios';
-
-import TaskList from '../../components/TasksPage/TaskList';
-import TaskListSkeleton from '../../components/TasksPage/TasksListSkeleton';
-
-import { useDispatch } from 'react-redux';
+// redux
+import { useDispatch, useSelector } from 'react-redux';
+import { createSelector } from '@reduxjs/toolkit';
 import { AppDispatch } from '../../store/store';
 import { setTasks } from '../../store/tasksSlice';
-import { useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
 import { setEvents } from '../../store/eventsSlice';
 import { setRecurringTasks } from '../../store/recurringTaskSlice';
+// types
+import Task from '../../interfaces/Task.interface';
+import Event from '../../interfaces/Event.interface';
 import RecurringTask from '../../interfaces/RecurringTask.interface';
+// axios
+import api from '../../axios';
+// components
+import TaskList from '../../components/TasksPage/TaskList';
+import TaskListSkeleton from '../../components/TasksPage/TasksListSkeleton';
 
 // selector to get the currently selected category from the state
 const selectCategories = (state: any) => state.categories;

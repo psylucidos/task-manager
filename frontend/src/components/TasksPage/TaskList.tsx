@@ -1,4 +1,5 @@
 import * as React from 'react';
+// mui
 import {
   Box,
   List,
@@ -11,25 +12,26 @@ import {
   useMediaQuery,
   Grid,
 } from '@mui/material';
-
+// redux
+import { useSelector } from 'react-redux';
+import { createSelector } from '@reduxjs/toolkit';
+// icons
+import AddBoxIcon from '@mui/icons-material/AddBox';
+import AddCircleIcon from '@mui/icons-material/AddCircle';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import AddIcon from '@mui/icons-material/Add';
-
+// types
+import RecurringTask from '../../interfaces/RecurringTask.interface';
 import Task from '../../interfaces/Task.interface';
 import Event from '../../interfaces/Event.interface';
-import { useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
-
-import TaskDialog from './TaskListItem/TaskDialog';
-import TaskListItem from './TaskListItem';
-import TaskListEventItem from './TaskListEventItem';
-import EventDialog from './TasksListEventItem/EventDialog';
-import { AddBox } from '@mui/icons-material';
-import AddCircleIcon from '@mui/icons-material/AddCircle';
-import RecurringTask from '../../interfaces/RecurringTask.interface';
-import TaskListRecurringItem from './TaskListRecurringItem';
-import RecurringTaskDialog from './TaskListRecurringItem/RecurringTaskDialog';
+// components
+import TaskListRecurringItem from './RecurringTaskItem/TaskListRecurringItem';
+import RecurringTaskDialog from './RecurringTaskItem/RecurringTaskDialog';
+import TaskDialog from './TaskItem/TaskDialog';
+import TaskItem from './TaskItem/TaskItem';
+import EventItem from './EventItem/EventItem';
+import EventDialog from './EventItem/EventDialog';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -180,7 +182,7 @@ export default function TaskList(props: TaskListProps) {
                 sx={{ paddingLeft: 2, pt: isMobile ? 0 : 'auto' }}
               >
                 <ListItemIcon sx={{ minWidth: isMobile ? 30 : 40 }}>
-                  <AddBox />
+                  <AddBoxIcon />
                 </ListItemIcon>
                 <ListItemText secondary={isMobile ? 'Event' : `Add Event`} />
               </ListItemButton>
@@ -201,7 +203,7 @@ export default function TaskList(props: TaskListProps) {
 
         {/* uncomplete events list */}
         { localUncompletedEvents.map((event: Event) =>
-          <TaskListEventItem
+          <EventItem
             key={event.id}
             eventId={event.id}
             parentTaskId={localParentTaskId}
@@ -221,7 +223,7 @@ export default function TaskList(props: TaskListProps) {
 
         {/* uncomplete tasks list */}
         { localUncompletedTasks.map((task: Task) =>
-          <TaskListItem
+          <TaskItem
             key={task.id}
             taskId={task.id}
             parentTaskId={localParentTaskId}
@@ -252,7 +254,7 @@ export default function TaskList(props: TaskListProps) {
           <List component="div" disablePadding>
             {/* complete events list */}
             { localCompletedEvents.map((event: Event) =>
-              <TaskListEventItem
+              <EventItem
                 key={event.id}
                 eventId={event.id}
                 parentTaskId={localParentTaskId}
@@ -270,7 +272,7 @@ export default function TaskList(props: TaskListProps) {
             )}
             {/* complete tasks list */}
             {localCompletedTasks.map((task: Task) =>
-              <TaskListItem
+              <TaskItem
                 key={task.id}
                 taskId={task.id}
                 parentTaskId={localParentTaskId}

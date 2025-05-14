@@ -1,9 +1,12 @@
 import * as React from 'react';
-import { BarChart } from '@mui/x-charts/BarChart';
+// mui
 import { Card, CardHeader } from '@mui/material';
+import { BarChart } from '@mui/x-charts/BarChart';
+// redux
 import { useSelector } from 'react-redux';
-import Task from '../../interfaces/Task.interface';
 import { createSelector } from '@reduxjs/toolkit';
+// types
+import Task from '../../interfaces/Task.interface';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;

@@ -1,5 +1,7 @@
 import * as React from 'react';
+// icons
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+// dayjs
 import dayjs, { Dayjs } from 'dayjs';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
@@ -7,8 +9,10 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
+// redux
 import { useSelector } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
+// types
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 
 // selector to get the tasks list from the state

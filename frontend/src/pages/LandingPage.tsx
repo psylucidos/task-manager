@@ -1,10 +1,5 @@
 import * as React from 'react';
-import AppBar from '@mui/material/AppBar';
-import Box from '@mui/material/Box';
-import Toolbar from '@mui/material/Toolbar';
-import Typography from '@mui/material/Typography';
-import Button from '@mui/material/Button';
-import { useNavigate } from 'react-router';
+// mui
 import {
   Container,
   Grid,
@@ -12,14 +7,21 @@ import {
   List,
   useTheme,
   useMediaQuery,
-  Divider,
+  AppBar,
+  Box,
+  Toolbar,
+  Typography,
+  Button,
 } from '@mui/material';
+// icons
 import ChecklistIcon from '@mui/icons-material/Checklist';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import BoltIcon from '@mui/icons-material/Bolt';
 import EmailIcon from '@mui/icons-material/Email';
-
+// router
+import { useNavigate } from 'react-router';
+// components
 import ReadOnlyTaskItem from '../components/LandingPage/ReadOnlyTaskItem';
 import RoadmapTimeline from '../components/LandingPage/RoadmapTimeline';
 

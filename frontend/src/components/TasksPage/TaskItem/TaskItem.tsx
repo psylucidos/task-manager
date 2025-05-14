@@ -1,4 +1,5 @@
 import * as React from 'react';
+// mui
 import {
   Box,
   Collapse,
@@ -16,37 +17,41 @@ import {
   Tooltip,
   Divider,
   ListItemText,
+  Menu,
+  MenuItem,
 } from '@mui/material';
-import {
-  Add,
-  AddBox,
-  AddCircle,
-  Delete,
-  Done,
-} from '@mui/icons-material';
+// icons
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import ReplayIcon from '@mui/icons-material/Replay';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import ClearIcon from '@mui/icons-material/Clear';
-
-import Task from '../../interfaces/Task.interface';
-import Event from '../../interfaces/Task.interface';
-import TaskDialog from './TaskListItem/TaskDialog';
-import api from '../../axios';
-import TaskList from './TaskList';
-
-import { useDispatch, useSelector } from 'react-redux';
-import { deleteTask, updateTask } from '../../store/tasksSlice';
-import { createSelector } from '@reduxjs/toolkit';
-import TaskListItemContent from './TaskListItem/TaskListItemContent';
-import EventDialog from './TasksListEventItem/EventDialog';
-import RecurringTaskDialog from './TaskListRecurringItem/RecurringTaskDialog';
-import RecurringTask from '../../interfaces/RecurringTask.interface';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
+import AddIcon from '@mui/icons-material/Add';
+import AddBoxIcon from '@mui/icons-material/AddBox';
+import AddCircleIcon from '@mui/icons-material/AddCircle';
+import DeleteIcon from '@mui/icons-material/Delete';
+import DoneIcon from '@mui/icons-material/Done';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+// dayjs
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+dayjs.extend(utc);
+// redux
+import { useDispatch, useSelector } from 'react-redux';
+import { deleteTask, updateTask } from '../../../store/tasksSlice';
+import { createSelector } from '@reduxjs/toolkit';
+// types
+import Task from '../../../interfaces/Task.interface';
+import Event from '../../../interfaces/Task.interface';
+import RecurringTask from '../../../interfaces/RecurringTask.interface';
+// components
+import TaskDialog from './TaskDialog';
+import TaskList from '../TaskList';
+import TaskItemContent from './TaskItemContent';
+import EventDialog from '../EventItem/EventDialog';
+import RecurringTaskDialog from '../RecurringTaskItem/RecurringTaskDialog';
+// axios
+import api from '../../../axios';
 
 // selector to get the tasks list from the state
 const selectTasks = (state: any) => state.tasks;
@@ -89,13 +94,13 @@ const selectEventsByParentId = (parentTaskId: number | null) => createSelector(
   }
 );
 
-interface TaskListItemProps {
+interface TaskItemProps {
   padding: number;
   parentTaskId: number | null;
   taskId: number;
 }
 
-export default function TaskListItem(props: TaskListItemProps) {
+export default function TaskItem(props: TaskItemProps) {
   const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -239,7 +244,7 @@ export default function TaskListItem(props: TaskListItemProps) {
         </ListItemIcon>
 
         {/* task information */}
-        <TaskListItemContent
+        <TaskItemContent
           taskId={localTask.id}
         />
 
@@ -271,7 +276,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                   sx={{ color: 'lightgrey' }}
                   onClick={(e) => { e.stopPropagation(); openAddDialog(); }}
                 >
-                  <Add />
+                  <AddIcon />
                 </IconButton>
               </Tooltip>
             }
@@ -283,7 +288,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                   sx={{ color: 'lightgrey' }}
                   onClick={(e) => { e.stopPropagation(); openEventDialog(); }}
                 >
-                  <AddBox />
+                  <AddBoxIcon />
                 </IconButton>
               </Tooltip>
             }
@@ -295,7 +300,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                   sx={{ color: 'lightgrey' }}
                   onClick={(e) => { e.stopPropagation(); openRecurringTaskDialog(); }}
                 >
-                  <AddCircle />
+                  <AddCircleIcon />
                 </IconButton>
               </Tooltip>
             }
@@ -315,7 +320,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                     { localTask.completed ?
                       <ReplayIcon />
                     :
-                      <Done
+                      <DoneIcon
                         color={!canCompleteTask ? 'disabled' : 'primary'}
                       />
                     }
@@ -329,7 +334,7 @@ export default function TaskListItem(props: TaskListItemProps) {
               sx={{ color: 'lightgrey' }}
               onClick={(e) => { e.stopPropagation(); setConfirmDeleteDialogStatus(true); }}
             >
-              <Delete />
+              <DeleteIcon />
             </IconButton>
           </React.Fragment>
         }
@@ -371,7 +376,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                     }}
                   >
                     <ListItemIcon>
-                      <Add />
+                      <AddIcon />
                     </ListItemIcon>
                     <ListItemText primary="Add Subtask" />
                   </MenuItem>
@@ -382,7 +387,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                     }}
                   >
                     <ListItemIcon>
-                      <AddBox />
+                      <AddBoxIcon />
                     </ListItemIcon>
                     <ListItemText primary="Add Event" />
                   </MenuItem>
@@ -393,7 +398,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                     }}
                   >
                     <ListItemIcon>
-                      <AddCircle />
+                      <AddCircleIcon />
                     </ListItemIcon>
                     <ListItemText primary="Add Recurring Task" />
                   </MenuItem>
@@ -414,7 +419,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                     {localTask.completed ? (
                       <ReplayIcon />
                     ) : (
-                      <Done color={!canCompleteTask ? 'disabled' : 'primary'} />
+                      <DoneIcon color={!canCompleteTask ? 'disabled' : 'primary'} />
                     )}
                   </ListItemIcon>
                   <ListItemText
@@ -434,7 +439,7 @@ export default function TaskListItem(props: TaskListItemProps) {
                 }}
               >
                 <ListItemIcon>
-                  <Delete />
+                  <DeleteIcon />
                 </ListItemIcon>
                 <ListItemText primary="Delete Task" />
               </MenuItem>
