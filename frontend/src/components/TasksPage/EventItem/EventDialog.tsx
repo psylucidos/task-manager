@@ -44,7 +44,7 @@ import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
 import api from '../../../axios';
 // components
-import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskItem/TaskDialog/editTaskSliderMarks';
+import { desktopSliderMarks, mobileSliderMarks } from '../../common/sliderMarks';
 
 // Empty Event Data
 const emptyEventData: Partial<Event> = {
@@ -409,7 +409,7 @@ export default function EventDialog(props: EventDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.priority : editTaskSliderMarks.priority}
+              marks={isMobile ? mobileSliderMarks.priority : desktopSliderMarks.priority}
             />
           </Grid>
         </Grid>

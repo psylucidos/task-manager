@@ -44,7 +44,7 @@ import Category from '../../../interfaces/Category.interface';
 // axios
 import api from '../../../axios';
 // components
-import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskItem/TaskDialog/editTaskSliderMarks';
+import { desktopSliderMarks, mobileSliderMarks } from '../../common/sliderMarks';
 import { createRecurringTask, updateRecurringTask } from '../../../store/recurringTaskSlice';
 
 const emptyTaskData: Partial<RecurringTask> = {
@@ -377,7 +377,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.energy : editTaskSliderMarks.energy}
+              marks={isMobile ? mobileSliderMarks.energy : desktopSliderMarks.energy}
             />
           </Grid>
         </Grid>
@@ -400,7 +400,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.priority : editTaskSliderMarks.priority}
+              marks={isMobile ? mobileSliderMarks.priority : desktopSliderMarks.priority}
             />
           </Grid>
         </Grid>
@@ -423,7 +423,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.time : editTaskSliderMarks.time}
+              marks={isMobile ? mobileSliderMarks.time : desktopSliderMarks.time}
             />
           </Grid>
         </Grid>

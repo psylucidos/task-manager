@@ -13,7 +13,7 @@ import {
 // icons
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 // components
-import { toDoFormEnergyMarks, toDoFormMobileEnergyMarks, toDoFormTimeMarks } from './ToDoForm/ToDoFormSliderMarks';
+import { toDoSliderMarks } from '../common/sliderMarks';
 
 interface ToDoFormProps {
   onPreferencesSubmitted: (time: number, energy: number) => void;
@@ -69,7 +69,7 @@ export default function ToDoForm(props: ToDoFormProps) {
               step={1}
               min={1}
               max={5}
-              marks={isMobile ? toDoFormMobileEnergyMarks : toDoFormEnergyMarks}
+              marks={isMobile ? toDoSliderMarks.mobile.energy : toDoSliderMarks.desktop.energy}
               valueLabelDisplay="off"
             />
           </Box>
@@ -84,7 +84,7 @@ export default function ToDoForm(props: ToDoFormProps) {
               step={1}
               min={1}
               max={5}
-              marks={toDoFormTimeMarks}
+              marks={toDoSliderMarks.desktop.time}
               valueLabelDisplay="off"
             />
           </Box>

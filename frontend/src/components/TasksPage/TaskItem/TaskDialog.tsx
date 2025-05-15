@@ -49,7 +49,7 @@ import Task from '../../../interfaces/Task.interface';
 // axios
 import api from '../../../axios';
 // components
-import { editTaskSliderMarks, editTaskSliderMarksMobile } from './TaskDialog/editTaskSliderMarks';
+import { desktopSliderMarks, mobileSliderMarks } from '../../common/sliderMarks';
 
 const emptyTaskData: Task = {
   id: 0,
@@ -407,7 +407,7 @@ export default function TaskDialog(props: TaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.energy : editTaskSliderMarks.energy}
+              marks={isMobile ? mobileSliderMarks.energy : desktopSliderMarks.energy}
             />
           </Grid>
         </Grid>
@@ -430,7 +430,7 @@ export default function TaskDialog(props: TaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.priority : editTaskSliderMarks.priority}
+              marks={isMobile ? mobileSliderMarks.priority : desktopSliderMarks.priority}
             />
           </Grid>
         </Grid>
@@ -453,7 +453,7 @@ export default function TaskDialog(props: TaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.time : editTaskSliderMarks.time}
+              marks={isMobile ? mobileSliderMarks.time : desktopSliderMarks.time}
             />
           </Grid>
         </Grid>
