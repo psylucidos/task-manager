@@ -31,9 +31,10 @@ import {
 import FlagIcon from '@mui/icons-material/Flag';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
-import { createEvent, updateEvent } from '../../../store/eventsSlice';
-import Category from '../../../interfaces/Category.interface';
+import { createEvent, updateEvent } from '../../../store/slices/eventsSlice';
+import { selectAllTasks, selectTaskById } from '../../../store/selectors/taskSelectors';
+import { selectEventById } from '../../../store/selectors/eventSelectors';
+import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
 // dayjs
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
@@ -42,12 +43,15 @@ dayjs.extend(utc);
 // types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
+import Category from '../../../interfaces/Category.interface';
+// axios
 import api from '../../../axios';
 // components
 import { desktopSliderMarks, mobileSliderMarks } from '../../common/sliderMarks';
 
 // Empty Event Data
-const emptyEventData: Partial<Event> = {
+const emptyEventData: Event = {
+  id: 0,
   title: '',
   description: '',
   priority: 3,
@@ -55,6 +59,7 @@ const emptyEventData: Partial<Event> = {
   endTime: '',
   parentTaskId: null,
   categoryId: null,
+  completed: false,
 };
 
 interface EventDialogProps {
@@ -64,28 +69,6 @@ interface EventDialogProps {
   parentTaskId: number | null;
   eventId: number | null; // can be null if adding
 }
-
-// Redux Selectors
-const selectEvents = (state: any) => state.events;
-const selectEventById = (id: number) => createSelector(
-  [selectEvents],
-  (events) => events.events.find((event: Event) => event.id === id)
-);
-
-const selectCategories = (state: any) => state.categories;
-const selectSelectedCategoryId = () => createSelector(
-  [selectCategories],
-  (categories) => categories.selectedCategoryId
-);
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
 
 const isFullDaySpan = (start: dayjs.Dayjs, end: dayjs.Dayjs): boolean => {
   return start.isSame(start.startOf('day')) &&
@@ -99,10 +82,10 @@ export default function EventDialog(props: EventDialogProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const localTasks: Task[] = useSelector(selectTasks).normalizedTasks;
-  const originalEventData: Event = eventId !== null ? useSelector(selectEventById(eventId)) : emptyEventData;
-  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) : null;
-  const localCategories: Category[] = useSelector(selectCategories).categories;
+  const localTasks: Task[] = useSelector(selectAllTasks());
+  const originalEventData: Event = eventId !== null ? useSelector(selectEventById(eventId)) as Event : emptyEventData;
+  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
+  const localCategories: Category[] = useSelector(selectAllCategories());
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
   let categoryIdToUse: number | null = 0;

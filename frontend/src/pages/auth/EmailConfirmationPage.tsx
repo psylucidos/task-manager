@@ -17,7 +17,7 @@ import api from '../../axios';
 export default function EmailConfirmationPage() {
   const navigate = useNavigate();
   
-  const [searchParams] = useSearchParams();
+  const [ searchParams ] = useSearchParams();
   const [ isLoading, setIsLoading ] = React.useState(false);
   const [ showSnackbar, setShowSnackbar ] = React.useState(false);
   const token = searchParams.get('token');

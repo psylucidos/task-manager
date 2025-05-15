@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { Box, Typography } from '@mui/material';
-import { Mark } from '@mui/material/Slider/useSlider.types';
 
 export const toDoSliderMarks = {
   desktop: {

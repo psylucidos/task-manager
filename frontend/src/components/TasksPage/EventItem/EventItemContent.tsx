@@ -9,23 +9,12 @@ import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
 // redux
-import { createSelector } from '@reduxjs/toolkit';
 import { useSelector } from 'react-redux';
+import { selectEventById } from '../../../store/selectors/eventSelectors';
 // types
 import Event from '../../../interfaces/Event.interface';
 // components
 import EventItemDateAndTime from './EventItemContentDateAndTime';
-
-// selector to get the tasks list from the state
-const selectEvents = (state: any) => state.events;
-
-// memoized selector to find a task by its ID
-const selectEventById = (id: number) => createSelector(
-  [selectEvents],
-  (events) => {
-    return events.events.find((event: Event) => event.id === id)
-  }
-);
 
 interface EventItemContentProps {
   eventId: number;
@@ -33,7 +22,7 @@ interface EventItemContentProps {
 
 export default function EventItemContent(props: EventItemContentProps) {
   const { eventId } = props;
-  const localEvent: Event = useSelector(selectEventById(eventId));
+  const localEvent: Event = useSelector(selectEventById(eventId)) as Event;
   
   const computePriorityToString = (priority: number): string => {
     return {

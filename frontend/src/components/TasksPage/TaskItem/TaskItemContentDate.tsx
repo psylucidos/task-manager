@@ -7,20 +7,9 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 // redux
 import { useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
+import { selectTaskById } from '../../../store/selectors/taskSelectors';
 // types
 import Task from '../../../interfaces/Task.interface';
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-// memoized selector to find a task by its ID
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
 
 interface TaskItemContentDateProps {
   taskId: number;
@@ -32,7 +21,7 @@ export default function TaskItemContentDate(props: TaskItemContentDateProps) {
   const { taskId, taskDataForEventCard } = props;
   const spaceLeft = props.spaceLeft || false;
 
-  const localTask: Task = taskDataForEventCard ? taskDataForEventCard : useSelector(selectTaskById(taskId));
+  const localTask: Task = taskDataForEventCard ? taskDataForEventCard : useSelector(selectTaskById(taskId)) as Task;
 
   const [ dateString, setDateString ] = React.useState<string>('');
   const [ color, setColor ] = React.useState<string>('');

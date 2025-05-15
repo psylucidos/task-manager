@@ -11,20 +11,9 @@ dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
 // redux
 import { useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
+import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
 // types
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
-
-// selector to get the tasks list from the state
-const selectRecurringTasks = (state: any) => state.recurringTasks;
-
-// memoized selector to find a task by its ID
-const selectRecurringTaskById = (id: number) => createSelector(
-  [selectRecurringTasks],
-  (tasks) => {
-    return tasks.recurringTasks.find((task: RecurringTask) => task.id === id)
-  }
-);
 
 interface TaskListRecurringItemDateProps {
   recurringTaskId: number;
@@ -38,7 +27,7 @@ export default function TaskListRecurringItemDate(props: TaskListRecurringItemDa
 
   const localRecurringTask: RecurringTask = recurringTaskDataForTodoCard
     ? recurringTaskDataForTodoCard
-    : useSelector(selectRecurringTaskById(recurringTaskId));
+    : useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
 
   const [ dateString, setDateString ] = React.useState<string>('');
   const [ color, setColor ] = React.useState<string>('');

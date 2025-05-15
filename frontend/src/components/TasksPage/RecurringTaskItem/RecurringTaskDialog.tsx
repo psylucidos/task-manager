@@ -31,7 +31,10 @@ import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
+import { createRecurringTask, updateRecurringTask } from '../../../store/slices/recurringTaskSlice';
+import { selectAllTasks, selectTaskById } from '../../../store/selectors/taskSelectors';
+import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
+import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
 // dayjs
 import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -45,9 +48,8 @@ import Category from '../../../interfaces/Category.interface';
 import api from '../../../axios';
 // components
 import { desktopSliderMarks, mobileSliderMarks } from '../../common/sliderMarks';
-import { createRecurringTask, updateRecurringTask } from '../../../store/recurringTaskSlice';
 
-const emptyTaskData: Partial<RecurringTask> = {
+const emptyTaskData: RecurringTask = {
   id: 0,
   title: '',
   description: '',
@@ -58,37 +60,9 @@ const emptyTaskData: Partial<RecurringTask> = {
   interval: 'daily',
   parentTaskId: null,
   categoryId: null,
+  touchDate: null,
+  permanentlyCompleted: false,
 }
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-// memoized selector to find a task by its ID
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
-
-// selector to get the tasks list from the state
-const selectRecurringTasks = (state: any) => state.recurringTasks;
-
-// memoized selector to find a task by its ID
-const selectRecurringTaskById = (id: number) => createSelector(
-  [selectRecurringTasks],
-  (tasks) => {
-    return tasks.recurringTasks.find((task: RecurringTask) => task.id === id)
-  }
-);
-
-// selector to get the categories list from the state
-const selectCategories = (state: any) => state.categories;
-
-const selectSelectedCategoryId = () => createSelector(
-  [selectCategories],
-  (categories) => categories.selectedCategoryId
-);
 
 interface RecurringTaskDialogProps {
   onSave: () => void;
@@ -106,10 +80,10 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // redux
-  const localTasks: Task[] = useSelector(selectTasks).normalizedTasks;
-  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) : null;
-  const originalRecurringTaskData: RecurringTask = recurringTaskId !== null ? useSelector(selectRecurringTaskById(recurringTaskId)) : emptyTaskData;
-  const localCategories: Category[] = useSelector(selectCategories).categories;
+  const localTasks: Task[] = useSelector(selectAllTasks());
+  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
+  const originalRecurringTaskData: RecurringTask = recurringTaskId !== null ? useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask : emptyTaskData;
+  const localCategories: Category[] = useSelector(selectAllCategories());
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
   let categoryIdToUse: number | null = 0;

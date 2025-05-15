@@ -38,11 +38,13 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { deleteTask, updateTask } from '../../../store/tasksSlice';
-import { createSelector } from '@reduxjs/toolkit';
+import { deleteTask, updateTask } from '../../../store/slices/tasksSlice';
+import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
+import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
+import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
 // types
 import Task from '../../../interfaces/Task.interface';
-import Event from '../../../interfaces/Task.interface';
+import Event from '../../../interfaces/Event.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // components
 import TaskDialog from './TaskDialog';
@@ -52,47 +54,6 @@ import EventDialog from '../EventItem/EventDialog';
 import RecurringTaskDialog from '../RecurringTaskItem/RecurringTaskDialog';
 // axios
 import api from '../../../axios';
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-// memoized selector to find a task by its ID
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
-
-// memoized selector to find tasks by parentId
-const selectTasksByParentId = (parentTaskId: number | null) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.filter((task: Task) => task.parentTaskId === parentTaskId)
-  }
-);
-
-const selectRecurringTasks = (state: any) => state.recurringTasks;
-
-// memoized selector to find tasks by parentId
-const selectRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
-  [selectRecurringTasks],
-  (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: RecurringTask) => task.parentTaskId === parentTaskId)
-  }
-);
-
-// selector to get the tasks list from the state
-const selectEvents = (state: any) => state.events;
-
-const selectEventsByParentId = (parentTaskId: number | null) => createSelector(
-  [selectEvents],
-  (events) => {
-    return events.events.filter((event: Task) => {
-      return event.parentTaskId === parentTaskId;
-    })
-  }
-);
 
 interface TaskItemProps {
   padding: number;
@@ -111,11 +72,11 @@ export default function TaskItem(props: TaskItemProps) {
   const parentTaskId: number | null = props.parentTaskId;
 
   // fetching task data from Redux state
-  const localTask: Task = useSelector(selectTaskById(taskId));
+  const localTask: Task = useSelector(selectTaskById(taskId)) as Task;
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(taskId));
-  const localEvents: Task[] = useSelector(selectEventsByParentId(taskId));
+  const localEvents: Event[] = useSelector(selectEventsByParentId(taskId));
   const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(taskId));
-  const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) : null;
+  const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) as Task : null;
 
   const uncompleteFilter = (item: Task | Event | RecurringTask): boolean => {
     return !item.completed;

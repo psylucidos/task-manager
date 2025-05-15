@@ -11,7 +11,7 @@ import Masonry from '@mui/lab/Masonry';
 // redux
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
-import { setTasks } from '../../store/tasksSlice';
+import { setTasks } from '../../store/slices/tasksSlice';
 // axios
 import api from '../../axios';
 // types

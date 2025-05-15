@@ -31,12 +31,12 @@ import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
-import { createTask, updateSubtasksCategory, updateTask } from '../../../store/tasksSlice';
-import { updateRecurringTasksCategoryByParentList } from '../../../store/recurringTaskSlice';
-import { updateEventsCategoryByParentList } from '../../../store/eventsSlice';
-import Category from '../../../interfaces/Category.interface';
-import { setSelectedCategory } from '../../../store/categoriesSlice';
+import { createTask, updateSubtasksCategory, updateTask } from '../../../store/slices/tasksSlice';
+import { updateRecurringTasksCategoryByParentList } from '../../../store/slices/recurringTaskSlice';
+import { updateEventsCategoryByParentList } from '../../../store/slices/eventsSlice';
+import { setSelectedCategory } from '../../../store/slices/categoriesSlice';
+import { selectAllTasks, selectTaskById } from '../../../store/selectors/taskSelectors';
+import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
 // dayjs
 import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -46,6 +46,7 @@ dayjs.extend(customParseFormat);
 import 'dayjs/locale/en-gb';
 // types
 import Task from '../../../interfaces/Task.interface';
+import Category from '../../../interfaces/Category.interface';
 // axios
 import api from '../../../axios';
 // components
@@ -66,25 +67,6 @@ const emptyTaskData: Task = {
   subtaskIds: []
 }
 
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-// memoized selector to find a task by its ID
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
-
-// selector to get the categories list from the state
-const selectCategories = (state: any) => state.categories;
-
-const selectSelectedCategoryId = () => createSelector(
-  [selectCategories],
-  (categories) => categories.selectedCategoryId
-);
-
 interface TaskDialogProps {
   onSave: (task: Task) => void;
   onCancel: () => void;
@@ -101,10 +83,10 @@ export default function TaskDialog(props: TaskDialogProps) {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // redux
-  const localTasks: Task[] = useSelector(selectTasks).normalizedTasks;
-  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) : null;
-  const originalTaskData: Task = taskId !== null ? useSelector(selectTaskById(taskId)) : emptyTaskData;
-  const localCategories: Category[] = useSelector(selectCategories).categories;
+  const localTasks: Task[] = useSelector(selectAllTasks());
+  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
+  const originalTaskData: Task = taskId !== null ? useSelector(selectTaskById(taskId)) as Task : emptyTaskData;
+  const localCategories: Category[] = useSelector(selectAllCategories());
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
   let categoryIdToUse: number | null = 0;

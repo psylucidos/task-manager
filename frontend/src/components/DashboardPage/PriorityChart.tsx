@@ -4,22 +4,13 @@ import { Card, CardHeader } from '@mui/material';
 import { BarChart } from '@mui/x-charts/BarChart';
 // redux
 import { useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
+import { selectAllTasks } from '../../store/selectors/taskSelectors';
 // types
 import Task from '../../interfaces/Task.interface';
 
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-const selectAllTasks = () => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks;
-  }
-);
-
 export default function PriorityChart() {
   const localTasks: Task[] = useSelector(selectAllTasks());
+
   const [ chartData, setChartData ] = React.useState<number[]>([]);
 
   React.useEffect(() => {

@@ -11,23 +11,12 @@ import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
 // redux
-import { createSelector } from '@reduxjs/toolkit';
 import { useSelector } from 'react-redux';
+import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
 // types
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // components
 import TaskListRecurringItemDate from './TaskListRecurringItemDate';
-
-// selector to get the tasks list from the state
-const selectRecurringTasks = (state: any) => state.recurringTasks;
-
-// memoized selector to find a task by its ID
-const selectRecurringTaskById = (id: number) => createSelector(
-  [selectRecurringTasks],
-  (tasks) => {
-    return tasks.recurringTasks.find((task: RecurringTask) => task.id === id)
-  }
-);
 
 interface TaskListItemContentProps {
   recurringTaskId: number;
@@ -35,7 +24,7 @@ interface TaskListItemContentProps {
 
 export default function TaskListRecurringItemContent(props: TaskListItemContentProps) {
   const { recurringTaskId } = props;
-  const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId));
+  const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
 
   const computeTimeToMinutes = (time: number): string => {
     return {

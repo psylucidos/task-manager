@@ -27,8 +27,9 @@ import DoneIcon from '@mui/icons-material/Done';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
-import { deleteEvent, updateEvent } from '../../../store/eventsSlice';
+import { deleteEvent, updateEvent } from '../../../store/slices/eventsSlice';
+import { selectEventById } from '../../../store/selectors/eventSelectors';
+import { selectTaskById } from '../../../store/selectors/taskSelectors';
 // types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
@@ -37,26 +38,6 @@ import api from '../../../axios';
 import EventItemContent from './EventItemContent';
 import EventDialog from './EventDialog';
 
-// selector to get the tasks list from the state
-const selectEvents = (state: any) => state.events;
-
-// memoized selector to find a task by its ID
-const selectEventById = (id: number) => createSelector(
-  [selectEvents],
-  (events) => {
-    return events.events.find((event: Event) => event.id === id)
-  }
-);
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
 
 interface EventItemProps {
   padding: number;
@@ -74,8 +55,8 @@ export default function EventItem(props: EventItemProps) {
   const parentTaskId: number | null = props.parentTaskId;
 
   // fetching task data from Redux state
-  const localEvent: Event = useSelector(selectEventById(eventId));
-  const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) : null;
+  const localEvent: Event = useSelector(selectEventById(eventId)) as Event;
+  const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) as Task : null;
 
   const [ editEventDialogStatus, setEditEventDialogStatus ] = React.useState(false);
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);

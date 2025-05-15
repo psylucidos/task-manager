@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 // types
-import Category from '../interfaces/Category.interface';
+import Category from '../../interfaces/Category.interface';
 
 interface CategoriesState {
   categories: Category[];

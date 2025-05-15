@@ -12,8 +12,10 @@ import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
 // redux
-import { createSelector } from '@reduxjs/toolkit';
 import { useSelector } from 'react-redux';
+import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
+import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
+import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
 // types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
@@ -21,55 +23,13 @@ import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // components
 import TaskItemContentDate from './TaskItemContentDate';
 
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-// memoized selector to find a task by its ID
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
-
-const selectRecurringTasks = (state: any) => state.recurringTasks;
-
-const selectRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
-  [selectRecurringTasks],
-  (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
-      return task.parentTaskId === parentTaskId;
-    })
-  }
-);
-
-const selectTasksByParentId = (parentTaskId: number | null) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.filter((task: Task) => {
-      return task.parentTaskId === parentTaskId;
-    })
-  }
-);
-
-const selectEvents = (state: any) => state.events;
-
-const selectEventsByParentId = (parentTaskId: number | null) => createSelector(
-  [selectEvents],
-  (events) => {
-    return events.events.filter((event: Task) => {
-      return event.parentTaskId === parentTaskId;
-    })
-  }
-);
-
 interface TaskListItemContentProps {
   taskId: number;
 }
 
 export default function TaskItemContent(props: TaskListItemContentProps) {
   const { taskId } = props;
-  const localTask: Task = useSelector(selectTaskById(taskId));
+  const localTask: Task = useSelector(selectTaskById(taskId)) as Task;
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(localTask.id));
   const localEvents: Event[] = useSelector(selectEventsByParentId(localTask.id));
   const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(localTask.id));

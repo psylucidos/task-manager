@@ -30,8 +30,9 @@ import ClearIcon from '@mui/icons-material/Clear';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
-import { deleteRecurringTask, updateRecurringTask } from '../../../store/recurringTaskSlice';
+import { deleteRecurringTask, updateRecurringTask } from '../../../store/slices/recurringTaskSlice';
+import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
+import { selectTaskById } from '../../../store/selectors/taskSelectors';
 // dayjs
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -44,28 +45,6 @@ import api from '../../../axios';
 // components
 import TaskListRecurringItemContent from './TaskListRecurringItemContent';
 import RecurringTaskDialog from './RecurringTaskDialog';
-
-// selector to get the tasks list from the state
-const selectRecurringTasks = (state: any) => state.recurringTasks;
-
-// memoized selector to find a task by its ID
-const selectRecurringTaskById = (id: number) => createSelector(
-  [selectRecurringTasks],
-  (tasks) => {
-    return tasks.recurringTasks.find((task: Task) => task.id === id)
-  }
-);
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-// memoized selector to find a task by its ID
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
 
 interface RecurringTaskListItemProps {
   padding: number;
@@ -83,8 +62,8 @@ export default function TaskListRecurringItem(props: RecurringTaskListItemProps)
   const parentTaskId: number | null = props.parentTaskId;
 
   // fetching task data from Redux state
-  const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId));
-  const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) : null;
+  const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
+  const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) as Task : null;
 
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);

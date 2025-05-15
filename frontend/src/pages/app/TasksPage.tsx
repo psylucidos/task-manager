@@ -5,11 +5,11 @@ import {
 } from '@mui/material';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
 import { AppDispatch } from '../../store/store';
-import { setTasks } from '../../store/tasksSlice';
-import { setEvents } from '../../store/eventsSlice';
-import { setRecurringTasks } from '../../store/recurringTaskSlice';
+import { setTasks } from '../../store/slices/tasksSlice';
+import { setEvents } from '../../store/slices/eventsSlice';
+import { setRecurringTasks } from '../../store/slices/recurringTaskSlice';
+import { selectSelectedCategoryId } from '../../store/selectors/categorySelectors';
 // types
 import Task from '../../interfaces/Task.interface';
 import Event from '../../interfaces/Event.interface';
@@ -19,14 +19,6 @@ import api from '../../axios';
 // components
 import TaskList from '../../components/TasksPage/TaskList';
 import TaskListSkeleton from '../../components/TasksPage/TasksListSkeleton';
-
-// selector to get the currently selected category from the state
-const selectCategories = (state: any) => state.categories;
-
-const selectSelectedCategoryId = () => createSelector(
-  [selectCategories],
-  (categories) => categories.selectedCategoryId
-);
 
 export default function TasksPage() {
   const dispatch = useDispatch<AppDispatch>();

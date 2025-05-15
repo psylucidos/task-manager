@@ -8,8 +8,8 @@ dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
 dayjs.extend(isBetween);
 // types
-import RecurringTask, { Interval } from '../interfaces/RecurringTask.interface';
-import Category from '../interfaces/Category.interface';
+import RecurringTask, { Interval } from '../../interfaces/RecurringTask.interface';
+import Category from '../../interfaces/Category.interface';
 
 interface RecurringTasksState {
   recurringTasks: RecurringTask[];

@@ -3,19 +3,9 @@ import * as React from 'react';
 import { Card, Typography } from '@mui/material';
 // redux
 import { useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
+import { selectAllTasks } from '../../store/selectors/taskSelectors';
 // types
 import Task from '../../interfaces/Task.interface';
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-const selectAllTasks = () => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.filter((task: Task) => task.completed)
-  }
-);
 
 export default function TotalCompletedTasks() {
   const localTasks: Task[] = useSelector(selectAllTasks());

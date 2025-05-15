@@ -14,7 +14,9 @@ import {
 } from '@mui/material';
 // redux
 import { useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
+import { selectCompleteTasksByParentId, selectTaskById, selectUncompleteTasksByParentId } from '../../store/selectors/taskSelectors';
+import { selectCompleteEventsByParentId, selectUncompleteEventsByParentId } from '../../store/selectors/eventSelectors';
+import { selectCompleteRecurringTasksByParentId, selectUncompleteRecurringTasksByParentId } from '../../store/selectors/recuringTaskSelectors';
 // icons
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
@@ -33,79 +35,6 @@ import TaskItem from './TaskItem/TaskItem';
 import EventItem from './EventItem/EventItem';
 import EventDialog from './EventItem/EventDialog';
 
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-// memoized selector to find a task by its ID
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
-
-// memoized selector to find tasks by parentId
-const selectUncompleteTasksByParentId = (parentTaskId: number | null) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.filter((task: Task) => {
-      return task.parentTaskId === parentTaskId && task.completed === false;
-    })
-  }
-);
-
-// memoized selector to find tasks by parentId
-const selectCompleteTasksByParentId = (parentTaskId: number | null) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.filter((task: Task) => {
-      return task.parentTaskId === parentTaskId && task.completed === true;
-    })
-  }
-);
-
-// selector to get the tasks list from the state
-const selectRecurringTasks = (state: any) => state.recurringTasks;
-
-const selectUncompleteRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
-  [selectRecurringTasks],
-  (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
-      return task.parentTaskId === parentTaskId && task.permanentlyCompleted === false;
-    })
-  }
-);
-
-const selectCompleteRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
-  [selectRecurringTasks],
-  (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
-      return task.parentTaskId === parentTaskId && task.permanentlyCompleted === true;
-    })
-  }
-);
-
-// selector to get the tasks list from the state
-const selectEvents = (state: any) => state.events;
-
-const selectUncompleteEventsByParentId = (parentTaskId: number | null) => createSelector(
-  [selectEvents],
-  (events) => {
-    return events.events.filter((event: Event) => {
-      return event.parentTaskId === parentTaskId && event.completed === false;
-    })
-  }
-);
-
-const selectCompleteEventsByParentId = (parentTaskId: number | null) => createSelector(
-  [selectEvents],
-  (events) => {
-    return events.events.filter((event: Event) => {
-      return event.parentTaskId === parentTaskId && event.completed === true;
-    })
-  }
-);
-
 interface TaskListProps {
   padding: number;
   parentTaskId: number | null;
@@ -119,7 +48,7 @@ export default function TaskList(props: TaskListProps) {
   const isMobile: boolean = useMediaQuery(theme.breakpoints.down('sm'));
 
   // get tasks from Redux store
-  const localParentTask: Task | null = localParentTaskId ? useSelector(selectTaskById(localParentTaskId)) : null;
+  const localParentTask: Task | null = localParentTaskId ? useSelector(selectTaskById(localParentTaskId)) as Task : null;
   const localUncompletedTasks: Task[] = useSelector(selectUncompleteTasksByParentId(localParentTaskId));
   const localCompletedTasks: Task[] = useSelector(selectCompleteTasksByParentId(localParentTaskId));
 

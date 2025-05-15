@@ -36,12 +36,12 @@ import AddCommentIcon from '@mui/icons-material/AddComment';
 import { useNavigate } from 'react-router';
 // redux
 import { useSelector, useDispatch } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
 import { AppDispatch } from '../../store/store';
-import { createCategory, setSelectedCategory, deleteCategory, setCategories, updateCategory } from '../../store/categoriesSlice';
-import { updateCategoryNameOfTasksByCategory, deleteTasksByCategory } from '../../store/tasksSlice';
-import { deleteEventsByCategory, updateCategoryNameOfEventsByCategory } from '../../store/eventsSlice';
-import { deleteRecurringTasksByCategory, updateCategoryNameOfRecurringTasksByCategory } from '../../store/recurringTaskSlice';
+import { selectSelectedCategoryId, selectAllCategories } from '../../store/selectors/categorySelectors';
+import { createCategory, setSelectedCategory, deleteCategory, setCategories, updateCategory } from '../../store/slices/categoriesSlice';
+import { updateCategoryNameOfTasksByCategory, deleteTasksByCategory } from '../../store/slices/tasksSlice';
+import { deleteEventsByCategory, updateCategoryNameOfEventsByCategory } from '../../store/slices/eventsSlice';
+import { deleteRecurringTasksByCategory, updateCategoryNameOfRecurringTasksByCategory } from '../../store/slices/recurringTaskSlice';
 // types
 import Category from '../../interfaces/Category.interface';
 // axios
@@ -50,19 +50,6 @@ import api from '../../axios';
 interface LayoutMenuProps {
   onClickCallback?: () => void;
 }
-
-// selector to get the currently selected category from the state
-const selectCategoriesStore = (state: any) => state.categories;
-
-const selectSelectedCategoryId = () => createSelector(
-  [selectCategoriesStore],
-  (categories) => categories.selectedCategoryId
-);
-
-const selectCategories = () => createSelector(
-  [selectCategoriesStore],
-  (categories) => categories.categories
-);
 
 export default function LayoutMenu(props: LayoutMenuProps) {
   const onClickCallback = props.onClickCallback;
@@ -74,7 +61,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
   // redux
   const dispatch = useDispatch<AppDispatch>();
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
-  const localCategories: Category[] = useSelector(selectCategories());
+  const localCategories: Category[] = useSelector(selectAllCategories());
 
   const [ categoriesDropdownOpen, setCategoriesDropdownOpen ] = React.useState(false);
   const [ categoryMenuAnchorEl, setCategoryMenuAnchorEl ] = React.useState<null | HTMLElement>(null);
