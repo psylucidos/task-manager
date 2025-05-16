@@ -35,8 +35,10 @@ import { selectAllCategories, selectSelectedCategoryId } from '../../../store/se
 // dayjs
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
+import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
+dayjs.extend(isSameOrAfter);
 // types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
@@ -74,29 +76,35 @@ const isFullDaySpan = (start: dayjs.Dayjs, end: dayjs.Dayjs): boolean => {
 };
 
 export default function EventDialog(props: EventDialogProps) {
+  // props
   const { onSave, onCancel, addMode, parentTaskId, eventId } = props;
 
+  // hooks
   const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
+  // redux
   const originalEventData: Event = eventId !== null ? useSelector(selectEventById(eventId)) as Event : emptyEventData;
   const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
   const localCategories: Category[] = useSelector(selectAllCategories());
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
-  let categoryIdToUse: number | null = 0;
-  if (parentTaskData) { // first try parent category
-    categoryIdToUse = parentTaskData.categoryId;
-  } else if (addMode) { // second try selected category
-    categoryIdToUse = localSelectedCategoryId;
-  } else { // thirdly try existing category (generally the case for parentless tasks and will default null)
-    categoryIdToUse = originalEventData.categoryId;
+  // local state
+  const determineEventCategoryId = () => {
+    if (parentTaskData) { // use parent category
+      return parentTaskData.categoryId;
+    } else if (addMode) { // if new task, use currently selected category
+      return localSelectedCategoryId;
+    } else { // if task has no parent and already exists
+      return originalEventData.categoryId;
+    }
   }
+
   const [ eventData, setEventData ] = React.useState<Event>({
     ...originalEventData,
     parentTaskId: parentTaskId ?? null,
-    categoryId: categoryIdToUse === null ? 0 : categoryIdToUse,
+    categoryId: determineEventCategoryId(),
   });
   const [ open, setOpen ] = React.useState(true);
   const [ loading, setLoading ] = React.useState(false);
@@ -125,7 +133,7 @@ export default function EventDialog(props: EventDialogProps) {
   const handleDialogSave = () => {
     setLoading(true);
 
-    let saveData = { ...eventData };
+    let saveData: Event = { ...eventData };
 
     if (saveData.categoryId === 0) {
       saveData.categoryId = null;
@@ -161,6 +169,60 @@ export default function EventDialog(props: EventDialogProps) {
           console.error(err);
           setLoading(false);
         });
+    }
+  }
+
+  const handleAllDayCheckboxClick = (event: any) => {
+    const checked = event.target.checked;
+    setIsAllDay(checked);
+
+    if (checked) {
+      const currentStart = eventData.startTime
+        ? dayjs.utc(eventData.startTime).local()
+        : dayjs(); // fallback to today
+
+      const startOfDay = currentStart.startOf('day');
+      const endOfDay = currentStart.endOf('day');
+
+      setEventData({
+        ...eventData,
+        startTime: startOfDay.utc().toISOString(),
+        endTime: endOfDay.utc().toISOString(),
+      });
+    }
+  }
+
+  const handleAllDayDateChange = (val: Dayjs | null) => {
+    if (val && val.isValid()) {
+      const startOfDay = val.startOf('day');
+      const endOfDay = val.endOf('day');
+      setEventData({
+        ...eventData,
+        startTime: startOfDay.utc().toISOString(),
+        endTime: endOfDay.utc().toISOString(),
+      });
+    } else {
+      setEventData({
+        ...eventData,
+        startTime: '',
+        endTime: '',
+      });
+    }
+  }
+
+  const handleStartTimeChange = (val: Dayjs | null) => {
+    if (val && val.isValid()) {
+      setEventData({ ...eventData, startTime: val.utc().toISOString() });
+    } else {
+      setEventData({ ...eventData, startTime: '' });
+    }
+  }
+
+  const handleEndTimeChange = (val: Dayjs | null) => {
+    if (val && val.isValid()) {
+      setEventData({ ...eventData, endTime: val.utc().toISOString() });
+    } else {
+      setEventData({ ...eventData, endTime: '' });
     }
   }
 
@@ -205,7 +267,7 @@ export default function EventDialog(props: EventDialogProps) {
               <Select
                 labelId="demo-simple-select-label"
                 id="demo-simple-select"
-                value={eventData.categoryId}
+                value={eventData.categoryId === null ? 0 : eventData.categoryId}
                 label="Category"
                 disabled={parentTaskId !== null}
                 onChange={handleCategoryChange}
@@ -225,25 +287,7 @@ export default function EventDialog(props: EventDialogProps) {
               control={
                 <Checkbox
                   checked={isAllDay}
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    setIsAllDay(checked);
-            
-                    if (checked) {
-                      const currentStart = eventData.startTime
-                        ? dayjs.utc(eventData.startTime).local()
-                        : dayjs(); // fallback to today
-            
-                      const startOfDay = currentStart.startOf('day');
-                      const endOfDay = currentStart.endOf('day');
-            
-                      setEventData({
-                        ...eventData,
-                        startTime: startOfDay.utc().toISOString(),
-                        endTime: endOfDay.utc().toISOString(),
-                      });
-                    }
-                  }}
+                  onChange={handleAllDayCheckboxClick}
                   color="primary"
                 />
               }
@@ -259,23 +303,7 @@ export default function EventDialog(props: EventDialogProps) {
                   sx={{ width: '100%' }}
                   format="YYYY/MM/DD"
                   value={eventData.startTime ? dayjs.utc(eventData.startTime).local() : null}
-                  onChange={(val) => {
-                    if (val && val.isValid()) {
-                      const startOfDay = val.startOf('day');
-                      const endOfDay = val.endOf('day');
-                      setEventData({
-                        ...eventData,
-                        startTime: startOfDay.utc().toISOString(),
-                        endTime: endOfDay.utc().toISOString(),
-                      });
-                    } else {
-                      setEventData({
-                        ...eventData,
-                        startTime: '',
-                        endTime: '',
-                      });
-                    }
-                  }}
+                  onChange={handleAllDayDateChange}
                 />
               </LocalizationProvider>
             </Grid>
@@ -288,13 +316,7 @@ export default function EventDialog(props: EventDialogProps) {
                     sx={{ width: '100%' }}
                     format="YYYY/MM/DD HH:mm"
                     value={eventData.startTime ? dayjs.utc(eventData.startTime).local() : null}
-                    onChange={(val) => {
-                      if (val && val.isValid()) {
-                        setEventData({ ...eventData, startTime: val.utc().toISOString() });
-                      } else {
-                        setEventData({ ...eventData, startTime: '' });
-                      }
-                    }}
+                    onChange={handleStartTimeChange}
                   />
                 </LocalizationProvider>
               </Grid>
@@ -305,13 +327,7 @@ export default function EventDialog(props: EventDialogProps) {
                     sx={{ width: '100%' }}
                     format="YYYY/MM/DD HH:mm"
                     value={eventData.endTime ? dayjs.utc(eventData.endTime).local() : null}
-                    onChange={(val) => {
-                      if (val && val.isValid()) {
-                        setEventData({ ...eventData, endTime: val.utc().toISOString() });
-                      } else {
-                        setEventData({ ...eventData, endTime: '' });
-                      }
-                    }}
+                    onChange={handleEndTimeChange}
                   />
                 </LocalizationProvider>
               </Grid>
@@ -354,7 +370,12 @@ export default function EventDialog(props: EventDialogProps) {
         <Button
           variant="contained"
           onClick={handleDialogSave}
-          disabled={!eventData.title || !eventData.startTime || !eventData.endTime}
+          disabled={
+            !eventData.title ||
+            !eventData.startTime ||
+            !eventData.endTime ||
+            dayjs(eventData.startTime).isAfter(dayjs(eventData.endTime))
+          }
           loading={loading}
         >
           {addMode ? 'Create' : 'Save'}
