@@ -17,44 +17,18 @@ import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSe
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // components
 import TaskListRecurringItemDate from './TaskListRecurringItemDate';
+import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 
 interface TaskListItemContentProps {
   recurringTaskId: number;
 }
 
 export default function TaskListRecurringItemContent(props: TaskListItemContentProps) {
+  // props
   const { recurringTaskId } = props;
+
+  // local constants
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
-
-  const computeTimeToMinutes = (time: number): string => {
-    return {
-      1: '5m',
-      2: '15m',
-      3: '30m',
-      4: '1h',
-      5: '2h+'
-    }[time] || '?m';
-  }
-
-  const computeEnergyToString = (energy: number): string => {
-    return {
-      1: 'Effortless',
-      2: 'Low',
-      3: 'Some',
-      4: 'Normal',
-      5: 'High'
-    }[energy] || '?m';
-  }
-
-  const computePriorityToString = (priority: number): string => {
-    return {
-      1: 'Optional',
-      2: 'Low',
-      3: 'Medium',
-      4: 'High',
-      5: 'Critical'
-    }[priority] || '?m';
-  }
 
   return (
     <ListItemText
@@ -86,21 +60,21 @@ export default function TaskListRecurringItemContent(props: TaskListItemContentP
             width: '20px',
             marginBottom: '-4px',
             marginLeft: '4px'
-          }} />{computePriorityToString(localRecurringTask.priority)} 
+          }} />{convertPriorityToString(localRecurringTask.priority)} 
 
           <ElectricBoltIcon sx={{
             height: '18px',
             width: '20px',
             marginBottom: '-4px',
             marginLeft: '4px'
-          }} />{computeEnergyToString(localRecurringTask.energy)} 
+          }} />{convertEnergyToString(localRecurringTask.energy)} 
 
           <AccessAlarmIcon sx={{
             height: '18px',
             width: '20px',
             marginBottom: '-4px',
             marginLeft: '8px'
-          }} />{computeTimeToMinutes(localRecurringTask.time)}
+          }} />{convertTimeToMinutesString(localRecurringTask.time)}
 
           {localRecurringTask.category &&
             <React.Fragment>

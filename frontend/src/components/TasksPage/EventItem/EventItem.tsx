@@ -46,18 +46,21 @@ interface EventItemProps {
 }
 
 export default function EventItem(props: EventItemProps) {
+  // hooks
   const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  
+
+  // props
   const eventId: number = props.eventId;
   const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
   const parentTaskId: number | null = props.parentTaskId;
 
-  // fetching task data from Redux state
+  // redux
   const localEvent: Event = useSelector(selectEventById(eventId)) as Event;
   const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) as Task : null;
 
+  // local state
   const [ editEventDialogStatus, setEditEventDialogStatus ] = React.useState(false);
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);

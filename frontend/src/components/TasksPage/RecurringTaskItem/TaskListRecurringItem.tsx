@@ -53,18 +53,21 @@ interface RecurringTaskListItemProps {
 }
 
 export default function TaskListRecurringItem(props: RecurringTaskListItemProps) {
+  // hooks
   const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   
+  // props
   const recurringTaskId: number = props.recurringTaskId;
   const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
   const parentTaskId: number | null = props.parentTaskId;
 
-  // fetching task data from Redux state
+  // redux
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
   const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) as Task : null;
 
+  // local state
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
   const [ itemIsHovered, setItemIsHovered ] = React.useState<boolean>(false);

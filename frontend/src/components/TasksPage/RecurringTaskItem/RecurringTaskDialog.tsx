@@ -1,7 +1,6 @@
 import * as React from 'react';
 // mui
 import {
-  Typography,
   Button,
   Divider,
   DialogContent,
@@ -13,8 +12,6 @@ import {
   DialogTitle,
   useTheme,
   useMediaQuery,
-  Breadcrumbs,
-  Skeleton,
   FormControl,
   InputLabel,
   MenuItem,
@@ -32,7 +29,7 @@ import FlagIcon from '@mui/icons-material/Flag';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
 import { createRecurringTask, updateRecurringTask } from '../../../store/slices/recurringTaskSlice';
-import { selectAllTasks, selectTaskById } from '../../../store/selectors/taskSelectors';
+import { selectTaskById } from '../../../store/selectors/taskSelectors';
 import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
 import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
 // dayjs
@@ -48,6 +45,7 @@ import Category from '../../../interfaces/Category.interface';
 import api from '../../../axios';
 // components
 import { desktopSliderMarks, mobileSliderMarks } from '../../common/sliderMarks';
+import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 
 const emptyTaskData: RecurringTask = {
   id: 0,
@@ -80,7 +78,6 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // redux
-  const localTasks: Task[] = useSelector(selectAllTasks());
   const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
   const originalRecurringTaskData: RecurringTask = recurringTaskId !== null ? useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask : emptyTaskData;
   const localCategories: Category[] = useSelector(selectAllCategories());
@@ -100,33 +97,12 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
     categoryId: categoryIdToUse === null ? 0 : categoryIdToUse // shift null to 0 for use in select component
   });
   const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
-  const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);
+  // const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);
   const [ loading, setLoading ] = React.useState(false);
 
   const handleDialogClose = () => {
     onCancel();
     setOpen(false);
-  }
-
-  const buildReverseTree = (tasks: Task[], currentTaskId: number, reverseTree: Task[] = []): Task[] => {
-    if (tasks.length > 0) {
-      for (let i = 0; i < tasks.length; i += 1) {
-        if (tasks[i].subtaskIds.includes(currentTaskId)) {
-          reverseTree.push(tasks[i]);
-          return buildReverseTree(tasks, tasks[i].id, reverseTree);
-        }
-      }
-
-      return reverseTree;
-    } else {
-      return [];
-    }
-  }
-
-  const getParentTasksList = (reverseTree: Task[]): string[] => {
-    return reverseTree.map((task: Task) => {
-      return task.title;
-    }).reverse();
   }
 
   const handleDialogSave = () => {
@@ -180,18 +156,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
         });
     }
   }
-
-  React.useEffect(() => {
-    if (recurringTaskData.parentTaskId && parentTaskData) {
-      const reverseTree = buildReverseTree(localTasks, recurringTaskData.parentTaskId);
-      const parentNames = getParentTasksList(reverseTree);
-      parentNames.push(parentTaskData.title);
-      setParentTaskNames(parentNames);
-    } else {
-      setParentTaskNames([]); // no parents
-    }
-  }, [localTasks]);
-
+  
   return (
     <Dialog
       open={open}
@@ -208,23 +173,11 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
       }}
     >
       <DialogTitle sx={{ pb: 1, pt: 1 }}>
-        { parentTaskNames !== null ?
-          <React.Fragment>
-            <Breadcrumbs>
-              <Typography>Tasks</Typography>
-              { parentTaskNames.map((name: String, index: number) => 
-                <Typography key={index} sx={{}}>{name}</Typography>
-              )}
-              <Typography> </Typography>
-            </Breadcrumbs>
-          </React.Fragment>
-        :
-          <Breadcrumbs>
-            <Skeleton variant="text" width={100} sx={{ fontSize: '1rem' }} />
-            <Skeleton variant="text" width={80} sx={{ fontSize: '1rem' }} />
-            <Skeleton variant="text" width={120} sx={{ fontSize: '1rem' }} />
-          </Breadcrumbs>
-        }
+        <ItemBreadcrumbs
+          currentItem={recurringTaskData}
+          itemType="recurring"
+          includeCurrentItem={false}
+        />
       </DialogTitle>
       <Divider />
       <DialogContent sx={{ px: isMobile ? 2 : '' }}>

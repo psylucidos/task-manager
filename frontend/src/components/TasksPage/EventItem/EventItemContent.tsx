@@ -15,24 +15,18 @@ import { selectEventById } from '../../../store/selectors/eventSelectors';
 import Event from '../../../interfaces/Event.interface';
 // components
 import EventItemDateAndTime from './EventItemContentDateAndTime';
+import { convertPriorityToString } from '../../common/propertyValueToString';
 
 interface EventItemContentProps {
   eventId: number;
 }
 
 export default function EventItemContent(props: EventItemContentProps) {
+  // props
   const { eventId } = props;
+
+  // local constants
   const localEvent: Event = useSelector(selectEventById(eventId)) as Event;
-  
-  const computePriorityToString = (priority: number): string => {
-    return {
-      1: 'Optional',
-      2: 'Low',
-      3: 'Medium',
-      4: 'High',
-      5: 'Critical'
-    }[priority] || '?m';
-  }
 
   return (
     <ListItemText
@@ -63,7 +57,7 @@ export default function EventItemContent(props: EventItemContentProps) {
             color: localEvent.priority,
             marginBottom: '-4px',
             ml: '4px'
-          }} />{computePriorityToString(localEvent.priority)} 
+          }} />{convertPriorityToString(localEvent.priority)} 
 
           {localEvent.category &&
             <React.Fragment>

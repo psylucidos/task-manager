@@ -15,6 +15,7 @@ import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import SubdirectoryArrowRightIcon from '@mui/icons-material/SubdirectoryArrowRight';
 import NotesIcon from '@mui/icons-material/Notes';
+import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../common/propertyValueToString';
 
 // Props type
 interface ReadOnlyTaskItemProps {
@@ -29,31 +30,6 @@ interface ReadOnlyTaskItemProps {
   totalSubtasks: number;
   description?: string;
 }
-
-// Utils from TaskListItem
-const computeTimeToMinutes = (time: number): string => ({
-  1: '5m',
-  2: '15m',
-  3: '30m',
-  4: '1h',
-  5: '2h+'
-}[time] || '?m');
-
-const computeEnergyToString = (energy: number): string => ({
-  1: 'Effortless',
-  2: 'Low',
-  3: 'Some',
-  4: 'Normal',
-  5: 'High'
-}[energy] || '?');
-
-const computePriorityToString = (priority: number): string => ({
-  1: 'Optional',
-  2: 'Low',
-  3: 'Medium',
-  4: 'High',
-  5: 'Critical'
-}[priority] || '?');
 
 // Simplified due date formatter
 const formatDueDate = (dateString: string, completed: boolean): React.ReactNode => {
@@ -112,11 +88,11 @@ export default function ReadOnlyTaskItem({
             )}
             {dueDate && formatDueDate(dueDate, completed)}
             <FlagIcon sx={{ height: 18, width: 20, mb: '-4px', ml: 1 }} />
-            {computePriorityToString(priority)}
+            {convertPriorityToString(priority)}
             <ElectricBoltIcon sx={{ height: 18, width: 20, mb: '-4px', ml: 1 }} />
-            {computeEnergyToString(energy)}
+            {convertEnergyToString(energy)}
             <AccessAlarmIcon sx={{ height: 18, width: 20, mb: '-4px', ml: 1 }} />
-            {computeTimeToMinutes(time)}
+            {convertTimeToMinutesString(time)}
             {category && (
               <>
                 <LocalOfferIcon sx={{ height: 18, width: 20, mb: '-4px', ml: 1 }} />

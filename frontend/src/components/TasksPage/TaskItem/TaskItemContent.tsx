@@ -22,57 +22,31 @@ import Task from '../../../interfaces/Task.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // components
 import TaskItemContentDate from './TaskItemContentDate';
+import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 
 interface TaskListItemContentProps {
   taskId: number;
 }
 
 export default function TaskItemContent(props: TaskListItemContentProps) {
+  // props
   const { taskId } = props;
+
+  // redux
   const localTask: Task = useSelector(selectTaskById(taskId)) as Task;
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(localTask.id));
   const localEvents: Event[] = useSelector(selectEventsByParentId(localTask.id));
   const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(localTask.id));
 
+  // local constants
   const completedFilter = (item: Task | Event | RecurringTask) => {
     return item.completed;
   }
-
   const completedItemsCount =
     localSubtasks.filter(completedFilter).length +
     localEvents.filter(completedFilter).length +
     localRecurringTasks.filter((task: RecurringTask) => task.permanentlyCompleted).length;
   const totalItemsCount = localSubtasks.length + localEvents.length + localRecurringTasks.length;
-
-  const computeTimeToMinutes = (time: number): string => {
-    return {
-      1: '5m',
-      2: '15m',
-      3: '30m',
-      4: '1h',
-      5: '2h+'
-    }[time] || '?m';
-  }
-
-  const computeEnergyToString = (energy: number): string => {
-    return {
-      1: 'Effortless',
-      2: 'Low',
-      3: 'Some',
-      4: 'Normal',
-      5: 'High'
-    }[energy] || '?m';
-  }
-
-  const computePriorityToString = (priority: number): string => {
-    return {
-      1: 'Optional',
-      2: 'Low',
-      3: 'Medium',
-      4: 'High',
-      5: 'Critical'
-    }[priority] || '?m';
-  }
 
   return (
     <ListItemText
@@ -115,7 +89,7 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
             color: localTask.priority,
             marginBottom: '-4px',
             marginLeft: localSubtasks.length > 0 || localTask.description || localTask.dueDate ? '4px' : ''
-          }} />{computePriorityToString(localTask.priority)} 
+          }} />{convertPriorityToString(localTask.priority)} 
 
           <ElectricBoltIcon sx={{
             height: '18px',
@@ -123,7 +97,7 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
             color: localTask.energy,
             marginBottom: '-4px',
             marginLeft: '4px'
-          }} />{computeEnergyToString(localTask.energy)} 
+          }} />{convertEnergyToString(localTask.energy)} 
 
           <AccessAlarmIcon sx={{
             height: '18px',
@@ -131,7 +105,7 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
             color: localTask.time,
             marginBottom: '-4px',
             marginLeft: '8px'
-          }} />{computeTimeToMinutes(localTask.time)}
+          }} />{convertTimeToMinutesString(localTask.time)}
 
           {localTask.category &&
             <React.Fragment>

@@ -62,30 +62,33 @@ interface TaskItemProps {
 }
 
 export default function TaskItem(props: TaskItemProps) {
+  // hooks
   const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   
-  const currentISODate: string = dayjs().startOf('day').utc().toISOString();
+  // props
   const taskId: number = props.taskId;
   const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
   const parentTaskId: number | null = props.parentTaskId;
 
-  // fetching task data from Redux state
+  // redux
   const localTask: Task = useSelector(selectTaskById(taskId)) as Task;
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(taskId));
   const localEvents: Event[] = useSelector(selectEventsByParentId(taskId));
   const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(taskId));
   const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) as Task : null;
 
+  // local constantss
   const uncompleteFilter = (item: Task | Event | RecurringTask): boolean => {
     return !item.completed;
   }
-
   const canCompleteTask: boolean = localSubtasks.filter(uncompleteFilter).length == 0 
     && localEvents.filter(uncompleteFilter).length == 0
     && localRecurringTasks.filter((task: RecurringTask) => !task.permanentlyCompleted).length == 0;
+  const currentISODate: string = dayjs().startOf('day').utc().toISOString();
 
+  // local state
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);

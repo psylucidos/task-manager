@@ -1,11 +1,9 @@
 import * as React from 'react';
 // mui
 import {
-  Breadcrumbs,
   CardHeader,
   Collapse,
   ListItemButton,
-  Skeleton,
   TextField,
   useMediaQuery,
   useTheme,
@@ -26,12 +24,13 @@ import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 // types
-import Task from '../../../interfaces/Task.interface';
 import Event from '../../../interfaces/Event.interface';
 // axios
 import api from '../../../axios';
 // components
 import TaskListEventItemDateAndTime from '../../TasksPage/EventItem/EventItemContentDateAndTime';
+import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
+import { convertPriorityToString } from '../../common/propertyValueToString';
 
 interface EventCardProps {
   eventData: Event;
@@ -39,48 +38,19 @@ interface EventCardProps {
 }
 
 export default function EventCard(props: EventCardProps) {
+  // props
   const eventData: Event = props.eventData;
   const moveToNextTaskCallback = props.onMoveToNextTask;
 
+  // hooks
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+  // state
   const [ showExcuseForm, setShowExcuseForm ] = React.useState(false);
   const [ excuseValue, setExcuseValue ] = React.useState<String>('');
   const [ excuseLoading, setExcuseLoading ] = React.useState<boolean>(false);
   const [ completeLoading, setCompleteLoading ] = React.useState<boolean>(false);
-  const [ parentTaskNames, setParentTaskNames ] = React.useState<String[]>([]);
-
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
-  const computePriorityToString = (priority: number): string => {
-    return {
-      1: 'Optional',
-      2: 'Low',
-      3: 'Medium',
-      4: 'High',
-      5: 'Critical'
-    }[priority] || '?m';
-  }
-
-  const buildReverseTree = (tasks: Task[], currentTaskId: number = eventData.id, reverseTree: Task[] = []): Task[] => {
-    if (tasks.length > 0) {
-      for (let i = 0; i < tasks.length; i += 1) {
-        if (tasks[i].subtaskIds.includes(currentTaskId)) {
-          reverseTree.push(tasks[i]);
-          return buildReverseTree(tasks, tasks[i].id, reverseTree);
-        }
-      }
-
-      return reverseTree;
-    } else {
-      return [];
-    }
-  }
-
-  const getParentTasksList = (reverseTree: Task[]): string[] => {
-    return reverseTree.map((task: Task) => {
-      return task.title;
-    }).reverse();
-  }
 
   const handleExcuseSubmission = () => {
     setExcuseLoading(true);
@@ -118,24 +88,6 @@ export default function EventCard(props: EventCardProps) {
       });
   }
 
-  React.useEffect(() => {
-    api.get('/tasks/normalized/get')
-      .then((res) => {
-        console.log(res);
-        const fetchedTasks: Task[] = res.data;
-        
-        if (eventData.parentTaskId !== null) {
-          const reverseTree: Task[] = buildReverseTree(fetchedTasks, eventData.parentTaskId);
-          const parentTask = fetchedTasks.find((task: Task) => task.id === eventData.parentTaskId);
-          let parentNameList: string[] = getParentTasksList(reverseTree);
-          if (parentTask) { parentNameList.push(parentTask.title); }
-  
-          setParentTaskNames(parentNameList);
-        }
-      })
-      .catch(console.log);
-  }, [eventData.id]);
-
   const actions = (
     <React.Fragment>
       <Button
@@ -168,38 +120,25 @@ export default function EventCard(props: EventCardProps) {
               width: '20px',
               marginBottom: '-4px',
               ml: '4px'
-            }} />{computePriorityToString(eventData.priority)}
+            }} />{convertPriorityToString(eventData.priority)}
           </React.Fragment>
         }
         action={ isMobile ? null : actions }
       />
       <CardContent sx={{ pt: 0 }}>
-        { eventData.description && 
+        <ItemBreadcrumbs
+          currentItem={eventData}
+          itemType="event"
+          includeCurrentItem={true}
+        />
+
+        { eventData.description &&
           <Typography>{eventData.description.split('\n').map((line, index) => (
             <React.Fragment key={index}>
               {line}
               <br />
             </React.Fragment>
           ))}<br /></Typography>
-        }
-        
-        { eventData.parentTaskId !== null &&
-          <React.Fragment>
-            { parentTaskNames.length > 0 ?
-              <Breadcrumbs>
-                { parentTaskNames.map((name: String, index: number) => 
-                  <Typography key={index} sx={{}}>{name}</Typography>
-                )}
-                <Typography sx={{ color: 'text.primary' }}>{eventData.title}</Typography>
-              </Breadcrumbs>
-            :
-              <Breadcrumbs>
-                <Skeleton variant="text" width={100} sx={{ fontSize: '1rem' }} />
-                <Skeleton variant="text" width={80} sx={{ fontSize: '1rem' }} />
-                <Skeleton variant="text" width={120} sx={{ fontSize: '1rem' }} />
-              </Breadcrumbs>
-            }
-          </React.Fragment>
         }
 
         {/* show action buttons here on mobile */}
