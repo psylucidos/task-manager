@@ -16,8 +16,8 @@ import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSe
 // types
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // components
-import TaskListRecurringItemDate from './TaskListRecurringItemDate';
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
+import ItemContentDate from '../../common/ItemContentDate';
 
 interface TaskListItemContentProps {
   recurringTaskId: number;
@@ -49,9 +49,9 @@ export default function TaskListRecurringItemContent(props: TaskListItemContentP
             }}/>
           }
 
-          <TaskListRecurringItemDate
-            spaceLeft={!!localRecurringTask.description}
-            recurringTaskId={localRecurringTask.id}
+          <ItemContentDate
+            itemData={localRecurringTask}
+            itemType="recurring"
           />
 
           {/* task info icons */}

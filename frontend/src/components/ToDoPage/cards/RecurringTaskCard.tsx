@@ -40,9 +40,9 @@ import api from '../../../axios';
 import Task from '../../../interfaces/Task.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // components
-import TaskListRecurringItemDate from '../../TasksPage/RecurringTaskItem/TaskListRecurringItemDate';
 import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
+import ItemContentDate from '../../common/ItemContentDate';
 
 interface RecurringTaskCardProps {
   taskData: RecurringTask;
@@ -178,9 +178,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
         subheader={
           <React.Fragment>
             {taskData.dueDate &&
-              <React.Fragment>
-                <TaskListRecurringItemDate recurringTaskId={taskData.id} recurringTaskDataForTodoCard={taskData} /> 
-              </React.Fragment>
+              <ItemContentDate itemData={taskData} itemType="recurring" />
             }
             <FlagIcon sx={{
               height: '18px',

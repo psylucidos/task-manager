@@ -14,8 +14,8 @@ import { selectEventById } from '../../../store/selectors/eventSelectors';
 // types
 import Event from '../../../interfaces/Event.interface';
 // components
-import EventItemDateAndTime from './EventItemContentDateAndTime';
 import { convertPriorityToString } from '../../common/propertyValueToString';
+import ItemContentDate from '../../common/ItemContentDate';
 
 interface EventItemContentProps {
   eventId: number;
@@ -46,8 +46,12 @@ export default function EventItemContent(props: EventItemContentProps) {
             }}/>
           }
 
-          <EventItemDateAndTime
+          {/* <EventItemDateAndTime
             eventId={localEvent.id}
+          /> */}
+          <ItemContentDate
+            itemData={localEvent}
+            itemType="event"
           />
 
           {/* task info icons */}

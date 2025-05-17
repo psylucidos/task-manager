@@ -37,9 +37,9 @@ import Task from '../../../interfaces/Task.interface';
 // axios
 import api from '../../../axios';
 // components
-import TaskListItemDate from '../../TasksPage/TaskItem/TaskItemContentDate';
 import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
+import ItemContentDate from '../../common/ItemContentDate';
 
 interface TaskCardProps {
   taskData: Task;
@@ -144,9 +144,7 @@ export default function TaskCard(props: TaskCardProps) {
         subheader={
           <React.Fragment>
             {taskData.dueDate &&
-              <React.Fragment>
-                <TaskListItemDate taskId={taskData.id} taskDataForEventCard={taskData} /> 
-              </React.Fragment>
+              <ItemContentDate itemData={taskData} itemType="task" />
             }
             <FlagIcon sx={{
               height: '18px',

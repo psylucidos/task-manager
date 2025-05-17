@@ -21,8 +21,8 @@ import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // components
-import TaskItemContentDate from './TaskItemContentDate';
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
+import ItemContentDate from '../../common/ItemContentDate';
 
 interface TaskListItemContentProps {
   taskId: number;
@@ -76,9 +76,10 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
           }
 
           { localTask.dueDate &&
-            <TaskItemContentDate
-              spaceLeft={totalItemsCount > 0 || !!localTask.description}
-              taskId={localTask.id}
+            <ItemContentDate
+              itemData={localTask}
+              itemType="task"
+              padLeft={!!localTask.description || totalItemsCount > 0}
             />
           }
 

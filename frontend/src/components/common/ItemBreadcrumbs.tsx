@@ -74,7 +74,7 @@ export default function ItemBreadcrumbs(props: ItemBreadcrumbsProps) {
 
       setParentTaskNames(parentNames);
     } else {
-      setParentTaskNames([]); // no parents
+      setParentTaskNames(includeCurrentItem ? [currentItem.title] : []); // no parents
     }
   }, []);
   

@@ -28,9 +28,9 @@ import Event from '../../../interfaces/Event.interface';
 // axios
 import api from '../../../axios';
 // components
-import TaskListEventItemDateAndTime from '../../TasksPage/EventItem/EventItemContentDateAndTime';
 import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 import { convertPriorityToString } from '../../common/propertyValueToString';
+import ItemContentDate from '../../common/ItemContentDate';
 
 interface EventCardProps {
   eventData: Event;
@@ -114,7 +114,8 @@ export default function EventCard(props: EventCardProps) {
         }
         subheader={
           <React.Fragment>
-            <TaskListEventItemDateAndTime eventId={eventData.id} eventDataForTodoCard={eventData} />
+            <ItemContentDate itemData={eventData} itemType="event" />
+
             <FlagIcon sx={{
               height: '18px',
               width: '20px',
