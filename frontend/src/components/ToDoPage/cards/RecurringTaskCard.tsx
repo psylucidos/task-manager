@@ -1,7 +1,6 @@
 import * as React from 'react';
 // mui
 import {
-  Breadcrumbs,
   CardHeader,
   Collapse,
   Dialog,
@@ -10,7 +9,6 @@ import {
   DialogContentText,
   DialogTitle,
   ListItemButton,
-  Skeleton,
   TextField,
   useMediaQuery,
   useTheme,
@@ -37,7 +35,6 @@ dayjs.extend(utc);
 // axios
 import api from '../../../axios';
 // types
-import Task from '../../../interfaces/Task.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // components
 import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';

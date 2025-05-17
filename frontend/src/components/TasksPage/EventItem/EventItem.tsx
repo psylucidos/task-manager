@@ -12,12 +12,10 @@ import {
 // icons
 import EventIcon from '@mui/icons-material/Event';
 // redux
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { selectEventById } from '../../../store/selectors/eventSelectors';
-import { selectTaskById } from '../../../store/selectors/taskSelectors';
 // types
 import Event from '../../../interfaces/Event.interface';
-import Task from '../../../interfaces/Task.interface';
 // components
 import EventItemContent from './EventItemContent';
 import EventDialog from './EventDialog';
@@ -31,7 +29,6 @@ interface EventItemProps {
 
 export default function EventItem(props: EventItemProps) {
   // hooks
-  const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -42,7 +39,6 @@ export default function EventItem(props: EventItemProps) {
 
   // redux
   const localEvent: Event = useSelector(selectEventById(eventId)) as Event;
-  const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) as Task : null;
 
   // local state
   const [ editEventDialogStatus, setEditEventDialogStatus ] = React.useState(false);

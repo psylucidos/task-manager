@@ -22,8 +22,8 @@ export default function AppLayout() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [isClosing, setIsClosing] = React.useState(false);
+  const [ mobileOpen, setMobileOpen ] = React.useState(false);
+  const [ isClosing, setIsClosing ] = React.useState(false);
 
   const handleDrawerClose = () => {
     setIsClosing(true);

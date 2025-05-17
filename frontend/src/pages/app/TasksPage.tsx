@@ -82,7 +82,7 @@ export default function TasksPage() {
   };
 
   const fetchRecurringTasks = async (categoryId?: number | null) => {
-    setEventsReady(false);
+    setRecurringTasksReady(false);
 
     if (categoryId) {
       api.get(`/recurring/get/category/${categoryId}`)

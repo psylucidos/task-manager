@@ -19,7 +19,6 @@ import {
 // icons
 import DeleteIcon from '@mui/icons-material/Delete';
 import DoneIcon from '@mui/icons-material/Done';
-import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import ReplayIcon from '@mui/icons-material/Replay';
 import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';

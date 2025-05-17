@@ -5,8 +5,6 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
-// redux
-import { useSelector } from 'react-redux';
 // types
 import Task from '../../interfaces/Task.interface';
 import Event from '../../interfaces/Event.interface';

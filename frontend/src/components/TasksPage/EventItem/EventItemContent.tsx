@@ -46,9 +46,6 @@ export default function EventItemContent(props: EventItemContentProps) {
             }}/>
           }
 
-          {/* <EventItemDateAndTime
-            eventId={localEvent.id}
-          /> */}
           <ItemContentDate
             itemData={localEvent}
             itemType="event"
