@@ -10,6 +10,10 @@ import {
 } from '@mui/material';
 // icons
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
+// redux
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../../store/store';
+import { setTasks } from '../../store/slices/tasksSlice';
 // axios
 import api from '../../axios';
 // types
@@ -43,9 +47,12 @@ const emptyExcludeList: ExcludeList = {
 }
 
 export default function ToDoPage() {
+  // hooks
+  const dispatch = useDispatch<AppDispatch>();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
+  // local state
   const [ page, setPage ] = React.useState<TaskTypes>('form');
 
   const [ timePreference, setTimePreference ] = React.useState<number>(0);
@@ -111,6 +118,22 @@ export default function ToDoPage() {
     setLocalExcludeList(updatedExcludeList); // update this and pass seperately below due to delay
     fetchItem(timePreference, energyPreference, updatedExcludeList);
   }
+
+  const fetchTasks = async () => {
+    api.get('/tasks/normalized/get')
+      .then((res) => {
+        console.log(res);
+        const fetchedTasks: Task[] = res.data;
+
+        dispatch(setTasks(fetchedTasks));
+      })
+      .catch(console.log);
+  };
+
+  React.useEffect(() => {
+    // fetch tasks for displaying ancestry breadcrumbs
+    fetchTasks();
+  }, []);
 
   return (
     <Box>
