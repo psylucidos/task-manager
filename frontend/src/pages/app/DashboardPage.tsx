@@ -1,23 +1,30 @@
 import * as React from 'react';
+import {
+  Alert,
+  Skeleton,
+  Snackbar,
+  useMediaQuery,
+  useTheme,
+  Box
+} from '@mui/material';
+import Masonry from '@mui/lab/Masonry';
+// redux
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
-import { setTasks } from '../../store/tasksSlice';
-
-import Masonry from '@mui/lab/Masonry';
-import Box from '@mui/material/Box';
-import { Alert, Skeleton, Snackbar, useMediaQuery, useTheme } from '@mui/material';
-
+import { setTasks } from '../../store/slices/tasksSlice';
+// axios
 import api from '../../axios';
-
+// types
+import Task from '../../interfaces/Task.interface';
+// components
 import TotalTasks from '../../components/DashboardPage/TotalTasks';
 import TotalCompletedTasks from '../../components/DashboardPage/TotalCompletedTasks';
 import TotalUncompletedTasks from '../../components/DashboardPage/TotalUncompletedTasks';
 import EnergyChart from '../../components/DashboardPage/EnergyChart';
 import PriorityChart from '../../components/DashboardPage/PriorityChart';
 import TimeChart from '../../components/DashboardPage/TimeChart';
-import Task from '../../interfaces/Task.interface';
 
-const BasicMasonry = () => {
+export default function DashboardPage() {
   const dispatch = useDispatch<AppDispatch>();
 
   const theme = useTheme();
@@ -91,10 +98,4 @@ const BasicMasonry = () => {
       </Snackbar>
     </Box>
   );
-}
-
-export default function DashboardPage() {
-  return (
-    <BasicMasonry />
-  )
 }

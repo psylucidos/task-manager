@@ -1,6 +1,6 @@
 import * as React from 'react';
+// mui
 import {
-  Typography,
   Button,
   Divider,
   DialogContent,
@@ -11,7 +11,6 @@ import {
   DialogTitle,
   useTheme,
   useMediaQuery,
-  Breadcrumbs,
   FormControl,
   InputLabel,
   MenuItem,
@@ -19,30 +18,40 @@ import {
   Slider,
   Checkbox,
   FormControlLabel,
-  Skeleton,
 } from '@mui/material';
-import { DatePicker, DateTimePicker, LocalizationProvider, TimePicker } from '@mui/x-date-pickers';
+import {
+  DatePicker,
+  DateTimePicker,
+  LocalizationProvider
+} from '@mui/x-date-pickers';
+// icons
+import FlagIcon from '@mui/icons-material/Flag';
+// redux
+import { useDispatch, useSelector } from 'react-redux';
+import { createEvent, updateEvent } from '../../../store/slices/eventsSlice';
+import { selectTaskById } from '../../../store/selectors/taskSelectors';
+import { selectEventById } from '../../../store/selectors/eventSelectors';
+import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
+// dayjs
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
+import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import utc from 'dayjs/plugin/utc';
-
 dayjs.extend(utc);
-
-import FlagIcon from '@mui/icons-material/Flag';
-
+dayjs.extend(isSameOrAfter);
+// types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
-import api from '../../../axios';
-
-import { useDispatch, useSelector } from 'react-redux';
-import { createEvent, updateEvent } from '../../../store/eventsSlice';
 import Category from '../../../interfaces/Category.interface';
-import { createSelector } from '@reduxjs/toolkit';
-
-import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskListItem/TaskDialog/editTaskSliderMarks';
+// axios
+import api from '../../../axios';
+// components
+import { desktopSliderMarks, mobileSliderMarks } from '../../common/sliderMarks';
+import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 
 // Empty Event Data
-const emptyEventData: Partial<Event> = {
+const emptyEventData: Event = {
+  id: 0,
   title: '',
   description: '',
   priority: 3,
@@ -50,6 +59,7 @@ const emptyEventData: Partial<Event> = {
   endTime: '',
   parentTaskId: null,
   categoryId: null,
+  completed: false,
 };
 
 interface EventDialogProps {
@@ -60,63 +70,45 @@ interface EventDialogProps {
   eventId: number | null; // can be null if adding
 }
 
-// Redux Selectors
-const selectEvents = (state: any) => state.events;
-const selectEventById = (id: number) => createSelector(
-  [selectEvents],
-  (events) => events.events.find((event: Event) => event.id === id)
-);
-
-const selectCategories = (state: any) => state.categories;
-const selectSelectedCategoryId = () => createSelector(
-  [selectCategories],
-  (categories) => categories.selectedCategoryId
-);
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
-
 const isFullDaySpan = (start: dayjs.Dayjs, end: dayjs.Dayjs): boolean => {
   return start.isSame(start.startOf('day')) &&
           end.isSame(start.endOf('day'));
 };
 
 export default function EventDialog(props: EventDialogProps) {
+  // props
   const { onSave, onCancel, addMode, parentTaskId, eventId } = props;
 
+  // hooks
   const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const localTasks: Task[] = useSelector(selectTasks).normalizedTasks;
-  const originalEventData: Event = eventId !== null ? useSelector(selectEventById(eventId)) : emptyEventData;
-  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) : null;
-  const localCategories: Category[] = useSelector(selectCategories).categories;
+  // redux
+  const originalEventData: Event = eventId !== null ? useSelector(selectEventById(eventId)) as Event : emptyEventData;
+  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
+  const localCategories: Category[] = useSelector(selectAllCategories());
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
-  let categoryIdToUse: number | null = 0;
-  if (parentTaskData) { // first try parent category
-    categoryIdToUse = parentTaskData.categoryId;
-  } else if (addMode) { // second try selected category
-    categoryIdToUse = localSelectedCategoryId;
-  } else { // thirdly try existing category (generally the case for parentless tasks and will default null)
-    categoryIdToUse = originalEventData.categoryId;
+  // local state
+  const determineEventCategoryId = () => {
+    if (parentTaskData) { // use parent category
+      return parentTaskData.categoryId;
+    } else if (addMode) { // if new task, use currently selected category
+      return localSelectedCategoryId;
+    } else { // if task has no parent and already exists
+      return originalEventData.categoryId;
+    }
   }
-  const [eventData, setEventData] = React.useState<Event>({
+
+  const [ eventData, setEventData ] = React.useState<Event>({
     ...originalEventData,
     parentTaskId: parentTaskId ?? null,
-    categoryId: categoryIdToUse === null ? 0 : categoryIdToUse,
+    categoryId: determineEventCategoryId(),
   });
-  const [open, setOpen] = React.useState(true);
-  const [loading, setLoading] = React.useState(false);
-  const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);
-  const [isAllDay, setIsAllDay] = React.useState(isFullDaySpan(dayjs(eventData.startTime), dayjs(eventData.endTime)));
+  const [ open, setOpen ] = React.useState(true);
+  const [ loading, setLoading ] = React.useState(false);
+  const [ isAllDay, setIsAllDay ] = React.useState(isFullDaySpan(dayjs(eventData.startTime), dayjs(eventData.endTime)));
 
   const handleDialogClose = () => {
     onCancel();
@@ -138,31 +130,10 @@ export default function EventDialog(props: EventDialogProps) {
     });
   }
 
-  const buildReverseTree = (tasks: Task[], currentTaskId: number, reverseTree: Task[] = []): Task[] => {
-    if (tasks.length > 0) {
-      for (let i = 0; i < tasks.length; i += 1) {
-        if (tasks[i].subtaskIds.includes(currentTaskId)) {
-          reverseTree.push(tasks[i]);
-          return buildReverseTree(tasks, tasks[i].id, reverseTree);
-        }
-      }
-
-      return reverseTree;
-    } else {
-      return [];
-    }
-  }
-
-  const getParentTasksList = (reverseTree: Task[]): string[] => {
-    return reverseTree.map((task: Task) => {
-      return task.title;
-    }).reverse();
-  }
-
   const handleDialogSave = () => {
     setLoading(true);
 
-    let saveData = { ...eventData };
+    let saveData: Event = { ...eventData };
 
     if (saveData.categoryId === 0) {
       saveData.categoryId = null;
@@ -201,16 +172,59 @@ export default function EventDialog(props: EventDialogProps) {
     }
   }
 
-  React.useEffect(() => {
-    if (eventData.parentTaskId && parentTaskData) {
-      const reverseTree = buildReverseTree(localTasks, eventData.parentTaskId);
-      const parentNames = getParentTasksList(reverseTree);
-      parentNames.push(parentTaskData.title);
-      setParentTaskNames(parentNames);
-    } else {
-      setParentTaskNames([]); // no parents
+  const handleAllDayCheckboxClick = (event: any) => {
+    const checked = event.target.checked;
+    setIsAllDay(checked);
+
+    if (checked) {
+      const currentStart = eventData.startTime
+        ? dayjs.utc(eventData.startTime).local()
+        : dayjs(); // fallback to today
+
+      const startOfDay = currentStart.startOf('day');
+      const endOfDay = currentStart.endOf('day');
+
+      setEventData({
+        ...eventData,
+        startTime: startOfDay.utc().toISOString(),
+        endTime: endOfDay.utc().toISOString(),
+      });
     }
-  }, [localTasks]);
+  }
+
+  const handleAllDayDateChange = (val: Dayjs | null) => {
+    if (val && val.isValid()) {
+      const startOfDay = val.startOf('day');
+      const endOfDay = val.endOf('day');
+      setEventData({
+        ...eventData,
+        startTime: startOfDay.utc().toISOString(),
+        endTime: endOfDay.utc().toISOString(),
+      });
+    } else {
+      setEventData({
+        ...eventData,
+        startTime: '',
+        endTime: '',
+      });
+    }
+  }
+
+  const handleStartTimeChange = (val: Dayjs | null) => {
+    if (val && val.isValid()) {
+      setEventData({ ...eventData, startTime: val.utc().toISOString() });
+    } else {
+      setEventData({ ...eventData, startTime: '' });
+    }
+  }
+
+  const handleEndTimeChange = (val: Dayjs | null) => {
+    if (val && val.isValid()) {
+      setEventData({ ...eventData, endTime: val.utc().toISOString() });
+    } else {
+      setEventData({ ...eventData, endTime: '' });
+    }
+  }
 
   return (
     <Dialog
@@ -226,23 +240,11 @@ export default function EventDialog(props: EventDialogProps) {
       }}
     >
       <DialogTitle sx={{ pb: 1, pt: 1 }}>
-        { parentTaskNames !== null ?
-          <React.Fragment>
-            <Breadcrumbs>
-              <Typography>Tasks</Typography>
-              { parentTaskNames.map((name: String, index: number) => 
-                <Typography key={index} sx={{}}>{name}</Typography>
-              )}
-              <Typography> </Typography>
-            </Breadcrumbs>
-          </React.Fragment>
-        :
-          <Breadcrumbs>
-            <Skeleton variant="text" width={100} sx={{ fontSize: '1rem' }} />
-            <Skeleton variant="text" width={80} sx={{ fontSize: '1rem' }} />
-            <Skeleton variant="text" width={120} sx={{ fontSize: '1rem' }} />
-          </Breadcrumbs>
-        }
+        <ItemBreadcrumbs
+          currentItem={eventData}
+          itemType="event"
+          includeCurrentItem={false}
+        />
       </DialogTitle>
       <Divider />
       <DialogContent sx={{ px: isMobile ? 2 : '' }}>
@@ -265,7 +267,7 @@ export default function EventDialog(props: EventDialogProps) {
               <Select
                 labelId="demo-simple-select-label"
                 id="demo-simple-select"
-                value={eventData.categoryId}
+                value={eventData.categoryId === null ? 0 : eventData.categoryId}
                 label="Category"
                 disabled={parentTaskId !== null}
                 onChange={handleCategoryChange}
@@ -285,25 +287,7 @@ export default function EventDialog(props: EventDialogProps) {
               control={
                 <Checkbox
                   checked={isAllDay}
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    setIsAllDay(checked);
-            
-                    if (checked) {
-                      const currentStart = eventData.startTime
-                        ? dayjs.utc(eventData.startTime).local()
-                        : dayjs(); // fallback to today
-            
-                      const startOfDay = currentStart.startOf('day');
-                      const endOfDay = currentStart.endOf('day');
-            
-                      setEventData({
-                        ...eventData,
-                        startTime: startOfDay.utc().toISOString(),
-                        endTime: endOfDay.utc().toISOString(),
-                      });
-                    }
-                  }}
+                  onChange={handleAllDayCheckboxClick}
                   color="primary"
                 />
               }
@@ -319,23 +303,7 @@ export default function EventDialog(props: EventDialogProps) {
                   sx={{ width: '100%' }}
                   format="YYYY/MM/DD"
                   value={eventData.startTime ? dayjs.utc(eventData.startTime).local() : null}
-                  onChange={(val) => {
-                    if (val && val.isValid()) {
-                      const startOfDay = val.startOf('day');
-                      const endOfDay = val.endOf('day');
-                      setEventData({
-                        ...eventData,
-                        startTime: startOfDay.utc().toISOString(),
-                        endTime: endOfDay.utc().toISOString(),
-                      });
-                    } else {
-                      setEventData({
-                        ...eventData,
-                        startTime: '',
-                        endTime: '',
-                      });
-                    }
-                  }}
+                  onChange={handleAllDayDateChange}
                 />
               </LocalizationProvider>
             </Grid>
@@ -348,13 +316,7 @@ export default function EventDialog(props: EventDialogProps) {
                     sx={{ width: '100%' }}
                     format="YYYY/MM/DD HH:mm"
                     value={eventData.startTime ? dayjs.utc(eventData.startTime).local() : null}
-                    onChange={(val) => {
-                      if (val && val.isValid()) {
-                        setEventData({ ...eventData, startTime: val.utc().toISOString() });
-                      } else {
-                        setEventData({ ...eventData, startTime: '' });
-                      }
-                    }}
+                    onChange={handleStartTimeChange}
                   />
                 </LocalizationProvider>
               </Grid>
@@ -365,13 +327,7 @@ export default function EventDialog(props: EventDialogProps) {
                     sx={{ width: '100%' }}
                     format="YYYY/MM/DD HH:mm"
                     value={eventData.endTime ? dayjs.utc(eventData.endTime).local() : null}
-                    onChange={(val) => {
-                      if (val && val.isValid()) {
-                        setEventData({ ...eventData, endTime: val.utc().toISOString() });
-                      } else {
-                        setEventData({ ...eventData, endTime: '' });
-                      }
-                    }}
+                    onChange={handleEndTimeChange}
                   />
                 </LocalizationProvider>
               </Grid>
@@ -404,7 +360,7 @@ export default function EventDialog(props: EventDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.priority : editTaskSliderMarks.priority}
+              marks={isMobile ? mobileSliderMarks.priority : desktopSliderMarks.priority}
             />
           </Grid>
         </Grid>
@@ -414,7 +370,12 @@ export default function EventDialog(props: EventDialogProps) {
         <Button
           variant="contained"
           onClick={handleDialogSave}
-          disabled={!eventData.title || !eventData.startTime || !eventData.endTime}
+          disabled={
+            !eventData.title ||
+            !eventData.startTime ||
+            !eventData.endTime ||
+            dayjs(eventData.startTime).isAfter(dayjs(eventData.endTime))
+          }
           loading={loading}
         >
           {addMode ? 'Create' : 'Save'}

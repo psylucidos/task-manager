@@ -1,7 +1,7 @@
 import { createTheme } from '@mui/material/styles';
 import { red } from '@mui/material/colors';
 
-// A custom theme for this app
+// custom theme
 const theme = createTheme({
   cssVariables: true,
   palette: {

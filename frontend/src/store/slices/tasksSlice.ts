@@ -1,7 +1,7 @@
-import { createSlice, current, PayloadAction } from '@reduxjs/toolkit';
-
-import Task from '../interfaces/Task.interface';
-import Category from '../interfaces/Category.interface';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+// types
+import Task from '../../interfaces/Task.interface';
+import Category from '../../interfaces/Category.interface';
 
 interface TasksState {
   normalizedTasks: Task[];

@@ -1,7 +1,7 @@
-import { createSlice, current, PayloadAction } from '@reduxjs/toolkit';
-
-import Event from '../interfaces/Event.interface';
-import Category from '../interfaces/Category.interface';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+// types
+import Event from '../../interfaces/Event.interface';
+import Category from '../../interfaces/Category.interface';
 
 interface EventsState {
   events: Event[];

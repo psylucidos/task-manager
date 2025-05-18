@@ -1,13 +1,23 @@
 import * as React from 'react';
-import Box from '@mui/material/Box';
+// mui
+import {
+  Alert,
+  Button,
+  Card,
+  Grid,
+  Snackbar,
+  Typography,
+  Box
+} from '@mui/material';
+// router
 import { useNavigate, useSearchParams } from 'react-router';
-import { Alert, Button, Card, Grid, Snackbar, Typography } from '@mui/material';
+// axios
 import api from '../../axios';
 
 export default function EmailConfirmationPage() {
   const navigate = useNavigate();
   
-  const [searchParams] = useSearchParams();
+  const [ searchParams ] = useSearchParams();
   const [ isLoading, setIsLoading ] = React.useState(false);
   const [ showSnackbar, setShowSnackbar ] = React.useState(false);
   const token = searchParams.get('token');

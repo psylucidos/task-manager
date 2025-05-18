@@ -1,25 +1,32 @@
 import * as React from 'react';
-import Box from '@mui/material/Box';
+// mui
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  Container,
+  FormControlLabel,
+  Snackbar,
+  Tab,
+  Tabs,
+  TextField,
+  Typography,
+  Box,
+  AppBar
+} from '@mui/material';
+// router
 import { useNavigate } from 'react-router';
-import { Alert, Button, Card, Checkbox, Container, FormControlLabel, Snackbar, Tab, Tabs, TextField, Typography } from '@mui/material';
-import AppBar from '@mui/material/AppBar';
-
+// redux
 import { useAppDispatch } from '../../store/hooks';
-import { setToken } from '../../store/authSlice';
-
+import { setToken } from '../../store/slices/authSlice';
+// axios
 import api from '../../axios';
-
-function a11yProps(index: number) {
-  return {
-    id: `full-width-tab-${index}`,
-    'aria-controls': `full-width-tabpanel-${index}`,
-  };
-}
 
 interface AuthDto {
   email: string;
   password: string;
-  key?: string;
+  key?: string; // optionally included for register form
 }
 
 export default function AuthCard() {
@@ -43,22 +50,6 @@ export default function AuthCard() {
 
   const [TOSCheck, setTOSCheck] = React.useState(false);
   const [key, setKey] = React.useState('');
-  
-  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
-    setTab(newValue);
-  };
-
-  const handleEmailChange = (event: any) => {
-    setEmail(event.target.value);
-  };
-
-  const handlePasswordChange = (event:any) => {
-    setPassword(event.target.value);
-  };
-
-  const handleConfirmPasswordChange = (event:any) => {
-    setConfirmPassword(event.target.value);
-  };
 
   const submitForm = (e: any) => {
     e.preventDefault();
@@ -132,7 +123,7 @@ export default function AuthCard() {
       <AppBar position="static">
         <Tabs
           value={tab}
-          onChange={handleTabChange}
+          onChange={(e, val) => { setTab(val); }}
           indicatorColor="primary"
           textColor="inherit"
           variant="fullWidth"
@@ -141,12 +132,10 @@ export default function AuthCard() {
           <Tab
             disabled={showEmailConfirmationNotice}
             label="Login"
-            {...a11yProps(0)}
           />
           <Tab
             disabled={showEmailConfirmationNotice}
             label="Signup"
-            {...a11yProps(1)}
           />
         </Tabs>
       </AppBar>
@@ -172,7 +161,7 @@ export default function AuthCard() {
           >
             <TextField
               value={email}
-              onChange={handleEmailChange}
+              onChange={(e) => { setEmail(e.target.value); }}
               required
               fullWidth
               error={!!emailError}
@@ -182,7 +171,7 @@ export default function AuthCard() {
             />
             <TextField
               value={password}
-              onChange={handlePasswordChange}
+              onChange={(e) => { setPassword(e.target.value); }}
               required
               fullWidth
               error={!!passwordError}
@@ -195,7 +184,7 @@ export default function AuthCard() {
               <React.Fragment>
                 <TextField
                   value={confirmPassword}
-                  onChange={handleConfirmPasswordChange}
+                  onChange={(e) => { setConfirmPassword(e.target.value); }}
                   required
                   fullWidth
                   error={!!confirmPasswordError}

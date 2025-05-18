@@ -1,115 +1,52 @@
 import * as React from 'react';
+// mui
 import {
   ListItemText,
   Typography,
 } from '@mui/material';
+// icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import SubdirectoryArrowRightIcon from '@mui/icons-material/SubdirectoryArrowRight';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
-
+// redux
+import { useSelector } from 'react-redux';
+import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
+import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
+import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
+// types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
-import TaskListItemDate from './TaskListItemDate';
-
-import { createSelector } from '@reduxjs/toolkit';
-import { useSelector } from 'react-redux';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-// memoized selector to find a task by its ID
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
-
-const selectRecurringTasks = (state: any) => state.recurringTasks;
-
-const selectRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
-  [selectRecurringTasks],
-  (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
-      return task.parentTaskId === parentTaskId;
-    })
-  }
-);
-
-const selectTasksByParentId = (parentTaskId: number | null) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.filter((task: Task) => {
-      return task.parentTaskId === parentTaskId;
-    })
-  }
-);
-
-const selectEvents = (state: any) => state.events;
-
-const selectEventsByParentId = (parentTaskId: number | null) => createSelector(
-  [selectEvents],
-  (events) => {
-    return events.events.filter((event: Task) => {
-      return event.parentTaskId === parentTaskId;
-    })
-  }
-);
+// components
+import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
+import ItemContentDate from '../../common/ItemContentDate';
 
 interface TaskListItemContentProps {
   taskId: number;
 }
 
-export default function TaskListItemContent(props: TaskListItemContentProps) {
+export default function TaskItemContent(props: TaskListItemContentProps) {
+  // props
   const { taskId } = props;
-  const localTask: Task = useSelector(selectTaskById(taskId));
+
+  // redux
+  const localTask: Task = useSelector(selectTaskById(taskId)) as Task;
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(localTask.id));
   const localEvents: Event[] = useSelector(selectEventsByParentId(localTask.id));
   const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(localTask.id));
 
+  // local constants
   const completedFilter = (item: Task | Event | RecurringTask) => {
     return item.completed;
   }
-
   const completedItemsCount =
     localSubtasks.filter(completedFilter).length +
     localEvents.filter(completedFilter).length +
     localRecurringTasks.filter((task: RecurringTask) => task.permanentlyCompleted).length;
   const totalItemsCount = localSubtasks.length + localEvents.length + localRecurringTasks.length;
-
-  const computeTimeToMinutes = (time: number): string => {
-    return {
-      1: '5m',
-      2: '15m',
-      3: '30m',
-      4: '1h',
-      5: '2h+'
-    }[time] || '?m';
-  }
-
-  const computeEnergyToString = (energy: number): string => {
-    return {
-      1: 'Effortless',
-      2: 'Low',
-      3: 'Some',
-      4: 'Normal',
-      5: 'High'
-    }[energy] || '?m';
-  }
-
-  const computePriorityToString = (priority: number): string => {
-    return {
-      1: 'Optional',
-      2: 'Low',
-      3: 'Medium',
-      4: 'High',
-      5: 'Critical'
-    }[priority] || '?m';
-  }
 
   return (
     <ListItemText
@@ -139,9 +76,10 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
           }
 
           { localTask.dueDate &&
-            <TaskListItemDate
-              spaceLeft={totalItemsCount > 0 || !!localTask.description}
-              taskId={localTask.id}
+            <ItemContentDate
+              itemData={localTask}
+              itemType="task"
+              padLeft={!!localTask.description || totalItemsCount > 0}
             />
           }
 
@@ -152,7 +90,7 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
             color: localTask.priority,
             marginBottom: '-4px',
             marginLeft: localSubtasks.length > 0 || localTask.description || localTask.dueDate ? '4px' : ''
-          }} />{computePriorityToString(localTask.priority)} 
+          }} />{convertPriorityToString(localTask.priority)} 
 
           <ElectricBoltIcon sx={{
             height: '18px',
@@ -160,7 +98,7 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
             color: localTask.energy,
             marginBottom: '-4px',
             marginLeft: '4px'
-          }} />{computeEnergyToString(localTask.energy)} 
+          }} />{convertEnergyToString(localTask.energy)} 
 
           <AccessAlarmIcon sx={{
             height: '18px',
@@ -168,7 +106,7 @@ export default function TaskListItemContent(props: TaskListItemContentProps) {
             color: localTask.time,
             marginBottom: '-4px',
             marginLeft: '8px'
-          }} />{computeTimeToMinutes(localTask.time)}
+          }} />{convertTimeToMinutesString(localTask.time)}
 
           {localTask.category &&
             <React.Fragment>

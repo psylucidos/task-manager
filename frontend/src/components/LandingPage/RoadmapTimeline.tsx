@@ -1,4 +1,5 @@
 import * as React from 'react';
+// mui
 import {
   Timeline,
   TimelineItem,
@@ -8,15 +9,20 @@ import {
   TimelineDot,
   TimelineOppositeContent
 } from '@mui/lab';
-import { Paper, Typography, useTheme, Box, Divider, useMediaQuery } from '@mui/material';
+import { timelineOppositeContentClasses } from '@mui/lab/TimelineOppositeContent';
+import {
+  Paper,
+  Typography,
+  useTheme,
+  Box,
+  useMediaQuery
+} from '@mui/material';
+// icons
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 import BuildIcon from '@mui/icons-material/Build';
 import SendToMobileIcon from '@mui/icons-material/SendToMobile';
 import InsightsIcon from '@mui/icons-material/Insights';
 import EventIcon from '@mui/icons-material/Event';
-import {
-  timelineOppositeContentClasses,
-} from '@mui/lab/TimelineOppositeContent';
 
 export default function RoadmapTimeline() {
   const theme = useTheme();

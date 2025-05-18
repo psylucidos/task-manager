@@ -1,22 +1,16 @@
 import * as React from 'react';
-import { BarChart } from '@mui/x-charts/BarChart';
+// mui
 import { Card, CardHeader } from '@mui/material';
+import { BarChart } from '@mui/x-charts/BarChart';
+// redux
 import { useSelector } from 'react-redux';
+import { selectAllTasks } from '../../store/selectors/taskSelectors';
+// types
 import Task from '../../interfaces/Task.interface';
-import { createSelector } from '@reduxjs/toolkit';
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-const selectAllTasks = () => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks;
-  }
-);
 
 export default function EnergyChart() {
   const localTasks: Task[] = useSelector(selectAllTasks());
+
   const [ chartData, setChartData ] = React.useState<number[]>([]);
 
   React.useEffect(() => {

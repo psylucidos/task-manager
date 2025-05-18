@@ -1,4 +1,5 @@
 import * as React from 'react';
+// mui
 import {
   Box,
   Typography,
@@ -9,8 +10,10 @@ import {
   useTheme,
   useMediaQuery
 } from '@mui/material';
+// icons
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
-import { toDoFormEnergyMarks, toDoFormMobileEnergyMarks, toDoFormTimeMarks } from './ToDoForm/ToDoFormSliderMarks';
+// components
+import { toDoSliderMarks } from '../common/sliderMarks';
 
 interface ToDoFormProps {
   onPreferencesSubmitted: (time: number, energy: number) => void;
@@ -66,7 +69,7 @@ export default function ToDoForm(props: ToDoFormProps) {
               step={1}
               min={1}
               max={5}
-              marks={isMobile ? toDoFormMobileEnergyMarks : toDoFormEnergyMarks}
+              marks={isMobile ? toDoSliderMarks.mobile.energy : toDoSliderMarks.desktop.energy}
               valueLabelDisplay="off"
             />
           </Box>
@@ -81,7 +84,7 @@ export default function ToDoForm(props: ToDoFormProps) {
               step={1}
               min={1}
               max={5}
-              marks={toDoFormTimeMarks}
+              marks={toDoSliderMarks.desktop.time}
               valueLabelDisplay="off"
             />
           </Box>

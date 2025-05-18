@@ -1,30 +1,24 @@
 import * as React from 'react';
+// mui
 import {
   Box,
 } from '@mui/material';
+// redux
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch } from '../../store/store';
+import { setTasks } from '../../store/slices/tasksSlice';
+import { setEvents } from '../../store/slices/eventsSlice';
+import { setRecurringTasks } from '../../store/slices/recurringTaskSlice';
+import { selectSelectedCategoryId } from '../../store/selectors/categorySelectors';
+// types
 import Task from '../../interfaces/Task.interface';
 import Event from '../../interfaces/Event.interface';
+import RecurringTask from '../../interfaces/RecurringTask.interface';
+// axios
 import api from '../../axios';
-
+// components
 import TaskList from '../../components/TasksPage/TaskList';
 import TaskListSkeleton from '../../components/TasksPage/TasksListSkeleton';
-
-import { useDispatch } from 'react-redux';
-import { AppDispatch } from '../../store/store';
-import { setTasks } from '../../store/tasksSlice';
-import { useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
-import { setEvents } from '../../store/eventsSlice';
-import { setRecurringTasks } from '../../store/recurringTaskSlice';
-import RecurringTask from '../../interfaces/RecurringTask.interface';
-
-// selector to get the currently selected category from the state
-const selectCategories = (state: any) => state.categories;
-
-const selectSelectedCategoryId = () => createSelector(
-  [selectCategories],
-  (categories) => categories.selectedCategoryId
-);
 
 export default function TasksPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -88,7 +82,7 @@ export default function TasksPage() {
   };
 
   const fetchRecurringTasks = async (categoryId?: number | null) => {
-    setEventsReady(false);
+    setRecurringTasksReady(false);
 
     if (categoryId) {
       api.get(`/recurring/get/category/${categoryId}`)

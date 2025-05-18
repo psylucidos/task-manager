@@ -1,6 +1,6 @@
 import * as React from 'react';
+// mui
 import {
-  Typography,
   Button,
   Divider,
   DialogContent,
@@ -12,38 +12,42 @@ import {
   DialogTitle,
   useTheme,
   useMediaQuery,
-  Breadcrumbs,
-  Skeleton,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
 } from '@mui/material';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import {
+  DatePicker,
+  LocalizationProvider,
+} from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-
+// icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
-
+// redux
+import { useDispatch, useSelector } from 'react-redux';
+import { createRecurringTask, updateRecurringTask } from '../../../store/slices/recurringTaskSlice';
+import { selectTaskById } from '../../../store/selectors/taskSelectors';
+import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
+import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
+// dayjs
 import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from "dayjs/plugin/customParseFormat";
 dayjs.extend(customParseFormat);
 import 'dayjs/locale/en-gb';
-
+// types
 import RecurringTask, { Interval } from '../../../interfaces/RecurringTask.interface';
 import Task from '../../../interfaces/Task.interface';
 import Category from '../../../interfaces/Category.interface';
+// axios
 import api from '../../../axios';
+// components
+import { desktopSliderMarks, mobileSliderMarks } from '../../common/sliderMarks';
+import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 
-import { useDispatch, useSelector } from 'react-redux';
-import { createSelector } from '@reduxjs/toolkit';
-
-import { editTaskSliderMarks, editTaskSliderMarksMobile } from '../TaskListItem/TaskDialog/editTaskSliderMarks';
-import { createRecurringTask, updateRecurringTask } from '../../../store/recurringTaskSlice';
-
-const emptyTaskData: Partial<RecurringTask> = {
+const emptyTaskData: RecurringTask = {
   id: 0,
   title: '',
   description: '',
@@ -54,37 +58,9 @@ const emptyTaskData: Partial<RecurringTask> = {
   interval: 'daily',
   parentTaskId: null,
   categoryId: null,
+  touchDate: null,
+  permanentlyCompleted: false,
 }
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-// memoized selector to find a task by its ID
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
-
-// selector to get the tasks list from the state
-const selectRecurringTasks = (state: any) => state.recurringTasks;
-
-// memoized selector to find a task by its ID
-const selectRecurringTaskById = (id: number) => createSelector(
-  [selectRecurringTasks],
-  (tasks) => {
-    return tasks.recurringTasks.find((task: RecurringTask) => task.id === id)
-  }
-);
-
-// selector to get the categories list from the state
-const selectCategories = (state: any) => state.categories;
-
-const selectSelectedCategoryId = () => createSelector(
-  [selectCategories],
-  (categories) => categories.selectedCategoryId
-);
 
 interface RecurringTaskDialogProps {
   onSave: () => void;
@@ -102,10 +78,9 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // redux
-  const localTasks: Task[] = useSelector(selectTasks).normalizedTasks;
-  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) : null;
-  const originalRecurringTaskData: RecurringTask = recurringTaskId !== null ? useSelector(selectRecurringTaskById(recurringTaskId)) : emptyTaskData;
-  const localCategories: Category[] = useSelector(selectCategories).categories;
+  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
+  const originalRecurringTaskData: RecurringTask = recurringTaskId !== null ? useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask : emptyTaskData;
+  const localCategories: Category[] = useSelector(selectAllCategories());
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
   let categoryIdToUse: number | null = 0;
@@ -122,33 +97,12 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
     categoryId: categoryIdToUse === null ? 0 : categoryIdToUse // shift null to 0 for use in select component
   });
   const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
-  const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);
+  // const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);
   const [ loading, setLoading ] = React.useState(false);
 
   const handleDialogClose = () => {
     onCancel();
     setOpen(false);
-  }
-
-  const buildReverseTree = (tasks: Task[], currentTaskId: number, reverseTree: Task[] = []): Task[] => {
-    if (tasks.length > 0) {
-      for (let i = 0; i < tasks.length; i += 1) {
-        if (tasks[i].subtaskIds.includes(currentTaskId)) {
-          reverseTree.push(tasks[i]);
-          return buildReverseTree(tasks, tasks[i].id, reverseTree);
-        }
-      }
-
-      return reverseTree;
-    } else {
-      return [];
-    }
-  }
-
-  const getParentTasksList = (reverseTree: Task[]): string[] => {
-    return reverseTree.map((task: Task) => {
-      return task.title;
-    }).reverse();
   }
 
   const handleDialogSave = () => {
@@ -202,18 +156,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
         });
     }
   }
-
-  React.useEffect(() => {
-    if (recurringTaskData.parentTaskId && parentTaskData) {
-      const reverseTree = buildReverseTree(localTasks, recurringTaskData.parentTaskId);
-      const parentNames = getParentTasksList(reverseTree);
-      parentNames.push(parentTaskData.title);
-      setParentTaskNames(parentNames);
-    } else {
-      setParentTaskNames([]); // no parents
-    }
-  }, [localTasks]);
-
+  
   return (
     <Dialog
       open={open}
@@ -230,23 +173,11 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
       }}
     >
       <DialogTitle sx={{ pb: 1, pt: 1 }}>
-        { parentTaskNames !== null ?
-          <React.Fragment>
-            <Breadcrumbs>
-              <Typography>Tasks</Typography>
-              { parentTaskNames.map((name: String, index: number) => 
-                <Typography key={index} sx={{}}>{name}</Typography>
-              )}
-              <Typography> </Typography>
-            </Breadcrumbs>
-          </React.Fragment>
-        :
-          <Breadcrumbs>
-            <Skeleton variant="text" width={100} sx={{ fontSize: '1rem' }} />
-            <Skeleton variant="text" width={80} sx={{ fontSize: '1rem' }} />
-            <Skeleton variant="text" width={120} sx={{ fontSize: '1rem' }} />
-          </Breadcrumbs>
-        }
+        <ItemBreadcrumbs
+          currentItem={recurringTaskData}
+          itemType="recurring"
+          includeCurrentItem={false}
+        />
       </DialogTitle>
       <Divider />
       <DialogContent sx={{ px: isMobile ? 2 : '' }}>
@@ -373,7 +304,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.energy : editTaskSliderMarks.energy}
+              marks={isMobile ? mobileSliderMarks.energy : desktopSliderMarks.energy}
             />
           </Grid>
         </Grid>
@@ -396,7 +327,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.priority : editTaskSliderMarks.priority}
+              marks={isMobile ? mobileSliderMarks.priority : desktopSliderMarks.priority}
             />
           </Grid>
         </Grid>
@@ -419,7 +350,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.time : editTaskSliderMarks.time}
+              marks={isMobile ? mobileSliderMarks.time : desktopSliderMarks.time}
             />
           </Grid>
         </Grid>

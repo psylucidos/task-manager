@@ -1,9 +1,9 @@
 import { configureStore } from '@reduxjs/toolkit';
-import authReducer from './authSlice';
-import tasksReducer from './tasksSlice';
-import recuringTasksReducer from './recurringTaskSlice';
-import categoriesReducer from './categoriesSlice';
-import eventsReducer from './eventsSlice';
+import authReducer from './slices/authSlice';
+import tasksReducer from './slices/tasksSlice';
+import recuringTasksReducer from './slices/recurringTaskSlice';
+import categoriesReducer from './slices/categoriesSlice';
+import eventsReducer from './slices/eventsSlice';
 
 export const store = configureStore({
   reducer: {

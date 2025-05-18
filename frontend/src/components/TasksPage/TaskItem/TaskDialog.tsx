@@ -1,6 +1,6 @@
 import * as React from 'react';
+// mui
 import {
-  Typography,
   Button,
   Divider,
   DialogContent,
@@ -12,37 +12,43 @@ import {
   DialogTitle,
   useTheme,
   useMediaQuery,
-  Breadcrumbs,
-  Skeleton,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
 } from '@mui/material';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import {
+  LocalizationProvider,
+  DatePicker
+} from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-
+// icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
-
+// redux
+import { useDispatch, useSelector } from 'react-redux';
+import { createTask, updateSubtasksCategory, updateTask } from '../../../store/slices/tasksSlice';
+import { updateRecurringTasksCategoryByParentList } from '../../../store/slices/recurringTaskSlice';
+import { updateEventsCategoryByParentList } from '../../../store/slices/eventsSlice';
+import { setSelectedCategory } from '../../../store/slices/categoriesSlice';
+import { selectAllTasks, selectTaskById } from '../../../store/selectors/taskSelectors';
+import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
+// dayjs
 import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from "dayjs/plugin/customParseFormat";
+import utc from 'dayjs/plugin/utc';
+dayjs.extend(utc);
 dayjs.extend(customParseFormat);
 import 'dayjs/locale/en-gb';
+// types
 import Task from '../../../interfaces/Task.interface';
-import api from '../../../axios';
-
-import { useDispatch, useSelector } from 'react-redux';
-import { createTask, updateSubtasksCategory, updateTask } from '../../../store/tasksSlice';
-import { updateRecurringTasksCategoryByParentList } from '../../../store/recurringTaskSlice';
-import { updateEventsCategoryByParentList } from '../../../store/eventsSlice';
 import Category from '../../../interfaces/Category.interface';
-import { createSelector } from '@reduxjs/toolkit';
-import { setSelectedCategory } from '../../../store/categoriesSlice';
-
-import { editTaskSliderMarks, editTaskSliderMarksMobile } from './TaskDialog/editTaskSliderMarks';
+// axios
+import api from '../../../axios';
+// components
+import { desktopSliderMarks, mobileSliderMarks } from '../../common/sliderMarks';
+import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 
 const emptyTaskData: Task = {
   id: 0,
@@ -58,25 +64,6 @@ const emptyTaskData: Task = {
   touchDate: '',
   subtaskIds: []
 }
-
-// selector to get the tasks list from the state
-const selectTasks = (state: any) => state.tasks;
-
-// memoized selector to find a task by its ID
-const selectTaskById = (id: number) => createSelector(
-  [selectTasks],
-  (tasks) => {
-    return tasks.normalizedTasks.find((task: Task) => task.id === id)
-  }
-);
-
-// selector to get the categories list from the state
-const selectCategories = (state: any) => state.categories;
-
-const selectSelectedCategoryId = () => createSelector(
-  [selectCategories],
-  (categories) => categories.selectedCategoryId
-);
 
 interface TaskDialogProps {
   onSave: (task: Task) => void;
@@ -94,10 +81,10 @@ export default function TaskDialog(props: TaskDialogProps) {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // redux
-  const localTasks: Task[] = useSelector(selectTasks).normalizedTasks;
-  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) : null;
-  const originalTaskData: Task = taskId !== null ? useSelector(selectTaskById(taskId)) : emptyTaskData;
-  const localCategories: Category[] = useSelector(selectCategories).categories;
+  const localTasks: Task[] = useSelector(selectAllTasks());
+  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
+  const originalTaskData: Task = taskId !== null ? useSelector(selectTaskById(taskId)) as Task : emptyTaskData;
+  const localCategories: Category[] = useSelector(selectAllCategories());
   const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
 
   let categoryIdToUse: number | null = 0;
@@ -114,28 +101,12 @@ export default function TaskDialog(props: TaskDialogProps) {
     categoryId: categoryIdToUse === null ? 0 : categoryIdToUse // shift null to 0 for use in select component
   });
   const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
-  const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);
   const [ loading, setLoading ] = React.useState(false);
 
   const handleDialogClose = () => {
     onCancel();
     setOpen(false);
     setTaskData(originalTaskData);
-  }
-
-  const buildReverseTree = (tasks: Task[], currentTaskId: number = taskData.id, reverseTree: Task[] = []): Task[] => {
-    if (tasks.length > 0) {
-      for (let i = 0; i < tasks.length; i += 1) {
-        if (tasks[i].subtaskIds.includes(currentTaskId)) {
-          reverseTree.push(tasks[i]);
-          return buildReverseTree(tasks, tasks[i].id, reverseTree);
-        }
-      }
-
-      return reverseTree;
-    } else {
-      return [];
-    }
   }
 
   const buildChildIdList = (tasks: Task[], currentTaskId: number = taskData.id, childIdList: number[] = []): number[] => {
@@ -154,12 +125,6 @@ export default function TaskDialog(props: TaskDialogProps) {
     } else {
       return [];
     }
-  }
-
-  const getParentTasksList = (reverseTree: Task[]): string[] => {
-    return reverseTree.map((task: Task) => {
-      return task.title;
-    }).reverse();
   }
 
   const handleDialogSave = () => {
@@ -241,23 +206,6 @@ export default function TaskDialog(props: TaskDialogProps) {
     }
   }
 
-  React.useEffect(() => {
-    if (addMode) {
-      if (taskData.parentTaskId && parentTaskData) {
-        const reverseTree = buildReverseTree(localTasks, taskData.parentTaskId);
-        const parentNames = getParentTasksList(reverseTree);
-        parentNames.push(parentTaskData.title);
-        setParentTaskNames(parentNames);
-      } else {
-        setParentTaskNames([]); // no parents
-      }
-    } else {
-      const reverseTree = buildReverseTree(localTasks, taskData.id);
-      const parentNames = getParentTasksList(reverseTree);
-      setParentTaskNames(parentNames);
-    }
-  }, [localTasks]);
-
   return (
     <Dialog
       open={open}
@@ -274,23 +222,11 @@ export default function TaskDialog(props: TaskDialogProps) {
       }}
     >
       <DialogTitle sx={{ pb: 1, pt: 1 }}>
-        { parentTaskNames !== null ?
-          <React.Fragment>
-            <Breadcrumbs>
-              <Typography>Tasks</Typography>
-              { parentTaskNames.map((name: String, index: number) => 
-                <Typography key={index} sx={{}}>{name}</Typography>
-              )}
-              <Typography> </Typography>
-            </Breadcrumbs>
-          </React.Fragment>
-        :
-          <Breadcrumbs>
-            <Skeleton variant="text" width={100} sx={{ fontSize: '1rem' }} />
-            <Skeleton variant="text" width={80} sx={{ fontSize: '1rem' }} />
-            <Skeleton variant="text" width={120} sx={{ fontSize: '1rem' }} />
-          </Breadcrumbs>
-        }
+        <ItemBreadcrumbs
+          currentItem={taskData}
+          itemType="task"
+          includeCurrentItem={false}
+        />
       </DialogTitle>
       <Divider />
       <DialogContent sx={{ px: isMobile ? 2 : '' }}>
@@ -400,7 +336,7 @@ export default function TaskDialog(props: TaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.energy : editTaskSliderMarks.energy}
+              marks={isMobile ? mobileSliderMarks.energy : desktopSliderMarks.energy}
             />
           </Grid>
         </Grid>
@@ -423,7 +359,7 @@ export default function TaskDialog(props: TaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.priority : editTaskSliderMarks.priority}
+              marks={isMobile ? mobileSliderMarks.priority : desktopSliderMarks.priority}
             />
           </Grid>
         </Grid>
@@ -446,7 +382,7 @@ export default function TaskDialog(props: TaskDialogProps) {
               max={5}
               step={1}
               valueLabelDisplay="auto"
-              marks={isMobile ? editTaskSliderMarksMobile.time : editTaskSliderMarks.time}
+              marks={isMobile ? mobileSliderMarks.time : desktopSliderMarks.time}
             />
           </Grid>
         </Grid>
