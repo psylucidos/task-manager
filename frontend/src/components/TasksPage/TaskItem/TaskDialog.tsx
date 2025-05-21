@@ -28,7 +28,6 @@ import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { createTask, updateSubtasksCategory, updateTask } from '../../../store/slices/tasksSlice';
 import { updateRecurringTasksCategoryByParentList } from '../../../store/slices/recurringTaskSlice';
 import { updateEventsCategoryByParentList } from '../../../store/slices/eventsSlice';
 import { setSelectedCategory } from '../../../store/slices/categoriesSlice';
@@ -150,7 +149,6 @@ export default function TaskDialog(props: TaskDialogProps) {
           console.log(res);
           const savedTask: Task = res.data;
 
-          dispatch(createTask(savedTask));
           setOpen(false);
           setTaskData(originalTaskData);
           setLoading(false);
@@ -158,9 +156,6 @@ export default function TaskDialog(props: TaskDialogProps) {
           // if the user has created or updated a task into a different category, change view to that category
           if (localSelectedCategoryId !== null && localSelectedCategoryId !== saveData.categoryId) {
             dispatch(setSelectedCategory(saveData.categoryId));
-          } else {
-            // otherwise update the local tasks list to reflect category cascade changes
-            dispatch(updateSubtasksCategory(savedTask));
           }
 
           onSave(saveData);
@@ -175,7 +170,6 @@ export default function TaskDialog(props: TaskDialogProps) {
           console.log(res);
           const savedTask: Task = res.data;
 
-          dispatch(updateTask(savedTask));
           setOpen(false);
           setTaskData(originalTaskData);
           setLoading(false);
@@ -185,7 +179,6 @@ export default function TaskDialog(props: TaskDialogProps) {
             dispatch(setSelectedCategory(saveData.categoryId));
           } else {
             // otherwise update the local tasks list to reflect category cascade changes
-            dispatch(updateSubtasksCategory(savedTask));
             const childIdList = buildChildIdList(localTasks, saveData.id);
             dispatch(updateRecurringTasksCategoryByParentList({
               category: savedTask.category,

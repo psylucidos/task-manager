@@ -12,7 +12,6 @@ import {
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
 import { updateCategory } from '../../store/slices/categoriesSlice';
-import { updateCategoryNameOfTasksByCategory } from '../../store/slices/tasksSlice';
 import { updateCategoryNameOfEventsByCategory } from '../../store/slices/eventsSlice';
 import { updateCategoryNameOfRecurringTasksByCategory } from '../../store/slices/recurringTaskSlice';
 // axios
@@ -49,7 +48,6 @@ export default function RenameCategoryDialog(props: RenameCategoryDialogProps) {
           console.log(res);
           const updatedCategory: Category = res.data;
           dispatch(updateCategory(updatedCategory));
-          dispatch(updateCategoryNameOfTasksByCategory(updatedCategory));
           dispatch(updateCategoryNameOfEventsByCategory(updatedCategory));
           dispatch(updateCategoryNameOfRecurringTasksByCategory(updatedCategory));
         })

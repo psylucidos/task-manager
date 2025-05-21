@@ -7,6 +7,7 @@ import { NormalizedTask } from './tasks.dtos';
 import { Category } from '../categories/category.entity';
 import { Event } from '../events/event.entity';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
+import { TasksGateway } from './tasks.gateway';
 
 @Injectable()
 export class NormalizedTasksService {
@@ -21,6 +22,7 @@ export class NormalizedTasksService {
     private usersRepository: Repository<TaskManagerUser>,
     @InjectRepository(Category)
     private categoryRepository: Repository<Category>,
+    private readonly tasksGateway: TasksGateway
   ) {}
 
   private normalizeTask(task: Task): NormalizedTask {
@@ -84,7 +86,9 @@ export class NormalizedTasksService {
           where: { id: savedTask.id },
           relations: [ 'subtasks', 'category' ] // ensure to populate category so it is usable frontend
         });
-        return this.normalizeTask(savedTaskWithSubtasksPopulated);
+        const normalizedTask = this.normalizeTask(savedTaskWithSubtasksPopulated);
+        this.tasksGateway.broadcastTaskCreated(normalizedTask);
+        return normalizedTask;
       } else {
         throw new ForbiddenException('Cannot create task! Circular dependency detected!');
       }
@@ -207,8 +211,9 @@ export class NormalizedTasksService {
         });
         // ensure all subtasks share the same category
         await this.updateSubtasksCategory(updatedTask, allTasksOfOwner);
-
-        return this.normalizeTask(updatedTask);
+        const normalizedTask = this.normalizeTask(updatedTask)
+        this.tasksGateway.broadcastTaskUpdated(normalizedTask);
+        return normalizedTask;
       }
     } else {
       throw new NotFoundException('Task not found!');
@@ -230,6 +235,13 @@ export class NormalizedTasksService {
       if (subtask.categoryId !== currentTask.categoryId) {
         subtask.categoryId = currentTask.categoryId;
         await this.tasksRepository.save(subtask);
+        const updatedTaskWithColumnsPopulated = await this.tasksRepository.findOne({
+          where: {
+            id: subtask.id 
+          },
+          relations: [ 'subtasks', 'category' ]
+        });
+        this.tasksGateway.broadcastTaskUpdated(this.normalizeTask(updatedTaskWithColumnsPopulated));
       }
       await this.updateSubtasksCategory(subtask, allTasksOfOwner);
     }
@@ -265,7 +277,11 @@ export class NormalizedTasksService {
   async deleteTask(owner: TaskManagerUser, id: number): Promise<Object> {
     const task: Task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (task) {
-      return this.tasksRepository.delete({ id, owner: { id: owner.id } });
+      const result = await this.tasksRepository.delete({ id, owner: { id: owner.id } });
+      if (result.affected) {
+        this.tasksGateway.broadcastTaskDeleted(id);
+      }
+      return result;
     } else {
       throw new NotFoundException('Task not found!');
     }
