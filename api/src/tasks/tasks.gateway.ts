@@ -24,11 +24,11 @@ export class TasksGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   }
 
   handleConnection(client: Socket) {
-    console.log(`Client connected: ${client.id}`);
+    console.log(`Client task gateway connected: ${client.id}`);
   }
 
   handleDisconnect(client: Socket) {
-    console.log(`Client disconnected: ${client.id}`);
+    console.log(`Client task gatway disconnected: ${client.id}`);
   }
 
   broadcastTaskUpdated(task: NormalizedTask) {

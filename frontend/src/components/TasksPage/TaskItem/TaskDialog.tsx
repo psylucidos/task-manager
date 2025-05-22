@@ -28,8 +28,6 @@ import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { updateRecurringTasksCategoryByParentList } from '../../../store/slices/recurringTaskSlice';
-import { updateEventsCategoryByParentList } from '../../../store/slices/eventsSlice';
 import { setSelectedCategory } from '../../../store/slices/categoriesSlice';
 import { selectAllTasks, selectTaskById } from '../../../store/selectors/taskSelectors';
 import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
@@ -177,17 +175,6 @@ export default function TaskDialog(props: TaskDialogProps) {
           // if the user has created or updated a task into a different category, change view to that category
           if (localSelectedCategoryId !== null && localSelectedCategoryId !== saveData.categoryId) {
             dispatch(setSelectedCategory(saveData.categoryId));
-          } else {
-            // otherwise update the local tasks list to reflect category cascade changes
-            const childIdList = buildChildIdList(localTasks, saveData.id);
-            dispatch(updateRecurringTasksCategoryByParentList({
-              category: savedTask.category,
-              parentIds: childIdList
-            }));
-            dispatch(updateEventsCategoryByParentList({
-              category: savedTask.category,
-              parentIds: childIdList
-            }));
           }
 
           onSave(saveData);
@@ -286,7 +273,7 @@ export default function TaskDialog(props: TaskDialogProps) {
                   } else {
                     setTaskData({
                       ...taskData,
-                      dueDate: '',
+                      dueDate: null,
                     });
                   }
                 }}

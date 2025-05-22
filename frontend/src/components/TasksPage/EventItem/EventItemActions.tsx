@@ -22,8 +22,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import DoneIcon from '@mui/icons-material/Done';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 // redux
-import { useDispatch, useSelector } from 'react-redux';
-import { deleteEvent, updateEvent } from '../../../store/slices/eventsSlice';
+import { useSelector } from 'react-redux';
 import { selectEventById } from '../../../store/selectors/eventSelectors';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
 // types
@@ -45,7 +44,6 @@ export default function EventItemActions(props: EventItemActionsProps) {
   const isHovered = props.isHovered;
 
   // hooks
-  const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -73,8 +71,6 @@ export default function EventItemActions(props: EventItemActionsProps) {
       .then((res) => {
         console.log(res);
         const updatedEvent: Event = res.data;
-        
-        dispatch(updateEvent(updatedEvent));
       })
       .catch((err) => {
         console.log(err);
@@ -89,7 +85,6 @@ export default function EventItemActions(props: EventItemActionsProps) {
         console.log(res);
 
         if (res.data.affected) {
-          dispatch(deleteEvent(localEvent.id));
           setConfirmDeleteLoading(false);
           setConfirmDeleteDialogStatus(false);
         } else {

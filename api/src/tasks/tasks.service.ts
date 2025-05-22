@@ -8,6 +8,8 @@ import { Category } from '../categories/category.entity';
 import { Event } from '../events/event.entity';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 import { TasksGateway } from './tasks.gateway';
+import { EventsGateway } from 'src/events/events.gateway';
+import { RecurringTasksGateway } from 'src/recurringTasks/recurringTasks.gatway';
 
 @Injectable()
 export class NormalizedTasksService {
@@ -22,7 +24,9 @@ export class NormalizedTasksService {
     private usersRepository: Repository<TaskManagerUser>,
     @InjectRepository(Category)
     private categoryRepository: Repository<Category>,
-    private readonly tasksGateway: TasksGateway
+    private readonly tasksGateway: TasksGateway,
+    private readonly eventsGateway: EventsGateway,
+    private readonly recurringTasksGateway: RecurringTasksGateway,
   ) {}
 
   private normalizeTask(task: Task): NormalizedTask {
@@ -211,7 +215,10 @@ export class NormalizedTasksService {
         });
         // ensure all subtasks share the same category
         await this.updateSubtasksCategory(updatedTask, allTasksOfOwner);
-        const normalizedTask = this.normalizeTask(updatedTask)
+        const normalizedTask = this.normalizeTask(await this.tasksRepository.findOne({
+          where: { id: updatedTask.id },
+          relations: [ 'category', 'subtasks' ]
+        }));
         this.tasksGateway.broadcastTaskUpdated(normalizedTask);
         return normalizedTask;
       }
@@ -224,12 +231,33 @@ export class NormalizedTasksService {
     const subtasks: Task[] = allTasksOfOwner.filter((task) => task.parentTaskId === currentTask.id);
 
     // update child events and recurring tasks to reflect category change
-    this.eventsRepository.update({ parentTaskId: currentTask.id }, {
+    await this.eventsRepository.update({ parentTaskId: currentTask.id }, {
       categoryId: currentTask.categoryId
     });
-    this.recurringTasksRepository.update({ parentTaskId: currentTask.id }, {
+    const updatedEvents: Event[] = await this.eventsRepository.find({
+      where: {
+        parentTaskId: currentTask.id
+      },
+      relations: [ 'category' ],
+    });
+    for (let i = 0; i < updatedEvents.length; i += 1) {
+      let currentEvent = updatedEvents[i];
+      this.eventsGateway.broadcastEventUpdated(currentEvent);
+    }
+
+    await this.recurringTasksRepository.update({ parentTaskId: currentTask.id }, {
       categoryId: currentTask.categoryId
     });
+    const updatedRecurringTasks: RecurringTask[] = await this.recurringTasksRepository.find({
+      where: {
+        parentTaskId: currentTask.id
+      },
+      relations: [ 'category' ],
+    });
+    for (let i = 0; i < updatedRecurringTasks.length; i += 1) {
+      let currentTask = updatedRecurringTasks[i];
+      this.recurringTasksGateway.broadcastRecurringTaskUpdated(currentTask);
+    }
 
     for (const subtask of subtasks) {
       if (subtask.categoryId !== currentTask.categoryId) {

@@ -38,28 +38,6 @@ const eventsSlice = createSlice({
       }
       state.events.sort(sortEvents);
     },
-    updateEventsCategoryByParentList: (state, action: PayloadAction<updateEventsCategoryByParentListPayload>) => {
-      const { parentIds, category } = action.payload;
-      for (let i = 0; i < state.events.length; i += 1) {
-        if (state.events[i].parentTaskId !== null) {
-          if (parentIds.includes(state.events[i].parentTaskId as number)) {
-            state.events[i].categoryId = category ? category.id : null;
-            state.events[i].category = category;
-          }
-        }
-      }
-    },
-    updateCategoryNameOfEventsByCategory: (state, action: PayloadAction<Category>) => {
-      const updatedCategory = action.payload;
-      state.events = state.events.map((event: Event) => {
-        if (event.categoryId === updatedCategory.id) {
-          event.category = updatedCategory;
-          return event;
-        } else {
-          return event;
-        }
-      });
-    },
     deleteEvent: (state, action: PayloadAction<number>) => {
       state.events = state.events.filter((event) => event.id !== action.payload);
     },
@@ -74,10 +52,8 @@ export const {
   setEvents,
   createEvent,
   updateEvent,
-  updateCategoryNameOfEventsByCategory,
   deleteEvent,
   deleteEventsByCategory,
-  updateEventsCategoryByParentList
 } = eventsSlice.actions;
 
 export default eventsSlice.reducer;

@@ -5,6 +5,7 @@ import { Event } from './event.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
 import { Task } from '../tasks/task.entity';
+import { EventsGateway } from './events.gateway';
 
 @Injectable()
 export class EventsService {
@@ -17,6 +18,7 @@ export class EventsService {
     private usersRepository: Repository<TaskManagerUser>,
     @InjectRepository(Category)
     private categoryRepository: Repository<Category>,
+    private readonly eventsGateway: EventsGateway
   ) {}
 
   async getEvents(owner: TaskManagerUser): Promise<Event[]> {
@@ -100,6 +102,7 @@ export class EventsService {
       const eventToBeSaved: Event = this.eventsRepository.create({ ...eventData, owner: user });
       const savedEvent = await this.eventsRepository.save(eventToBeSaved);
       delete savedEvent.owner;
+      this.eventsGateway.broadcastEventCreated(savedEvent);
       return savedEvent;
     } else {
       throw new NotFoundException('Cannot create event! User does not exist!');
@@ -152,7 +155,8 @@ export class EventsService {
       Object.assign(eventToBeUpdated, updateData); // update the existing event object locally
       
       const updatedEvent: Event = await this.eventsRepository.save(eventToBeUpdated);
-      return this.eventsRepository.save(updatedEvent);
+      this.eventsGateway.broadcastEventUpdated(updatedEvent);
+      return updatedEvent;
     } else {
       throw new NotFoundException('Event not found!');
     }
@@ -161,7 +165,11 @@ export class EventsService {
   async deleteEvent(owner: TaskManagerUser, id: number): Promise<Object> {
     const event: Event = await this.eventsRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (event) {
-      return this.eventsRepository.delete({ id, owner: { id: owner.id } });
+      const result = await this.eventsRepository.delete({ id, owner: { id: owner.id } });
+      if (result.affected) {
+      this.eventsGateway.broadcastEventDeleted(id);
+      }
+      return result;
     } else {
       throw new NotFoundException('Event not found!');
     }
