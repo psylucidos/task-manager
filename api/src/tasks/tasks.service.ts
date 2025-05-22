@@ -29,6 +29,11 @@ export class NormalizedTasksService {
     private readonly recurringTasksGateway: RecurringTasksGateway,
   ) {}
 
+  /*
+   * converts a task to a normalized task
+   * @param {Task with subtasks} task
+   * @returns {NormalizedTask} task
+   */
   private normalizeTask(task: Task): NormalizedTask {
     const { subtasks, ...taskWithoutSubtasks } = task;
     return {
@@ -82,13 +87,13 @@ export class NormalizedTasksService {
       const taskToBeSaved: Task = this.tasksRepository.create({ ...taskData, owner: user });
   
       const allTasksOfOwner: Task[] = await this.getTasks(owner);
-      const dependencyIsCircular: Boolean = await this.checkIfDependencyCircular(taskToBeSaved, allTasksOfOwner); // maybe we dont need to check this
+      const dependencyIsCircular: Boolean = await this.checkIfDependencyCircular(taskToBeSaved, allTasksOfOwner);
   
       if (!dependencyIsCircular) {
         const savedTask = await this.tasksRepository.save(taskToBeSaved);
         const savedTaskWithSubtasksPopulated = await this.tasksRepository.findOne({
           where: { id: savedTask.id },
-          relations: [ 'subtasks', 'category' ] // ensure to populate category so it is usable frontend
+          relations: [ 'subtasks' ]
         });
         const normalizedTask = this.normalizeTask(savedTaskWithSubtasksPopulated);
         this.tasksGateway.broadcastTaskCreated(normalizedTask);
@@ -104,7 +109,7 @@ export class NormalizedTasksService {
   async getTasksNormalized(owner: TaskManagerUser): Promise<NormalizedTask[]> {
     const tasks: Task[] = await this.tasksRepository.find({
       where: { owner: { id: owner.id } },
-      relations: ['subtasks', 'category'],
+      relations: ['subtasks'],
       order: {
         dueDate: 'ASC'
       }
@@ -119,7 +124,7 @@ export class NormalizedTasksService {
     if (category) {
       const tasks: Task[] = await this.tasksRepository.find({
         where: { owner: { id: owner.id }, categoryId: categoryId },
-        relations: ['subtasks', 'category'],
+        relations: ['subtasks'],
         order: {
           dueDate: 'ASC'
         }
@@ -134,7 +139,7 @@ export class NormalizedTasksService {
   async getTaskByIdNormalized(owner: TaskManagerUser, taskId: number): Promise<NormalizedTask> {
     const task: Task = await this.tasksRepository.findOne({
       where: { owner: { id: owner.id }, id: taskId },
-      relations: ['subtasks', 'category'],
+      relations: ['subtasks'],
     });
 
     if (task) {
@@ -217,7 +222,7 @@ export class NormalizedTasksService {
         await this.updateSubtasksCategory(updatedTask, allTasksOfOwner);
         const normalizedTask = this.normalizeTask(await this.tasksRepository.findOne({
           where: { id: updatedTask.id },
-          relations: [ 'category', 'subtasks' ]
+          relations: [ 'subtasks' ]
         }));
         this.tasksGateway.broadcastTaskUpdated(normalizedTask);
         return normalizedTask;
@@ -238,7 +243,6 @@ export class NormalizedTasksService {
       where: {
         parentTaskId: currentTask.id
       },
-      relations: [ 'category' ],
     });
     for (let i = 0; i < updatedEvents.length; i += 1) {
       let currentEvent = updatedEvents[i];
@@ -252,7 +256,6 @@ export class NormalizedTasksService {
       where: {
         parentTaskId: currentTask.id
       },
-      relations: [ 'category' ],
     });
     for (let i = 0; i < updatedRecurringTasks.length; i += 1) {
       let currentTask = updatedRecurringTasks[i];
@@ -267,7 +270,7 @@ export class NormalizedTasksService {
           where: {
             id: subtask.id 
           },
-          relations: [ 'subtasks', 'category' ]
+          relations: [ 'subtasks' ]
         });
         this.tasksGateway.broadcastTaskUpdated(this.normalizeTask(updatedTaskWithColumnsPopulated));
       }
