@@ -244,7 +244,7 @@ export class NormalizedTasksService {
     });
     for (let i = 0; i < updatedEvents.length; i += 1) {
       let currentEvent = updatedEvents[i];
-      this.eventsGateway.broadcastEventUpdated(currentEvent);
+      this.eventsGateway.broadcastEventUpdated(owner, currentEvent);
     }
 
     await this.recurringTasksRepository.update({
@@ -261,7 +261,7 @@ export class NormalizedTasksService {
     });
     for (let i = 0; i < updatedRecurringTasks.length; i += 1) {
       let currentTask = updatedRecurringTasks[i];
-      this.recurringTasksGateway.broadcastRecurringTaskUpdated(currentTask);
+      this.recurringTasksGateway.broadcastRecurringTaskUpdated(owner, currentTask);
     }
 
     for (const subtask of subtasks) {
@@ -269,7 +269,7 @@ export class NormalizedTasksService {
         subtask.categoryId = currentTask.categoryId;
         await this.tasksRepository.save(subtask);
         const updatedTaskWithColumnsPopulated: Task = await this.getTaskByIdWithSubtasks(owner, subtask.id);
-        this.tasksGateway.broadcastTaskUpdated(this.normalizeTask(updatedTaskWithColumnsPopulated));
+        this.tasksGateway.broadcastTaskUpdated(owner, this.normalizeTask(updatedTaskWithColumnsPopulated));
       }
       await this.updateSubtasksCategory(owner, subtask, allTasksOfOwner);
     }

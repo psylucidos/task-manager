@@ -8,38 +8,62 @@ import {
 
 import { Server, Socket } from "socket.io";
 import { Event } from "./event.entity";
+import { TaskManagerUser } from "src/users/user.entity";
 
 @WebSocketGateway({
   cors: {
     origin: [process.env.FRONTEND_URL],
     credentials: true,
   },
-  namespace: '/api/', // default
+  namespace: '/api',
 })
 export class EventsGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server: Server;
+  private userSocketsMap = new Map<number, Set<string>>(); // userId -> socketIds
 
   afterInit() {
     console.log('Initialized event socket gateway');
   }
 
   handleConnection(client: Socket) {
-    console.log(`Client event gateway connected: ${client.id}`);
+    const user = client.data.user;
+
+    if (!this.userSocketsMap.has(user.id)) {
+      this.userSocketsMap.set(user.id, new Set());
+    }
+    this.userSocketsMap.get(user.id)!.add(client.id);
   }
 
   handleDisconnect(client: Socket) {
-    console.log(`Client event gateway disconnected: ${client.id}`);
+    const user = client.data.user;
+    
+    this.userSocketsMap.get(user.id)?.delete(client.id);
   }
 
-  broadcastEventUpdated(event: Event) {
-    this.server.emit('event.updated', { event });
+  broadcastEventUpdated(owner: TaskManagerUser,event: Event) {
+    const sockets = this.userSocketsMap.get(owner.id);
+    if (!sockets) { return; }
+
+    sockets.forEach((socketId) => {
+      this.server.to(socketId).emit('event.updated', { event });
+    });
   }
 
-  broadcastEventCreated(event: Event) {
-    this.server.emit('event.created', { event });
+  broadcastEventCreated(owner: TaskManagerUser, event: Event) {
+    const sockets = this.userSocketsMap.get(owner.id);
+    if (!sockets) { return; }
+
+    sockets.forEach((socketId) => {
+      this.server.to(socketId).emit('event.created', { event });
+    });
   }
 
-  broadcastEventDeleted(eventId: number) {
-    this.server.emit('event.deleted', { eventId });
+  broadcastEventDeleted(owner: TaskManagerUser, eventId: number) {
+    const sockets = this.userSocketsMap.get(owner.id);
+    if (!sockets) { return; }
+
+    sockets.forEach((socketId) => {
+      this.server.to(socketId).emit('event.deleted', { eventId });
+    });
   }
 }

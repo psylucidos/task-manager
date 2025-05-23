@@ -51,7 +51,7 @@ export class NormalizedTasksController {
     const createdTask: Task = await this.normalizedTasksService.createTask(req.user, taskData);
     const taskWithSubtasks: Task = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, createdTask.id);
     const normalizedTask = this.normalizedTasksService.normalizeTask(taskWithSubtasks);
-    this.tasksGateway.broadcastTaskCreated(normalizedTask);
+    this.tasksGateway.broadcastTaskCreated(req.user, normalizedTask);
     return normalizedTask;
   }
 
@@ -65,7 +65,7 @@ export class NormalizedTasksController {
     const updatedTask: Task = await this.normalizedTasksService.updateTask(req.user, id, updateData);
     const taskWithSubtasks: Task = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, updatedTask.id);
     const normalizedTask = this.normalizedTasksService.normalizeTask(taskWithSubtasks);
-    this.tasksGateway.broadcastTaskUpdated(normalizedTask);
+    this.tasksGateway.broadcastTaskUpdated(req.user, normalizedTask);
     return normalizedTask;
   }
 
@@ -74,7 +74,7 @@ export class NormalizedTasksController {
   async deleteTask(@Request() req, @Param('id') id: number): Promise<Object> {
     const deleteResult: DeleteResult = await this.normalizedTasksService.deleteTask(req.user, id);
     if (deleteResult.affected) {
-      this.tasksGateway.broadcastTaskDeleted(id);
+      this.tasksGateway.broadcastTaskDeleted(req.user, id);
     }
     return deleteResult;
   }

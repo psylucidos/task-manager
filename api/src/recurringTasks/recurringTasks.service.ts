@@ -102,7 +102,7 @@ export class RecurringTasksService {
 
       const savedTask = await this.recurringTasksRepository.save(taskToBeSaved);
       delete savedTask.owner;
-      this.recurringTaskGateway.broadcastRecurringTaskCreated(savedTask);
+      this.recurringTaskGateway.broadcastRecurringTaskCreated(owner, savedTask);
       return savedTask;
     } else {
       throw new NotFoundException('Cannot create task! User does not exist!');
@@ -150,7 +150,7 @@ export class RecurringTasksService {
       Object.assign(taskToBeUpdated, updateData); // update the existing task object locally
       
       const savedTask: RecurringTask = await this.recurringTasksRepository.save(taskToBeUpdated);
-      this.recurringTaskGateway.broadcastRecurringTaskUpdated(savedTask);
+      this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, savedTask);
       return savedTask;
     } else {
       throw new NotFoundException('Task not found!');
@@ -186,7 +186,7 @@ export class RecurringTasksService {
             relations: ['completions', 'category']
           });
 
-          this.recurringTaskGateway.broadcastRecurringTaskUpdated(updartedRecurringTask);
+          this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, updartedRecurringTask);
           return updartedRecurringTask;
         } else {
           throw new InternalServerErrorException('Unable to complete task!');
@@ -228,7 +228,7 @@ export class RecurringTasksService {
 
     if (savedRecurringTask) {
       delete savedRecurringTask.owner;
-      this.recurringTaskGateway.broadcastRecurringTaskUpdated(savedRecurringTask);
+      this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, savedRecurringTask);
       return savedRecurringTask;
     } else {
       throw new InternalServerErrorException('Unable to permanently complete task!');
@@ -291,7 +291,7 @@ export class RecurringTasksService {
       relations: ['completions', 'category'],
     });
 
-    this.recurringTaskGateway.broadcastRecurringTaskUpdated(updatedTask);
+    this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, updatedTask);
     return updatedTask;
   }
 
@@ -316,7 +316,7 @@ export class RecurringTasksService {
 
     if (savedRecurringTask) {
       delete savedRecurringTask.owner;
-      this.recurringTaskGateway.broadcastRecurringTaskUpdated(savedRecurringTask);
+      this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, savedRecurringTask);
       return savedRecurringTask;
     } else {
       throw new InternalServerErrorException('Unable to permanently uncomplete task!');
@@ -328,7 +328,7 @@ export class RecurringTasksService {
     if (task) {
       const result = await this.recurringTasksRepository.delete({ id, owner: { id: owner.id } });
       if (result.affected) {
-        this.recurringTaskGateway.broadcastRecurringTaskDeleted(id);
+        this.recurringTaskGateway.broadcastRecurringTaskDeleted(owner, id);
       }
       return result;
     } else {

@@ -8,8 +8,10 @@ import { createRecurringTask, deleteRecurringTask, updateRecurringTask } from '.
 let socketInitialized = false;
 
 export const socketMiddleware: Middleware = store => next => action => {
-  if (setToken.match(action) && !socketInitialized) {
-    const socket = initializeSocket();
+  const authToken = localStorage.getItem('jwtToken');
+
+  if (setToken.match(action) && !socketInitialized && authToken) {
+    const socket = initializeSocket(authToken);
     socketInitialized = true;
 
     socket.on('connect', () => {
@@ -60,8 +62,8 @@ export const socketMiddleware: Middleware = store => next => action => {
     });
   }
 
-  if (clearToken.match(action) && socketInitialized) {
-    const socket = initializeSocket(); // returns existing instance
+  if (clearToken.match(action) && socketInitialized && authToken) {
+    const socket = initializeSocket(authToken); // returns existing instance
     socket.disconnect();
     socketInitialized = false;
   }

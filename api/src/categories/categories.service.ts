@@ -69,7 +69,7 @@ export class CategoriesService {
         },
       });
       for (let i = 0; i < tasksToBeDeleted.length; i += 1) {
-        this.tasksGateway.broadcastTaskDeleted(tasksToBeDeleted[i].id);
+        this.tasksGateway.broadcastTaskDeleted(owner, tasksToBeDeleted[i].id);
       }
 
       const eventsToBeDeleted: Event[] = await this.eventsRepository.find({
@@ -78,7 +78,7 @@ export class CategoriesService {
         },
       });
       for (let i = 0; i < eventsToBeDeleted.length; i += 1) {
-        this.eventsGateway.broadcastEventDeleted(eventsToBeDeleted[i].id);
+        this.eventsGateway.broadcastEventDeleted(owner, eventsToBeDeleted[i].id);
       }
 
       const recurringTasksToBeDeleted: RecurringTask[] = await this.recurringTasksRepository.find({
@@ -87,7 +87,7 @@ export class CategoriesService {
         },
       });
       for (let i = 0; i < recurringTasksToBeDeleted.length; i += 1) {
-        this.recurringTasksGateway.broadcastRecurringTaskDeleted(recurringTasksToBeDeleted[i].id);
+        this.recurringTasksGateway.broadcastRecurringTaskDeleted(owner, recurringTasksToBeDeleted[i].id);
       }
       
       return this.categoriesRepository.delete({ id, owner: { id: owner.id } });

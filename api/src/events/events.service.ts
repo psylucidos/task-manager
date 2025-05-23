@@ -102,7 +102,7 @@ export class EventsService {
       const eventToBeSaved: Event = this.eventsRepository.create({ ...eventData, owner: user });
       const savedEvent = await this.eventsRepository.save(eventToBeSaved);
       delete savedEvent.owner;
-      this.eventsGateway.broadcastEventCreated(savedEvent);
+      this.eventsGateway.broadcastEventCreated(owner, savedEvent);
       return savedEvent;
     } else {
       throw new NotFoundException('Cannot create event! User does not exist!');
@@ -155,7 +155,7 @@ export class EventsService {
       Object.assign(eventToBeUpdated, updateData); // update the existing event object locally
       
       const updatedEvent: Event = await this.eventsRepository.save(eventToBeUpdated);
-      this.eventsGateway.broadcastEventUpdated(updatedEvent);
+      this.eventsGateway.broadcastEventUpdated(owner, updatedEvent);
       return updatedEvent;
     } else {
       throw new NotFoundException('Event not found!');
@@ -167,7 +167,7 @@ export class EventsService {
     if (event) {
       const result = await this.eventsRepository.delete({ id, owner: { id: owner.id } });
       if (result.affected) {
-      this.eventsGateway.broadcastEventDeleted(id);
+      this.eventsGateway.broadcastEventDeleted(owner, id);
       }
       return result;
     } else {
