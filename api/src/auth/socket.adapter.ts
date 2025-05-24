@@ -21,10 +21,8 @@ export class AuthenticatedSocketIoAdapter extends IoAdapter {
 
         const payload = jwtService.verify(token);
         socket.data.user = payload;
-        console.log(`Socket client ${payload.id} authenticated!`);
         next();
       } catch (err) {
-        console.error('Failed socket auth!');
         next(new Error('Unauthorized'));
       }
     });
