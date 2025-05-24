@@ -45,7 +45,11 @@ const tasksSlice = createSlice({
   },
 });
 
-// export const { setTasks, createTask, updateTask, deleteTask, deleteTasksByCategory, updateSubtasksCategory, updateCategoryNameOfTasksByCategory } = tasksSlice.actions;
-export const { setTasks, createTask, updateTask, deleteTask } = tasksSlice.actions;
+export const {
+  setTasks,
+  createTask,
+  updateTask,
+  deleteTask
+} = tasksSlice.actions;
 
 export default tasksSlice.reducer;

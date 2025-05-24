@@ -1,7 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 // types
 import Event from '../../interfaces/Event.interface';
-import Category from '../../interfaces/Category.interface';
 
 interface EventsState {
   events: Event[];
@@ -13,11 +12,6 @@ const initialState: EventsState = {
 
 function sortEvents(eventA: Event, eventB: Event) {
   return new Date(eventA.startTime).getTime() - new Date(eventB.startTime).getTime();
-}
-
-interface updateEventsCategoryByParentListPayload {
-  parentIds: number[];
-  category: Category | undefined;
 }
 
 const eventsSlice = createSlice({
