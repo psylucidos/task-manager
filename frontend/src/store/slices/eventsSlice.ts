@@ -1,7 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 // types
 import Event from '../../interfaces/Event.interface';
-import Category from '../../interfaces/Category.interface';
 
 interface EventsState {
   events: Event[];
@@ -13,11 +12,6 @@ const initialState: EventsState = {
 
 function sortEvents(eventA: Event, eventB: Event) {
   return new Date(eventA.startTime).getTime() - new Date(eventB.startTime).getTime();
-}
-
-interface updateEventsCategoryByParentListPayload {
-  parentIds: number[];
-  category: Category | undefined;
 }
 
 const eventsSlice = createSlice({
@@ -38,34 +32,8 @@ const eventsSlice = createSlice({
       }
       state.events.sort(sortEvents);
     },
-    updateEventsCategoryByParentList: (state, action: PayloadAction<updateEventsCategoryByParentListPayload>) => {
-      const { parentIds, category } = action.payload;
-      for (let i = 0; i < state.events.length; i += 1) {
-        if (state.events[i].parentTaskId !== null) {
-          if (parentIds.includes(state.events[i].parentTaskId as number)) {
-            state.events[i].categoryId = category ? category.id : null;
-            state.events[i].category = category;
-          }
-        }
-      }
-    },
-    updateCategoryNameOfEventsByCategory: (state, action: PayloadAction<Category>) => {
-      const updatedCategory = action.payload;
-      state.events = state.events.map((event: Event) => {
-        if (event.categoryId === updatedCategory.id) {
-          event.category = updatedCategory;
-          return event;
-        } else {
-          return event;
-        }
-      });
-    },
     deleteEvent: (state, action: PayloadAction<number>) => {
       state.events = state.events.filter((event) => event.id !== action.payload);
-    },
-    deleteEventsByCategory: (state, action: PayloadAction<number>) => {
-      const deletedCategoryId: number = action.payload;
-      state.events = state.events.filter((event) => event.categoryId !== deletedCategoryId);
     },
   },
 });
@@ -74,10 +42,7 @@ export const {
   setEvents,
   createEvent,
   updateEvent,
-  updateCategoryNameOfEventsByCategory,
   deleteEvent,
-  deleteEventsByCategory,
-  updateEventsCategoryByParentList
 } = eventsSlice.actions;
 
 export default eventsSlice.reducer;

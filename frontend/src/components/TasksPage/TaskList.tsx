@@ -49,13 +49,13 @@ export default function TaskList(props: TaskListProps) {
 
   // get tasks from Redux store
   const localParentTask: Task | null = localParentTaskId ? useSelector(selectTaskById(localParentTaskId)) as Task : null;
-  const localUncompletedTasks: Task[] = useSelector(selectUncompleteTasksByParentId(localParentTaskId));
+
+  const localUncompletedTasks = useSelector(selectUncompleteTasksByParentId(localParentTaskId));
   const localCompletedTasks: Task[] = useSelector(selectCompleteTasksByParentId(localParentTaskId));
 
   const localUncompletedEvents: Event[] = useSelector(selectUncompleteEventsByParentId(localParentTaskId));
   const localCompletedEvents: Event[] = useSelector(selectCompleteEventsByParentId(localParentTaskId));
 
-  // const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasks).recurringTasks;
   const localUncompleteRecurringTasks: RecurringTask[] = useSelector(selectUncompleteRecurringTasksByParentId(localParentTaskId));
   const localCompleteRecurringTasks: RecurringTask[] = useSelector(selectCompleteRecurringTasksByParentId(localParentTaskId));
 

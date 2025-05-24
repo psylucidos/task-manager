@@ -27,8 +27,7 @@ import {
 // icons
 import FlagIcon from '@mui/icons-material/Flag';
 // redux
-import { useDispatch, useSelector } from 'react-redux';
-import { createEvent, updateEvent } from '../../../store/slices/eventsSlice';
+import { useSelector } from 'react-redux';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
 import { selectEventById } from '../../../store/selectors/eventSelectors';
 import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
@@ -80,7 +79,6 @@ export default function EventDialog(props: EventDialogProps) {
   const { onSave, onCancel, addMode, parentTaskId, eventId } = props;
 
   // hooks
-  const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -144,7 +142,6 @@ export default function EventDialog(props: EventDialogProps) {
         .then((res) => {
           console.log(res);
           const savedEvent: Event = res.data;
-          dispatch(createEvent(savedEvent));
           setOpen(false);
           setEventData(originalEventData);
           setLoading(false);
@@ -159,7 +156,6 @@ export default function EventDialog(props: EventDialogProps) {
         .then((res) => {
           console.log(res);
           const savedEvent: Event = res.data;
-          dispatch(updateEvent(savedEvent));
           setOpen(false);
           setEventData(originalEventData);
           setLoading(false);

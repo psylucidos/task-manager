@@ -25,7 +25,7 @@ export class AuthService {
   }
 
   async login(user: any): Promise<Object> {
-    const payload: Object = { email: user.email, sub: user.id, timezone: user.timezone };
+    const payload: Object = { email: user.email, id: user.id, timezone: user.timezone };
     return {
       access_token: this.jwtService.sign(payload),
     };

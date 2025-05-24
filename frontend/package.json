@@ -20,6 +20,7 @@
     "react-redux": "^9.2.0",
     "react-router": "^7.4.1",
     "react-scripts": "latest",
+    "socket.io-client": "^4.8.1",
     "typescript": "latest"
   },
   "scripts": {

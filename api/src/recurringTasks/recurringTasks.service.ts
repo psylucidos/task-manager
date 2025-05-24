@@ -9,6 +9,7 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 import { Task } from '../tasks/task.entity';
 import { CompleteRecurringTaskDto } from './recurringTasks.dtos';
+import { RecurringTasksGateway } from './recurringTasks.gatway';
 
 @Injectable()
 export class RecurringTasksService {
@@ -23,6 +24,7 @@ export class RecurringTasksService {
     private usersRepository: Repository<TaskManagerUser>,
     @InjectRepository(Category)
     private categoryRepository: Repository<Category>,
+    private readonly recurringTaskGateway: RecurringTasksGateway,
   ) {}
 
   async getRecurringTasks(owner: TaskManagerUser): Promise<RecurringTask[]> {
@@ -30,14 +32,14 @@ export class RecurringTasksService {
       where: {
         owner: { id: owner.id },
       },
-      relations: ['completions', 'category']
+      relations: ['completions']
     });
   }
 
   async getRecurringTaskById(owner: TaskManagerUser, taskId: number): Promise<RecurringTask> {
     const task: RecurringTask = await this.recurringTasksRepository.findOne({
       where: { owner: { id: owner.id }, id: taskId },
-      relations: ['completions', 'category']
+      relations: ['completions']
     });
 
     if (task) {
@@ -53,7 +55,7 @@ export class RecurringTasksService {
     if (category) {
       const tasks: RecurringTask[] = await this.recurringTasksRepository.find({
         where: { owner: { id: owner.id }, categoryId: categoryId },
-        relations: ['completions', 'category']
+        relations: ['completions']
       });
     
       return tasks;
@@ -100,6 +102,7 @@ export class RecurringTasksService {
 
       const savedTask = await this.recurringTasksRepository.save(taskToBeSaved);
       delete savedTask.owner;
+      this.recurringTaskGateway.broadcastRecurringTaskCreated(owner, savedTask);
       return savedTask;
     } else {
       throw new NotFoundException('Cannot create task! User does not exist!');
@@ -109,7 +112,7 @@ export class RecurringTasksService {
   async updateRecurringTask(owner: TaskManagerUser, id: number, updateData: Partial<Task>): Promise<RecurringTask> {
     const taskToBeUpdated: RecurringTask = await this.recurringTasksRepository.findOne({
       where: { id, owner: { id: owner.id } },
-      relations: ['completions', 'category']
+      relations: ['completions']
     });
 
     let parentTaskCategoryId = null;
@@ -145,8 +148,10 @@ export class RecurringTasksService {
       }
 
       Object.assign(taskToBeUpdated, updateData); // update the existing task object locally
- 
-      return this.recurringTasksRepository.save(taskToBeUpdated);
+      
+      const savedTask: RecurringTask = await this.recurringTasksRepository.save(taskToBeUpdated);
+      this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, savedTask);
+      return savedTask;
     } else {
       throw new NotFoundException('Task not found!');
     }
@@ -178,8 +183,10 @@ export class RecurringTasksService {
         if (savedCompletion) {
           const updartedRecurringTask = await this.recurringTasksRepository.findOne({
             where: { id: taskId },
-            relations: ['completions', 'category']
+            relations: ['completions']
           });
+
+          this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, updartedRecurringTask);
           return updartedRecurringTask;
         } else {
           throw new InternalServerErrorException('Unable to complete task!');
@@ -211,7 +218,7 @@ export class RecurringTasksService {
           id: taskId,
           owner: { id: owner.id },
         },
-        relations: ['category', 'completions']
+        relations: ['completions']
       });
     }
     const savedRecurringTask = await this.recurringTasksRepository.save({
@@ -221,6 +228,7 @@ export class RecurringTasksService {
 
     if (savedRecurringTask) {
       delete savedRecurringTask.owner;
+      this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, savedRecurringTask);
       return savedRecurringTask;
     } else {
       throw new InternalServerErrorException('Unable to permanently complete task!');
@@ -278,10 +286,13 @@ export class RecurringTasksService {
     await this.recurringTaskCompletionsRepository.delete(completion.id);
 
     // Refetch updated task if needed
-    return this.recurringTasksRepository.findOne({
+    const updatedTask: RecurringTask = await this.recurringTasksRepository.findOne({
       where: { id: taskId },
-      relations: ['completions', 'category'],
+      relations: ['completions'],
     });
+
+    this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, updatedTask);
+    return updatedTask;
   }
 
   async permanentlyUncompleteRecurringTask(owner: TaskManagerUser, taskId: number): Promise<RecurringTask> {
@@ -305,6 +316,7 @@ export class RecurringTasksService {
 
     if (savedRecurringTask) {
       delete savedRecurringTask.owner;
+      this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, savedRecurringTask);
       return savedRecurringTask;
     } else {
       throw new InternalServerErrorException('Unable to permanently uncomplete task!');
@@ -314,7 +326,11 @@ export class RecurringTasksService {
   async deleteRecurringTask(owner: TaskManagerUser, id: number): Promise<Object> {
     const task: RecurringTask = await this.recurringTasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (task) {
-      return this.recurringTasksRepository.delete({ id, owner: { id: owner.id } });
+      const result = await this.recurringTasksRepository.delete({ id, owner: { id: owner.id } });
+      if (result.affected) {
+        this.recurringTaskGateway.broadcastRecurringTaskDeleted(owner, id);
+      }
+      return result;
     } else {
       throw new NotFoundException('Task not found!');
     }

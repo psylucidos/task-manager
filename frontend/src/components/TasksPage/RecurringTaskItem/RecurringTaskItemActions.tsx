@@ -26,7 +26,6 @@ import ClearIcon from '@mui/icons-material/Clear';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { deleteRecurringTask, updateRecurringTask } from '../../../store/slices/recurringTaskSlice';
 import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
 // dayjs
@@ -80,8 +79,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
         .then((res) => {
           console.log(res);
           const updatedTask: RecurringTask = res.data;
-          
-          dispatch(updateRecurringTask(updatedTask));
         })
         .catch((err) => {
           console.log(err);
@@ -93,8 +90,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
         .then((res) => {
           console.log(res);
           const updatedTask: RecurringTask = res.data;
-          
-          dispatch(updateRecurringTask(updatedTask));
         })
         .catch((err) => {
           console.log(err);
@@ -109,8 +104,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
         .then((res) => {
           console.log(res);
           const updatedTask: RecurringTask = res.data;
-          
-          dispatch(updateRecurringTask(updatedTask));
         })
         .catch((err) => {
           console.log(err);
@@ -123,8 +116,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
         .then((res) => {
           console.log(res);
           const updatedTask: RecurringTask = res.data;
-          
-          dispatch(updateRecurringTask(updatedTask));
         })
         .catch((err) => {
           console.log(err);
@@ -136,8 +127,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
         .then((res) => {
           console.log(res);
           const updatedTask: RecurringTask = res.data;
-          
-          dispatch(updateRecurringTask(updatedTask));
         })
         .catch((err) => {
           console.log(err);
@@ -153,7 +142,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
         console.log(res);
 
         if (res.data.affected) {
-          dispatch(deleteRecurringTask(recurringTaskId));
           setConfirmDeleteLoading(false);
           setConfirmDeleteDialogStatus(false);
         } else {

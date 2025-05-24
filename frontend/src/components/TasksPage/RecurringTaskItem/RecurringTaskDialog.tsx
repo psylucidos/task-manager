@@ -28,7 +28,6 @@ import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { createRecurringTask, updateRecurringTask } from '../../../store/slices/recurringTaskSlice';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
 import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
 import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
@@ -97,7 +96,6 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
     categoryId: categoryIdToUse === null ? 0 : categoryIdToUse // shift null to 0 for use in select component
   });
   const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
-  // const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);
   const [ loading, setLoading ] = React.useState(false);
 
   const handleDialogClose = () => {
@@ -128,7 +126,6 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
           console.log(res);
           const savedTask: RecurringTask = res.data;
 
-          dispatch(createRecurringTask(savedTask));
           setOpen(false);
           setLoading(false);
 
@@ -144,7 +141,6 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
           console.log(res);
           const savedTask: RecurringTask = res.data;
 
-          dispatch(updateRecurringTask(savedTask));
           setOpen(false);
           setLoading(false);
 

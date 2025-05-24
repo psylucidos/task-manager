@@ -14,3 +14,10 @@ export const selectAllCategories = () => createSelector(
   [selectCategories],
   (categories) => categories.categories
 );
+
+export const selectCategoryById = (id: number | null) => createSelector(
+  [selectCategories],
+  (categories) => {
+    return categories.categories.find((category: Category) => category.id === id)
+  }
+);

@@ -15,12 +15,18 @@ import {
 import LayoutMenu from '../components/Layout/LayoutMenu';
 // icons
 import MenuIcon from '@mui/icons-material/Menu';
+// redux
+import { RootState } from '../store/store';
+import { useDispatch, useSelector } from 'react-redux';
+import { setToken } from '../store/slices/authSlice';
 
 const drawerWidth = 240;
 
 export default function AppLayout() {
   const theme = useTheme();
+  const dispatch = useDispatch();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const authToken = useSelector((state: RootState) => state.auth.token)
 
   const [ mobileOpen, setMobileOpen ] = React.useState(false);
   const [ isClosing, setIsClosing ] = React.useState(false);
@@ -39,6 +45,12 @@ export default function AppLayout() {
       setMobileOpen(!mobileOpen);
     }
   };
+
+  React.useEffect(() => {
+    if (authToken) {
+      dispatch(setToken(authToken)); // force refresh of socket with token
+    }
+  }, []);
 
   return (
     <Box sx={{ display: 'flex' }}>

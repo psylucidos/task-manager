@@ -32,7 +32,7 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { deleteTask, updateTask } from '../../../store/slices/tasksSlice';
+import { updateTask } from '../../../store/slices/tasksSlice';
 import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
 import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
 import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
@@ -135,7 +135,6 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
         console.log(res);
 
         if (res.data.affected) {
-          dispatch(deleteTask(localTask.id));
           setConfirmDeleteLoading(false);
           setConfirmDeleteDialogStatus(false);
         } else {
@@ -361,7 +360,7 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
         </DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Deleting this task will delete all {localSubtasks.length} subtasks(s).
+            Deleting this task will delete {localSubtasks.length+localEvents.length+localRecurringTasks.length} subtasks(s).
           </DialogContentText>
         </DialogContent>
         <DialogActions>

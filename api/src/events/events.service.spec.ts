@@ -54,7 +54,6 @@ describe('EventsService', () => {
       expect(eventsRepository.find).toHaveBeenCalledWith({
         where: { owner: { id: owner.id } },
         order: { startTime: 'ASC' },
-        relations: ['category']
       });
     });
   });

@@ -2,52 +2,80 @@ import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, Ht
 import { NormalizedTasksService } from './tasks.service';
 import { AuthGuard } from '@nestjs/passport';
 import { CreateTaskDto, UpdateTaskDto, NormalizedTask } from './tasks.dtos';
+import { Task } from './task.entity';
+import { TasksGateway } from './tasks.gateway';
+import { DeleteResult } from 'typeorm';
 
 @Controller('tasks/normalized')
 @UseGuards(AuthGuard('jwt'))
 export class NormalizedTasksController {
-  constructor(private readonly normalizedTasksService: NormalizedTasksService) {}
+  constructor(
+    private readonly normalizedTasksService: NormalizedTasksService,
+    private readonly tasksGateway: TasksGateway,
+  ) {}
+
+  private normalizeTaskList(taskList: Task[]): NormalizedTask[] {
+    return taskList.map((task: Task) => this.normalizedTasksService.normalizeTask(task));
+  }
 
   @Get('get')
   @HttpCode(200)
-  getTasks(@Request() req): Promise<NormalizedTask[]> {
-    return this.normalizedTasksService.getTasksNormalized(req.user);
+  async getTasks(@Request() req): Promise<NormalizedTask[]> {
+    const tasksWithSubtasks: Task[] = await this.normalizedTasksService.getTasksWithSubtasks(req.user);
+    const normalizedTasks: NormalizedTask[] = this.normalizeTaskList(tasksWithSubtasks);
+    return normalizedTasks;
   }
 
   @Get('get/category/:category')
   @HttpCode(200)
-  getTasksByCategory(@Request() req, @Param('category') category: number): Promise<NormalizedTask[]> {
-    return this.normalizedTasksService.getTasksNormalizedByCategory(req.user, category);
+  async getTasksByCategory(@Request() req, @Param('category') categoryId: number): Promise<NormalizedTask[]> {
+    const tasksWithSubtasks: Task[] = await this.normalizedTasksService.getTasksByCategoryWithSubtasks(req.user, categoryId);
+    const normalizedTasks: NormalizedTask[] = this.normalizeTaskList(tasksWithSubtasks);
+    return normalizedTasks;
   }
 
   @Get('get/:id')
   @HttpCode(200)
-  getTaskById(
+  async getTaskById(
     @Request() req,
     @Param('id') id: number
   ): Promise<NormalizedTask> {
-    return this.normalizedTasksService.getTaskByIdNormalized(req.user, id);
+    const taskWithSubtasks: Task = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, id);
+    const normalizedTask = this.normalizedTasksService.normalizeTask(taskWithSubtasks);
+    return normalizedTask;
   }
 
   @Post('create')
   @HttpCode(201)
-  createTask(@Request() req, @Body() taskData: CreateTaskDto): Promise<NormalizedTask> {
-    return this.normalizedTasksService.createTaskNormalized(req.user, taskData);
+  async createTask(@Request() req, @Body() taskData: CreateTaskDto): Promise<NormalizedTask> {
+    const createdTask: Task = await this.normalizedTasksService.createTask(req.user, taskData);
+    const taskWithSubtasks: Task = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, createdTask.id);
+    const normalizedTask = this.normalizedTasksService.normalizeTask(taskWithSubtasks);
+    this.tasksGateway.broadcastTaskCreated(req.user, normalizedTask);
+    return normalizedTask;
   }
 
   @Put('update/:id')
   @HttpCode(200)
-  updateTask(
+  async updateTask(
     @Request() req,
     @Param('id') id: number,
     @Body() updateData: UpdateTaskDto,
   ): Promise<NormalizedTask> {
-    return this.normalizedTasksService.updateTaskNormalized(req.user, id, updateData);
+    const updatedTask: Task = await this.normalizedTasksService.updateTask(req.user, id, updateData);
+    const taskWithSubtasks: Task = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, updatedTask.id);
+    const normalizedTask = this.normalizedTasksService.normalizeTask(taskWithSubtasks);
+    this.tasksGateway.broadcastTaskUpdated(req.user, normalizedTask);
+    return normalizedTask;
   }
 
   @Delete('delete/:id')
   @HttpCode(200)
-  deleteTask(@Request() req, @Param('id') id: number): Promise<Object> {
-    return this.normalizedTasksService.deleteTask(req.user, id);
+  async deleteTask(@Request() req, @Param('id') id: number): Promise<Object> {
+    const deleteResult: DeleteResult = await this.normalizedTasksService.deleteTask(req.user, id);
+    if (deleteResult.affected) {
+      this.tasksGateway.broadcastTaskDeleted(req.user, id);
+    }
+    return deleteResult;
   }
 }

@@ -152,34 +152,8 @@ const recurringTasksSlice = createSlice({
       }
       state.recurringTasks.sort(sortTasks);
     },
-    updateCategoryNameOfRecurringTasksByCategory: (state, action: PayloadAction<Category>) => {
-      const updatedCategory = action.payload;
-      state.recurringTasks = state.recurringTasks.map((recurringTask: RecurringTask) => {
-        if (recurringTask.categoryId === updatedCategory.id) {
-          recurringTask.category = updatedCategory;
-          return recurringTask;
-        } else {
-          return recurringTask;
-        }
-      });
-    },
-    updateRecurringTasksCategoryByParentList: (state, action: PayloadAction<updateRecurringTasksCategoryByParentListPayload>) => {
-      const { parentIds, category } = action.payload;
-      for (let i = 0; i < state.recurringTasks.length; i += 1) {
-        if (state.recurringTasks[i].parentTaskId !== null) {
-          if (parentIds.includes(state.recurringTasks[i].parentTaskId as number)) {
-            state.recurringTasks[i].categoryId = category ? category.id : null;
-            state.recurringTasks[i].category = category;
-          }
-        }
-      }
-    },
     deleteRecurringTask: (state, action: PayloadAction<number>) => {
       state.recurringTasks = state.recurringTasks.filter((recurringTask: RecurringTask) => recurringTask.id !== action.payload);
-    },
-    deleteRecurringTasksByCategory: (state, action: PayloadAction<number>) => {
-      const deletedCategoryId: number = action.payload;
-      state.recurringTasks = state.recurringTasks.filter((recurringTask: RecurringTask) => recurringTask.categoryId !== deletedCategoryId);
     },
   },
 });
@@ -188,10 +162,7 @@ export const {
   setRecurringTasks,
   createRecurringTask,
   updateRecurringTask,
-  updateRecurringTasksCategoryByParentList,
-  updateCategoryNameOfRecurringTasksByCategory,
   deleteRecurringTask,
-  deleteRecurringTasksByCategory
 } = recurringTasksSlice.actions;
 
 export default recurringTasksSlice.reducer;

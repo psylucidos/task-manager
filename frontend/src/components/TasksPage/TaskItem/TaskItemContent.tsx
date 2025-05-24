@@ -15,11 +15,13 @@ import NotesIcon from '@mui/icons-material/Notes';
 import { useSelector } from 'react-redux';
 import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
 import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
+import { selectCategoryById } from '../../../store/selectors/categorySelectors';
 import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
 // types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
+import Category from '../../../interfaces/Category.interface';
 // components
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
@@ -37,6 +39,7 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(localTask.id));
   const localEvents: Event[] = useSelector(selectEventsByParentId(localTask.id));
   const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(localTask.id));
+  const localCategory: Category | undefined = useSelector(selectCategoryById(localTask.categoryId));
 
   // local constants
   const completedFilter = (item: Task | Event | RecurringTask) => {
@@ -108,14 +111,14 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
             marginLeft: '8px'
           }} />{convertTimeToMinutesString(localTask.time)}
 
-          {localTask.category &&
+          {localCategory &&
             <React.Fragment>
             <LocalOfferIcon sx={{
                 height: '18px',
                 width: '20px',
                 marginBottom: '-4px',
                 marginLeft: '8px'
-              }} />{localTask.category?.name}
+              }} />{localCategory.name}
             </React.Fragment>
           }
         </Typography>

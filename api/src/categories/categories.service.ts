@@ -3,6 +3,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Category } from './category.entity';
 import { TaskManagerUser } from '../users/user.entity';
+import { Task } from 'src/tasks/task.entity';
+import { Event } from 'src/events/event.entity';
+import { RecurringTask } from 'src/recurringTasks/recurringTask.entity';
+import { TasksGateway } from 'src/tasks/tasks.gateway';
+import { EventsGateway } from 'src/events/events.gateway';
+import { RecurringTasksGateway } from 'src/recurringTasks/recurringTasks.gatway';
 
 @Injectable()
 export class CategoriesService {
@@ -11,6 +17,15 @@ export class CategoriesService {
     private categoriesRepository: Repository<Category>,
     @InjectRepository(TaskManagerUser)
     private usersRepository: Repository<TaskManagerUser>,
+    @InjectRepository(Task)
+    private tasksRepository: Repository<Task>,
+    @InjectRepository(Event)
+    private eventsRepository: Repository<Event>,
+    @InjectRepository(RecurringTask)
+    private recurringTasksRepository: Repository<RecurringTask>,
+    private readonly tasksGateway: TasksGateway,
+    private readonly eventsGateway: EventsGateway,
+    private readonly recurringTasksGateway: RecurringTasksGateway,
   ) {}
 
   async findCategories(owner: TaskManagerUser): Promise<Category[]> {
@@ -48,6 +63,33 @@ export class CategoriesService {
   async deleteCategory(owner: TaskManagerUser, id: number): Promise<Object> {
     const category: Category = await this.categoriesRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (category) {
+      const tasksToBeDeleted: Task[] = await this.tasksRepository.find({
+        where: {
+          categoryId: category.id,
+        },
+      });
+      for (let i = 0; i < tasksToBeDeleted.length; i += 1) {
+        this.tasksGateway.broadcastTaskDeleted(owner, tasksToBeDeleted[i].id);
+      }
+
+      const eventsToBeDeleted: Event[] = await this.eventsRepository.find({
+        where: {
+          categoryId: category.id,
+        },
+      });
+      for (let i = 0; i < eventsToBeDeleted.length; i += 1) {
+        this.eventsGateway.broadcastEventDeleted(owner, eventsToBeDeleted[i].id);
+      }
+
+      const recurringTasksToBeDeleted: RecurringTask[] = await this.recurringTasksRepository.find({
+        where: {
+          categoryId: category.id,
+        },
+      });
+      for (let i = 0; i < recurringTasksToBeDeleted.length; i += 1) {
+        this.recurringTasksGateway.broadcastRecurringTaskDeleted(owner, recurringTasksToBeDeleted[i].id);
+      }
+      
       return this.categoriesRepository.delete({ id, owner: { id: owner.id } });
     } else {
       throw new NotFoundException('Category not found!');

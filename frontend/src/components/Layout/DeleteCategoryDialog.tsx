@@ -13,9 +13,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
 import { selectSelectedCategoryId } from '../../store/selectors/categorySelectors';
 import { deleteCategory } from '../../store/slices/categoriesSlice';
-import { deleteTasksByCategory } from '../../store/slices/tasksSlice';
-import { deleteEventsByCategory } from '../../store/slices/eventsSlice';
-import { deleteRecurringTasksByCategory } from '../../store/slices/recurringTaskSlice';
 // type
 import Category from '../../interfaces/Category.interface';
 // axios
@@ -52,9 +49,6 @@ export default function DeleteCategoryDialog(props: DeleteCategoryDialogProps) {
           console.log(res);
 
           dispatch(deleteCategory(focusedCategory.id));
-          dispatch(deleteTasksByCategory(focusedCategory.id));
-          dispatch(deleteEventsByCategory(focusedCategory.id));
-          dispatch(deleteRecurringTasksByCategory(focusedCategory.id));
           setShowConfirmDeleteDialog(false);
 
           if (focusedCategory.id === localSelectedCategoryId) { // if the user was viewing the category being deleted
