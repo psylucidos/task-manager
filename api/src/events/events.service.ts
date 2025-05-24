@@ -26,7 +26,6 @@ export class EventsService {
       where: {
         owner: { id: owner.id }
       },
-      relations: ['category'],
       order: {
         startTime: 'ASC'
       }
@@ -36,7 +35,6 @@ export class EventsService {
   async getEventById(owner: TaskManagerUser, eventId: number): Promise<Event> {
     const event: Event = await this.eventsRepository.findOne({
       where: { owner: { id: owner.id }, id: eventId },
-      relations: ['category'],
     });
 
     if (event) {
@@ -52,7 +50,6 @@ export class EventsService {
     if (category) {
       const events: Event[] = await this.eventsRepository.find({
         where: { owner: { id: owner.id }, categoryId: categoryId },
-        relations: ['category'],
       });
     
       return events;

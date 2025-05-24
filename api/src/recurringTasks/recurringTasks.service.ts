@@ -32,14 +32,14 @@ export class RecurringTasksService {
       where: {
         owner: { id: owner.id },
       },
-      relations: ['completions', 'category']
+      relations: ['completions']
     });
   }
 
   async getRecurringTaskById(owner: TaskManagerUser, taskId: number): Promise<RecurringTask> {
     const task: RecurringTask = await this.recurringTasksRepository.findOne({
       where: { owner: { id: owner.id }, id: taskId },
-      relations: ['completions', 'category']
+      relations: ['completions']
     });
 
     if (task) {
@@ -55,7 +55,7 @@ export class RecurringTasksService {
     if (category) {
       const tasks: RecurringTask[] = await this.recurringTasksRepository.find({
         where: { owner: { id: owner.id }, categoryId: categoryId },
-        relations: ['completions', 'category']
+        relations: ['completions']
       });
     
       return tasks;
@@ -112,7 +112,7 @@ export class RecurringTasksService {
   async updateRecurringTask(owner: TaskManagerUser, id: number, updateData: Partial<Task>): Promise<RecurringTask> {
     const taskToBeUpdated: RecurringTask = await this.recurringTasksRepository.findOne({
       where: { id, owner: { id: owner.id } },
-      relations: ['completions', 'category']
+      relations: ['completions']
     });
 
     let parentTaskCategoryId = null;
@@ -183,7 +183,7 @@ export class RecurringTasksService {
         if (savedCompletion) {
           const updartedRecurringTask = await this.recurringTasksRepository.findOne({
             where: { id: taskId },
-            relations: ['completions', 'category']
+            relations: ['completions']
           });
 
           this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, updartedRecurringTask);
@@ -218,7 +218,7 @@ export class RecurringTasksService {
           id: taskId,
           owner: { id: owner.id },
         },
-        relations: ['category', 'completions']
+        relations: ['completions']
       });
     }
     const savedRecurringTask = await this.recurringTasksRepository.save({
@@ -288,7 +288,7 @@ export class RecurringTasksService {
     // Refetch updated task if needed
     const updatedTask: RecurringTask = await this.recurringTasksRepository.findOne({
       where: { id: taskId },
-      relations: ['completions', 'category'],
+      relations: ['completions'],
     });
 
     this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, updatedTask);
