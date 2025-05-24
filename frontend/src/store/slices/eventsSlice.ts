@@ -41,10 +41,6 @@ const eventsSlice = createSlice({
     deleteEvent: (state, action: PayloadAction<number>) => {
       state.events = state.events.filter((event) => event.id !== action.payload);
     },
-    deleteEventsByCategory: (state, action: PayloadAction<number>) => {
-      const deletedCategoryId: number = action.payload;
-      state.events = state.events.filter((event) => event.categoryId !== deletedCategoryId);
-    },
   },
 });
 
@@ -53,7 +49,6 @@ export const {
   createEvent,
   updateEvent,
   deleteEvent,
-  deleteEventsByCategory,
 } = eventsSlice.actions;
 
 export default eventsSlice.reducer;
