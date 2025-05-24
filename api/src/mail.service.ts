@@ -15,29 +15,41 @@ export class MailService {
 
   async sendConfirmationEmail(to: string, token: string) {
     const confirmationUrl = `${process.env.FRONTEND_URL}/auth/confirm?token=${token}`;
-    await this.transporter.sendMail({
-      from: `"Task Manager" <${process.env.MAIL_USER}>`,
-      to,
-      subject: 'Confirm Your Email',
-      html: `<p>Click <a href="${confirmationUrl}">here</a> to confirm your email.</p>`,
-    });
+    try {
+      await this.transporter.sendMail({
+        from: `"Task Manager" <${process.env.MAIL_USER}>`,
+        to,
+        subject: 'Confirm Your Email',
+        html: `<p>Click <a href="${confirmationUrl}">here</a> to confirm your email.</p>`,
+      });
+    } catch (e) {
+      console.error(e);
+    }
   }
 
   async sendBugReport(bugContent: string, userEmail: string) {
-    await this.transporter.sendMail({
-      from: `"Task Manager" <${process.env.MAIL_USER}>`,
-      to: process.env.ADMIN_EMAIL,
-      subject: 'Feedback',
-      html: `<h4>New Bug Report at ${new Date().toJSON()} GMT from User: ${userEmail}</h4><p>${bugContent.replace(/\n/g, '<br />')}</p>`,
-    });
+    try {
+      await this.transporter.sendMail({
+        from: `"Task Manager" <${process.env.MAIL_USER}>`,
+        to: process.env.ADMIN_EMAIL,
+        subject: 'Feedback',
+        html: `<h4>New Bug Report at ${new Date().toJSON()} GMT from User: ${userEmail}</h4><p>${bugContent.replace(/\n/g, '<br />')}</p>`,
+      });
+    } catch(e) {
+      console.error(e);
+    }
   }
 
   async sendFeedback(feedBackContent: string, userEmail: string) {
-    await this.transporter.sendMail({
-      from: `"Task Manager" <${process.env.MAIL_USER}>`,
-      to: process.env.ADMIN_EMAIL,
-      subject: 'Bug Report',
-      html: `<h4>New Feedback at ${new Date().toJSON()} GMT from User: ${userEmail}</h4><p>${feedBackContent.replace(/\n/g, '<br />')}</p>`,
-    });
+    try {
+      await this.transporter.sendMail({
+        from: `"Task Manager" <${process.env.MAIL_USER}>`,
+        to: process.env.ADMIN_EMAIL,
+        subject: 'Bug Report',
+        html: `<h4>New Feedback at ${new Date().toJSON()} GMT from User: ${userEmail}</h4><p>${feedBackContent.replace(/\n/g, '<br />')}</p>`,
+      });
+    } catch(e) {
+      console.error(e);
+    }
   }
 }

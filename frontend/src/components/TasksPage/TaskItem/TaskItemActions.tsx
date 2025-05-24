@@ -360,7 +360,7 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
         </DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Deleting this task will delete all {localSubtasks.length} subtasks(s).
+            Deleting this task will delete {localSubtasks.length+localEvents.length+localRecurringTasks.length} subtasks(s).
           </DialogContentText>
         </DialogContent>
         <DialogActions>
