@@ -8,20 +8,17 @@ import {
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import SubdirectoryArrowRightIcon from '@mui/icons-material/SubdirectoryArrowRight';
-import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
 // redux
 import { useSelector } from 'react-redux';
 import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
 import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
-import { selectProjectById } from '../../../store/selectors/projectSelectors';
 import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
 // types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
-import Project from '../../../interfaces/Project.interface';
 // components
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
@@ -39,7 +36,6 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(localTask.id));
   const localEvents: Event[] = useSelector(selectEventsByParentId(localTask.id));
   const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(localTask.id));
-  const localProject: Project | undefined = useSelector(selectProjectById(localTask.projectId));
 
   // local constants
   const completedFilter = (item: Task | Event | RecurringTask) => {
@@ -110,17 +106,6 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
             marginBottom: '-4px',
             marginLeft: '8px'
           }} />{convertTimeToMinutesString(localTask.time)}
-
-          {localProject &&
-            <React.Fragment>
-            <LocalOfferIcon sx={{
-                height: '18px',
-                width: '20px',
-                marginBottom: '-4px',
-                marginLeft: '8px'
-              }} />{localProject.name}
-            </React.Fragment>
-          }
         </Typography>
       }
     />

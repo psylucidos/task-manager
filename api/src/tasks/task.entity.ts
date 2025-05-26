@@ -57,7 +57,7 @@ export class Task {
   @TreeParent({ onDelete: 'CASCADE' })
   parentTask: Task;
   
-  @Column({ nullable: true })
+  @Column()
   projectId: number;
 
   @ManyToOne(() => Project, { onDelete: 'CASCADE' })

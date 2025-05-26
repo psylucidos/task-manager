@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Project } from './project.entity';
@@ -51,6 +51,9 @@ export class ProjectsService {
 
   async updateProject(owner: TaskManagerUser, id: number, updateData: Partial<Project>): Promise<Project> {
     const projectToBeUpdated: Project = await this.projectsRepository.findOne({ where: { id, owner: { id: owner.id } } });
+
+    if (projectToBeUpdated.isBaseProject) { throw new ForbiddenException('Cannot update base project!'); }
+
     if (projectToBeUpdated) {
       Object.assign(projectToBeUpdated, updateData); // update the existing project object locally
 
@@ -62,7 +65,10 @@ export class ProjectsService {
 
   async deleteProject(owner: TaskManagerUser, id: number): Promise<Object> {
     const project: Project = await this.projectsRepository.findOne({ where: { id, owner: { id: owner.id } } });
+
     if (project) {
+      if (project.isBaseProject) { throw new ForbiddenException('Cannot delete base project!'); }
+
       const tasksToBeDeleted: Task[] = await this.tasksRepository.find({
         where: {
           projectId: project.id,

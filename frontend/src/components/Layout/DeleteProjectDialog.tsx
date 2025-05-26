@@ -11,7 +11,7 @@ import {
 // redux
 import { useSelector, useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
-import { selectSelectedProjectId } from '../../store/selectors/projectSelectors';
+import { selectBaseProjectId, selectSelectedProjectId } from '../../store/selectors/projectSelectors';
 import { deleteProject } from '../../store/slices/projectsSlice';
 // type
 import Project from '../../interfaces/Project.interface';
@@ -35,6 +35,7 @@ export default function DeleteProjectDialog(props: DeleteProjectDialogProps) {
 
   // redux
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
+  const localBaseProjectId: number | null = useSelector(selectBaseProjectId());
 
   // state
   const [ showConfirmDeleteDialog, setShowConfirmDeleteDialog ] = React.useState<boolean>(true);
@@ -52,7 +53,7 @@ export default function DeleteProjectDialog(props: DeleteProjectDialogProps) {
           setShowConfirmDeleteDialog(false);
 
           if (focusedProject.id === localSelectedProjectId) { // if the user was viewing the project being deleted
-            onDeleteCallback(null);
+            onDeleteCallback(localBaseProjectId);
           } else if (localSelectedProjectId === null) {
             onDeleteCallback(localSelectedProjectId);
           }

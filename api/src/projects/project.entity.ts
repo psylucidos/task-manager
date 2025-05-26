@@ -9,6 +9,9 @@ export class Project {
   @Column()
   name: string;
 
+  @Column({ type: 'bool', default: false })
+  isBaseProject: Boolean;
+
   /* foreign keys */
 
   @ManyToOne(() => TaskManagerUser)

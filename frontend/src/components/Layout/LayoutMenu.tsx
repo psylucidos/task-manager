@@ -16,9 +16,6 @@ import {
   useTheme
 } from '@mui/material';
 // icons
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -31,7 +28,7 @@ import { useNavigate } from 'react-router';
 import { useSelector, useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
 import { selectSelectedProjectId, selectAllProjects } from '../../store/selectors/projectSelectors';
-import { setSelectedProject, setProjects } from '../../store/slices/projectsSlice';
+import { setSelectedProject, setProjects, setBaseProjectId } from '../../store/slices/projectsSlice';
 // types
 import Project from '../../interfaces/Project.interface';
 // axios
@@ -60,7 +57,6 @@ export default function LayoutMenu(props: LayoutMenuProps) {
   const localProjects: Project[] = useSelector(selectAllProjects());
 
   // local state
-  const [ projectsDropdownOpen, setProjectsDropdownOpen ] = React.useState(false);
   const [ projectMenuAnchorEl, setProjectMenuAnchorEl ] = React.useState<null | HTMLElement>(null);
 
   // dialog states
@@ -110,12 +106,13 @@ export default function LayoutMenu(props: LayoutMenuProps) {
     api.get('/projects/get')
       .then((res) => {
         console.log(res);
-        const { data } = res;
+        const data: Project[] = res.data;
         dispatch(setProjects(data));
-        dispatch(setSelectedProject(null));
-        
-        if (localSelectedProjectId) {
-          setProjectsDropdownOpen(true);
+
+        const baseProject = data.find((current: Project) => current.isBaseProject);
+        if (baseProject) {
+          dispatch(setSelectedProject(baseProject.id));
+          dispatch(setBaseProjectId(baseProject.id));
         }
       })
       .catch((err) => {
@@ -129,68 +126,54 @@ export default function LayoutMenu(props: LayoutMenuProps) {
         sx={{ background: isMobile ? theme.palette.background.default : '' }}
         subheader={
           <ListSubheader sx={{ background: isMobile ? theme.palette.background.default : '' }} component="div">
+            My Projects
+          </ListSubheader>
+        }
+      >
+        {localProjects.map((project: Project) => (
+          <ListItemButton
+            key={project.id}
+            dense
+            onClick={() => linkToTasksByProject(project.id)}
+            sx={{ pl: 4 }}
+            selected={window.location.href.includes('tasks') && localSelectedProjectId === project.id}
+          >
+            <ListItemText primary={project.name} />
+            <ListItemIcon sx={{ minWidth: '24px' }}>
+              <IconButton disabled={project.isBaseProject} onClick={(e) => { handleProjectDropdownButtonClick(e, project) }}>
+                <MoreVertIcon />
+              </IconButton>
+            </ListItemIcon>
+          </ListItemButton>
+        ))}
+        <ListItemButton
+          sx={{ pl: 4 }}
+          onClick={() => { setShowAddProjectDialog(true); }}
+        >
+          <ListItemIcon sx={{ minWidth: 40 }}>
+            <AddIcon />
+          </ListItemIcon>
+          <ListItemText sx={{ color: 'text.secondary' }} secondary={`Add Project`} />
+        </ListItemButton>
+
+        <Menu
+          anchorEl={projectMenuAnchorEl}
+          open={Boolean(projectMenuAnchorEl)}
+          onClose={() => { setProjectMenuAnchorEl(null); }}
+        >
+          <MenuItem onClick={() => { setProjectMenuAnchorEl(null); setShowRenameProjectDialog(true); }}>Rename</MenuItem>
+          <MenuItem onClick={() => { setProjectMenuAnchorEl(null); setShowConfirmProjectDeleteDialog(true); }}>Delete</MenuItem>
+        </Menu>
+      </List>
+
+      <List
+        sx={{ background: isMobile ? theme.palette.background.default : '' }}
+        subheader={
+          <ListSubheader sx={{ background: isMobile ? theme.palette.background.default : '' }} component="div">
             Pages
           </ListSubheader>
         }
       >
-        <ListItem disablePadding>
-          <ListItemButton
-            selected={window.location.href.includes('tasks') && localSelectedProjectId === null}
-            onClick={() => linkToTasksByProject(null)}
-            sx={{ pl: 2 }}
-          >
-            <ListItemIcon sx={{ minWidth: '40px' }}>
-              <FormatListBulletedIcon />
-            </ListItemIcon>
-            <ListItemText primary="Tasks" />
-
-            <IconButton onClick={(e) => { e.stopPropagation(); setProjectsDropdownOpen(!projectsDropdownOpen); }}>
-              {projectsDropdownOpen ?
-                <ExpandLessIcon sx={{ minWidth: '24px' }}/>
-              : <ExpandMoreIcon sx={{ minWidth: '24px' }}/>}
-            </IconButton>
-          </ListItemButton>
-        </ListItem>
-        <Collapse in={projectsDropdownOpen} timeout="auto" unmountOnExit>
-          <List
-            component="div"
-            disablePadding
-          >
-            {localProjects.map((project: Project) => (
-              <ListItemButton
-                key={project.id}
-                onClick={() => linkToTasksByProject(project.id)}
-                sx={{ pl: 4 }}
-                selected={window.location.href.includes('tasks') && localSelectedProjectId === project.id}
-              >
-                <ListItemText sx={{ color: 'text.secondary' }} secondary={project.name} />
-                <ListItemIcon sx={{ minWidth: '24px' }}>
-                  <IconButton onClick={(e) => { handleProjectDropdownButtonClick(e, project) }}>
-                    <MoreVertIcon />
-                  </IconButton>
-                </ListItemIcon>
-              </ListItemButton>
-            ))}
-            <ListItemButton
-              sx={{ pl: 4 }}
-              onClick={() => { setShowAddProjectDialog(true); }}
-            >
-              <ListItemIcon sx={{ minWidth: 40 }}>
-                <AddIcon />
-              </ListItemIcon>
-              <ListItemText sx={{ color: 'text.secondary' }} secondary={`Add Project`} />
-            </ListItemButton>
-          </List>
-          <Menu
-            anchorEl={projectMenuAnchorEl}
-            open={Boolean(projectMenuAnchorEl)}
-            onClose={() => { setProjectMenuAnchorEl(null); }}
-          >
-            <MenuItem onClick={() => { setProjectMenuAnchorEl(null); setShowRenameProjectDialog(true); }}>Rename</MenuItem>
-            <MenuItem onClick={() => { setProjectMenuAnchorEl(null); setShowConfirmProjectDeleteDialog(true); }}>Delete</MenuItem>
-          </Menu>
-        </Collapse>
-
         <ListItem disablePadding>
           <ListItemButton
             selected={window.location.href.includes('todo')}

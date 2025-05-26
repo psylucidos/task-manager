@@ -5,11 +5,13 @@ import Project from '../../interfaces/Project.interface';
 interface ProjectsState {
   projects: Project[];
   selectedProjectId: number | null;
+  baseProjectId: number | null;
 }
 
 const initialState: ProjectsState = {
   projects: [],
-  selectedProjectId: null
+  selectedProjectId: null,
+  baseProjectId: null,
 };
 
 const projectsSlice = createSlice({
@@ -18,6 +20,9 @@ const projectsSlice = createSlice({
   reducers: {
     setProjects: (state, action: PayloadAction<Project[]>) => {
       state.projects = action.payload;
+    },
+    setBaseProjectId: (state, action: PayloadAction<number>) => {
+      state.baseProjectId = action.payload;
     },
     setSelectedProject: (state, action: PayloadAction<number | null>) => {
       state.selectedProjectId = action.payload;
@@ -37,6 +42,13 @@ const projectsSlice = createSlice({
   },
 });
 
-export const { setProjects, setSelectedProject, createProject, updateProject, deleteProject } = projectsSlice.actions;
+export const {
+  setProjects,
+  setBaseProjectId,
+  setSelectedProject,
+  createProject,
+  updateProject,
+  deleteProject
+} = projectsSlice.actions;
 
 export default projectsSlice.reducer;

@@ -29,89 +29,55 @@ export default function TasksPage() {
 
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
 
-  const fetchTasks = async (projectId?: number | null) => {
+  const fetchTasks = async (projectId: number) => {
     setTasksReady(false);
 
-    if (projectId) {
-      api.get(`/tasks/normalized/get/project/${projectId}`)
-        .then((res) => {
-          console.log(res);
-          const fetchedTasks: Task[] = res.data;
+    api.get(`/tasks/normalized/get/project/${projectId}`)
+      .then((res) => {
+        console.log(res);
+        const fetchedTasks: Task[] = res.data;
 
-          dispatch(setTasks(fetchedTasks));
-          setTasksReady(true);
-        })
-        .catch(console.log);
-    } else {
-      api.get('/tasks/normalized/get')
-        .then((res) => {
-          console.log(res);
-          const fetchedTasks: Task[] = res.data;
-
-          dispatch(setTasks(fetchedTasks));
-          setTasksReady(true);
-        })
-        .catch(console.log);
-    }
+        dispatch(setTasks(fetchedTasks));
+        setTasksReady(true);
+      })
+      .catch(console.log);
   };
 
-  const fetchEvents = async (projectId?: number | null) => {
+  const fetchEvents = async (projectId: number) => {
     setEventsReady(false);
 
-    if (projectId) {
-      api.get(`/events/get/project/${projectId}`)
-        .then((res) => {
-          console.log(res);
-          const fetchedEvents: Event[] = res.data;
+    api.get(`/events/get/project/${projectId}`)
+      .then((res) => {
+        console.log(res);
+        const fetchedEvents: Event[] = res.data;
 
-          dispatch(setEvents(fetchedEvents));
-          setEventsReady(true);
-        })
-        .catch(console.log);
-    } else {
-      api.get('/events/get')
-        .then((res) => {
-          console.log(res);
-          const fetchedEvents: Event[] = res.data;
-
-          dispatch(setEvents(fetchedEvents));
-          setEventsReady(true);
-        })
-        .catch(console.log);
-    }
+        dispatch(setEvents(fetchedEvents));
+        setEventsReady(true);
+      })
+      .catch(console.log);
   };
 
-  const fetchRecurringTasks = async (projectId?: number | null) => {
+  const fetchRecurringTasks = async (projectId: number) => {
     setRecurringTasksReady(false);
 
-    if (projectId) {
-      api.get(`/recurring/get/project/${projectId}`)
-        .then((res) => {
-          console.log(res);
-          const fetchedEvents: RecurringTask[] = res.data;
+    api.get(`/recurring/get/project/${projectId}`)
+      .then((res) => {
+        console.log(res);
+        const fetchedEvents: RecurringTask[] = res.data;
 
-          dispatch(setRecurringTasks(fetchedEvents));
-          setRecurringTasksReady(true);
-        })
-        .catch(console.log);
-    } else {
-      api.get('/recurring/get')
-        .then((res) => {
-          console.log(res);
-          const fetchedEvents: RecurringTask[] = res.data;
-
-          dispatch(setRecurringTasks(fetchedEvents));
-          setRecurringTasksReady(true);
-        })
-        .catch(console.log);
-    }
+        dispatch(setRecurringTasks(fetchedEvents));
+        setRecurringTasksReady(true);
+      })
+      .catch(console.log);
   };
 
   React.useEffect(() => {
     // when selected project ID changes
-    fetchTasks(localSelectedProjectId);
-    fetchEvents(localSelectedProjectId);
-    fetchRecurringTasks(localSelectedProjectId);
+    if (localSelectedProjectId) {
+      fetchTasks(localSelectedProjectId);
+      fetchEvents(localSelectedProjectId);
+      fetchRecurringTasks(localSelectedProjectId);
+    }
   }, [localSelectedProjectId]);
 
   return (

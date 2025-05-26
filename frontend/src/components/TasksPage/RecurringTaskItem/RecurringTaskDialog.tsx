@@ -124,7 +124,6 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
       api.post(`/recurring/create`, saveData)
         .then((res) => {
           console.log(res);
-          const savedTask: RecurringTask = res.data;
 
           setOpen(false);
           setLoading(false);
@@ -139,7 +138,6 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
       api.put(`/recurring/update/${saveData.id}`, saveData)
         .then((res) => {
           console.log(res);
-          const savedTask: RecurringTask = res.data;
 
           setOpen(false);
           setLoading(false);
@@ -210,11 +208,10 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
                 onChange={(e) => {
                   setRecurringTaskData({
                     ...recurringTaskData,
-                    projectId: e.target.value ? Number(e.target.value) : null
+                    projectId: Number(e.target.value)
                   });
                 }}
               >
-                <MenuItem value={0}>None</MenuItem>
                 { localProjects.map((project: Project) => (
                   <MenuItem key={project.id} value={project.id}>{project.name}</MenuItem>
                 ))}

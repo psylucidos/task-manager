@@ -145,16 +145,10 @@ export default function TaskDialog(props: TaskDialogProps) {
       api.post(`/tasks/normalized/create`, saveData)
         .then((res) => {
           console.log(res);
-          const savedTask: Task = res.data;
 
           setOpen(false);
           setTaskData(originalTaskData);
           setLoading(false);
-
-          // if the user has created or updated a task into a different project, change view to that project
-          if (localSelectedProjectId !== null && localSelectedProjectId !== saveData.projectId) {
-            dispatch(setSelectedProject(saveData.projectId));
-          }
 
           onSave(saveData);
         })
@@ -166,16 +160,10 @@ export default function TaskDialog(props: TaskDialogProps) {
       api.put(`/tasks/normalized/update/${saveData.id}`, saveData)
         .then((res) => {
           console.log(res);
-          const savedTask: Task = res.data;
 
           setOpen(false);
           setTaskData(originalTaskData);
           setLoading(false);
-
-          // if the user has created or updated a task into a different project, change view to that project
-          if (localSelectedProjectId !== null && localSelectedProjectId !== saveData.projectId) {
-            dispatch(setSelectedProject(saveData.projectId));
-          }
 
           onSave(saveData);
         })
@@ -243,11 +231,10 @@ export default function TaskDialog(props: TaskDialogProps) {
                 onChange={(e) => {
                   setTaskData({
                     ...taskData,
-                    projectId: e.target.value ? Number(e.target.value) : null
+                    projectId: Number(e.target.value)
                   });
                 }}
               >
-                <MenuItem value={0}>None</MenuItem>
                 { localProjects.map((project: Project) => (
                   <MenuItem key={project.id} value={project.id}>{project.name}</MenuItem>
                 ))}

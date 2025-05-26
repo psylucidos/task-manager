@@ -85,7 +85,7 @@ export default function TaskList(props: TaskListProps) {
       <List
         component="div"
         disablePadding
-        subheader={ localParentTaskId === null &&
+        subheader={localParentTaskId === null &&
           <ListSubheader component="div" id="nested-list-subheader">
             Tasks
           </ListSubheader>

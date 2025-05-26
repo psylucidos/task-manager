@@ -7,16 +7,13 @@ import {
 // icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
-import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
 // redux
 import { useSelector } from 'react-redux';
 import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
-import { selectProjectById } from '../../../store/selectors/projectSelectors';
 // types
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
-import Project from '../../../interfaces/Project.interface';
 // components
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
@@ -31,7 +28,6 @@ export default function TaskListRecurringItemContent(props: TaskListItemContentP
 
   // local constants
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
-  const localProject: Project | undefined = useSelector(selectProjectById(localRecurringTask.projectId));
 
   return (
     <ListItemText
@@ -78,17 +74,6 @@ export default function TaskListRecurringItemContent(props: TaskListItemContentP
             marginBottom: '-4px',
             marginLeft: '8px'
           }} />{convertTimeToMinutesString(localRecurringTask.time)}
-
-          {localProject &&
-            <React.Fragment>
-            <LocalOfferIcon sx={{
-                height: '18px',
-                width: '20px',
-                marginBottom: '-4px',
-                marginLeft: '8px'
-              }} />{localProject.name}
-            </React.Fragment>
-          }
         </Typography>
       }
     />

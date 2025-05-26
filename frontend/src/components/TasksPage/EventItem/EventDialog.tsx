@@ -62,7 +62,7 @@ const emptyEventData: Event = {
 };
 
 interface EventDialogProps {
-  onSave: (event: Event) => void;
+  onSave: () => void;
   onCancel: () => void;
   addMode: boolean;
   parentTaskId: number | null;
@@ -141,11 +141,11 @@ export default function EventDialog(props: EventDialogProps) {
       api.post(`/events/create`, saveData)
         .then((res) => {
           console.log(res);
-          const savedEvent: Event = res.data;
+          
           setOpen(false);
           setEventData(originalEventData);
           setLoading(false);
-          onSave(savedEvent);
+          onSave();
         })
         .catch((err) => {
           console.error(err);
@@ -155,11 +155,11 @@ export default function EventDialog(props: EventDialogProps) {
       api.put(`/events/update/${saveData.id}`, saveData)
         .then((res) => {
           console.log(res);
-          const savedEvent: Event = res.data;
+
           setOpen(false);
           setEventData(originalEventData);
           setLoading(false);
-          onSave(savedEvent);
+          onSave();
         })
         .catch((err) => {
           console.error(err);
@@ -263,12 +263,11 @@ export default function EventDialog(props: EventDialogProps) {
               <Select
                 labelId="demo-simple-select-label"
                 id="demo-simple-select"
-                value={eventData.projectId === null ? 0 : eventData.projectId}
+                value={eventData.projectId}
                 label="Project"
                 disabled={parentTaskId !== null}
                 onChange={handleProjectChange}
               >
-                <MenuItem value={0}>None</MenuItem>
                 { localProjects.map((project: Project) => (
                   <MenuItem key={project.id} value={project.id}>{project.name}</MenuItem>
                 ))}

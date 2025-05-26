@@ -10,6 +10,11 @@ export const selectSelectedProjectId = () => createSelector(
   (projects) => projects.selectedProjectId
 );
 
+export const selectBaseProjectId = () => createSelector(
+  [selectProjects],
+  (projects) => projects.baseProjectId
+);
+
 export const selectAllProjects = () => createSelector(
   [selectProjects],
   (projects) => projects.projects
