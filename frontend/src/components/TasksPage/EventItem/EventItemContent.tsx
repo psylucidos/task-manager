@@ -11,10 +11,10 @@ import NotesIcon from '@mui/icons-material/Notes';
 // redux
 import { useSelector } from 'react-redux';
 import { selectEventById } from '../../../store/selectors/eventSelectors';
-import { selectCategoryById } from '../../../store/selectors/categorySelectors';
+import { selectProjectById } from '../../../store/selectors/projectSelectors';
 // types
 import Event from '../../../interfaces/Event.interface';
-import Category from '../../../interfaces/Category.interface';
+import Project from '../../../interfaces/Project.interface';
 // components
 import { convertPriorityToString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
@@ -29,7 +29,7 @@ export default function EventItemContent(props: EventItemContentProps) {
 
   // local constants
   const localEvent: Event = useSelector(selectEventById(eventId)) as Event;
-  const localCategory: Category | undefined = useSelector(selectCategoryById(localEvent.categoryId));
+  const localProject: Project | undefined = useSelector(selectProjectById(localEvent.projectId));
 
   return (
     <ListItemText
@@ -63,14 +63,14 @@ export default function EventItemContent(props: EventItemContentProps) {
             ml: '4px'
           }} />{convertPriorityToString(localEvent.priority)} 
 
-          {localCategory &&
+          {localProject &&
             <React.Fragment>
               <LocalOfferIcon sx={{
                   height: '18px',
                   width: '20px',
                   marginBottom: '-4px',
                   ml: '6px'
-                }} />{localCategory.name}
+                }} />{localProject.name}
             </React.Fragment>
           }
         </Typography>

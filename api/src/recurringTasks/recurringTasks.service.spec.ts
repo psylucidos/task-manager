@@ -3,7 +3,7 @@ import { RecurringTasksService } from './recurringTasks.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { RecurringTask, RecurringTaskCompletion } from './recurringTask.entity';
 import { TaskManagerUser } from '../users/user.entity';
-import { Category } from '../categories/category.entity';
+import { Project } from '../projects/project.entity';
 import { Task } from '../tasks/task.entity';
 import { Repository } from 'typeorm';
 import { NotFoundException, ForbiddenException, InternalServerErrorException } from '@nestjs/common';
@@ -14,12 +14,12 @@ describe('RecurringTasksService', () => {
   let recurringTaskRepo: Repository<RecurringTask>;
   let recurringCompletionRepo: Repository<RecurringTaskCompletion>;
   let userRepo: Repository<TaskManagerUser>;
-  let categoryRepo: Repository<Category>;
+  let projectRepo: Repository<Project>;
   let taskRepo: Repository<Task>;
 
   const mockUser = { id: 1 } as TaskManagerUser;
-  const mockTask = { id: 1, categoryId: 2 } as Task;
-  const mockCategory = { id: 2 } as Category;
+  const mockTask = { id: 1, projectId: 2 } as Task;
+  const mockProject = { id: 2 } as Project;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -29,7 +29,7 @@ describe('RecurringTasksService', () => {
         { provide: getRepositoryToken(RecurringTaskCompletion), useValue: {} },
         { provide: getRepositoryToken(Task), useValue: {} },
         { provide: getRepositoryToken(TaskManagerUser), useValue: {} },
-        { provide: getRepositoryToken(Category), useValue: {} },
+        { provide: getRepositoryToken(Project), useValue: {} },
       ],
     }).compile();
 
@@ -37,7 +37,7 @@ describe('RecurringTasksService', () => {
     recurringTaskRepo = module.get(getRepositoryToken(RecurringTask));
     recurringCompletionRepo = module.get(getRepositoryToken(RecurringTaskCompletion));
     userRepo = module.get(getRepositoryToken(TaskManagerUser));
-    categoryRepo = module.get(getRepositoryToken(Category));
+    projectRepo = module.get(getRepositoryToken(Project));
     taskRepo = module.get(getRepositoryToken(Task));
 
     // Setup empty jest mocks
@@ -53,7 +53,7 @@ describe('RecurringTasksService', () => {
     (recurringCompletionRepo.delete as jest.Mock) = jest.fn();
 
     (userRepo.findOneBy as jest.Mock) = jest.fn();
-    (categoryRepo.findOneBy as jest.Mock) = jest.fn();
+    (projectRepo.findOneBy as jest.Mock) = jest.fn();
     (taskRepo.findOneBy as jest.Mock) = jest.fn();
   });
 
@@ -80,9 +80,9 @@ describe('RecurringTasksService', () => {
 
   describe('createRecurringTask', () => {
     it('creates and returns a task', async () => {
-      const inputData = { title: 'Task', categoryId: 2 };
+      const inputData = { title: 'Task', projectId: 2 };
       (userRepo.findOneBy as jest.Mock).mockResolvedValue(mockUser);
-      (categoryRepo.findOneBy as jest.Mock).mockResolvedValue(mockCategory);
+      (projectRepo.findOneBy as jest.Mock).mockResolvedValue(mockProject);
       (recurringTaskRepo.create as jest.Mock).mockReturnValue(inputData);
       (recurringTaskRepo.save as jest.Mock).mockResolvedValue(inputData);
 

@@ -24,10 +24,10 @@ export class EventsController {
     return this.eventsService.getEventById(req.user, id);
   }
 
-  @Get('get/category/:category')
+  @Get('get/project/:project')
   @HttpCode(200)
-  getEventsByCategory(@Request() req, @Param('category') category: number): Promise<Event[]> {
-    return this.eventsService.getEventsByCategory(req.user, category);
+  getEventsByProject(@Request() req, @Param('project') project: number): Promise<Event[]> {
+    return this.eventsService.getEventsByProject(req.user, project);
   }
 
   @Post('create')

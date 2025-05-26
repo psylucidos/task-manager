@@ -19,7 +19,7 @@ describe('RecurringTasksController', () => {
           provide: RecurringTasksService,
           useValue: {
             getRecurringTasks: jest.fn(),
-            getRecurringTasksByCategory: jest.fn(),
+            getRecurringTasksByProject: jest.fn(),
             getRecurringTaskById: jest.fn(),
             createRecurringTask: jest.fn(),
             updateRecurringTask: jest.fn(),
@@ -47,10 +47,10 @@ describe('RecurringTasksController', () => {
     });
   });
 
-  describe('getRecurringTasksByCategory', () => {
-    it('returns tasks by category', async () => {
-      (service.getRecurringTasksByCategory as jest.Mock).mockResolvedValue([mockTask]);
-      const result = await controller.getTasksRecurringByCategory({ user: mockUser }, 2);
+  describe('getRecurringTasksByProject', () => {
+    it('returns tasks by project', async () => {
+      (service.getRecurringTasksByProject as jest.Mock).mockResolvedValue([mockTask]);
+      const result = await controller.getTasksRecurringByProject({ user: mockUser }, 2);
       expect(result).toEqual([mockTask]);
     });
   });
@@ -65,7 +65,7 @@ describe('RecurringTasksController', () => {
 
   describe('createRecurringTask', () => {
     it('creates a new recurring task', async () => {
-      const dto: CreateRecurringTaskDto = { title: 'New', categoryId: 1 } as CreateRecurringTaskDto;
+      const dto: CreateRecurringTaskDto = { title: 'New', projectId: 1 } as CreateRecurringTaskDto;
       (service.createRecurringTask as jest.Mock).mockResolvedValue(mockTask);
       const result = await controller.createRecurringTask({ user: mockUser }, dto);
       expect(result).toEqual(mockTask);

@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RecurringTask, RecurringTaskCompletion } from './recurringTask.entity';
 import { TaskManagerUser } from '../users/user.entity';
-import { Category } from '../categories/category.entity';
+import { Project } from '../projects/project.entity';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
@@ -22,8 +22,8 @@ export class RecurringTasksService {
     private tasksRepository: Repository<Task>,
     @InjectRepository(TaskManagerUser)
     private usersRepository: Repository<TaskManagerUser>,
-    @InjectRepository(Category)
-    private categoryRepository: Repository<Category>,
+    @InjectRepository(Project)
+    private projectRepository: Repository<Project>,
     private readonly recurringTaskGateway: RecurringTasksGateway,
   ) {}
 
@@ -49,18 +49,18 @@ export class RecurringTasksService {
     }
   }
 
-  async getRecurringTasksByCategory(owner: TaskManagerUser, categoryId: number): Promise<RecurringTask[]> {
-    const category: Category = await this.categoryRepository.findOneBy({ id: categoryId });
+  async getRecurringTasksByProject(owner: TaskManagerUser, projectId: number): Promise<RecurringTask[]> {
+    const project: Project = await this.projectRepository.findOneBy({ id: projectId });
 
-    if (category) {
+    if (project) {
       const tasks: RecurringTask[] = await this.recurringTasksRepository.find({
-        where: { owner: { id: owner.id }, categoryId: categoryId },
+        where: { owner: { id: owner.id }, projectId: projectId },
         relations: ['completions']
       });
     
       return tasks;
     } else {
-      throw new NotFoundException('Cannot find tasks! Category does not exist!');
+      throw new NotFoundException('Cannot find tasks! Project does not exist!');
     }
   }
 
@@ -68,7 +68,7 @@ export class RecurringTasksService {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
 
     if (user) {
-      let parentTaskCategoryId = null;
+      let parentTaskProjectId = null;
 
       if (taskData.parentTaskId) {
         const parentTask: Task = await this.tasksRepository.findOneBy({ id: taskData.parentTaskId });
@@ -77,24 +77,24 @@ export class RecurringTasksService {
           taskData.parentTask = parentTask;
           delete taskData.parentTaskId;
 
-          parentTaskCategoryId = parentTask.categoryId;
+          parentTaskProjectId = parentTask.projectId;
         } else {
           throw new NotFoundException('Cannot create task! Parent task does not exist!');
         }
       }
 
-      if (taskData.categoryId) {
-        if (parentTaskCategoryId && parentTaskCategoryId !== taskData.categoryId) {
-          throw new ForbiddenException('Cannot create task! Task category does not match parent!');
+      if (taskData.projectId) {
+        if (parentTaskProjectId && parentTaskProjectId !== taskData.projectId) {
+          throw new ForbiddenException('Cannot create task! Task project does not match parent!');
         }
 
-        const category: Category = await this.categoryRepository.findOneBy({ id: taskData.categoryId });
+        const project: Project = await this.projectRepository.findOneBy({ id: taskData.projectId });
 
-        if (category) {
-          taskData.category = category;
-          delete taskData.categoryId;
+        if (project) {
+          taskData.project = project;
+          delete taskData.projectId;
         } else {
-          throw new NotFoundException('Cannot create task! Category does not exist!');
+          throw new NotFoundException('Cannot create task! Project does not exist!');
         }
       }
 
@@ -115,7 +115,7 @@ export class RecurringTasksService {
       relations: ['completions']
     });
 
-    let parentTaskCategoryId = null;
+    let parentTaskProjectId = null;
     if (taskToBeUpdated) {
       // update parent
       if (updateData.parentTaskId) {
@@ -125,25 +125,25 @@ export class RecurringTasksService {
           updateData.parentTask = parentTask;
           delete updateData.parentTaskId;
 
-          parentTaskCategoryId = parentTask.categoryId;
+          parentTaskProjectId = parentTask.projectId;
         } else {
           throw new NotFoundException('Cannot update task! Parent task does not exist!');
         }
       }
       
-      // update category
-      if (updateData.categoryId) {
-        if (parentTaskCategoryId && parentTaskCategoryId !== updateData.categoryId) {
-          throw new ForbiddenException('Cannot update task! Task category does not match parent!');
+      // update project
+      if (updateData.projectId) {
+        if (parentTaskProjectId && parentTaskProjectId !== updateData.projectId) {
+          throw new ForbiddenException('Cannot update task! Task project does not match parent!');
         }
 
-        const category: Category = await this.categoryRepository.findOneBy({ id: updateData.categoryId });
+        const project: Project = await this.projectRepository.findOneBy({ id: updateData.projectId });
 
-        if (category) {
-          updateData.category = category;
-          delete updateData.categoryId;
+        if (project) {
+          updateData.project = project;
+          delete updateData.projectId;
         } else {
-          throw new NotFoundException('Cannot update task! Category does not exist!');
+          throw new NotFoundException('Cannot update task! Project does not exist!');
         }
       }
 

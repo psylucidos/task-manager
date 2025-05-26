@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Category } from './category.entity';
+import { Project } from './project.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Task } from 'src/tasks/task.entity';
 import { Event } from 'src/events/event.entity';
@@ -11,10 +11,10 @@ import { EventsGateway } from 'src/events/events.gateway';
 import { RecurringTasksGateway } from 'src/recurringTasks/recurringTasks.gatway';
 
 @Injectable()
-export class CategoriesService {
+export class ProjectsService {
   constructor(
-    @InjectRepository(Category)
-    private categoriesRepository: Repository<Category>,
+    @InjectRepository(Project)
+    private projectsRepository: Repository<Project>,
     @InjectRepository(TaskManagerUser)
     private usersRepository: Repository<TaskManagerUser>,
     @InjectRepository(Task)
@@ -28,44 +28,44 @@ export class CategoriesService {
     private readonly recurringTasksGateway: RecurringTasksGateway,
   ) {}
 
-  async findCategories(owner: TaskManagerUser): Promise<Category[]> {
-    return this.categoriesRepository.find({ where: { owner: { id: owner.id } } });
+  async findProjects(owner: TaskManagerUser): Promise<Project[]> {
+    return this.projectsRepository.find({ where: { owner: { id: owner.id } } });
   }
 
-  async findCategoryById(owner: TaskManagerUser, id: number): Promise<Category | undefined> {
-    return this.categoriesRepository.findOne({ where: { id, owner: { id: owner.id } } });
+  async findProjectById(owner: TaskManagerUser, id: number): Promise<Project | undefined> {
+    return this.projectsRepository.findOne({ where: { id, owner: { id: owner.id } } });
   }
 
-  async createCategory(owner: TaskManagerUser, categoryName: string): Promise<Category> {
+  async createProject(owner: TaskManagerUser, projectName: string): Promise<Project> {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
     
     if (user) {
-      const category: Category = this.categoriesRepository.create({ name: categoryName, owner: user });
-      const createdCategory: Category = await this.categoriesRepository.save(category);
-      delete createdCategory.owner;
-      return createdCategory;
+      const project: Project = this.projectsRepository.create({ name: projectName, owner: user });
+      const createdProject: Project = await this.projectsRepository.save(project);
+      delete createdProject.owner;
+      return createdProject;
     } else {
-      throw new NotFoundException('Cannot create category! User does not exist!');
+      throw new NotFoundException('Cannot create project! User does not exist!');
     }
   }
 
-  async updateCategory(owner: TaskManagerUser, id: number, updateData: Partial<Category>): Promise<Category> {
-    const categoryToBeUpdated: Category = await this.categoriesRepository.findOne({ where: { id, owner: { id: owner.id } } });
-    if (categoryToBeUpdated) {
-      Object.assign(categoryToBeUpdated, updateData); // update the existing category object locally
+  async updateProject(owner: TaskManagerUser, id: number, updateData: Partial<Project>): Promise<Project> {
+    const projectToBeUpdated: Project = await this.projectsRepository.findOne({ where: { id, owner: { id: owner.id } } });
+    if (projectToBeUpdated) {
+      Object.assign(projectToBeUpdated, updateData); // update the existing project object locally
 
-      return this.categoriesRepository.save(categoryToBeUpdated);
+      return this.projectsRepository.save(projectToBeUpdated);
     } else {
-      throw new NotFoundException('Category not found!');
+      throw new NotFoundException('Project not found!');
     }
   }
 
-  async deleteCategory(owner: TaskManagerUser, id: number): Promise<Object> {
-    const category: Category = await this.categoriesRepository.findOne({ where: { id, owner: { id: owner.id } } });
-    if (category) {
+  async deleteProject(owner: TaskManagerUser, id: number): Promise<Object> {
+    const project: Project = await this.projectsRepository.findOne({ where: { id, owner: { id: owner.id } } });
+    if (project) {
       const tasksToBeDeleted: Task[] = await this.tasksRepository.find({
         where: {
-          categoryId: category.id,
+          projectId: project.id,
         },
       });
       for (let i = 0; i < tasksToBeDeleted.length; i += 1) {
@@ -74,7 +74,7 @@ export class CategoriesService {
 
       const eventsToBeDeleted: Event[] = await this.eventsRepository.find({
         where: {
-          categoryId: category.id,
+          projectId: project.id,
         },
       });
       for (let i = 0; i < eventsToBeDeleted.length; i += 1) {
@@ -83,16 +83,16 @@ export class CategoriesService {
 
       const recurringTasksToBeDeleted: RecurringTask[] = await this.recurringTasksRepository.find({
         where: {
-          categoryId: category.id,
+          projectId: project.id,
         },
       });
       for (let i = 0; i < recurringTasksToBeDeleted.length; i += 1) {
         this.recurringTasksGateway.broadcastRecurringTaskDeleted(owner, recurringTasksToBeDeleted[i].id);
       }
       
-      return this.categoriesRepository.delete({ id, owner: { id: owner.id } });
+      return this.projectsRepository.delete({ id, owner: { id: owner.id } });
     } else {
-      throw new NotFoundException('Category not found!');
+      throw new NotFoundException('Project not found!');
     }
   }
 }

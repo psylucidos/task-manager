@@ -9,7 +9,7 @@ dayjs.extend(isSameOrBefore);
 dayjs.extend(isBetween);
 // types
 import RecurringTask, { Interval } from '../../interfaces/RecurringTask.interface';
-import Category from '../../interfaces/Category.interface';
+import Project from '../../interfaces/Project.interface';
 
 interface RecurringTasksState {
   recurringTasks: RecurringTask[];
@@ -113,9 +113,9 @@ function isTaskCompletedInCurrentInterval(task: RecurringTask): boolean {
   return false;
 }
 
-interface updateRecurringTasksCategoryByParentListPayload {
+interface updateRecurringTasksProjectByParentListPayload {
   parentIds: number[];
-  category: Category | undefined;
+  project: Project | undefined;
 }
 
 const recurringTasksSlice = createSlice({

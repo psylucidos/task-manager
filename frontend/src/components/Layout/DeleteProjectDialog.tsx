@@ -11,50 +11,50 @@ import {
 // redux
 import { useSelector, useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
-import { selectSelectedCategoryId } from '../../store/selectors/categorySelectors';
-import { deleteCategory } from '../../store/slices/categoriesSlice';
+import { selectSelectedProjectId } from '../../store/selectors/projectSelectors';
+import { deleteProject } from '../../store/slices/projectsSlice';
 // type
-import Category from '../../interfaces/Category.interface';
+import Project from '../../interfaces/Project.interface';
 // axios
 import api from '../../axios';
 
-interface DeleteCategoryDialogProps {
+interface DeleteProjectDialogProps {
   onClose: () => void;
-  onDelete: (newCategoryToSelectId: number | null) => void;
-  focusedCategory: Category | null;
+  onDelete: (newProjectToSelectId: number | null) => void;
+  focusedProject: Project | null;
 }
 
-export default function DeleteCategoryDialog(props: DeleteCategoryDialogProps) {
+export default function DeleteProjectDialog(props: DeleteProjectDialogProps) {
   // props
   const onCloseCallback = props.onClose;
   const onDeleteCallback = props.onDelete;
-  const focusedCategory = props.focusedCategory;
+  const focusedProject = props.focusedProject;
 
   // hooks
   const dispatch = useDispatch<AppDispatch>();
 
   // redux
-  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
+  const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
 
   // state
   const [ showConfirmDeleteDialog, setShowConfirmDeleteDialog ] = React.useState<boolean>(true);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState<boolean>(false);
 
-  const handleDeleteCategory = () => {
+  const handleDeleteProject = () => {
     setConfirmDeleteLoading(true);
 
-    if (focusedCategory !== null) {
-      api.delete(`/categories/delete/${focusedCategory.id}`)
+    if (focusedProject !== null) {
+      api.delete(`/projects/delete/${focusedProject.id}`)
         .then((res) => {
           console.log(res);
 
-          dispatch(deleteCategory(focusedCategory.id));
+          dispatch(deleteProject(focusedProject.id));
           setShowConfirmDeleteDialog(false);
 
-          if (focusedCategory.id === localSelectedCategoryId) { // if the user was viewing the category being deleted
+          if (focusedProject.id === localSelectedProjectId) { // if the user was viewing the project being deleted
             onDeleteCallback(null);
-          } else if (localSelectedCategoryId === null) {
-            onDeleteCallback(localSelectedCategoryId);
+          } else if (localSelectedProjectId === null) {
+            onDeleteCallback(localSelectedProjectId);
           }
         })
         .catch((err) => {
@@ -64,7 +64,7 @@ export default function DeleteCategoryDialog(props: DeleteCategoryDialogProps) {
           setConfirmDeleteLoading(false);
         });
     } else {
-      console.error('Cannot delete category with id NULL!');
+      console.error('Cannot delete project with id NULL!');
       setConfirmDeleteLoading(false);
     }
   }
@@ -75,16 +75,16 @@ export default function DeleteCategoryDialog(props: DeleteCategoryDialogProps) {
       onClose={() => { setShowConfirmDeleteDialog(false); onCloseCallback(); }}
     >
       <DialogTitle>
-        Delete Category "{focusedCategory?.name}"?
+        Delete Project "{focusedProject?.name}"?
       </DialogTitle>
       <DialogContent>
         <DialogContentText>
-          Deleting this category will delete all of it's tasks and their respective subtasks. This action cannot be undone!
+          Deleting this project will delete all of it's tasks and their respective subtasks. This action cannot be undone!
         </DialogContentText>
       </DialogContent>
       <DialogActions>
         <Button onClick={() => { setShowConfirmDeleteDialog(false); onCloseCallback(); }}>Cancel</Button>
-        <Button loading={confirmDeleteLoading} onClick={() => { handleDeleteCategory(); onCloseCallback(); }} autoFocus>
+        <Button loading={confirmDeleteLoading} onClick={() => { handleDeleteProject(); onCloseCallback(); }} autoFocus>
           Delete
         </Button>
       </DialogActions>

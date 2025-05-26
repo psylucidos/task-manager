@@ -1,4 +1,4 @@
-import Category from "./Category.interface";
+import Project from "./Project.interface";
 
 export default interface NormalizedTask {
   id: number;
@@ -14,6 +14,6 @@ export default interface NormalizedTask {
 
   parentTaskId: number | null;
   parentTask?: NormalizedTask;
-  categoryId: number | null;
-  category?: Category;
+  projectId: number | null;
+  project?: Project;
 }

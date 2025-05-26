@@ -18,7 +18,7 @@ describe('NormalizedTasksController', () => {
 
   const mockNormalizedTasksService = {
     getTasksNormalized: jest.fn(),
-    getTasksNormalizedByCategory: jest.fn(),
+    getTasksNormalizedByProject: jest.fn(),
     getTaskByIdNormalized: jest.fn(),
     createTaskNormalized: jest.fn(),
     updateTaskNormalized: jest.fn(),
@@ -52,10 +52,10 @@ describe('NormalizedTasksController', () => {
     expect(await controller.getTasks(mockRequest)).toEqual(tasks);
   });
 
-  it('should get normalized tasks by category', async () => {
+  it('should get normalized tasks by project', async () => {
     const tasks = [{ id: 1 }] as NormalizedTask[];
-    mockNormalizedTasksService.getTasksNormalizedByCategory.mockResolvedValue(tasks);
-    expect(await controller.getTasksByCategory(mockRequest, 3)).toEqual(tasks);
+    mockNormalizedTasksService.getTasksNormalizedByProject.mockResolvedValue(tasks);
+    expect(await controller.getTasksByProject(mockRequest, 3)).toEqual(tasks);
   });
 
   it('should get task by id', async () => {
@@ -68,7 +68,7 @@ describe('NormalizedTasksController', () => {
     const taskDto: CreateTaskDto = {
       title: 'New Task',
       description: '',
-      categoryId: null,
+      projectId: null,
       energy: 3,
       time: 30,
       priority: 2,

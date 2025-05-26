@@ -15,10 +15,10 @@ export class RecurringTasksController {
     return this.recurringTasksService.getRecurringTasks(req.user);
   }
 
-  @Get('get/category/:category')
+  @Get('get/project/:project')
   @HttpCode(200)
-  getTasksRecurringByCategory(@Request() req, @Param('category') category: number): Promise<RecurringTask[]> {
-    return this.recurringTasksService.getRecurringTasksByCategory(req.user, category);
+  getTasksRecurringByProject(@Request() req, @Param('project') project: number): Promise<RecurringTask[]> {
+    return this.recurringTasksService.getRecurringTasksByProject(req.user, project);
   }
 
   @Get('get/:id')

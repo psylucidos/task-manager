@@ -30,7 +30,7 @@ import FlagIcon from '@mui/icons-material/Flag';
 import { useSelector } from 'react-redux';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
 import { selectEventById } from '../../../store/selectors/eventSelectors';
-import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
+import { selectAllProjects, selectSelectedProjectId } from '../../../store/selectors/projectSelectors';
 // dayjs
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
@@ -41,7 +41,7 @@ dayjs.extend(isSameOrAfter);
 // types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
-import Category from '../../../interfaces/Category.interface';
+import Project from '../../../interfaces/Project.interface';
 // axios
 import api from '../../../axios';
 // components
@@ -57,7 +57,7 @@ const emptyEventData: Event = {
   startTime: '',
   endTime: '',
   parentTaskId: null,
-  categoryId: null,
+  projectId: null,
   completed: false,
 };
 
@@ -85,24 +85,24 @@ export default function EventDialog(props: EventDialogProps) {
   // redux
   const originalEventData: Event = eventId !== null ? useSelector(selectEventById(eventId)) as Event : emptyEventData;
   const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
-  const localCategories: Category[] = useSelector(selectAllCategories());
-  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
+  const localProjects: Project[] = useSelector(selectAllProjects());
+  const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
 
   // local state
-  const determineEventCategoryId = () => {
-    if (parentTaskData) { // use parent category
-      return parentTaskData.categoryId;
-    } else if (addMode) { // if new task, use currently selected category
-      return localSelectedCategoryId;
+  const determineEventProjectId = () => {
+    if (parentTaskData) { // use parent project
+      return parentTaskData.projectId;
+    } else if (addMode) { // if new task, use currently selected project
+      return localSelectedProjectId;
     } else { // if task has no parent and already exists
-      return originalEventData.categoryId;
+      return originalEventData.projectId;
     }
   }
 
   const [ eventData, setEventData ] = React.useState<Event>({
     ...originalEventData,
     parentTaskId: parentTaskId ?? null,
-    categoryId: determineEventCategoryId(),
+    projectId: determineEventProjectId(),
   });
   const [ open, setOpen ] = React.useState(true);
   const [ loading, setLoading ] = React.useState(false);
@@ -114,10 +114,10 @@ export default function EventDialog(props: EventDialogProps) {
     setEventData(originalEventData);
   }
 
-  const handleCategoryChange = (event: any) => {
+  const handleProjectChange = (event: any) => {
     setEventData({
       ...eventData,
-      categoryId: event.target.value
+      projectId: event.target.value
     });
   }
 
@@ -133,8 +133,8 @@ export default function EventDialog(props: EventDialogProps) {
 
     let saveData: Event = { ...eventData };
 
-    if (saveData.categoryId === 0) {
-      saveData.categoryId = null;
+    if (saveData.projectId === 0) {
+      saveData.projectId = null;
     }
 
     if (addMode) {
@@ -259,18 +259,18 @@ export default function EventDialog(props: EventDialogProps) {
           </Grid>
           <Grid size={isMobile ? 12 : 4}>
             <FormControl fullWidth>
-              <InputLabel id="demo-simple-select-label">Category</InputLabel>
+              <InputLabel id="demo-simple-select-label">Project</InputLabel>
               <Select
                 labelId="demo-simple-select-label"
                 id="demo-simple-select"
-                value={eventData.categoryId === null ? 0 : eventData.categoryId}
-                label="Category"
+                value={eventData.projectId === null ? 0 : eventData.projectId}
+                label="Project"
                 disabled={parentTaskId !== null}
-                onChange={handleCategoryChange}
+                onChange={handleProjectChange}
               >
                 <MenuItem value={0}>None</MenuItem>
-                { localCategories.map((category: Category) => (
-                  <MenuItem key={category.id} value={category.id}>{category.name}</MenuItem>
+                { localProjects.map((project: Project) => (
+                  <MenuItem key={project.id} value={project.id}>{project.name}</MenuItem>
                 ))}
               </Select>
             </FormControl>

@@ -2,7 +2,7 @@ import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
 
 @Entity()
-export class Category {
+export class Project {
   @PrimaryGeneratedColumn()
   id: number;
 

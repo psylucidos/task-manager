@@ -9,7 +9,7 @@ import { AppDispatch } from '../../store/store';
 import { setTasks } from '../../store/slices/tasksSlice';
 import { setEvents } from '../../store/slices/eventsSlice';
 import { setRecurringTasks } from '../../store/slices/recurringTaskSlice';
-import { selectSelectedCategoryId } from '../../store/selectors/categorySelectors';
+import { selectSelectedProjectId } from '../../store/selectors/projectSelectors';
 // types
 import Task from '../../interfaces/Task.interface';
 import Event from '../../interfaces/Event.interface';
@@ -27,13 +27,13 @@ export default function TasksPage() {
   const [ eventsReady, setEventsReady ] = React.useState<boolean>(false);
   const [ recurringTasksReady, setRecurringTasksReady ] = React.useState<boolean>(false);
 
-  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
+  const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
 
-  const fetchTasks = async (categoryId?: number | null) => {
+  const fetchTasks = async (projectId?: number | null) => {
     setTasksReady(false);
 
-    if (categoryId) {
-      api.get(`/tasks/normalized/get/category/${categoryId}`)
+    if (projectId) {
+      api.get(`/tasks/normalized/get/project/${projectId}`)
         .then((res) => {
           console.log(res);
           const fetchedTasks: Task[] = res.data;
@@ -55,11 +55,11 @@ export default function TasksPage() {
     }
   };
 
-  const fetchEvents = async (categoryId?: number | null) => {
+  const fetchEvents = async (projectId?: number | null) => {
     setEventsReady(false);
 
-    if (categoryId) {
-      api.get(`/events/get/category/${categoryId}`)
+    if (projectId) {
+      api.get(`/events/get/project/${projectId}`)
         .then((res) => {
           console.log(res);
           const fetchedEvents: Event[] = res.data;
@@ -81,11 +81,11 @@ export default function TasksPage() {
     }
   };
 
-  const fetchRecurringTasks = async (categoryId?: number | null) => {
+  const fetchRecurringTasks = async (projectId?: number | null) => {
     setRecurringTasksReady(false);
 
-    if (categoryId) {
-      api.get(`/recurring/get/category/${categoryId}`)
+    if (projectId) {
+      api.get(`/recurring/get/project/${projectId}`)
         .then((res) => {
           console.log(res);
           const fetchedEvents: RecurringTask[] = res.data;
@@ -108,11 +108,11 @@ export default function TasksPage() {
   };
 
   React.useEffect(() => {
-    // when selected category ID changes
-    fetchTasks(localSelectedCategoryId);
-    fetchEvents(localSelectedCategoryId);
-    fetchRecurringTasks(localSelectedCategoryId);
-  }, [localSelectedCategoryId]);
+    // when selected project ID changes
+    fetchTasks(localSelectedProjectId);
+    fetchEvents(localSelectedProjectId);
+    fetchRecurringTasks(localSelectedProjectId);
+  }, [localSelectedProjectId]);
 
   return (
     <Box

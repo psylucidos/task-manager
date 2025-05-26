@@ -5,7 +5,7 @@ import {
   ManyToOne
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
-import { Category } from '../categories/category.entity';
+import { Project } from '../projects/project.entity';
 import { Task } from '../tasks/task.entity';
 
 @Entity()
@@ -43,8 +43,8 @@ export class Event {
   parentTask: Task;
 
   @Column({ nullable: true })
-  categoryId: number;
+  projectId: number;
 
-  @ManyToOne(() => Category, { onDelete: 'CASCADE' })
-  category: Category;
+  @ManyToOne(() => Project, { onDelete: 'CASCADE' })
+  project: Project;
 }

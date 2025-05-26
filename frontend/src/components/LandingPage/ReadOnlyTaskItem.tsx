@@ -25,7 +25,7 @@ interface ReadOnlyTaskItemProps {
   priority: number;
   energy: number;
   time: number;
-  category?: string;
+  project?: string;
   subtasksCompleted: number;
   totalSubtasks: number;
   description?: string;
@@ -61,7 +61,7 @@ export default function ReadOnlyTaskItem({
   priority,
   energy,
   time,
-  category,
+  project,
   subtasksCompleted,
   totalSubtasks,
   description
@@ -93,10 +93,10 @@ export default function ReadOnlyTaskItem({
             {convertEnergyToString(energy)}
             <AccessAlarmIcon sx={{ height: 18, width: 20, mb: '-4px', ml: 1 }} />
             {convertTimeToMinutesString(time)}
-            {category && (
+            {project && (
               <>
                 <LocalOfferIcon sx={{ height: 18, width: 20, mb: '-4px', ml: 1 }} />
-                {category}
+                {project}
               </>
             )}
           </Typography>
