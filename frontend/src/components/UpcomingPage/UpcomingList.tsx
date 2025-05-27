@@ -44,7 +44,11 @@ export default function UpcomingList() {
   const renderSkeletonTasks = (): React.ReactNode => {
     return dates.map((date, index) => (
       <Box key={index} sx={{ mb: 2 }}>
-        <ListSubheader>{date.format('ddd, MMM D, YYYY')}</ListSubheader>
+        <ListSubheader>{
+          date.startOf('year').isSame(dayjs().startOf('year'))
+          ? date.format('dddd, MMM D')
+          : date.format('dddd, MMM D, YYYY')
+        }</ListSubheader>
         <Divider />
 
         { localUncompletedEvents.filter((event: Event) =>
