@@ -5,6 +5,7 @@ import {
   List,
   ListSubheader,
   Divider,
+  Button,
 } from '@mui/material';
 // dayjs
 import dayjs, { Dayjs } from 'dayjs';
@@ -29,17 +30,22 @@ export default function UpcomingList() {
   const localUncompleteRecurringTasks: RecurringTask[] = useSelector(selectUncompleteRecurringTasks());
 
   // local state
-  const [ dates, setDates ] = React.useState<Dayjs[]>([])
+  const [ dates, setDates ] = React.useState<Dayjs[]>([ dayjs().startOf('day') ])
 
-  React.useEffect(() => {
-    const tempDates = [ dayjs().startOf('day') ];
+  const addMonth = () => {
+    const tempDates = [ ...dates ];
+    const datesLength: number = tempDates.length;
 
-    for (let i = 0; i < 31; i += 1) {
+    for (let i = (datesLength - 1); i < (datesLength + 31); i += 1) {
       tempDates.push(tempDates[i].add(1, 'day'));
     }
 
     setDates(tempDates);
-  }, [])
+  }
+
+  React.useEffect(() => {
+    addMonth();
+  }, []);
 
   const renderSkeletonTasks = (): React.ReactNode => {
     return dates.map((date, index) => (
@@ -93,6 +99,12 @@ export default function UpcomingList() {
   return (
     <List disablePadding>
       {renderSkeletonTasks()}
+      <Button
+        sx={{ mt: 2 }}
+        fullWidth
+        variant='outlined'
+        onClick={addMonth}
+      >View More</Button>
     </List>
   );
 }
