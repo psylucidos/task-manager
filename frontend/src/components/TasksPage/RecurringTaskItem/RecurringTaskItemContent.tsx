@@ -9,25 +9,31 @@ import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
+import FolderOpenIcon from '@mui/icons-material/FolderOpen';
 // redux
 import { useSelector } from 'react-redux';
 import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
+import { selectProjectById } from '../../../store/selectors/projectSelectors';
 // types
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
+import Project from '../../../interfaces/Project.interface';
 // components
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
 
 interface TaskListItemContentProps {
   recurringTaskId: number;
+  showProject?: boolean;
 }
 
 export default function RecurringTaskItemContent(props: TaskListItemContentProps) {
   // props
   const { recurringTaskId } = props;
+  const showProject = props.showProject || false;
 
-  // local constants
+  // redux
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
+  const localProject: Project = useSelector(selectProjectById(localRecurringTask.projectId)) as Project;
 
   return (
     <ListItemText
@@ -74,6 +80,18 @@ export default function RecurringTaskItemContent(props: TaskListItemContentProps
             marginBottom: '-4px',
             marginLeft: '8px'
           }} />{convertTimeToMinutesString(localRecurringTask.time)}
+
+          { showProject && (
+            <React.Fragment>
+              <FolderOpenIcon sx={{
+                height: '18px',
+                width: '20px',
+                marginBottom: '-4px',
+                ml: '5px',
+                mr: '1px',
+              }}/>{localProject.name}
+            </React.Fragment>
+          )}
         </Typography>
       }
     />

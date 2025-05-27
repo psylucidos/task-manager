@@ -38,12 +38,14 @@ interface TaskItemProps {
   padding: number;
   parentTaskId: number | null;
   taskId: number;
+  showProject?: boolean;
 }
 
 export default function TaskItem(props: TaskItemProps) {
   // hooks
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const showProject = props.showProject || false;
   
   // props
   const taskId: number = props.taskId;
@@ -62,20 +64,12 @@ export default function TaskItem(props: TaskItemProps) {
 
   // edit task dialog
   const [ editTaskDialogStatus, setEditTaskDialogStatus ] = React.useState(false);
-  const openEditDialog = () => setEditTaskDialogStatus(true);
-  const closeEditDialog = () => setEditTaskDialogStatus(false);
   // add task dialog
   const [ addTaskDialogStatus, setAddTaskDialogStatus ] = React.useState(false);
-  const openAddDialog = () => setAddTaskDialogStatus(true);
-  const closeAddDialog = () => setAddTaskDialogStatus(false);
   // add event dialog
   const [ addEventDialogStatus, setAddEventDialogStatus ] = React.useState(false);
-  const openEventDialog = () => setAddEventDialogStatus(true);
-  const closeEventDialog = () => setAddEventDialogStatus(false);
   // add recurring task dialog
   const [ addRecurringTaskDialogStatus, setAddRecurringTaskDialogStatus ] = React.useState(false);
-  const openRecurringTaskDialog = () => setAddRecurringTaskDialogStatus(true);
-  const closeRecurringTaskDialog = () => setAddRecurringTaskDialogStatus(false);
 
   const handleEditDialogSave = () => {
     setEditTaskDialogStatus(false);
@@ -92,7 +86,7 @@ export default function TaskItem(props: TaskItemProps) {
         sx={{ pl: inheritedPadding+1, pr: isMobile ? 1 : '' }}
         onMouseEnter={() => setItemIsHovered(true)}
         onMouseLeave={() => setItemIsHovered(false)}
-        onClick={openEditDialog}
+        onClick={() => { setEditTaskDialogStatus(true); }}
       >
         {/* dropdown button with dynamic icon */}
         <ListItemIcon
@@ -112,6 +106,7 @@ export default function TaskItem(props: TaskItemProps) {
         {/* task information */}
         <TaskItemContent
           taskId={localTask.id}
+          showProject={showProject}
         />
 
         <TaskItemActions
@@ -138,7 +133,7 @@ export default function TaskItem(props: TaskItemProps) {
         <TaskDialog
           parentTaskId={parentTaskId}
           onSave={handleEditDialogSave}
-          onCancel={closeEditDialog}
+          onCancel={() => { setEditTaskDialogStatus(false); }}
           taskId={localTask.id}
           addMode={false}
         />
@@ -147,8 +142,8 @@ export default function TaskItem(props: TaskItemProps) {
       {/* dialog for adding subtask */}
       { addTaskDialogStatus &&
         <TaskDialog
-          onSave={() => { setShowSubtasks(true); closeAddDialog () }}
-          onCancel={closeAddDialog}
+          onSave={() => { setShowSubtasks(true); setAddTaskDialogStatus(false); }}
+          onCancel={() => { setAddTaskDialogStatus(false); }}
           parentTaskId={localTask.id}
           taskId={null}
           addMode={true}
@@ -157,18 +152,18 @@ export default function TaskItem(props: TaskItemProps) {
       {/* dialog for adding event */}
       { addEventDialogStatus &&
         <EventDialog
-          onSave={() => { setShowSubtasks(true); closeEventDialog(); }}
-          onCancel={closeEventDialog}
+          onSave={() => { setShowSubtasks(true); setAddEventDialogStatus(false); }}
+          onCancel={() => { setAddEventDialogStatus(false); }}
           parentTaskId={localTask.id}
           eventId={null}
           addMode={true}
         /> }
 
-      {/* dialog for adding event */}
+      {/* dialog for adding recurring subtask */}
       { addRecurringTaskDialogStatus &&
         <RecurringTaskDialog
-          onSave={() => { setShowSubtasks(true); closeRecurringTaskDialog(); }}
-          onCancel={closeRecurringTaskDialog}
+          onSave={() => { setShowSubtasks(true); setAddRecurringTaskDialogStatus(false); }}
+          onCancel={() => { setAddRecurringTaskDialogStatus(false); }}
           parentTaskId={localTask.id}
           recurringTaskId={null}
           addMode={true}

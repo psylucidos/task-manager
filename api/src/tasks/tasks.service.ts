@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DeleteResult, Repository } from 'typeorm';
+import { DeleteResult, IsNull, Not, Repository } from 'typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
@@ -54,6 +54,19 @@ export class NormalizedTasksService {
     return this.tasksRepository.find({
       where: {
         owner: { id: owner.id }
+      },
+      relations: [ 'subtasks' ],
+      order: {
+        dueDate: 'ASC'
+      }
+    });
+  }
+
+  async getTasksWithDueDateWithSubtasks(owner: TaskManagerUser): Promise<Task[]> {
+    return this.tasksRepository.find({
+      where: {
+        owner: { id: owner.id },
+        dueDate: Not(IsNull()),
       },
       relations: [ 'subtasks' ],
       order: {

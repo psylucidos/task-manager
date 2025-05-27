@@ -2,7 +2,6 @@ import * as React from 'react';
 // mui
 import {
   Box,
-  Collapse,
   IconButton,
   List,
   ListSubheader,
@@ -22,6 +21,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import BugReportIcon from '@mui/icons-material/BugReport';
 import AddCommentIcon from '@mui/icons-material/AddComment';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 // router
 import { useNavigate } from 'react-router';
 // redux
@@ -71,6 +71,10 @@ export default function LayoutMenu(props: LayoutMenuProps) {
   const linkToToDo = () => {
     if (onClickCallback) { onClickCallback(); }
     navigate('/app/todo');
+  }
+  const linkToUpcoming = () => {
+    if (onClickCallback) { onClickCallback(); }
+    navigate('/app/upcoming');
   }
   const linkToDashboard = () => {
     if (onClickCallback) { onClickCallback(); }
@@ -184,6 +188,19 @@ export default function LayoutMenu(props: LayoutMenuProps) {
               <ArrowForwardIcon />
             </ListItemIcon>
             <ListItemText primary="To Do" />
+          </ListItemButton>
+        </ListItem>
+
+        <ListItem disablePadding>
+          <ListItemButton
+            selected={window.location.href.includes('upcoming')}
+            onClick={linkToUpcoming}
+            sx={{ pl: 2 }}
+          >
+            <ListItemIcon sx={{ minWidth: '40px' }}>
+              <CalendarMonthIcon />
+            </ListItemIcon>
+            <ListItemText primary="Upcoming" />
           </ListItemButton>
         </ListItem>
 

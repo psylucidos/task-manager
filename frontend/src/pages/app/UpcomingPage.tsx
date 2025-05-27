@@ -1,0 +1,90 @@
+import * as React from 'react';
+// mui
+import {
+  Box,
+} from '@mui/material';
+// redux
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../../store/store';
+import { setTasks } from '../../store/slices/tasksSlice';
+import { setEvents } from '../../store/slices/eventsSlice';
+import { setRecurringTasks } from '../../store/slices/recurringTaskSlice';
+// types
+import Task from '../../interfaces/Task.interface';
+import Event from '../../interfaces/Event.interface';
+import RecurringTask from '../../interfaces/RecurringTask.interface';
+// axios
+import api from '../../axios';
+// components
+import UpcomingListSkeleton from '../../components/UpcomingPage/UpcomingListSkeleton';
+import UpcomingList from '../../components/UpcomingPage/UpcomingList';
+
+export default function UpcomingPage() {
+  const dispatch = useDispatch<AppDispatch>();
+
+  const [ tasksReady, setTasksReady ] = React.useState<boolean>(false);
+  const [ eventsReady, setEventsReady ] = React.useState<boolean>(false);
+  const [ recurringTasksReady, setRecurringTasksReady ] = React.useState<boolean>(false);
+
+  const fetchTasks = async () => {
+    setTasksReady(false);
+
+    api.get(`/tasks/normalized/get/upcoming`)
+      .then((res) => {
+        console.log(res);
+        const fetchedTasks: Task[] = res.data;
+
+        dispatch(setTasks(fetchedTasks));
+        setTasksReady(true);
+      })
+      .catch(console.log);
+  };
+
+  const fetchEvents = async () => {
+    setEventsReady(false);
+
+    api.get(`/events/get`)
+      .then((res) => {
+        console.log(res);
+        const fetchedEvents: Event[] = res.data;
+
+        dispatch(setEvents(fetchedEvents));
+        setEventsReady(true);
+      })
+      .catch(console.log);
+  };
+
+  const fetchRecurringTasks = async () => {
+    setRecurringTasksReady(false);
+
+    api.get(`/recurring/get`)
+      .then((res) => {
+        console.log(res);
+        const fetchedTasks: RecurringTask[] = res.data;
+
+        dispatch(setRecurringTasks(fetchedTasks));
+        setRecurringTasksReady(true);
+      })
+      .catch(console.log);
+  };
+
+  React.useEffect(() => {
+    fetchTasks();
+    fetchEvents();
+    fetchRecurringTasks();
+  }, []);
+
+  return (
+    <Box
+      display="flex"
+      justifyContent="center"
+      minHeight="100%"
+    >
+      <Box sx={{ width: '100%', m: 0, background: '#121212' }}>
+        { tasksReady && eventsReady && recurringTasksReady ?
+          <UpcomingList />
+        : <UpcomingListSkeleton />}
+      </Box>
+    </Box>
+  );
+}
