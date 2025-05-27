@@ -232,6 +232,7 @@ export class TodoService {
     excludedEventIds: number[],
     excludedTaskIds: number[],
     excludedRecurringTaskIds: number[],
+    excludedProjectIds: number[],
   ): Promise<TodoResponse> {
     // events
     const nowUtc = dayjs().utc().toISOString();
@@ -244,6 +245,10 @@ export class TodoService {
     
     if (excludedEventIds.length > 0) {
       eventsQuery.andWhere(`event.id NOT IN (${excludedEventIds.join(', ')})`);
+    }
+
+    if (excludedProjectIds.length > 0) {
+      eventsQuery.andWhere(`event.projectId NOT IN (${excludedProjectIds.join(', ')})`);
     }
     
     const uncompleteEventsForCurrentTime = await eventsQuery.getMany();
@@ -294,8 +299,13 @@ export class TodoService {
           .getQuery();
         return `NOT EXISTS ${recurringSubquery}`;
       });
+
     if (excludedTaskIds.length > 0) {
       tasksQuery.andWhere(`task.id NOT IN (${excludedTaskIds.join(', ')})`);
+    }
+
+    if (excludedProjectIds.length > 0) {
+      tasksQuery.andWhere(`task.projectId NOT IN (${excludedProjectIds.join(', ')})`);
     }
 
     const uncompleteTasks: Task[] = await tasksQuery.getMany();
@@ -323,6 +333,11 @@ export class TodoService {
     if (excludedRecurringTaskIds.length > 0) {
       recurringTasksQuery.andWhere(`recurringTask.id NOT IN (${excludedRecurringTaskIds.join(', ')})`);
     }
+
+    if (excludedProjectIds.length > 0) {
+      recurringTasksQuery.andWhere(`recurringTask.projectId NOT IN (${excludedProjectIds.join(', ')})`);
+    }
+
     const activeRecurringTasks = await recurringTasksQuery.getMany();
     const uncompleteRecurringTasks = activeRecurringTasks.filter((task: RecurringTask) => {
       return !this.isRecurringTaskCompleted(task, owner.timezone);

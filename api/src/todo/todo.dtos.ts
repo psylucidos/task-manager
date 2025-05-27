@@ -1,4 +1,4 @@
-import { Min, Max, IsString, IsNumber, IsISO8601, IsObject, IsArray } from 'class-validator';
+import { Min, Max, IsNumber} from 'class-validator';
 
 export class TodoDto {
   @IsNumber()
@@ -19,4 +19,7 @@ export class TodoDto {
 
   @IsNumber({}, { each: true })
   excludedRecurringTaskIds: number[];
+
+  @IsNumber({}, { each: true })
+  excludedProjectIds: number[];
 }

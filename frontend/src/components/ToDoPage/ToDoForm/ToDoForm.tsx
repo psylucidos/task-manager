@@ -13,26 +13,34 @@ import {
 // icons
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 // components
-import { toDoSliderMarks } from '../common/sliderMarks';
+import { toDoSliderMarks } from '../../common/sliderMarks';
+import ProjectExclusionSelect from '../ToDoForm/ProjectExclusionSelect';
 
 interface ToDoFormProps {
-  onPreferencesSubmitted: (time: number, energy: number) => void;
+  onPreferencesSubmitted: (time: number, energy: number, excludedProjectIds: number[]) => void;
 }
 
 export default function ToDoForm(props: ToDoFormProps) {
+  // props
   const preferencesSubmittedCallback = props.onPreferencesSubmitted;
-
-  const [ energyValue, setEnergyValue ] = React.useState(2);
-  const [ timeValue, setTimeValue ] = React.useState(2);
-  const [ loadingStatus, setLoadingStatus ] = React.useState(false);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
+  // local state
+  const [ energyValue, setEnergyValue ] = React.useState(4);
+  const [ timeValue, setTimeValue ] = React.useState(3);
+  const [ excludedProjectIds, setExcludedProjectIds ] = React.useState<number[]>([])
+  const [ loadingStatus, setLoadingStatus ] = React.useState(false);
+
   const findTaskTodo = () => {
     setLoadingStatus(true);
 
-    preferencesSubmittedCallback(timeValue, energyValue);
+    preferencesSubmittedCallback(timeValue, energyValue, excludedProjectIds);
+  }
+
+  const handleExcludedProjectChange = (projectIds: number[]) => {
+    setExcludedProjectIds(projectIds);
   }
 
   return (
@@ -88,6 +96,8 @@ export default function ToDoForm(props: ToDoFormProps) {
               valueLabelDisplay="off"
             />
           </Box>
+
+          <ProjectExclusionSelect onChange={handleExcludedProjectChange} />
 
           <Box my={4} mx={10} display="flex" justifyContent="center" alignItems="center">
             <Button loading={loadingStatus} onClick={findTaskTodo} sx={{ width: 200 }} variant="contained">Find Task <KeyboardArrowRightIcon /></Button>

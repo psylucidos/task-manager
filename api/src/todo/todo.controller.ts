@@ -25,7 +25,8 @@ export class TodoController {
       body.energy,
       body.excludedEventIds,
       body.excludedTaskIds,
-      body.excludedRecurringTaskIds
+      body.excludedRecurringTaskIds,
+      body.excludedProjectIds,
     );
   }
 }

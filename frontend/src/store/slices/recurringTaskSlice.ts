@@ -113,11 +113,6 @@ function isTaskCompletedInCurrentInterval(task: RecurringTask): boolean {
   return false;
 }
 
-interface updateRecurringTasksProjectByParentListPayload {
-  parentIds: number[];
-  project: Project | undefined;
-}
-
 const recurringTasksSlice = createSlice({
   name: 'recurringTasks',
   initialState,
