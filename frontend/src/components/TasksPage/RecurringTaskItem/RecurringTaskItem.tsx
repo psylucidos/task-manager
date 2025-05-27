@@ -21,7 +21,7 @@ dayjs.extend(utc);
 // types
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // components
-import TaskListRecurringItemContent from './TaskListRecurringItemContent';
+import TaskListRecurringItemContent from './RecurringTaskItemContent';
 import RecurringTaskDialog from './RecurringTaskDialog';
 import RecurringTaskItemActions from './RecurringTaskItemActions';
 
@@ -31,7 +31,7 @@ interface RecurringTaskListItemProps {
   recurringTaskId: number;
 }
 
-export default function TaskListRecurringItem(props: RecurringTaskListItemProps) {
+export default function RecurringTaskItem(props: RecurringTaskListItemProps) {
   // hooks
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));

@@ -22,7 +22,7 @@ interface TaskListItemContentProps {
   recurringTaskId: number;
 }
 
-export default function TaskListRecurringItemContent(props: TaskListItemContentProps) {
+export default function RecurringTaskItemContent(props: TaskListItemContentProps) {
   // props
   const { recurringTaskId } = props;
 

@@ -28,7 +28,7 @@ import RecurringTask from '../../interfaces/RecurringTask.interface';
 import Task from '../../interfaces/Task.interface';
 import Event from '../../interfaces/Event.interface';
 // components
-import TaskListRecurringItem from './RecurringTaskItem/TaskListRecurringItem';
+import TaskListRecurringItem from './RecurringTaskItem/RecurringTaskItem';
 import RecurringTaskDialog from './RecurringTaskItem/RecurringTaskDialog';
 import TaskDialog from './TaskItem/TaskDialog';
 import TaskItem from './TaskItem/TaskItem';
