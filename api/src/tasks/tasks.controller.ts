@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode, BadRequestException } from '@nestjs/common';
 import { NormalizedTasksService } from './tasks.service';
 import { AuthGuard } from '@nestjs/passport';
 import { CreateTaskDto, UpdateTaskDto, NormalizedTask } from './tasks.dtos';
@@ -26,6 +26,15 @@ export class NormalizedTasksController {
     return normalizedTasks;
   }
 
+  
+  @Get('get/upcoming')
+  @HttpCode(200)
+  async getUpcomingTasks(@Request() req): Promise<NormalizedTask[]> {
+    const tasksWithSubtasks: Task[] = await this.normalizedTasksService.getTasksWithDueDateWithSubtasks(req.user);
+    const normalizedTasks: NormalizedTask[] = this.normalizeTaskList(tasksWithSubtasks);
+    return normalizedTasks;
+  }
+
   @Get('get/project/:project')
   @HttpCode(200)
   async getTasksByProject(@Request() req, @Param('project') projectId: number): Promise<NormalizedTask[]> {
@@ -40,6 +49,8 @@ export class NormalizedTasksController {
     @Request() req,
     @Param('id') id: number
   ): Promise<NormalizedTask> {
+    if (typeof id !== 'number') { throw new BadRequestException('Id must be a number!'); }
+
     const taskWithSubtasks: Task = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, id);
     const normalizedTask = this.normalizedTasksService.normalizeTask(taskWithSubtasks);
     return normalizedTask;

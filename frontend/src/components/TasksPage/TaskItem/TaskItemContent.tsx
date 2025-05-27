@@ -10,32 +10,38 @@ import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import SubdirectoryArrowRightIcon from '@mui/icons-material/SubdirectoryArrowRight';
 import FlagIcon from '@mui/icons-material/Flag';
 import NotesIcon from '@mui/icons-material/Notes';
+import FolderOpenIcon from '@mui/icons-material/FolderOpen';
 // redux
 import { useSelector } from 'react-redux';
 import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
 import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
 import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
+import { selectProjectById } from '../../../store/selectors/projectSelectors';
 // types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
+import Project from '../../../interfaces/Project.interface';
 // components
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
 
 interface TaskListItemContentProps {
   taskId: number;
+  showProject?: boolean;
 }
 
 export default function TaskItemContent(props: TaskListItemContentProps) {
   // props
   const { taskId } = props;
+  const showProject = props.showProject || false;
 
   // redux
   const localTask: Task = useSelector(selectTaskById(taskId)) as Task;
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(localTask.id));
   const localEvents: Event[] = useSelector(selectEventsByParentId(localTask.id));
   const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(localTask.id));
+  const localProject: Project = useSelector(selectProjectById(localTask.projectId)) as Project;
 
   // local constants
   const completedFilter = (item: Task | Event | RecurringTask) => {
@@ -106,6 +112,18 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
             marginBottom: '-4px',
             marginLeft: '8px'
           }} />{convertTimeToMinutesString(localTask.time)}
+
+          { showProject && (
+            <React.Fragment>
+              <FolderOpenIcon sx={{
+                height: '18px',
+                width: '20px',
+                marginBottom: '-4px',
+                ml: '5px',
+                mr: '1px',
+              }}/>{localProject.name}
+            </React.Fragment>
+          )}
         </Typography>
       }
     />

@@ -34,6 +34,15 @@ export const selectUncompleteTasksByParentId = (parentTaskId: number | null) => 
   }
 );
 
+export const selectUncompleteTasks = () => createSelector(
+  [selectTasks],
+  (tasks) => {
+    return tasks.normalizedTasks.filter((task: Task) => {
+      return task.completed === false;
+    })
+  }
+);
+
 export const selectCompleteTasksByParentId = (parentTaskId: number | null) => createSelector(
   [selectTasks],
   (tasks) => {

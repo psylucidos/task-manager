@@ -34,6 +34,15 @@ export const selectUncompleteEventsByParentId = (parentTaskId: number | null) =>
   }
 );
 
+export const selectUncompleteEvents = () => createSelector(
+  [selectEvents],
+  (events) => {
+    return events.events.filter((event: Event) => {
+      return event.completed === false;
+    })
+  }
+);
+
 export const selectCompleteEventsByParentId = (parentTaskId: number | null) => createSelector(
   [selectEvents],
   (events) => {

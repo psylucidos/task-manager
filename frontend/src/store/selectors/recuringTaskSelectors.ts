@@ -34,6 +34,15 @@ export const selectUncompleteRecurringTasksByParentId = (parentTaskId: number | 
   }
 );
 
+export const selectUncompleteRecurringTasks = () => createSelector(
+  [selectRecurringTasks],
+  (recurringTasks) => {
+    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
+      return task.permanentlyCompleted === false;
+    })
+  }
+);
+
 export const selectCompleteRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
   [selectRecurringTasks],
   (recurringTasks) => {

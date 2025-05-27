@@ -22,9 +22,9 @@ export class RecurringTasksGateway implements OnGatewayInit, OnGatewayConnection
   private userSocketsMap = new Map<number, Set<string>>(); // userId -> socketIds
 
   afterInit() {
-    console.log('Initialized recurring task socket gateway');
+    return;
   }
-
+  
   handleConnection(client: Socket) {
     const user = client.data.user;
 

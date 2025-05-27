@@ -20,6 +20,7 @@ const eventsSlice = createSlice({
   reducers: {
     setEvents: (state, action: PayloadAction<Event[]>) => {
       state.events = action.payload;
+      state.events.sort(sortEvents);
     },
     createEvent: (state, action: PayloadAction<Event>) => {
       state.events.push(action.payload);

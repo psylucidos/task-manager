@@ -25,6 +25,7 @@ interface EventItemProps {
   padding: number;
   parentTaskId: number | null;
   eventId: number;
+  showProject?: boolean;
 }
 
 export default function EventItem(props: EventItemProps) {
@@ -36,6 +37,7 @@ export default function EventItem(props: EventItemProps) {
   const eventId: number = props.eventId;
   const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
   const parentTaskId: number | null = props.parentTaskId;
+  const showProject = props.showProject || false;
 
   // redux
   const localEvent: Event = useSelector(selectEventById(eventId)) as Event;
@@ -75,6 +77,7 @@ export default function EventItem(props: EventItemProps) {
         {/* task information */}
         <EventItemContent
           eventId={localEvent.id}
+          showProject={showProject}
         />
 
         {/* task actions */}

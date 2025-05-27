@@ -29,6 +29,7 @@ interface RecurringTaskListItemProps {
   padding: number;
   parentTaskId: number | null;
   recurringTaskId: number;
+  showProject?: boolean;
 }
 
 export default function RecurringTaskItem(props: RecurringTaskListItemProps) {
@@ -40,6 +41,7 @@ export default function RecurringTaskItem(props: RecurringTaskListItemProps) {
   const recurringTaskId: number = props.recurringTaskId;
   const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
   const parentTaskId: number | null = props.parentTaskId;
+  const showProject = props.showProject || false;
 
   // redux
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
@@ -81,6 +83,7 @@ export default function RecurringTaskItem(props: RecurringTaskListItemProps) {
         {/* task information */}
         <TaskListRecurringItemContent
           recurringTaskId={localRecurringTask.id}
+          showProject={showProject}
         />
 
         {/* task actions */}
