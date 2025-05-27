@@ -140,7 +140,7 @@ export class TodoService {
 
   private isRecurringTaskCompleted(task: RecurringTask, userTimezone: string): boolean {
     const nowLocal: Dayjs = dayjs().utc().tz(userTimezone);
-    const startDate: Dayjs = dayjs.utc(task.startDate).tz(userTimezone);
+    const startDate: Dayjs = dayjs.utc(task.startDate).tz(userTimezone).endOf('day');
 
     if (!task.completions || task.completions.length === 0) {
       return false;
@@ -173,19 +173,19 @@ export class TodoService {
       case 'weekly': {
         const weeksPassed = nowLocal.diff(startDate, 'week');
         intervalStart = startDate.add(weeksPassed, 'week').startOf('day');
-        intervalEnd = intervalStart.add(1, 'week').subtract(1, 'second');
+        intervalEnd = intervalStart.add(1, 'week');
         break;
       }
       case 'monthly': {
         const monthsPassed = nowLocal.diff(startDate, 'month');
         intervalStart = startDate.add(monthsPassed, 'month').startOf('day');
-        intervalEnd = intervalStart.add(1, 'month').subtract(1, 'second');
+        intervalEnd = intervalStart.add(1, 'month');
         break;
       }
       case 'yearly': {
         const yearsPassed = nowLocal.diff(startDate, 'year');
         intervalStart = startDate.add(yearsPassed, 'year').startOf('day');
-        intervalEnd = intervalStart.add(1, 'year').subtract(1, 'second');
+        intervalEnd = intervalStart.add(1, 'year');
         break;
       }
       default:
