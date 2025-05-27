@@ -42,7 +42,7 @@ export class Event {
   @ManyToOne(() => Task, { onDelete: 'CASCADE' })
   parentTask: Task;
 
-  @Column({ nullable: true })
+  @Column()
   projectId: number;
 
   @ManyToOne(() => Project, { onDelete: 'CASCADE' })
