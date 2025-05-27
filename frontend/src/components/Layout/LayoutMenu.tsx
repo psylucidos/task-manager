@@ -16,9 +16,6 @@ import {
   useTheme
 } from '@mui/material';
 // icons
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -30,16 +27,16 @@ import { useNavigate } from 'react-router';
 // redux
 import { useSelector, useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
-import { selectSelectedCategoryId, selectAllCategories } from '../../store/selectors/categorySelectors';
-import { setSelectedCategory, setCategories } from '../../store/slices/categoriesSlice';
+import { selectSelectedProjectId, selectAllProjects } from '../../store/selectors/projectSelectors';
+import { setSelectedProject, setProjects, setBaseProjectId } from '../../store/slices/projectsSlice';
 // types
-import Category from '../../interfaces/Category.interface';
+import Project from '../../interfaces/Project.interface';
 // axios
 import api from '../../axios';
 // components
-import RenameCategoryDialog from './RenameCategoryDialog';
-import AddCategoryDialog from './AddCategoryDialog';
-import DeleteCategoryDialog from './DeleteCategoryDialog';
+import RenameProjectDialog from './RenameProjectDialog';
+import AddProjectDialog from './AddProjectDialog';
+import DeleteProjectDialog from './DeleteProjectDialog';
 
 interface LayoutMenuProps {
   onClickCallback?: () => void; // for mobile to close the drawer
@@ -56,20 +53,19 @@ export default function LayoutMenu(props: LayoutMenuProps) {
 
   // redux
   const dispatch = useDispatch<AppDispatch>();
-  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
-  const localCategories: Category[] = useSelector(selectAllCategories());
+  const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
+  const localProjects: Project[] = useSelector(selectAllProjects());
 
   // local state
-  const [ categoriesDropdownOpen, setCategoriesDropdownOpen ] = React.useState(false);
-  const [ categoryMenuAnchorEl, setCategoryMenuAnchorEl ] = React.useState<null | HTMLElement>(null);
+  const [ projectMenuAnchorEl, setProjectMenuAnchorEl ] = React.useState<null | HTMLElement>(null);
 
   // dialog states
-  const [ showAddCategoryDialog, setShowAddCategoryDialog ] = React.useState<boolean>(false);
-  const [ showRenameCategoryDialog, setShowRenameCategoryDialog ] = React.useState<boolean>(false);
-  const [ showConfirmCategoryDeleteDialog, setShowConfirmCategoryDeleteDialog ] = React.useState<boolean>(false);
+  const [ showAddProjectDialog, setShowAddProjectDialog ] = React.useState<boolean>(false);
+  const [ showRenameProjectDialog, setShowRenameProjectDialog ] = React.useState<boolean>(false);
+  const [ showConfirmProjectDeleteDialog, setShowConfirmProjectDeleteDialog ] = React.useState<boolean>(false);
   
-  // focused category is the category the user is clicking on (not the selected category)
-  const [ focusedCategory, setFocusedCategory ] = React.useState<Category | null>(null);
+  // focused project is the project the user is clicking on (not the selected project)
+  const [ focusedProject, setFocusedProject ] = React.useState<Project | null>(null);
 
   // navigate functions
   const linkToToDo = () => {
@@ -88,8 +84,8 @@ export default function LayoutMenu(props: LayoutMenuProps) {
     if (onClickCallback) { onClickCallback(); }
     navigate('/app/feedback');
   }
-  const linkToTasksByCategory = (categoryId: number | null) => {
-    dispatch(setSelectedCategory(categoryId));
+  const linkToTasksByProject = (projectId: number | null) => {
+    dispatch(setSelectedProject(projectId));
 
     // if the user is not on the tasks page, navigate there
     if (!window.location.href.includes('tasks')) {
@@ -98,24 +94,25 @@ export default function LayoutMenu(props: LayoutMenuProps) {
 
     if (onClickCallback) { onClickCallback(); }
   }
-  // when the user clicks on a task category
-  const handleCategoryDropdownButtonClick = (event: React.MouseEvent<HTMLButtonElement>, category: Category) => {
+  // when the user clicks on a task project
+  const handleProjectDropdownButtonClick = (event: React.MouseEvent<HTMLButtonElement>, project: Project) => {
     event.stopPropagation();
-    setCategoryMenuAnchorEl(event.currentTarget);
-    setFocusedCategory(category);
+    setProjectMenuAnchorEl(event.currentTarget);
+    setFocusedProject(project);
   };
 
   React.useEffect(() => {
-    // fetch categories when mounted
-    api.get('/categories/get')
+    // fetch projects when mounted
+    api.get('/projects/get')
       .then((res) => {
         console.log(res);
-        const { data } = res;
-        dispatch(setCategories(data));
-        dispatch(setSelectedCategory(null));
-        
-        if (localSelectedCategoryId) {
-          setCategoriesDropdownOpen(true);
+        const data: Project[] = res.data;
+        dispatch(setProjects(data));
+
+        const baseProject = data.find((current: Project) => current.isBaseProject);
+        if (baseProject) {
+          dispatch(setSelectedProject(baseProject.id));
+          dispatch(setBaseProjectId(baseProject.id));
         }
       })
       .catch((err) => {
@@ -129,68 +126,54 @@ export default function LayoutMenu(props: LayoutMenuProps) {
         sx={{ background: isMobile ? theme.palette.background.default : '' }}
         subheader={
           <ListSubheader sx={{ background: isMobile ? theme.palette.background.default : '' }} component="div">
+            My Projects
+          </ListSubheader>
+        }
+      >
+        {localProjects.map((project: Project) => (
+          <ListItemButton
+            key={project.id}
+            dense
+            onClick={() => linkToTasksByProject(project.id)}
+            sx={{ pl: 4 }}
+            selected={window.location.href.includes('tasks') && localSelectedProjectId === project.id}
+          >
+            <ListItemText primary={project.name} />
+            <ListItemIcon sx={{ minWidth: '24px' }}>
+              <IconButton disabled={project.isBaseProject} onClick={(e) => { handleProjectDropdownButtonClick(e, project) }}>
+                <MoreVertIcon />
+              </IconButton>
+            </ListItemIcon>
+          </ListItemButton>
+        ))}
+        <ListItemButton
+          sx={{ pl: 4 }}
+          onClick={() => { setShowAddProjectDialog(true); }}
+        >
+          <ListItemIcon sx={{ minWidth: 40 }}>
+            <AddIcon />
+          </ListItemIcon>
+          <ListItemText sx={{ color: 'text.secondary' }} secondary={`Add Project`} />
+        </ListItemButton>
+
+        <Menu
+          anchorEl={projectMenuAnchorEl}
+          open={Boolean(projectMenuAnchorEl)}
+          onClose={() => { setProjectMenuAnchorEl(null); }}
+        >
+          <MenuItem onClick={() => { setProjectMenuAnchorEl(null); setShowRenameProjectDialog(true); }}>Rename</MenuItem>
+          <MenuItem onClick={() => { setProjectMenuAnchorEl(null); setShowConfirmProjectDeleteDialog(true); }}>Delete</MenuItem>
+        </Menu>
+      </List>
+
+      <List
+        sx={{ background: isMobile ? theme.palette.background.default : '' }}
+        subheader={
+          <ListSubheader sx={{ background: isMobile ? theme.palette.background.default : '' }} component="div">
             Pages
           </ListSubheader>
         }
       >
-        <ListItem disablePadding>
-          <ListItemButton
-            selected={window.location.href.includes('tasks') && localSelectedCategoryId === null}
-            onClick={() => linkToTasksByCategory(null)}
-            sx={{ pl: 2 }}
-          >
-            <ListItemIcon sx={{ minWidth: '40px' }}>
-              <FormatListBulletedIcon />
-            </ListItemIcon>
-            <ListItemText primary="Tasks" />
-
-            <IconButton onClick={(e) => { e.stopPropagation(); setCategoriesDropdownOpen(!categoriesDropdownOpen); }}>
-              {categoriesDropdownOpen ?
-                <ExpandLessIcon sx={{ minWidth: '24px' }}/>
-              : <ExpandMoreIcon sx={{ minWidth: '24px' }}/>}
-            </IconButton>
-          </ListItemButton>
-        </ListItem>
-        <Collapse in={categoriesDropdownOpen} timeout="auto" unmountOnExit>
-          <List
-            component="div"
-            disablePadding
-          >
-            {localCategories.map((category: Category) => (
-              <ListItemButton
-                key={category.id}
-                onClick={() => linkToTasksByCategory(category.id)}
-                sx={{ pl: 4 }}
-                selected={window.location.href.includes('tasks') && localSelectedCategoryId === category.id}
-              >
-                <ListItemText sx={{ color: 'text.secondary' }} secondary={category.name} />
-                <ListItemIcon sx={{ minWidth: '24px' }}>
-                  <IconButton onClick={(e) => { handleCategoryDropdownButtonClick(e, category) }}>
-                    <MoreVertIcon />
-                  </IconButton>
-                </ListItemIcon>
-              </ListItemButton>
-            ))}
-            <ListItemButton
-              sx={{ pl: 4 }}
-              onClick={() => { setShowAddCategoryDialog(true); }}
-            >
-              <ListItemIcon sx={{ minWidth: 40 }}>
-                <AddIcon />
-              </ListItemIcon>
-              <ListItemText sx={{ color: 'text.secondary' }} secondary={`Add Category`} />
-            </ListItemButton>
-          </List>
-          <Menu
-            anchorEl={categoryMenuAnchorEl}
-            open={Boolean(categoryMenuAnchorEl)}
-            onClose={() => { setCategoryMenuAnchorEl(null); }}
-          >
-            <MenuItem onClick={() => { setCategoryMenuAnchorEl(null); setShowRenameCategoryDialog(true); }}>Rename</MenuItem>
-            <MenuItem onClick={() => { setCategoryMenuAnchorEl(null); setShowConfirmCategoryDeleteDialog(true); }}>Delete</MenuItem>
-          </Menu>
-        </Collapse>
-
         <ListItem disablePadding>
           <ListItemButton
             selected={window.location.href.includes('todo')}
@@ -248,25 +231,25 @@ export default function LayoutMenu(props: LayoutMenuProps) {
         </ListItem>
       </List>
 
-      { showConfirmCategoryDeleteDialog && (
-        <DeleteCategoryDialog
-          focusedCategory={focusedCategory}
-          onClose={() => { setShowConfirmCategoryDeleteDialog(false); }}
-          onDelete={(id) => { linkToTasksByCategory(id); }}
+      { showConfirmProjectDeleteDialog && (
+        <DeleteProjectDialog
+          focusedProject={focusedProject}
+          onClose={() => { setShowConfirmProjectDeleteDialog(false); }}
+          onDelete={(id) => { linkToTasksByProject(id); }}
         />
       )}
 
-      { showAddCategoryDialog && (
-        <AddCategoryDialog
-          onClose={() => { setShowAddCategoryDialog(false); }}
-          onSave={(id) => { setShowAddCategoryDialog(false); linkToTasksByCategory(id); }}
+      { showAddProjectDialog && (
+        <AddProjectDialog
+          onClose={() => { setShowAddProjectDialog(false); }}
+          onSave={(id) => { setShowAddProjectDialog(false); linkToTasksByProject(id); }}
         />
       )}
 
-      { showRenameCategoryDialog && (
-        <RenameCategoryDialog
-          focusedCategory={focusedCategory}
-          onClose={() => { setShowRenameCategoryDialog(false); }}
+      { showRenameProjectDialog && (
+        <RenameProjectDialog
+          focusedProject={focusedProject}
+          onClose={() => { setShowRenameProjectDialog(false); }}
         />
       )}
     </Box>

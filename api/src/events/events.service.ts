@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Event } from './event.entity';
 import { TaskManagerUser } from '../users/user.entity';
-import { Category } from '../categories/category.entity';
+import { Project } from '../projects/project.entity';
 import { Task } from '../tasks/task.entity';
 import { EventsGateway } from './events.gateway';
 
@@ -16,8 +16,8 @@ export class EventsService {
     private tasksRepository: Repository<Task>,
     @InjectRepository(TaskManagerUser)
     private usersRepository: Repository<TaskManagerUser>,
-    @InjectRepository(Category)
-    private categoryRepository: Repository<Category>,
+    @InjectRepository(Project)
+    private projectRepository: Repository<Project>,
     private readonly eventsGateway: EventsGateway
   ) {}
 
@@ -44,17 +44,17 @@ export class EventsService {
     }
   }
 
-  async getEventsByCategory(owner: TaskManagerUser, categoryId: number): Promise<Event[]> {
-    const category: Category = await this.categoryRepository.findOneBy({ id: categoryId });
+  async getEventsByProject(owner: TaskManagerUser, projectId: number): Promise<Event[]> {
+    const project: Project = await this.projectRepository.findOneBy({ id: projectId });
 
-    if (category) {
+    if (project) {
       const events: Event[] = await this.eventsRepository.find({
-        where: { owner: { id: owner.id }, categoryId: categoryId },
+        where: { owner: { id: owner.id }, projectId: projectId },
       });
     
       return events;
     } else {
-      throw new NotFoundException('Cannot find events! Category does not exist!');
+      throw new NotFoundException('Cannot find events! Project does not exist!');
     }
   }
 
@@ -62,7 +62,7 @@ export class EventsService {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
 
     if (user) {
-      let parentTaskCategoryId = null;
+      let parentTaskProjectId = null;
 
       if (eventData.parentTaskId) {
         const parentTask: Task = await this.tasksRepository.findOneBy({ id: eventData.parentTaskId });
@@ -71,24 +71,24 @@ export class EventsService {
           eventData.parentTask = parentTask;
           delete eventData.parentTaskId;
 
-          parentTaskCategoryId = parentTask.categoryId;
+          parentTaskProjectId = parentTask.projectId;
         } else {
           throw new NotFoundException('Cannot create event! Parent task does not exist!');
         }
       }
 
-      if (eventData.categoryId) {
-        if (parentTaskCategoryId && parentTaskCategoryId !== eventData.categoryId) {
-          throw new ForbiddenException('Cannot create event! Event category does not match parent!');
+      if (eventData.projectId) {
+        if (parentTaskProjectId && parentTaskProjectId !== eventData.projectId) {
+          throw new ForbiddenException('Cannot create event! Event project does not match parent!');
         }
 
-        const category: Category = await this.categoryRepository.findOneBy({ id: eventData.categoryId });
+        const project: Project = await this.projectRepository.findOneBy({ id: eventData.projectId });
 
-        if (category) {
-          eventData.category = category;
-          delete eventData.categoryId;
+        if (project) {
+          eventData.project = project;
+          delete eventData.projectId;
         } else {
-          throw new NotFoundException('Cannot create event! Category does not exist!');
+          throw new NotFoundException('Cannot create event! Project does not exist!');
         }
       }
       
@@ -109,7 +109,7 @@ export class EventsService {
   async updateEvent(owner: TaskManagerUser, id: number, updateData: Partial<Event>): Promise<Event> {
     const eventToBeUpdated: Event = await this.eventsRepository.findOne({ where: { id, owner: { id: owner.id } } });
 
-    let parentTaskCategoryId = null;
+    let parentTaskProjectId = null;
     if (eventToBeUpdated) {
       // update parent
       if (updateData.parentTaskId) {
@@ -119,25 +119,25 @@ export class EventsService {
           updateData.parentTask = parentTask;
           delete updateData.parentTaskId;
 
-          parentTaskCategoryId = parentTask.categoryId;
+          parentTaskProjectId = parentTask.projectId;
         } else {
           throw new NotFoundException('Cannot update event! Parent task does not exist!');
         }
       }
       
-      // update category
-      if (updateData.categoryId) {
-        if (parentTaskCategoryId && parentTaskCategoryId !== updateData.categoryId) {
-          throw new ForbiddenException('Cannot update event! Task category does not match parent!');
+      // update project
+      if (updateData.projectId) {
+        if (parentTaskProjectId && parentTaskProjectId !== updateData.projectId) {
+          throw new ForbiddenException('Cannot update event! Task project does not match parent!');
         }
 
-        const category: Category = await this.categoryRepository.findOneBy({ id: updateData.categoryId });
+        const project: Project = await this.projectRepository.findOneBy({ id: updateData.projectId });
 
-        if (category) {
-          updateData.category = category;
-          delete updateData.categoryId;
+        if (project) {
+          updateData.project = project;
+          delete updateData.projectId;
         } else {
-          throw new NotFoundException('Cannot update event! Category does not exist!');
+          throw new NotFoundException('Cannot update event! Project does not exist!');
         }
       }
 

@@ -29,7 +29,7 @@ import FlagIcon from '@mui/icons-material/Flag';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
-import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
+import { selectAllProjects, selectSelectedProjectId } from '../../../store/selectors/projectSelectors';
 import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
 // dayjs
 import dayjs, { Dayjs } from 'dayjs';
@@ -39,7 +39,7 @@ import 'dayjs/locale/en-gb';
 // types
 import RecurringTask, { Interval } from '../../../interfaces/RecurringTask.interface';
 import Task from '../../../interfaces/Task.interface';
-import Category from '../../../interfaces/Category.interface';
+import Project from '../../../interfaces/Project.interface';
 // axios
 import api from '../../../axios';
 // components
@@ -56,7 +56,7 @@ const emptyTaskData: RecurringTask = {
   startDate: '',
   interval: 'daily',
   parentTaskId: null,
-  categoryId: null,
+  projectId: null,
   touchDate: null,
   permanentlyCompleted: false,
 }
@@ -79,21 +79,21 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   // redux
   const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
   const originalRecurringTaskData: RecurringTask = recurringTaskId !== null ? useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask : emptyTaskData;
-  const localCategories: Category[] = useSelector(selectAllCategories());
-  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
+  const localProjects: Project[] = useSelector(selectAllProjects());
+  const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
 
-  let categoryIdToUse: number | null = 0;
-  if (parentTaskData) { // first try parent category
-    categoryIdToUse = parentTaskData.categoryId;
-  } else if (addMode) { // second try selected category
-    categoryIdToUse = localSelectedCategoryId;
-  } else { // thirdly try existing category (generally the case for parentless tasks and will default null)
-    categoryIdToUse = originalRecurringTaskData.categoryId;
+  let projectIdToUse: number | null = 0;
+  if (parentTaskData) { // first try parent project
+    projectIdToUse = parentTaskData.projectId;
+  } else if (addMode) { // second try selected project
+    projectIdToUse = localSelectedProjectId;
+  } else { // thirdly try existing project (generally the case for parentless tasks and will default null)
+    projectIdToUse = originalRecurringTaskData.projectId;
   }
   const [ recurringTaskData, setRecurringTaskData ] = React.useState<RecurringTask>({
     ...originalRecurringTaskData,
     parentTaskId: parentTaskId,
-    categoryId: categoryIdToUse === null ? 0 : categoryIdToUse // shift null to 0 for use in select component
+    projectId: projectIdToUse === null ? 0 : projectIdToUse // shift null to 0 for use in select component
   });
   const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
   const [ loading, setLoading ] = React.useState(false);
@@ -109,8 +109,8 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
     let saveData: RecurringTask = {...recurringTaskData};
 
     // local components use 0 for null, replace this before posting to API
-    if (saveData.categoryId === 0) {
-      saveData.categoryId = null;
+    if (saveData.projectId === 0) {
+      saveData.projectId = null;
     }
 
     if (addMode) {
@@ -124,7 +124,6 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
       api.post(`/recurring/create`, saveData)
         .then((res) => {
           console.log(res);
-          const savedTask: RecurringTask = res.data;
 
           setOpen(false);
           setLoading(false);
@@ -139,7 +138,6 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
       api.put(`/recurring/update/${saveData.id}`, saveData)
         .then((res) => {
           console.log(res);
-          const savedTask: RecurringTask = res.data;
 
           setOpen(false);
           setLoading(false);
@@ -200,23 +198,22 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
         <Grid sx={{ mb: 2 }} container spacing={1}>
           <Grid size={isMobile ? 6 : 4} >
             <FormControl fullWidth>
-              <InputLabel id="demo-simple-select-label">Category</InputLabel>
+              <InputLabel id="demo-simple-select-label">Project</InputLabel>
               <Select
                 labelId="demo-simple-select-label"
                 id="demo-simple-select"
-                value={recurringTaskData.categoryId}
-                label="Category"
+                value={recurringTaskData.projectId}
+                label="Project"
                 disabled={parentTaskId !== null}
                 onChange={(e) => {
                   setRecurringTaskData({
                     ...recurringTaskData,
-                    categoryId: e.target.value ? Number(e.target.value) : null
+                    projectId: Number(e.target.value)
                   });
                 }}
               >
-                <MenuItem value={0}>None</MenuItem>
-                { localCategories.map((category: Category) => (
-                  <MenuItem key={category.id} value={category.id}>{category.name}</MenuItem>
+                { localProjects.map((project: Project) => (
+                  <MenuItem key={project.id} value={project.id}>{project.name}</MenuItem>
                 ))}
               </Select>
             </FormControl>

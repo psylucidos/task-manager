@@ -15,8 +15,8 @@ import { TaskExcuse } from './tasks/taskExcuses/taskExcuse.entity';
 import { UsersModule } from './users/users.module';
 import { TaskManagerUser } from './users/user.entity';
 
-import { CategoriesModule } from './categories/categories.module';
-import { Category } from './categories/category.entity';
+import { ProjectsModule } from './projects/projects.module';
+import { Project } from './projects/project.entity';
 
 import { EventsModule } from './events/events.module';
 import { Event } from './events/event.entity';
@@ -43,7 +43,7 @@ import { TodoModule } from './todo/todo.module';
         RecurringTaskCompletion,
         Event,
         TaskManagerUser,
-        Category,
+        Project,
         TaskExcuse,
         RecurringTaskExcuse,
         EventExcuse
@@ -55,7 +55,7 @@ import { TodoModule } from './todo/todo.module';
     }),
     TasksModule,
     UsersModule,
-    CategoriesModule,
+    ProjectsModule,
     AuthModule,
     EventsModule,
     RecurringTasksModule,

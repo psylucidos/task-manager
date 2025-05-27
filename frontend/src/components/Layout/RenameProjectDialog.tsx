@@ -11,57 +11,57 @@ import {
 // redux
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
-import { updateCategory } from '../../store/slices/categoriesSlice';
+import { updateProject } from '../../store/slices/projectsSlice';
 // axios
 import api from '../../axios';
 // types
-import Category from '../../interfaces/Category.interface';
+import Project from '../../interfaces/Project.interface';
 
-interface RenameCategoryDialogProps {
+interface RenameProjectDialogProps {
   onClose: () => void;
-  focusedCategory: Category | null;
+  focusedProject: Project | null;
 }
 
-export default function RenameCategoryDialog(props: RenameCategoryDialogProps) {
+export default function RenameProjectDialog(props: RenameProjectDialogProps) {
   // props
   const onCloseCallback = props.onClose;
-  const focusedCategory = props.focusedCategory;
+  const focusedProject = props.focusedProject;
 
   // hooks
   const dispatch = useDispatch<AppDispatch>();
 
   // state
-  const [ showRenameCategoryDialog, setShowRenameCategoryDialog ] = React.useState<boolean>(true);
-  const [ renameCategoryName, setRenameCategoryName ] = React.useState<string>(focusedCategory?.name || '');
+  const [ showRenameProjectDialog, setShowRenameProjectDialog ] = React.useState<boolean>(true);
+  const [ renameProjectName, setRenameProjectName ] = React.useState<string>(focusedProject?.name || '');
   const [ renameLoading, setRenameLoading ] = React.useState<boolean>(false);
 
-  const handleRenameCategory = () => {
+  const handleRenameProject = () => {
     setRenameLoading(true);
 
-    if (focusedCategory !== null) {
-      api.put(`/categories/update/${focusedCategory.id}`, {
-        name: renameCategoryName
+    if (focusedProject !== null) {
+      api.put(`/projects/update/${focusedProject.id}`, {
+        name: renameProjectName
       })
         .then((res) => {
           console.log(res);
-          const updatedCategory: Category = res.data;
-          dispatch(updateCategory(updatedCategory));
+          const updatedProject: Project = res.data;
+          dispatch(updateProject(updatedProject));
         })
         .catch((err) => {
           console.log(err);
         })
         .finally(() => {
           setRenameLoading(false);
-          setShowRenameCategoryDialog(false);
-          setRenameCategoryName('');
+          setShowRenameProjectDialog(false);
+          setRenameProjectName('');
         });
     }
   }
 
   return (
     <Dialog
-      open={showRenameCategoryDialog}
-      onClose={() => { setShowRenameCategoryDialog(false); onCloseCallback(); }}
+      open={showRenameProjectDialog}
+      onClose={() => { setShowRenameProjectDialog(false); onCloseCallback(); }}
       slotProps={{
         paper: {
           component: 'form',
@@ -72,14 +72,14 @@ export default function RenameCategoryDialog(props: RenameCategoryDialogProps) {
       }}
     >
       <DialogTitle>
-        Rename Category
+        Rename Project
       </DialogTitle>
       <DialogContent>
         <TextField
           sx={{ minWidth: 300 }}
-          label="Category Name"
-          value={renameCategoryName}
-          onChange={(e) => { setRenameCategoryName(e.target.value); }}
+          label="Project Name"
+          value={renameProjectName}
+          onChange={(e) => { setRenameProjectName(e.target.value); }}
           autoFocus
           required
           id="name"
@@ -88,13 +88,13 @@ export default function RenameCategoryDialog(props: RenameCategoryDialogProps) {
         />
       </DialogContent>
       <DialogActions>
-        <Button variant='outlined' onClick={() => { setShowRenameCategoryDialog(false); onCloseCallback(); }}>Cancel</Button>
+        <Button variant='outlined' onClick={() => { setShowRenameProjectDialog(false); onCloseCallback(); }}>Cancel</Button>
         <Button
           variant='contained'
           type='submit'
           loading={renameLoading}
-          disabled={renameCategoryName.length < 1}
-          onClick={() => { handleRenameCategory(); onCloseCallback(); }}
+          disabled={renameProjectName.length < 1}
+          onClick={() => { handleRenameProject(); onCloseCallback(); }}
         >Rename</Button>
       </DialogActions>
     </Dialog>

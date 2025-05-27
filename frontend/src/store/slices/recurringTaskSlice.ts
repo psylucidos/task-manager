@@ -9,7 +9,7 @@ dayjs.extend(isSameOrBefore);
 dayjs.extend(isBetween);
 // types
 import RecurringTask, { Interval } from '../../interfaces/RecurringTask.interface';
-import Category from '../../interfaces/Category.interface';
+import Project from '../../interfaces/Project.interface';
 
 interface RecurringTasksState {
   recurringTasks: RecurringTask[];
@@ -50,7 +50,7 @@ function sortTasks(taskA: RecurringTask, taskB: RecurringTask): number {
 
 function isTaskCompletedInCurrentInterval(task: RecurringTask): boolean {
   const now: Dayjs = dayjs();
-  const startDate: Dayjs = dayjs.utc(task.startDate).local();
+  const startDate: Dayjs = dayjs.utc(task.startDate).local().endOf('day');
 
   if (!task.completions || task.completions.length === 0) {
     return false;
@@ -83,23 +83,24 @@ function isTaskCompletedInCurrentInterval(task: RecurringTask): boolean {
     case 'weekly': {
       const weeksPassed = now.diff(startDate, 'week');
       intervalStart = startDate.add(weeksPassed, 'week').startOf('day');
-      intervalEnd = intervalStart.add(1, 'week').subtract(1, 'second');
+      intervalEnd = intervalStart.add(1, 'week');
       break;
     }
     case 'monthly': {
       const monthsPassed = now.diff(startDate, 'month');
       intervalStart = startDate.add(monthsPassed, 'month').startOf('day');
-      intervalEnd = intervalStart.add(1, 'month').subtract(1, 'second');
+      intervalEnd = intervalStart.add(1, 'month');
       break;
     }
     case 'yearly': {
       const yearsPassed = now.diff(startDate, 'year');
       intervalStart = startDate.add(yearsPassed, 'year').startOf('day');
-      intervalEnd = intervalStart.add(1, 'year').subtract(1, 'second');
+      intervalEnd = intervalStart.add(1, 'year');
       break;
     }
-    default:
+    default: {
       throw new Error(`Unsupported interval: ${task.interval}`);
+    }
   }
 
   // check for any completion within the current interval
@@ -111,11 +112,6 @@ function isTaskCompletedInCurrentInterval(task: RecurringTask): boolean {
   }
 
   return false;
-}
-
-interface updateRecurringTasksCategoryByParentListPayload {
-  parentIds: number[];
-  category: Category | undefined;
 }
 
 const recurringTasksSlice = createSlice({

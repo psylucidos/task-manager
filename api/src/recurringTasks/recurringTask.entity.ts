@@ -6,7 +6,7 @@ import {
   OneToMany
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
-import { Category } from '../categories/category.entity';
+import { Project } from '../projects/project.entity';
 import { Task } from '../tasks/task.entity';
 
 @Entity()
@@ -55,11 +55,11 @@ export class RecurringTask {
   @ManyToOne(() => Task, { onDelete: 'CASCADE' })
   parentTask: Task;
   
-  @Column({ nullable: true })
-  categoryId: number;
+  @Column()
+  projectId: number;
 
-  @ManyToOne(() => Category, { onDelete: 'CASCADE' })
-  category: Category;
+  @ManyToOne(() => Project, { onDelete: 'CASCADE' })
+  project: Project;
 }
 
 @Entity()

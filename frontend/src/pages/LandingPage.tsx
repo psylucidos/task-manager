@@ -89,7 +89,7 @@ export default function LandingPage() {
                 priority={4}
                 energy={4}
                 time={5}
-                category="Work"
+                project="Work"
                 subtasksCompleted={1}
                 totalSubtasks={3}
               />
@@ -101,7 +101,7 @@ export default function LandingPage() {
                   priority={3}
                   energy={3}
                   time={3}
-                  category="Design"
+                  project="Design"
                   subtasksCompleted={1}
                   totalSubtasks={1}
                 />
@@ -112,7 +112,7 @@ export default function LandingPage() {
                   priority={5}
                   energy={4}
                   time={4}
-                  category="Marketing"
+                  project="Marketing"
                   subtasksCompleted={0}
                   totalSubtasks={1}
                 />
@@ -145,7 +145,7 @@ export default function LandingPage() {
             },
             {
               title: 'Smart Scheduling',
-              desc: 'Tasks with priorities, categories, time & energy estimates — ready to be auto-sorted.',
+              desc: 'Tasks with priorities, projects, time & energy estimates — ready to be auto-sorted.',
               icon: <AutoAwesomeIcon color="primary" sx={{ fontSize: 40 }} />
             },
             {

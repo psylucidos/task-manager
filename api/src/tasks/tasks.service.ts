@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DeleteResult, Repository } from 'typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
-import { Category } from '../categories/category.entity';
+import { Project } from '../projects/project.entity';
 import { Event } from '../events/event.entity';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 import { TasksGateway } from './tasks.gateway';
@@ -22,8 +22,8 @@ export class NormalizedTasksService {
     private recurringTasksRepository: Repository<RecurringTask>,
     @InjectRepository(TaskManagerUser)
     private usersRepository: Repository<TaskManagerUser>,
-    @InjectRepository(Category)
-    private categoryRepository: Repository<Category>,
+    @InjectRepository(Project)
+    private projectRepository: Repository<Project>,
     private readonly tasksGateway: TasksGateway,
     private readonly eventsGateway: EventsGateway,
     private readonly recurringTasksGateway: RecurringTasksGateway,
@@ -62,13 +62,13 @@ export class NormalizedTasksService {
     });
   }
 
-  async getTasksByCategoryWithSubtasks(owner: TaskManagerUser, categoryId: number): Promise<Task[]> {
-    const category: Category = await this.categoryRepository.findOneBy({ id: categoryId });
+  async getTasksByProjectWithSubtasks(owner: TaskManagerUser, projectId: number): Promise<Task[]> {
+    const project: Project = await this.projectRepository.findOneBy({ id: projectId });
 
-    if (category) {
+    if (project) {
       const tasks: Task[] = await this.tasksRepository.find({
         where: {
-          categoryId: categoryId,
+          projectId: projectId,
           owner: { id: owner.id },
         },
         relations: ['subtasks'],
@@ -79,7 +79,7 @@ export class NormalizedTasksService {
 
       return tasks;
     } else {
-      throw new NotFoundException('Cannot find tasks! Category does not exist!');
+      throw new NotFoundException('Cannot find tasks! Project does not exist!');
     }
   }
 
@@ -103,7 +103,7 @@ export class NormalizedTasksService {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
 
     if (user) {
-      let parentTaskCategoryId = null;
+      let parentTaskProjectId = null;
 
       if (taskData.parentTaskId) {
         const parentTask: Task = await this.tasksRepository.findOneBy({ id: taskData.parentTaskId });
@@ -112,24 +112,24 @@ export class NormalizedTasksService {
           taskData.parentTask = parentTask;
           delete taskData.parentTaskId;
 
-          parentTaskCategoryId = parentTask.categoryId;
+          parentTaskProjectId = parentTask.projectId;
         } else {
           throw new NotFoundException('Cannot create task! Parent task does not exist!');
         }
       }
 
-      if (taskData.categoryId) {
-        if (parentTaskCategoryId && parentTaskCategoryId !== taskData.categoryId) {
-          throw new ForbiddenException('Cannot create task! Task category does not match parent!');
+      if (taskData.projectId) {
+        if (parentTaskProjectId && parentTaskProjectId !== taskData.projectId) {
+          throw new ForbiddenException('Cannot create task! Task project does not match parent!');
         }
 
-        const category: Category = await this.categoryRepository.findOneBy({ id: taskData.categoryId });
+        const project: Project = await this.projectRepository.findOneBy({ id: taskData.projectId });
 
-        if (category) {
-          taskData.category = category;
-          delete taskData.categoryId;
+        if (project) {
+          taskData.project = project;
+          delete taskData.projectId;
         } else {
-          throw new NotFoundException('Cannot create task! Category does not exist!');
+          throw new NotFoundException('Cannot create task! Project does not exist!');
         }
       }
 
@@ -150,7 +150,7 @@ export class NormalizedTasksService {
 
   async updateTask(owner: TaskManagerUser, id: number, updateData: Partial<Task>): Promise<Task> {
     const taskToBeUpdated: Task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } }, relations: ['subtasks'] });
-    let parentTaskCategoryId = null;
+    let parentTaskProjectId = null;
     if (taskToBeUpdated) {
       // update parent
       if (updateData.parentTaskId) {
@@ -160,30 +160,30 @@ export class NormalizedTasksService {
           updateData.parentTask = parentTask;
           delete updateData.parentTaskId;
 
-          parentTaskCategoryId = parentTask.categoryId;
+          parentTaskProjectId = parentTask.projectId;
         } else {
           throw new NotFoundException('Cannot update task! Parent task does not exist!');
         }
       }
       
-      // if there is a change in category
-      if (updateData.categoryId && updateData.categoryId !== taskToBeUpdated.categoryId) {
-        // if category is being removed
-        if (updateData.categoryId === null) {
-          updateData.category = null;
+      // if there is a change in project
+      if (updateData.projectId && updateData.projectId !== taskToBeUpdated.projectId) {
+        // if project is being removed
+        if (updateData.projectId === null) {
+          updateData.project = null;
         } else {
-          // if new category being set
-          if (parentTaskCategoryId && parentTaskCategoryId !== updateData.categoryId) {
-            throw new ForbiddenException('Cannot update task! Task category does not match parent!');
+          // if new project being set
+          if (parentTaskProjectId && parentTaskProjectId !== updateData.projectId) {
+            throw new ForbiddenException('Cannot update task! Task project does not match parent!');
           }
 
-          const category: Category = await this.categoryRepository.findOneBy({ id: updateData.categoryId });
+          const project: Project = await this.projectRepository.findOneBy({ id: updateData.projectId });
 
-          if (category) {
-            updateData.category = category;
-            delete updateData.categoryId;
+          if (project) {
+            updateData.project = project;
+            delete updateData.projectId;
           } else {
-            throw new NotFoundException('Cannot update task! Category does not exist!');
+            throw new NotFoundException('Cannot update task! Project does not exist!');
           }
         }
       }
@@ -217,8 +217,8 @@ export class NormalizedTasksService {
             return task;
           }
         });
-        // ensure all subtasks share the same category
-        await this.updateSubtasksCategory(owner, updatedTask, allTasksOfOwner);
+        // ensure all subtasks share the same project
+        await this.updateSubtasksProject(owner, updatedTask, allTasksOfOwner);
         return updatedTask;
       }
     } else {
@@ -226,15 +226,15 @@ export class NormalizedTasksService {
     }
   }
 
-  private async updateSubtasksCategory(owner: TaskManagerUser, currentTask: Task, allTasksOfOwner: Task[]): Promise<void> {
+  private async updateSubtasksProject(owner: TaskManagerUser, currentTask: Task, allTasksOfOwner: Task[]): Promise<void> {
     const subtasks: Task[] = allTasksOfOwner.filter((task) => task.parentTaskId === currentTask.id);
 
-    // update child events and recurring tasks to reflect category change
+    // update child events and recurring tasks to reflect project change
     await this.eventsRepository.update({
       owner: { id: owner.id },
       parentTaskId: currentTask.id,
     }, {
-      categoryId: currentTask.categoryId
+      projectId: currentTask.projectId
     });
     const updatedEvents: Event[] = await this.eventsRepository.find({
       where: {
@@ -251,7 +251,7 @@ export class NormalizedTasksService {
       owner: { id: owner.id },
       parentTaskId: currentTask.id,
     }, {
-      categoryId: currentTask.categoryId
+      projectId: currentTask.projectId
     });
     const updatedRecurringTasks: RecurringTask[] = await this.recurringTasksRepository.find({
       where: {
@@ -265,13 +265,13 @@ export class NormalizedTasksService {
     }
 
     for (const subtask of subtasks) {
-      if (subtask.categoryId !== currentTask.categoryId) {
-        subtask.categoryId = currentTask.categoryId;
+      if (subtask.projectId !== currentTask.projectId) {
+        subtask.projectId = currentTask.projectId;
         await this.tasksRepository.save(subtask);
         const updatedTaskWithColumnsPopulated: Task = await this.getTaskByIdWithSubtasks(owner, subtask.id);
         this.tasksGateway.broadcastTaskUpdated(owner, this.normalizeTask(updatedTaskWithColumnsPopulated));
       }
-      await this.updateSubtasksCategory(owner, subtask, allTasksOfOwner);
+      await this.updateSubtasksProject(owner, subtask, allTasksOfOwner);
     }
   }
 

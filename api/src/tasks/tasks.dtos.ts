@@ -35,7 +35,7 @@ export class CreateTaskDto {
 
   @IsNumber()
   @IsOptional()
-  categoryId: number;
+  projectId: number;
 }
 
 export class UpdateTaskDto {
@@ -86,7 +86,7 @@ export class UpdateTaskDto {
 
   @IsOptional()
   @IsNumber()
-  categoryId?: number;
+  projectId?: number;
 }
 
 type TaskWithoutSubtasks = Omit<Task, 'subtasks'>;

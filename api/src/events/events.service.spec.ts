@@ -3,7 +3,7 @@ import { EventsService } from './events.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Event } from './event.entity';
 import { TaskManagerUser } from '../users/user.entity';
-import { Category } from '../categories/category.entity';
+import { Project } from '../projects/project.entity';
 import { Task } from '../tasks/task.entity';
 import { Repository } from 'typeorm';
 import { NotFoundException, ForbiddenException } from '@nestjs/common';
@@ -24,7 +24,7 @@ describe('EventsService', () => {
   let eventsRepository: MockRepository;
   let tasksRepository: MockRepository;
   let usersRepository: MockRepository;
-  let categoryRepository: MockRepository;
+  let projectRepository: MockRepository;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -33,7 +33,7 @@ describe('EventsService', () => {
         { provide: getRepositoryToken(Event), useValue: createMockRepository() },
         { provide: getRepositoryToken(Task), useValue: createMockRepository() },
         { provide: getRepositoryToken(TaskManagerUser), useValue: createMockRepository() },
-        { provide: getRepositoryToken(Category), useValue: createMockRepository() },
+        { provide: getRepositoryToken(Project), useValue: createMockRepository() },
       ],
     }).compile();
 
@@ -41,7 +41,7 @@ describe('EventsService', () => {
     eventsRepository = module.get<MockRepository>(getRepositoryToken(Event));
     tasksRepository = module.get<MockRepository>(getRepositoryToken(Task));
     usersRepository = module.get<MockRepository>(getRepositoryToken(TaskManagerUser));
-    categoryRepository = module.get<MockRepository>(getRepositoryToken(Category));
+    projectRepository = module.get<MockRepository>(getRepositoryToken(Project));
   });
 
   describe('getEvents', () => {
@@ -73,19 +73,19 @@ describe('EventsService', () => {
     });
   });
 
-  describe('getEventsByCategory', () => {
-    it('should return events if category exists', async () => {
+  describe('getEventsByProject', () => {
+    it('should return events if project exists', async () => {
       const owner = { id: 1 } as TaskManagerUser;
-      categoryRepository.findOneBy.mockResolvedValue({ id: 1 });
+      projectRepository.findOneBy.mockResolvedValue({ id: 1 });
       const events = [{ id: 1 }] as Event[];
       eventsRepository.find.mockResolvedValue(events);
 
-      expect(await service.getEventsByCategory(owner, 1)).toEqual(events);
+      expect(await service.getEventsByProject(owner, 1)).toEqual(events);
     });
 
-    it('should throw NotFoundException if category does not exist', async () => {
-      categoryRepository.findOneBy.mockResolvedValue(null);
-      await expect(service.getEventsByCategory({ id: 1 } as TaskManagerUser, 1)).rejects.toThrow(NotFoundException);
+    it('should throw NotFoundException if project does not exist', async () => {
+      projectRepository.findOneBy.mockResolvedValue(null);
+      await expect(service.getEventsByProject({ id: 1 } as TaskManagerUser, 1)).rejects.toThrow(NotFoundException);
     });
   });
 

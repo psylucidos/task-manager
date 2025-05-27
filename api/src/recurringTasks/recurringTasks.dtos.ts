@@ -36,7 +36,7 @@ export class CreateRecurringTaskDto {
 
   @IsNumber()
   @IsOptional()
-  categoryId: number;
+  projectId: number;
 }
 
 export class UpdateRecurringTaskDto {
@@ -92,7 +92,7 @@ export class UpdateRecurringTaskDto {
   @IsOptional()
   @IsNumber()
   @IsOptional()
-  categoryId?: number;
+  projectId?: number;
 }
 
 export class CompleteRecurringTaskDto {

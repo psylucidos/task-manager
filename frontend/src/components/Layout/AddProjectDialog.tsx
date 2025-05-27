@@ -11,18 +11,18 @@ import {
 // redux
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
-import { createCategory } from '../../store/slices/categoriesSlice';
+import { createProject } from '../../store/slices/projectsSlice';
 // types
-import Category from '../../interfaces/Category.interface';
+import Project from '../../interfaces/Project.interface';
 // axios
 import api from '../../axios';
 
-interface AddCategoryDialogProps {
+interface AddProjectDialogProps {
   onClose: () => void;
   onSave: (id: number) => void;
 }
 
-export default function AddCategoryDialog(props: AddCategoryDialogProps) {
+export default function AddProjectDialog(props: AddProjectDialogProps) {
   // props
   const onCloseCallback = props.onClose;
   const onSaveCallback = props.onSave;
@@ -31,34 +31,34 @@ export default function AddCategoryDialog(props: AddCategoryDialogProps) {
   const dispatch = useDispatch<AppDispatch>();
   
   // state
-  const [ showAddCategoryDialog, setShowAddCategoryDialog ] = React.useState<boolean>(true);
-  const [ addCategoryName, setAddCategoryName ] = React.useState<string>('');
+  const [ showAddProjectDialog, setShowAddProjectDialog ] = React.useState<boolean>(true);
+  const [ addProjectName, setAddProjectName ] = React.useState<string>('');
   const [ addLoading, setAddLoading ] = React.useState<boolean>(false);
 
-  const handleAddCategory = () => {
+  const handleAddProject = () => {
     setAddLoading(true);
-    api.post(`/categories/create`, {
-      name: addCategoryName
+    api.post(`/projects/create`, {
+      name: addProjectName
     })
       .then((res) => {
-        const createdCategory: Category = res.data;
-        dispatch(createCategory(createdCategory));
-        onSaveCallback(createdCategory.id);
+        const createdProject: Project = res.data;
+        dispatch(createProject(createdProject));
+        onSaveCallback(createdProject.id);
       })
       .catch((err) => {
         console.log(err);
       })
       .finally(() => {
         setAddLoading(false);
-        setShowAddCategoryDialog(false);
-        setAddCategoryName('');
+        setShowAddProjectDialog(false);
+        setAddProjectName('');
       })
   }
 
   return (
     <Dialog
-      open={showAddCategoryDialog}
-      onClose={() => { setShowAddCategoryDialog(false); setAddCategoryName(''); onCloseCallback(); }}
+      open={showAddProjectDialog}
+      onClose={() => { setShowAddProjectDialog(false); setAddProjectName(''); onCloseCallback(); }}
       slotProps={{
         paper: {
           component: 'form',
@@ -69,14 +69,14 @@ export default function AddCategoryDialog(props: AddCategoryDialogProps) {
       }}
     >
       <DialogTitle>
-        Add Category
+        Add Project
       </DialogTitle>
       <DialogContent>
         <TextField
           sx={{ minWidth: 300 }}
-          label="Category Name"
-          value={addCategoryName}
-          onChange={(e) => { setAddCategoryName(e.target.value); }}
+          label="Project Name"
+          value={addProjectName}
+          onChange={(e) => { setAddProjectName(e.target.value); }}
           autoFocus
           required
           id="name"
@@ -85,13 +85,13 @@ export default function AddCategoryDialog(props: AddCategoryDialogProps) {
         />
       </DialogContent>
       <DialogActions>
-        <Button variant='outlined' onClick={() => { setShowAddCategoryDialog(false); setAddCategoryName(''); onCloseCallback(); }}>Cancel</Button>
+        <Button variant='outlined' onClick={() => { setShowAddProjectDialog(false); setAddProjectName(''); onCloseCallback(); }}>Cancel</Button>
         <Button
           type='submit'
           variant='contained'
           loading={addLoading}
-          onClick={() => { handleAddCategory(); }}
-          disabled={addCategoryName.length < 1}
+          onClick={() => { handleAddProject(); }}
+          disabled={addProjectName.length < 1}
         >Add</Button>
       </DialogActions>
     </Dialog>

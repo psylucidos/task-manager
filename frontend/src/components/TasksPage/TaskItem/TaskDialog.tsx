@@ -28,9 +28,9 @@ import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { setSelectedCategory } from '../../../store/slices/categoriesSlice';
+import { setSelectedProject } from '../../../store/slices/projectsSlice';
 import { selectAllTasks, selectTaskById } from '../../../store/selectors/taskSelectors';
-import { selectAllCategories, selectSelectedCategoryId } from '../../../store/selectors/categorySelectors';
+import { selectAllProjects, selectSelectedProjectId } from '../../../store/selectors/projectSelectors';
 // dayjs
 import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -40,7 +40,7 @@ dayjs.extend(customParseFormat);
 import 'dayjs/locale/en-gb';
 // types
 import Task from '../../../interfaces/Task.interface';
-import Category from '../../../interfaces/Category.interface';
+import Project from '../../../interfaces/Project.interface';
 // axios
 import api from '../../../axios';
 // components
@@ -56,7 +56,7 @@ const emptyTaskData: Task = {
   priority: 3,
   dueDate: null,
   parentTaskId: null,
-  categoryId: null,
+  projectId: null,
   completed: false,
   touchDate: '',
   subtaskIds: []
@@ -81,21 +81,21 @@ export default function TaskDialog(props: TaskDialogProps) {
   const localTasks: Task[] = useSelector(selectAllTasks());
   const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
   const originalTaskData: Task = taskId !== null ? useSelector(selectTaskById(taskId)) as Task : emptyTaskData;
-  const localCategories: Category[] = useSelector(selectAllCategories());
-  const localSelectedCategoryId: number | null = useSelector(selectSelectedCategoryId());
+  const localProjects: Project[] = useSelector(selectAllProjects());
+  const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
 
-  let categoryIdToUse: number | null = 0;
-  if (parentTaskData) { // first try parent category
-    categoryIdToUse = parentTaskData.categoryId;
-  } else if (addMode) { // second try selected category
-    categoryIdToUse = localSelectedCategoryId;
-  } else { // thirdly try existing category (generally the case for parentless tasks and will default null)
-    categoryIdToUse = originalTaskData.categoryId;
+  let projectIdToUse: number | null = 0;
+  if (parentTaskData) { // first try parent project
+    projectIdToUse = parentTaskData.projectId;
+  } else if (addMode) { // second try selected project
+    projectIdToUse = localSelectedProjectId;
+  } else { // thirdly try existing project (generally the case for parentless tasks and will default null)
+    projectIdToUse = originalTaskData.projectId;
   }
   const [ taskData, setTaskData ] = React.useState<Task>({
     ...originalTaskData,
     parentTaskId: parentTaskId,
-    categoryId: categoryIdToUse === null ? 0 : categoryIdToUse // shift null to 0 for use in select component
+    projectId: projectIdToUse === null ? 0 : projectIdToUse // shift null to 0 for use in select component
   });
   const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
   const [ loading, setLoading ] = React.useState(false);
@@ -130,8 +130,8 @@ export default function TaskDialog(props: TaskDialogProps) {
     let saveData: Task = {...taskData};
 
     // local components use 0 for null, replace this before posting to API
-    if (saveData.categoryId === 0) {
-      saveData.categoryId = null;
+    if (saveData.projectId === 0) {
+      saveData.projectId = null;
     }
 
     if (addMode) {
@@ -145,16 +145,10 @@ export default function TaskDialog(props: TaskDialogProps) {
       api.post(`/tasks/normalized/create`, saveData)
         .then((res) => {
           console.log(res);
-          const savedTask: Task = res.data;
 
           setOpen(false);
           setTaskData(originalTaskData);
           setLoading(false);
-
-          // if the user has created or updated a task into a different category, change view to that category
-          if (localSelectedCategoryId !== null && localSelectedCategoryId !== saveData.categoryId) {
-            dispatch(setSelectedCategory(saveData.categoryId));
-          }
 
           onSave(saveData);
         })
@@ -166,16 +160,10 @@ export default function TaskDialog(props: TaskDialogProps) {
       api.put(`/tasks/normalized/update/${saveData.id}`, saveData)
         .then((res) => {
           console.log(res);
-          const savedTask: Task = res.data;
 
           setOpen(false);
           setTaskData(originalTaskData);
           setLoading(false);
-
-          // if the user has created or updated a task into a different category, change view to that category
-          if (localSelectedCategoryId !== null && localSelectedCategoryId !== saveData.categoryId) {
-            dispatch(setSelectedCategory(saveData.categoryId));
-          }
 
           onSave(saveData);
         })
@@ -233,23 +221,22 @@ export default function TaskDialog(props: TaskDialogProps) {
         <Grid sx={{ mb: 2 }} container spacing={1}>
           <Grid size={7} >
             <FormControl fullWidth>
-              <InputLabel id="demo-simple-select-label">Category</InputLabel>
+              <InputLabel id="demo-simple-select-label">Project</InputLabel>
               <Select
                 labelId="demo-simple-select-label"
                 id="demo-simple-select"
-                value={taskData.categoryId ? taskData.categoryId : 0}
-                label="Category"
+                value={taskData.projectId ? taskData.projectId : 0}
+                label="Project"
                 disabled={parentTaskId !== null}
                 onChange={(e) => {
                   setTaskData({
                     ...taskData,
-                    categoryId: e.target.value ? Number(e.target.value) : null
+                    projectId: Number(e.target.value)
                   });
                 }}
               >
-                <MenuItem value={0}>None</MenuItem>
-                { localCategories.map((category: Category) => (
-                  <MenuItem key={category.id} value={category.id}>{category.name}</MenuItem>
+                { localProjects.map((project: Project) => (
+                  <MenuItem key={project.id} value={project.id}>{project.name}</MenuItem>
                 ))}
               </Select>
             </FormControl>

@@ -26,10 +26,10 @@ export class NormalizedTasksController {
     return normalizedTasks;
   }
 
-  @Get('get/category/:category')
+  @Get('get/project/:project')
   @HttpCode(200)
-  async getTasksByCategory(@Request() req, @Param('category') categoryId: number): Promise<NormalizedTask[]> {
-    const tasksWithSubtasks: Task[] = await this.normalizedTasksService.getTasksByCategoryWithSubtasks(req.user, categoryId);
+  async getTasksByProject(@Request() req, @Param('project') projectId: number): Promise<NormalizedTask[]> {
+    const tasksWithSubtasks: Task[] = await this.normalizedTasksService.getTasksByProjectWithSubtasks(req.user, projectId);
     const normalizedTasks: NormalizedTask[] = this.normalizeTaskList(tasksWithSubtasks);
     return normalizedTasks;
   }

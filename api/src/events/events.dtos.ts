@@ -28,7 +28,7 @@ export class CreateEventDto {
 
   @IsOptional()
   @IsNumber()
-  categoryId: number;
+  projectId: number;
 }
 
 export class UpdateEventDto {
@@ -67,5 +67,5 @@ export class UpdateEventDto {
 
   @IsOptional()
   @IsNumber()
-  categoryId?: number;
+  projectId?: number;
 }

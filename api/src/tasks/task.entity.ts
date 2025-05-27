@@ -9,7 +9,7 @@ import {
   OneToMany
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
-import { Category } from '../categories/category.entity';
+import { Project } from '../projects/project.entity';
 import { Event } from '../events/event.entity';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 
@@ -57,11 +57,11 @@ export class Task {
   @TreeParent({ onDelete: 'CASCADE' })
   parentTask: Task;
   
-  @Column({ nullable: true })
-  categoryId: number;
+  @Column()
+  projectId: number;
 
-  @ManyToOne(() => Category, { onDelete: 'CASCADE' })
-  category: Category;
+  @ManyToOne(() => Project, { onDelete: 'CASCADE' })
+  project: Project;
 
   @OneToMany(() => Event, (event) => event.parentTask)
   events: Event[];

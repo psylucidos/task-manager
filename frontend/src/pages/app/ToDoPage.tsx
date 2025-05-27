@@ -22,7 +22,7 @@ import Task from '../../interfaces/Task.interface';
 import Event from '../../interfaces/Event.interface';
 // components
 import TaskCard from '../../components/ToDoPage/cards/TaskCard';
-import ToDoForm from '../../components/ToDoPage/ToDoForm';
+import ToDoForm from '../../components/ToDoPage/ToDoForm/ToDoForm';
 import NoTask from '../../components/ToDoPage/NoTask';
 import RecurringTaskCard from '../../components/ToDoPage/cards/RecurringTaskCard';
 import EventCard from '../../components/ToDoPage/cards/EventCard';
@@ -57,17 +57,19 @@ export default function ToDoPage() {
 
   const [ timePreference, setTimePreference ] = React.useState<number>(0);
   const [ energyPreference, setEnergyPreference ] = React.useState<number>(0);
+  const [ excludedProjectIds, setExcludedProjectIds ] = React.useState<number[]>([]);
 
   const [ localExcludeList, setLocalExcludeList ] = React.useState<ExcludeList>(emptyExcludeList);
   const [ itemData, setItemData ] = React.useState<TodoResponse>();
   
-  const fetchItem = (time: number, energy: number, excludeList: ExcludeList) => {
+  const fetchItem = (time: number, energy: number, excludeList: ExcludeList, excludedProjectIds: number[]) => {
     api.post('/todo', {
       time,
       energy,
       excludedEventIds: excludeList.events,
       excludedTaskIds: excludeList.tasks,
       excludedRecurringTaskIds: excludeList.recurringTasks,
+      excludedProjectIds: excludedProjectIds,
     })
       .then((res) => {
         console.log(res);
@@ -83,10 +85,11 @@ export default function ToDoPage() {
       .catch(console.log);
   }
 
-  const handlePreferencesSubmitted = (time: number, energy: number) => {
+  const handlePreferencesSubmitted = (time: number, energy: number, excludedProjectIds: number[]) => {
     setTimePreference(time);
     setEnergyPreference(energy);
-    fetchItem(time, energy, emptyExcludeList);
+    setExcludedProjectIds(excludedProjectIds);
+    fetchItem(time, energy, emptyExcludeList, excludedProjectIds);
   }
 
   const handleBackToForm = () => {
@@ -116,7 +119,7 @@ export default function ToDoPage() {
     }
 
     setLocalExcludeList(updatedExcludeList); // update this and pass seperately below due to delay
-    fetchItem(timePreference, energyPreference, updatedExcludeList);
+    fetchItem(timePreference, energyPreference, updatedExcludeList, excludedProjectIds);
   }
 
   const fetchTasks = async () => {

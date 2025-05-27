@@ -4,7 +4,7 @@ import { NormalizedTasksService } from './tasks.service';
 import { NormalizedTasksController } from './tasks.controller';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
-import { Category } from '../categories/category.entity';
+import { Project } from '../projects/project.entity';
 import { TaskExcusesModule } from './taskExcuses/taskExcuses.module';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 import { Event } from '../events/event.entity';
@@ -14,7 +14,7 @@ import { RecurringTasksGateway } from 'src/recurringTasks/recurringTasks.gatway'
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Task, TaskManagerUser, Event, Category, RecurringTask]),
+    TypeOrmModule.forFeature([Task, TaskManagerUser, Event, Project, RecurringTask]),
     TaskExcusesModule,
   ],
   providers: [NormalizedTasksService, TasksGateway, EventsGateway, RecurringTasksGateway],

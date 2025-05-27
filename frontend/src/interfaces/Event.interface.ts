@@ -1,4 +1,4 @@
-import Category from "./Category.interface";
+import Project from "./Project.interface";
 import Task from "./Task.interface";
 
 export default interface Event {
@@ -10,8 +10,8 @@ export default interface Event {
   endTime: string;
   completed: boolean;
   
-  categoryId: number | null;
-  category?: Category;
+  projectId: number | null;
+  project?: Project;
   parentTaskId: number | null;
   parentTask?: Task;
 }

@@ -11,7 +11,7 @@ describe('EventsController', () => {
   const mockEventsService = {
     getEvents: jest.fn(),
     getEventById: jest.fn(),
-    getEventsByCategory: jest.fn(),
+    getEventsByProject: jest.fn(),
     createEvent: jest.fn(),
     updateEvent: jest.fn(),
     deleteEvent: jest.fn(),
@@ -55,13 +55,13 @@ describe('EventsController', () => {
     });
   });
 
-  describe('getEventsByCategory', () => {
-    it('should return events by category', async () => {
+  describe('getEventsByProject', () => {
+    it('should return events by project', async () => {
       const events = [{ id: 1 }] as Event[];
-      mockEventsService.getEventsByCategory.mockResolvedValue(events);
+      mockEventsService.getEventsByProject.mockResolvedValue(events);
 
-      expect(await controller.getEventsByCategory(mockRequest, 1)).toEqual(events);
-      expect(mockEventsService.getEventsByCategory).toHaveBeenCalledWith(mockRequest.user, 1);
+      expect(await controller.getEventsByProject(mockRequest, 1)).toEqual(events);
+      expect(mockEventsService.getEventsByProject).toHaveBeenCalledWith(mockRequest.user, 1);
     });
   });
 
