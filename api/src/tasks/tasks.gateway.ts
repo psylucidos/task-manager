@@ -22,7 +22,7 @@ export class TasksGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   private userSocketsMap = new Map<number, Set<string>>(); // userId -> socketIds
 
   afterInit() {
-    console.log('Initialized task socket gateway');
+    return;
   }
 
   handleConnection(client: Socket) {

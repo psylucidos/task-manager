@@ -22,7 +22,7 @@ export class EventsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
   private userSocketsMap = new Map<number, Set<string>>(); // userId -> socketIds
 
   afterInit() {
-    console.log('Initialized event socket gateway');
+    return;
   }
 
   handleConnection(client: Socket) {
