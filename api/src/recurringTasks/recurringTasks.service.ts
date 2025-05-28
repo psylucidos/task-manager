@@ -98,6 +98,7 @@ export class RecurringTasksService {
         }
       }
 
+      taskData.createdDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
       const taskToBeSaved: RecurringTask = this.recurringTasksRepository.create({ ...taskData, owner: user });
 
       const savedTask = await this.recurringTasksRepository.save(taskToBeSaved);
@@ -147,6 +148,7 @@ export class RecurringTasksService {
         }
       }
 
+      updateData.updatedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
       Object.assign(taskToBeUpdated, updateData); // update the existing task object locally
       
       const savedTask: RecurringTask = await this.recurringTasksRepository.save(taskToBeUpdated);

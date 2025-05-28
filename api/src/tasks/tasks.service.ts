@@ -10,6 +10,7 @@ import { TasksGateway } from './tasks.gateway';
 import { EventsGateway } from 'src/events/events.gateway';
 import { RecurringTasksGateway } from 'src/recurringTasks/recurringTasks.gatway';
 import { NormalizedTask } from './tasks.dtos';
+import dayjs from 'dayjs';
 
 @Injectable()
 export class NormalizedTasksService {
@@ -146,6 +147,8 @@ export class NormalizedTasksService {
         }
       }
 
+      taskData.createdDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
+
       const taskToBeSaved: Task = this.tasksRepository.create({ ...taskData, owner: user });
   
       const allTasksOfOwner: Task[] = await this.getTasks(owner);
@@ -208,8 +211,13 @@ export class NormalizedTasksService {
           if (!allSubtasksCompleted) {
             throw new ForbiddenException('Cannot complete task! All subtasks must be completed first!');
           }
+          updateData.completedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
+        } else {
+          updateData.completedDate = null;
         }
       }
+
+      updateData.updatedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
 
       Object.assign(taskToBeUpdated, updateData); // update the existing task object locally
 
@@ -247,7 +255,8 @@ export class NormalizedTasksService {
       owner: { id: owner.id },
       parentTaskId: currentTask.id,
     }, {
-      projectId: currentTask.projectId
+      projectId: currentTask.projectId,
+      updatedDate: dayjs().tz(owner.timezone).startOf('day').toISOString()
     });
     const updatedEvents: Event[] = await this.eventsRepository.find({
       where: {
@@ -264,7 +273,8 @@ export class NormalizedTasksService {
       owner: { id: owner.id },
       parentTaskId: currentTask.id,
     }, {
-      projectId: currentTask.projectId
+      projectId: currentTask.projectId,
+      updatedDate: dayjs().tz(owner.timezone).startOf('day').toISOString()
     });
     const updatedRecurringTasks: RecurringTask[] = await this.recurringTasksRepository.find({
       where: {
@@ -280,6 +290,7 @@ export class NormalizedTasksService {
     for (const subtask of subtasks) {
       if (subtask.projectId !== currentTask.projectId) {
         subtask.projectId = currentTask.projectId;
+        subtask.updatedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
         await this.tasksRepository.save(subtask);
         const updatedTaskWithColumnsPopulated: Task = await this.getTaskByIdWithSubtasks(owner, subtask.id);
         this.tasksGateway.broadcastTaskUpdated(owner, this.normalizeTask(updatedTaskWithColumnsPopulated));
