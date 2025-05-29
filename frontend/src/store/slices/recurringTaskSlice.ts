@@ -32,8 +32,14 @@ function getRecurringTaskDueDate(task: RecurringTask): Dayjs {
 
   const intervalUnit = unitMap[task.interval];
 
-  while (dueDate.isBefore(now)) {
-    dueDate = dueDate.add(1, intervalUnit);
+  if (task.interval !== 'daily' && now.isSame(task.startDate)) {
+    while (dueDate.isSameOrBefore(now)) {
+      dueDate = dueDate.add(1, intervalUnit);
+    }
+  } else {
+    while (dueDate.isBefore(now)) {
+      dueDate = dueDate.add(1, intervalUnit);
+    }
   }
 
   return dueDate;
@@ -50,7 +56,7 @@ function sortTasks(taskA: RecurringTask, taskB: RecurringTask): number {
 
 function isTaskCompletedInCurrentInterval(task: RecurringTask): boolean {
   const now: Dayjs = dayjs();
-  const startDate: Dayjs = dayjs.utc(task.startDate).local().endOf('day');
+  const startDate: Dayjs = dayjs.utc(task.startDate).local();
 
   if (!task.completions || task.completions.length === 0) {
     return false;
@@ -81,21 +87,42 @@ function isTaskCompletedInCurrentInterval(task: RecurringTask): boolean {
       break;
     }
     case 'weekly': {
-      const weeksPassed = now.diff(startDate, 'week');
-      intervalStart = startDate.add(weeksPassed, 'week').startOf('day');
-      intervalEnd = intervalStart.add(1, 'week');
+      const weeksPassed = now.diff(startDate.add(1, 'day'), 'week');
+      const dateOfEndOfLastInterval = startDate.add(weeksPassed, 'week');
+
+      if (dateOfEndOfLastInterval.isSame(startDate)) {
+        intervalStart = dateOfEndOfLastInterval;
+        intervalEnd = intervalStart.add(1, 'week').endOf('day');
+      } else {
+        intervalStart = dateOfEndOfLastInterval.add(1, 'day');
+        intervalEnd = intervalStart.add(1, 'week').subtract(1, 'day').endOf('day');
+      }
       break;
     }
     case 'monthly': {
-      const monthsPassed = now.diff(startDate, 'month');
-      intervalStart = startDate.add(monthsPassed, 'month').startOf('day');
-      intervalEnd = intervalStart.add(1, 'month');
+      const monthsPassed = now.diff(startDate.add(1, 'day'), 'month');
+      const dateOfEndOfLastInterval = startDate.add(monthsPassed, 'month');
+
+      if (dateOfEndOfLastInterval.isSame(startDate)) {
+        intervalStart = dateOfEndOfLastInterval;
+        intervalEnd = intervalStart.add(1, 'month').endOf('day');
+      } else {
+        intervalStart = dateOfEndOfLastInterval.add(1, 'day');
+        intervalEnd = intervalStart.add(1, 'month').subtract(1, 'day').endOf('day');
+      }
       break;
     }
     case 'yearly': {
-      const yearsPassed = now.diff(startDate, 'year');
-      intervalStart = startDate.add(yearsPassed, 'year').startOf('day');
-      intervalEnd = intervalStart.add(1, 'year');
+      const yearsPassed = now.diff(startDate.add(1, 'day'), 'year');
+      const dateOfEndOfLastInterval = startDate.add(yearsPassed, 'year');
+
+      if (dateOfEndOfLastInterval.isSame(startDate)) {
+        intervalStart = dateOfEndOfLastInterval;
+        intervalEnd = intervalStart.add(1, 'year').endOf('day');
+      } else {
+        intervalStart = dateOfEndOfLastInterval.add(1, 'day');
+        intervalEnd = intervalStart.add(1, 'year').subtract(1, 'day').endOf('day');
+      }
       break;
     }
     default: {
@@ -106,7 +133,7 @@ function isTaskCompletedInCurrentInterval(task: RecurringTask): boolean {
   // check for any completion within the current interval
   if (task.completions) {
     return task.completions.some(c => {
-      const completedDate = dayjs(c.completedDate);
+      const completedDate = dayjs.utc(c.completedDate).local();
       return completedDate.isBetween(intervalStart, intervalEnd, null, '[]'); // inclusive
     });
   }

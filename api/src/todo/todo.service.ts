@@ -139,8 +139,8 @@ export class TodoService {
   }
 
   private isRecurringTaskCompleted(task: RecurringTask, userTimezone: string): boolean {
-    const nowLocal: Dayjs = dayjs().utc().tz(userTimezone);
-    const startDate: Dayjs = dayjs.utc(task.startDate).tz(userTimezone).endOf('day');
+    const nowLocal: Dayjs = dayjs.utc().tz(userTimezone);
+    const startDate: Dayjs = dayjs.utc(task.startDate).tz(userTimezone);
 
     if (!task.completions || task.completions.length === 0) {
       return false;
@@ -171,31 +171,53 @@ export class TodoService {
         break;
       }
       case 'weekly': {
-        const weeksPassed = nowLocal.diff(startDate, 'week');
-        intervalStart = startDate.add(weeksPassed, 'week').startOf('day');
-        intervalEnd = intervalStart.add(1, 'week');
+        const weeksPassed = nowLocal.diff(startDate.add(1, 'day'), 'week');
+        const dateOfEndOfLastInterval = startDate.add(weeksPassed, 'week');
+
+        if (dateOfEndOfLastInterval.isSame(startDate)) {
+          intervalStart = dateOfEndOfLastInterval;
+          intervalEnd = intervalStart.add(1, 'week').endOf('day');
+        } else {
+          intervalStart = dateOfEndOfLastInterval.add(1, 'day');
+          intervalEnd = intervalStart.add(1, 'week').subtract(1, 'day').endOf('day');
+        }
         break;
       }
       case 'monthly': {
-        const monthsPassed = nowLocal.diff(startDate, 'month');
-        intervalStart = startDate.add(monthsPassed, 'month').startOf('day');
-        intervalEnd = intervalStart.add(1, 'month');
+        const monthsPassed = nowLocal.diff(startDate.add(1, 'day'), 'month');
+        const dateOfEndOfLastInterval = startDate.add(monthsPassed, 'month');
+
+        if (dateOfEndOfLastInterval.isSame(startDate)) {
+          intervalStart = dateOfEndOfLastInterval;
+          intervalEnd = intervalStart.add(1, 'month').endOf('day');
+        } else {
+          intervalStart = dateOfEndOfLastInterval.add(1, 'day');
+          intervalEnd = intervalStart.add(1, 'month').subtract(1, 'day').endOf('day');
+        }
         break;
       }
       case 'yearly': {
-        const yearsPassed = nowLocal.diff(startDate, 'year');
-        intervalStart = startDate.add(yearsPassed, 'year').startOf('day');
-        intervalEnd = intervalStart.add(1, 'year');
+        const yearsPassed = nowLocal.diff(startDate.add(1, 'day'), 'year');
+        const dateOfEndOfLastInterval = startDate.add(yearsPassed, 'year');
+
+        if (dateOfEndOfLastInterval.isSame(startDate)) {
+          intervalStart = dateOfEndOfLastInterval;
+          intervalEnd = intervalStart.add(1, 'year').endOf('day');
+        } else {
+          intervalStart = dateOfEndOfLastInterval.add(1, 'day');
+          intervalEnd = intervalStart.add(1, 'year').subtract(1, 'day').endOf('day');
+        }
         break;
       }
-      default:
+      default: {
         throw new Error(`Unsupported interval: ${task.interval}`);
+      }
     }
 
     // check for any completion within the current interval
     if (task.completions) {
       return task.completions.some(c => {
-        const completedDate = dayjs(c.completedDate);
+        const completedDate = dayjs.utc(c.completedDate).tz(userTimezone);
         return completedDate.isBetween(intervalStart, intervalEnd, null, '[]'); // inclusive
       });
     }

@@ -25,7 +25,7 @@ import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import ClearIcon from '@mui/icons-material/Clear';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 // redux
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
 // dayjs
@@ -51,7 +51,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
   const isHovered = props.isHovered;
 
   // hooks
-  const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
