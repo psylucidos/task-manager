@@ -58,7 +58,10 @@ const emptyTaskData: Task = {
   parentTaskId: null,
   projectId: null,
   completed: false,
-  touchDate: '',
+  touchDate: null,
+  createdDate: null,
+  updatedDate: null,
+  completedDate: null,
   subtaskIds: []
 }
 

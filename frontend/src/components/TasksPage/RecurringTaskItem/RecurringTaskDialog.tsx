@@ -58,6 +58,8 @@ const emptyTaskData: RecurringTask = {
   parentTaskId: null,
   projectId: null,
   touchDate: null,
+  createdDate: null,
+  updatedDate: null,
   permanentlyCompleted: false,
 }
 

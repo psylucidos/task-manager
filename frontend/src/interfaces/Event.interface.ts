@@ -9,6 +9,10 @@ export default interface Event {
   startTime: string;
   endTime: string;
   completed: boolean;
+
+  createdDate: string | null;
+  completedDate: string | null;
+  updatedDate: string | null;
   
   projectId: number | null;
   project?: Project;

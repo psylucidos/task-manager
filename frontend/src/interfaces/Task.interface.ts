@@ -12,6 +12,10 @@ export default interface NormalizedTask {
   completed: boolean;
   subtaskIds: number[];
 
+  createdDate: string | null;
+  completedDate: string | null;
+  updatedDate: string | null;
+
   parentTaskId: number | null;
   parentTask?: NormalizedTask;
   projectId: number | null;

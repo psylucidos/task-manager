@@ -57,6 +57,9 @@ const emptyEventData: Event = {
   startTime: '',
   endTime: '',
   parentTaskId: null,
+  createdDate: null,
+  updatedDate: null,
+  completedDate: null,
   projectId: null,
   completed: false,
 };

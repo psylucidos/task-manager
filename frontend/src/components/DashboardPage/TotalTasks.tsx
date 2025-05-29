@@ -1,18 +1,24 @@
 import * as React from 'react';
 // mui
-import { Card, Typography } from '@mui/material';
+import { Card, CardHeader } from '@mui/material';
 // redux
 import { useSelector } from 'react-redux';
-import { selectAllTasks } from '../../store/selectors/taskSelectors';
+import { selectAllTasks, selectUncompleteTasks } from '../../store/selectors/taskSelectors';
 // types
 import Task from '../../interfaces/Task.interface';
 
 export default function TotalTasks() {
   const localTasks: Task[] = useSelector(selectAllTasks());
+  const localUncompleteTasks: Task[] = useSelector(selectUncompleteTasks());
+
+  const percentageCompleted = Math.round((localUncompleteTasks.length / localTasks.length) * 1000) / 10;
 
   return (
     <Card sx={{ p: 2 }} variant="outlined">
-      <Typography variant='h6'>Total Tasks: <span style={{ color: '#556cd6' }}>{localTasks.length}</span></Typography>
+      <CardHeader
+        title={`Total Events: ${localTasks.length}`}
+        subheader={`Of which ${localUncompleteTasks.length} (${percentageCompleted}%) uncomplete`}
+      />
     </Card>
   );
 }
