@@ -155,8 +155,12 @@ export class EventsService {
         throw new ForbiddenException('Cannot update event! Both start and end time must be supplied!');
       }
 
-      if (updateData.completed !== eventToBeUpdated.completed && updateData.completed === true) {
-        updateData.completedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
+      if (updateData.completed !== eventToBeUpdated.completed) {
+        if (updateData.completed === true) {
+          updateData.completedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
+        } else {
+          updateData.completedDate = null;
+        }
       }
 
       updateData.updatedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();

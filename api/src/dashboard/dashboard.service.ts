@@ -5,6 +5,7 @@ import { TaskManagerUser } from '../users/user.entity';
 import { Task } from 'src/tasks/task.entity';
 import { Event } from 'src/events/event.entity';
 import { RecurringTaskCompletion } from 'src/recurringTasks/recurringTask.entity';
+import dayjs, { Dayjs } from 'dayjs';
 
 interface CompletionsQueryResult {
   date: string;
@@ -16,8 +17,6 @@ type CompletionsQueryResults = CompletionsQueryResult[];
 @Injectable()
 export class DashboardService {
   constructor(
-    @InjectRepository(TaskManagerUser)
-    private usersRepository: Repository<TaskManagerUser>,
     @InjectRepository(Task)
     private tasksRepository: Repository<Task>,
     @InjectRepository(Event)
@@ -48,33 +47,52 @@ export class DashboardService {
     return map;
   }
 
-  async findCompletions(owner: TaskManagerUser): Promise<[]> {
+  private createCompletionArrayFromRange(timezone: string, completionMap: object, startDate: Dayjs, endDate: Dayjs): object[] {
+    const localStartDate = dayjs.utc(startDate).tz(timezone);
+    const localEndDate = dayjs.utc(endDate).tz(timezone);
+    let currentDate = localStartDate;
+    let completionArr = [];
+
+    while (currentDate.isSameOrBefore(localEndDate)) {
+      const currentDateString = currentDate.format('YYYY-MM-DD');
+      completionArr.push({
+        date: currentDateString,
+        completions: completionMap[currentDateString] ?? 0,
+      });
+      currentDate = currentDate.add(1, 'day');
+    }
+
+    return completionArr;
+  }
+
+  async findCompletions(owner: TaskManagerUser, startDate: Dayjs, endDate: Dayjs): Promise<object[]> {
     const tasksQuery = this.tasksRepository
       .createQueryBuilder('task')
-      .setParameter('timezone', 'Australia/Sydney')
-      .select(`((task."dueDate" AT TIME ZONE :timezone)::date)::text`, 'date')
+      .setParameter('timezone', owner.timezone)
+      .select(`((task."completedDate" AT TIME ZONE :timezone)::date)::text`, 'date')
       .addSelect('COUNT(*)', 'count')
-      .andWhere('task."dueDate" IS NOT NULL')
+      .andWhere('task."completedDate" IS NOT NULL')
       .andWhere('task."ownerId"=:ownerId', { ownerId: owner.id })
-      .groupBy(`((task."dueDate" AT TIME ZONE :timezone)::date)::text`)
-      .orderBy(`((task."dueDate" AT TIME ZONE :timezone)::date)::text`);
+      .groupBy(`((task."completedDate" AT TIME ZONE :timezone)::date)::text`)
+      .orderBy(`((task."completedDate" AT TIME ZONE :timezone)::date)::text`);
 
     const tasks = await tasksQuery.getRawMany();
 
     const eventsQuery = this.eventsRepository
       .createQueryBuilder('event')
-      .setParameter('timezone', 'Australia/Sydney')
-      .select(`((event."startTime" AT TIME ZONE :timezone)::date)::text`, 'date')
+      .setParameter('timezone', owner.timezone)
+      .select(`((event."completedDate" AT TIME ZONE :timezone)::date)::text`, 'date')
       .addSelect('COUNT(*)', 'count')
+      .andWhere('event."completedDate" IS NOT NULL')
       .andWhere('event."ownerId"=:ownerId', { ownerId: owner.id })
-      .groupBy(`((event."startTime" AT TIME ZONE :timezone)::date)::text`)
-      .orderBy(`((event."startTime" AT TIME ZONE :timezone)::date)::text`);
+      .groupBy(`((event."completedDate" AT TIME ZONE :timezone)::date)::text`)
+      .orderBy(`((event."completedDate" AT TIME ZONE :timezone)::date)::text`);
 
     const events = await eventsQuery.getRawMany();
 
     const recurringTasksCompletionsQuery = this.recurringTaskCompletionsRepository
       .createQueryBuilder('completion')
-      .setParameter('timezone', 'Australia/Sydney')
+      .setParameter('timezone', owner.timezone)
       .select(`((completion."completedDate" AT TIME ZONE :timezone)::date)::text`, 'date')
       .addSelect('COUNT(*)', 'count')
       .andWhere('completion."ownerId"=:ownerId', { ownerId: owner.id })
@@ -84,7 +102,6 @@ export class DashboardService {
     const recurringTaskCompletions = await recurringTasksCompletionsQuery.getRawMany();
 
     const dateCountMap = this.combineCountsGroupByDate(tasks, events, recurringTaskCompletions);
-    console.log(dateCountMap);
-    return [];
+    return this.createCompletionArrayFromRange(owner.timezone, dateCountMap, startDate, endDate);
   }
 }

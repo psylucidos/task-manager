@@ -1,16 +1,17 @@
-import { Controller, Get, UseGuards, Request, HttpCode } from '@nestjs/common';
+import { Controller, Get, UseGuards, Request, HttpCode, Post, Body } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-// import { dto } from './dashboard.dtos';
+import { CompletionsDto } from './dashboard.dtos';
 import { DashboardService } from './dashboard.service';
+import dayjs from 'dayjs';
 
 @Controller('dashboard')
 @UseGuards(AuthGuard('jwt'))
 export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
-  @Get('completions')
+  @Post('completions')
   @HttpCode(200)
-  getTaskTodoFiltered(@Request() req): Promise<[]> {
-    return this.dashboardService.findCompletions(req.user);
+  getTaskTodoFiltered(@Request() req, @Body() dateRange: CompletionsDto): Promise<object[]> {
+    return this.dashboardService.findCompletions(req.user, dayjs.utc(dateRange.startDate), dayjs.utc(dateRange.endDate));
   }
 }
