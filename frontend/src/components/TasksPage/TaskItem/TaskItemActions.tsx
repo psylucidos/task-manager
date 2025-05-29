@@ -71,7 +71,11 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
   const localSubtasks: Task[] = useSelector(selectTasksByParentId(taskId));
   const localEvents: Event[] = useSelector(selectEventsByParentId(taskId));
   const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(taskId));
-  const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) as Task : null;
+  const selectParentTask = parentTaskId
+    ? selectTaskById(parentTaskId)
+    : () => null;
+  const parentTaskRaw = useSelector(selectParentTask);
+  const localParentTask: Task | null = parentTaskRaw ?? null;
 
   // local constantss
   const uncompleteFilter = (item: Task | Event | RecurringTask): boolean => {

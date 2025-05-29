@@ -47,7 +47,7 @@ interface RecurringTaskItemActionsProps {
 export default function RecurringTaskItemActions(props: RecurringTaskItemActionsProps) {
   // props
   const recurringTaskId = props.taskId;
-  const parentTaskId = props.taskId;
+  const parentTaskId = props.parentTaskId;
   const isHovered = props.isHovered;
 
   // hooks
@@ -57,7 +57,11 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
 
   // redux
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
-  const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) as Task : null;
+  const selectParentTask = parentTaskId
+    ? selectTaskById(parentTaskId)
+    : () => null;
+  const parentTaskRaw = useSelector(selectParentTask);
+  const localParentTask: Task | null = parentTaskRaw ?? null;
 
   // state
   const [ doneForTodayButtonHovered, setDoneForTodayButtonHovered ] = React.useState(false);

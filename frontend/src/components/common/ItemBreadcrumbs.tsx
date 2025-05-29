@@ -27,7 +27,11 @@ export default function ItemBreadcrumbs(props: ItemBreadcrumbsProps) {
   
   // redux
   const localTasks: Task[] = useSelector(selectAllTasks());
-  const localParentTask: Task | null = currentItem.parentTaskId ? useSelector(selectTaskById(currentItem.parentTaskId)) as Task : null;
+  const selectParentTask = currentItem.parentTaskId
+    ? selectTaskById(currentItem.parentTaskId)
+    : () => null;
+  const parentTaskRaw = useSelector(selectParentTask);
+  const localParentTask: Task | null = parentTaskRaw ?? null;
 
   // state
   const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);

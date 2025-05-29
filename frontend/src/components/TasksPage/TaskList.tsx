@@ -48,7 +48,11 @@ export default function TaskList(props: TaskListProps) {
   const isMobile: boolean = useMediaQuery(theme.breakpoints.down('sm'));
 
   // get tasks from Redux store
-  const localParentTask: Task | null = localParentTaskId ? useSelector(selectTaskById(localParentTaskId)) as Task : null;
+  const selectParentTask = localParentTaskId
+    ? selectTaskById(localParentTaskId)
+    : () => null;
+  const parentTaskRaw = useSelector(selectParentTask);
+  const localParentTask: Task | null = parentTaskRaw ?? null;
 
   const localUncompletedTasks = useSelector(selectUncompleteTasksByParentId(localParentTaskId));
   const localCompletedTasks: Task[] = useSelector(selectCompleteTasksByParentId(localParentTaskId));
