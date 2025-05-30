@@ -47,6 +47,51 @@ export default function UpcomingList() {
     addMonth();
   }, []);
 
+  const renderOverdueTasks = (): React.ReactNode => {
+    const currentDate = dayjs().startOf('day').utc();
+    return (
+      <Box sx={{ mb: 2}}>
+        <ListSubheader>Overdue</ListSubheader>
+        <Divider />
+        { localUncompletedEvents.filter((event: Event) =>
+          dayjs.utc(event.startTime).local().startOf('day').utc().isBefore(currentDate)
+        ).map((localEvent: Event) => (
+          <EventItem
+            key={localEvent.id}
+            padding={2}
+            parentTaskId={localEvent.parentTaskId}
+            eventId={localEvent.id}
+            showProject
+          />
+        ))}
+
+        { localUncompleteRecurringTasks.filter((task: RecurringTask) =>
+          dayjs.utc(task.dueDate).local().startOf('day').utc().isBefore(currentDate)
+        ).map((localTask: RecurringTask) => (
+          <RecurringTaskItem
+            key={localTask.id}
+            padding={2}
+            parentTaskId={localTask.parentTaskId}
+            recurringTaskId={localTask.id}
+            showProject
+          />
+        ))}
+
+        { localUncompletedTasks.filter((task: Task) =>
+          dayjs.utc(task.dueDate).local().startOf('day').utc().isBefore(currentDate)
+        ).map((localTask: Task) => (
+          <TaskItem
+            key={localTask.id}
+            padding={2}
+            parentTaskId={localTask.parentTaskId}
+            taskId={localTask.id}
+            showProject
+          />
+        ))}
+      </Box>
+    )
+  }
+
   const renderSkeletonTasks = (): React.ReactNode => {
     return dates.map((date, index) => (
       <Box key={index} sx={{ mb: 2 }}>
@@ -98,6 +143,7 @@ export default function UpcomingList() {
 
   return (
     <List disablePadding>
+      {renderOverdueTasks()}
       {renderSkeletonTasks()}
       <Button
         sx={{ mt: 2 }}
