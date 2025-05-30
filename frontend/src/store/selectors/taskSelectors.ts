@@ -51,3 +51,12 @@ export const selectCompleteTasksByParentId = (parentTaskId: number | null) => cr
     })
   }
 );
+
+export const selectCompleteTasks = () => createSelector(
+  [selectTasks],
+  (tasks) => {
+    return tasks.normalizedTasks.filter((task: Task) => {
+      return task.completed === true;
+    })
+  }
+);

@@ -27,9 +27,8 @@ import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
 // redux
-import { useDispatch, useSelector } from 'react-redux';
-import { setSelectedProject } from '../../../store/slices/projectsSlice';
-import { selectAllTasks, selectTaskById } from '../../../store/selectors/taskSelectors';
+import { useSelector } from 'react-redux';
+import { selectTaskById } from '../../../store/selectors/taskSelectors';
 import { selectAllProjects, selectSelectedProjectId } from '../../../store/selectors/projectSelectors';
 // dayjs
 import dayjs, { Dayjs } from 'dayjs';
@@ -58,7 +57,10 @@ const emptyTaskData: Task = {
   parentTaskId: null,
   projectId: null,
   completed: false,
-  touchDate: '',
+  touchDate: null,
+  createdDate: null,
+  updatedDate: null,
+  completedDate: null,
   subtaskIds: []
 }
 
@@ -73,14 +75,22 @@ interface TaskDialogProps {
 export default function TaskDialog(props: TaskDialogProps) {
   const { onSave, onCancel, addMode, parentTaskId, taskId } = props;
 
-  const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // redux
-  const localTasks: Task[] = useSelector(selectAllTasks());
-  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
-  const originalTaskData: Task = taskId !== null ? useSelector(selectTaskById(taskId)) as Task : emptyTaskData;
+  const selectParentTask = parentTaskId
+    ? selectTaskById(parentTaskId)
+    : () => null;
+  const parentTaskRaw = useSelector(selectParentTask);
+  const parentTaskData: Task | null = parentTaskRaw ?? null;
+
+  const selectTask = taskId
+    ? selectTaskById(taskId)
+    : () => null;
+  const taskRaw = useSelector(selectTask);
+  const originalTaskData: Task = taskRaw ?? emptyTaskData;
+
   const localProjects: Project[] = useSelector(selectAllProjects());
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
 

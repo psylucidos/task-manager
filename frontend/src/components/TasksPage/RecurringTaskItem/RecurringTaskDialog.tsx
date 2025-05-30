@@ -58,6 +58,8 @@ const emptyTaskData: RecurringTask = {
   parentTaskId: null,
   projectId: null,
   touchDate: null,
+  createdDate: null,
+  updatedDate: null,
   permanentlyCompleted: false,
 }
 
@@ -77,8 +79,18 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // redux
-  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
-  const originalRecurringTaskData: RecurringTask = recurringTaskId !== null ? useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask : emptyTaskData;
+  const selectParentTask = parentTaskId
+    ? selectTaskById(parentTaskId)
+    : () => null;
+  const parentTaskRaw = useSelector(selectParentTask);
+  const parentTaskData: Task | null = parentTaskRaw ?? null;
+  
+  const selectRecurringTasks: any = recurringTaskId
+    ? selectRecurringTaskById(recurringTaskId)
+    : () => null;
+  const taskRaw: RecurringTask | undefined = useSelector(selectRecurringTasks);
+  const originalRecurringTaskData: RecurringTask = taskRaw ?? emptyTaskData;
+
   const localProjects: Project[] = useSelector(selectAllProjects());
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
 

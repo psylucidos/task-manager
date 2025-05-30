@@ -55,7 +55,7 @@ export default function ItemContentDate(props: TaskItemContentDateProps) {
       dateString += ', '+targetLocalDate.year();
     }
   
-    if (itemData.completed) {
+    if (itemData.completed || (itemData as RecurringTask).permanentlyCompleted) {
       color = '';
     }
 

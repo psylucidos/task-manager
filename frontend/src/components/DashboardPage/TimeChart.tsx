@@ -5,11 +5,14 @@ import { BarChart } from '@mui/x-charts/BarChart';
 // redux
 import { useSelector } from 'react-redux';
 import { selectAllTasks } from '../../store/selectors/taskSelectors';
+import { selectAllRecurringTasks } from '../../store/selectors/recuringTaskSelectors';
 // types
 import Task from '../../interfaces/Task.interface';
+import RecurringTask from '../../interfaces/RecurringTask.interface';
 
 export default function TimeChart() {
   const localTasks: Task[] = useSelector(selectAllTasks());
+  const localRecurringTasks: RecurringTask[] = useSelector(selectAllRecurringTasks());
 
   const [ chartData, setChartData ] = React.useState<number[]>([]);
 
@@ -18,6 +21,10 @@ export default function TimeChart() {
 
     for (let i = 0; i < localTasks.length; i += 1) {
       tempData[localTasks[i].time - 1] += 1;
+    }
+
+    for (let i = 0; i < localRecurringTasks.length; i += 1) {
+      tempData[localRecurringTasks[i].time - 1] += 1;
     }
 
     setChartData(tempData);

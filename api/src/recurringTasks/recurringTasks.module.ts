@@ -16,5 +16,6 @@ import { RecurringTasksGateway } from './recurringTasks.gatway';
   ],
   providers: [RecurringTasksService, RecurringTasksGateway],
   controllers: [RecurringTasksController],
+  exports: [RecurringTasksService]
 })
 export class RecurringTasksModule {}

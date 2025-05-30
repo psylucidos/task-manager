@@ -12,6 +12,8 @@ import { selectAllTasks, selectTaskById } from '../../store/selectors/taskSelect
 import RecurringTask from '../../interfaces/RecurringTask.interface';
 import Task from '../../interfaces/Task.interface';
 import Event from '../../interfaces/Event.interface';
+import { selectProjectById } from '../../store/selectors/projectSelectors';
+import Project from '../../interfaces/Project.interface';
 
 interface ItemBreadcrumbsProps {
   currentItem: Task | Event | RecurringTask;
@@ -27,7 +29,12 @@ export default function ItemBreadcrumbs(props: ItemBreadcrumbsProps) {
   
   // redux
   const localTasks: Task[] = useSelector(selectAllTasks());
-  const localParentTask: Task | null = currentItem.parentTaskId ? useSelector(selectTaskById(currentItem.parentTaskId)) as Task : null;
+  const selectParentTask = currentItem.parentTaskId
+    ? selectTaskById(currentItem.parentTaskId)
+    : () => null;
+  const parentTaskRaw = useSelector(selectParentTask);
+  const localParentTask: Task | null = parentTaskRaw ?? null;
+  const localProject: Project = useSelector(selectProjectById(currentItem.projectId)) as Project;
 
   // state
   const [ parentTaskNames, setParentTaskNames ] = React.useState<string[] | null>(null);
@@ -82,7 +89,7 @@ export default function ItemBreadcrumbs(props: ItemBreadcrumbsProps) {
     <React.Fragment>
       { parentTaskNames !== null ? (
         <Breadcrumbs>
-          <Typography>Tasks</Typography>
+          <Typography>{localProject.name}</Typography>
           { parentTaskNames.map((name: String, index: number) => 
             <Typography key={index} sx={{}}>{name}</Typography>
           )}

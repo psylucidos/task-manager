@@ -43,6 +43,17 @@ export class Task {
   @Column({ default: false })
   completed: boolean;
 
+  /* metadata */
+
+  @Column({ type: 'timestamptz', nullable: false })
+  createdDate: string;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  completedDate: string;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  updatedDate: string;
+
   /* foreign keys */
 
   @ManyToOne(() => TaskManagerUser)
@@ -57,7 +68,7 @@ export class Task {
   @TreeParent({ onDelete: 'CASCADE' })
   parentTask: Task;
   
-  @Column()
+  @Column({ nullable: false })
   projectId: number;
 
   @ManyToOne(() => Project, { onDelete: 'CASCADE' })

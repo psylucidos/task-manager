@@ -57,6 +57,9 @@ const emptyEventData: Event = {
   startTime: '',
   endTime: '',
   parentTaskId: null,
+  createdDate: null,
+  updatedDate: null,
+  completedDate: null,
   projectId: null,
   completed: false,
 };
@@ -83,8 +86,16 @@ export default function EventDialog(props: EventDialogProps) {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // redux
-  const originalEventData: Event = eventId !== null ? useSelector(selectEventById(eventId)) as Event : emptyEventData;
-  const parentTaskData: Task | null = parentTaskId !== null ? useSelector(selectTaskById(parentTaskId)) as Task : null;
+  const selectEvent = eventId ? selectEventById(eventId) : () => null;
+  const rawEventData: Event = useSelector(selectEvent) as Event;
+  const originalEventData: Event = eventId !== null ? rawEventData : emptyEventData;
+
+  const selectParentTask = parentTaskId
+    ? selectTaskById(parentTaskId)
+    : () => null;
+  const parentTaskRaw = useSelector(selectParentTask);
+  const parentTaskData: Task | null = parentTaskRaw ?? null;
+  
   const localProjects: Project[] = useSelector(selectAllProjects());
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
 

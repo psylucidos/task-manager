@@ -8,7 +8,7 @@ import {
   ListItemText,
 } from '@mui/material';
 
-const LENGTH = 6;
+const LENGTH = 10;
 
 export default function UpcomingListSkeleton() {
   const renderSkeletonTasks = (): React.ReactNode => {

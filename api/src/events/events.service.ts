@@ -6,6 +6,11 @@ import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
 import { Task } from '../tasks/task.entity';
 import { EventsGateway } from './events.gateway';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 @Injectable()
 export class EventsService {
@@ -95,7 +100,8 @@ export class EventsService {
       if (new Date(eventData.startTime) > new Date(eventData.endTime)) {
         throw new ForbiddenException('Cannot create event! Start time cannot be after end time!');
       }
-
+      
+      eventData.createdDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
       const eventToBeSaved: Event = this.eventsRepository.create({ ...eventData, owner: user });
       const savedEvent = await this.eventsRepository.save(eventToBeSaved);
       delete savedEvent.owner;
@@ -149,6 +155,15 @@ export class EventsService {
         throw new ForbiddenException('Cannot update event! Both start and end time must be supplied!');
       }
 
+      if (updateData.completed !== eventToBeUpdated.completed) {
+        if (updateData.completed === true) {
+          updateData.completedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
+        } else {
+          updateData.completedDate = null;
+        }
+      }
+
+      updateData.updatedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
       Object.assign(eventToBeUpdated, updateData); // update the existing event object locally
       
       const updatedEvent: Event = await this.eventsRepository.save(eventToBeUpdated);

@@ -25,7 +25,7 @@ import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import ClearIcon from '@mui/icons-material/Clear';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 // redux
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
 // dayjs
@@ -47,17 +47,20 @@ interface RecurringTaskItemActionsProps {
 export default function RecurringTaskItemActions(props: RecurringTaskItemActionsProps) {
   // props
   const recurringTaskId = props.taskId;
-  const parentTaskId = props.taskId;
+  const parentTaskId = props.parentTaskId;
   const isHovered = props.isHovered;
 
   // hooks
-  const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // redux
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
-  const localParentTask: Task | null = parentTaskId ? useSelector(selectTaskById(parentTaskId)) as Task : null;
+  const selectParentTask = parentTaskId
+    ? selectTaskById(parentTaskId)
+    : () => null;
+  const parentTaskRaw = useSelector(selectParentTask);
+  const localParentTask: Task | null = parentTaskRaw ?? null;
 
   // state
   const [ doneForTodayButtonHovered, setDoneForTodayButtonHovered ] = React.useState(false);

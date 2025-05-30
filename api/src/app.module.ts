@@ -27,6 +27,7 @@ import { RecurringTask, RecurringTaskCompletion } from './recurringTasks/recurri
 import { RecurringTaskExcuse } from './recurringTasks/recurringTaskExcuses/recurringTaskExcuse.entity';
 
 import { TodoModule } from './todo/todo.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -59,7 +60,8 @@ import { TodoModule } from './todo/todo.module';
     AuthModule,
     EventsModule,
     RecurringTasksModule,
-    TodoModule
+    TodoModule,
+    DashboardModule,
   ],
   providers: [AppService, MailService],
   controllers: [AppController]
