@@ -1,15 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { LessThan, Repository } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
 import { Task } from 'src/tasks/task.entity';
 import { Event } from 'src/events/event.entity';
-import { RecurringTaskCompletion } from 'src/recurringTasks/recurringTask.entity';
+import { RecurringTask, RecurringTaskCompletion } from 'src/recurringTasks/recurringTask.entity';
+import { RecurringTasksService } from 'src/recurringTasks/recurringTasks.service';
 import dayjs, { Dayjs } from 'dayjs';
 
 interface CompletionsQueryResult {
   date: string;
   count: string;
+}
+
+interface DateWithCountObject {
+  date: string;
+  count: number;
 }
 
 type CompletionsQueryResults = CompletionsQueryResult[];
@@ -21,8 +27,11 @@ export class DashboardService {
     private tasksRepository: Repository<Task>,
     @InjectRepository(Event)
     private eventsRepository: Repository<Event>,
+    @InjectRepository(RecurringTask)
+    private recurringTaskRepository: Repository<RecurringTask>,
     @InjectRepository(RecurringTaskCompletion)
     private recurringTaskCompletionsRepository: Repository<RecurringTaskCompletion>,
+    private readonly recurringTasksService: RecurringTasksService,
   ) {}
 
   private combineCountsGroupByDate(
@@ -65,7 +74,7 @@ export class DashboardService {
     return completionArr;
   }
 
-  async findCompletions(owner: TaskManagerUser, startDate: Dayjs, endDate: Dayjs): Promise<object[]> {
+  async getCompletions(owner: TaskManagerUser, startDate: Dayjs, endDate: Dayjs): Promise<object[]> {
     const tasksQuery = this.tasksRepository
       .createQueryBuilder('task')
       .setParameter('timezone', owner.timezone)
@@ -103,5 +112,76 @@ export class DashboardService {
 
     const dateCountMap = this.combineCountsGroupByDate(tasks, events, recurringTaskCompletions);
     return this.createCompletionArrayFromRange(owner.timezone, dateCountMap, startDate, endDate);
+  }
+
+  async getOpenTasksByDays(owner: TaskManagerUser, startDate: Dayjs, endDate: Dayjs): Promise<object[]> {
+    const endDateLocalTime = endDate.tz(owner.timezone);
+    let currentDateLocalTime = startDate.tz(owner.timezone);
+    let dataArr: DateWithCountObject[] = [];
+
+    const tasks = await this.tasksRepository.find({
+      where: {
+        owner: { id: owner.id },
+        createdDate: LessThan(endDate.toISOString())
+      },
+    });
+
+    const events = await this.eventsRepository.find({
+      where: {
+        owner: { id: owner.id },
+        createdDate: LessThan(endDate.toISOString())
+      },
+    });
+
+    const recurringTasks = await this.recurringTaskRepository.find({
+      where: {
+        owner: { id: owner.id },
+        createdDate: LessThan(endDate.toISOString())
+      },
+      relations: ['completions']
+    });
+
+    while (currentDateLocalTime.isSameOrBefore(endDateLocalTime)) {
+      const tasksOpenOnCurrentDate: number = tasks.reduce<number>((acc: number, task: Task) => {
+        const notCompleted = task.completedDate
+          ? dayjs.utc(task.completedDate).isAfter(endDate.utc())
+          : true;
+        const createdBeforeCurrentDate = dayjs.utc(task.createdDate).isSameOrBefore(currentDateLocalTime.utc());
+        return acc + Number(notCompleted && createdBeforeCurrentDate);
+      }, 0);
+
+      const eventsOpenOnCurrentDate: number = events.reduce<number>((acc: number, event: Event) => {
+        const notCompleted = event.completedDate
+          ? dayjs.utc(event.completedDate).isAfter(endDate.utc())
+          : true;
+        const createdBeforeCurrentDate = dayjs.utc(event.createdDate).isSameOrBefore(currentDateLocalTime.utc());
+        return acc + Number(notCompleted && createdBeforeCurrentDate);
+      }, 0);
+
+      const recurringTasksOpenOnCurrentDate: number = recurringTasks.reduce<number>((acc: number, task: RecurringTask) => {
+        const notPermanentlyCompleted = task.permanentlyCompletedDate
+          ? dayjs.utc(task.permanentlyCompletedDate).isAfter(endDate.utc())
+          : true;
+        
+        if (notPermanentlyCompleted) {
+          // this function appears to conisder tasks as completed when their completion is in the future
+          const notCompleted = !this.recurringTasksService.isRecurringTaskCompleted(task, currentDateLocalTime.utc().toISOString(), owner.timezone);
+          const createdBeforeCurrentDate = dayjs.utc(task.createdDate).isSameOrBefore(currentDateLocalTime.utc());
+          return acc + Number(notCompleted && createdBeforeCurrentDate);
+        } else {
+          return acc;
+        }
+      }, 0);
+      
+      const currentDateString = currentDateLocalTime.format('YYYY-MM-DD');
+      
+      dataArr.push({
+        date: currentDateString,
+        count: tasksOpenOnCurrentDate + eventsOpenOnCurrentDate + recurringTasksOpenOnCurrentDate,
+      });
+      currentDateLocalTime = currentDateLocalTime.add(1, 'day');
+    }
+
+    return dataArr;
   }
 }

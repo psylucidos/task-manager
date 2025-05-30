@@ -4,12 +4,14 @@ import { Repository } from 'typeorm';
 import { RecurringTask, RecurringTaskCompletion } from './recurringTask.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 import { Task } from '../tasks/task.entity';
 import { CompleteRecurringTaskDto } from './recurringTasks.dtos';
 import { RecurringTasksGateway } from './recurringTasks.gatway';
+
+type Interval = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
 @Injectable()
 export class RecurringTasksService {
@@ -26,6 +28,113 @@ export class RecurringTasksService {
     private projectRepository: Repository<Project>,
     private readonly recurringTaskGateway: RecurringTasksGateway,
   ) {}
+
+  isRecurringTaskCompleted(task: RecurringTask, time: string, userTimezone: string): boolean {
+    const nowLocal: Dayjs = dayjs.utc(time).tz(userTimezone);
+    const startDate: Dayjs = dayjs.utc(task.startDate).tz(userTimezone);
+
+    if (!task.completions || task.completions.length === 0) {
+      return false;
+    }
+
+    // check for any early completion before or on startDate (counts for first interval)
+    const hasEarlyCompletion = task.completions.some(c => {
+      const completedDate = dayjs(c.completedDate);
+      return completedDate.isSameOrBefore(startDate);
+    });
+
+    if (hasEarlyCompletion && nowLocal.isBefore(startDate)) {
+      return true; // user completed before it even began
+    }
+
+    if (nowLocal.isBefore(startDate)) {
+      return false; // task hasn't started yet and wasn't completed early
+    }
+
+    let intervalStart: Dayjs;
+    let intervalEnd: Dayjs;
+
+    switch (task.interval) {
+      case 'daily': {
+        const daysPassed = nowLocal.diff(startDate, 'day');
+        intervalStart = startDate.add(daysPassed, 'day').startOf('day');
+        intervalEnd = intervalStart.endOf('day');
+        break;
+      }
+      case 'weekly': {
+        const weeksPassed = nowLocal.diff(startDate.add(1, 'day'), 'week');
+        const dateOfEndOfLastInterval = startDate.add(weeksPassed, 'week');
+
+        if (dateOfEndOfLastInterval.isSame(startDate)) {
+          intervalStart = dateOfEndOfLastInterval;
+          intervalEnd = intervalStart.add(1, 'week').endOf('day');
+        } else {
+          intervalStart = dateOfEndOfLastInterval.add(1, 'day');
+          intervalEnd = intervalStart.add(1, 'week').subtract(1, 'day').endOf('day');
+        }
+        break;
+      }
+      case 'monthly': {
+        const monthsPassed = nowLocal.diff(startDate.add(1, 'day'), 'month');
+        const dateOfEndOfLastInterval = startDate.add(monthsPassed, 'month');
+
+        if (dateOfEndOfLastInterval.isSame(startDate)) {
+          intervalStart = dateOfEndOfLastInterval;
+          intervalEnd = intervalStart.add(1, 'month').endOf('day');
+        } else {
+          intervalStart = dateOfEndOfLastInterval.add(1, 'day');
+          intervalEnd = intervalStart.add(1, 'month').subtract(1, 'day').endOf('day');
+        }
+        break;
+      }
+      case 'yearly': {
+        const yearsPassed = nowLocal.diff(startDate.add(1, 'day'), 'year');
+        const dateOfEndOfLastInterval = startDate.add(yearsPassed, 'year');
+
+        if (dateOfEndOfLastInterval.isSame(startDate)) {
+          intervalStart = dateOfEndOfLastInterval;
+          intervalEnd = intervalStart.add(1, 'year').endOf('day');
+        } else {
+          intervalStart = dateOfEndOfLastInterval.add(1, 'day');
+          intervalEnd = intervalStart.add(1, 'year').subtract(1, 'day').endOf('day');
+        }
+        break;
+      }
+      default: {
+        throw new Error(`Unsupported interval: ${task.interval}`);
+      }
+    }
+    
+    // check for any completion within the current interval
+    if (task.completions) {
+      return task.completions.some(c => {
+        const completedDate = dayjs.utc(c.completedDate).tz(userTimezone);
+        return completedDate.isBetween(intervalStart, intervalEnd, null, '[]'); // inclusive
+      });
+    }
+
+    return false;
+  }
+
+  getRecurringTaskDueDate(task: RecurringTask, time: string, userTimezone: string): Dayjs {
+    const now = dayjs.utc(time).tz(userTimezone).startOf('day');
+    let dueDate = dayjs.utc(task.startDate).tz(userTimezone);
+  
+    const unitMap: Record<Interval, dayjs.ManipulateType> = {
+      daily: 'day',
+      weekly: 'week',
+      monthly: 'month',
+      yearly: 'year',
+    };
+  
+    const intervalUnit = unitMap[task.interval];
+  
+    while (dueDate.isBefore(now)) {
+      dueDate = dueDate.add(1, intervalUnit);
+    }
+  
+    return dueDate;
+  }
 
   async getRecurringTasks(owner: TaskManagerUser): Promise<RecurringTask[]> {
     return this.recurringTasksRepository.find({

@@ -55,10 +55,10 @@ export default function CompletionsHeatmap() {
           }
           tempValues[week][day] = {
             date: completionData[i].date,
-            opacity: ((completionData[i].completions / highestCompletionsInDay) * 0.9) + 0.1
+            opacity: ((completionData[i].completions / highestCompletionsInDay) * 0.95) + 0.05
           }
         }
-        
+
         setHeatmapValues(tempValues);
         setMonthLabels(tempMonthValues);
       })
@@ -71,9 +71,8 @@ export default function CompletionsHeatmap() {
           {(monthLabels.length > 0) ? (
             <React.Fragment>
               {monthLabels.map((label, i) => (
-                <Grid size={1}>
-                  <Box 
-                    key={i}
+                <Grid key={i} size={1}>
+                  <Box
                     sx={{
                       minWidth: '100%',
                       width: '100%',
@@ -89,9 +88,8 @@ export default function CompletionsHeatmap() {
           ): (
             <React.Fragment>
               {Array.from({ length: 52 }).map((label, i) => (
-                <Grid size={1}>
-                  <Box 
-                    key={i}
+                <Grid key={i} size={1}>
+                  <Box
                     sx={{
                       minWidth: '100%',
                       width: '100%',

@@ -7,6 +7,8 @@ import { TaskManagerUser } from '../users/user.entity';
 import { Event } from '../events/event.entity';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 
+import { RecurringTasksService } from 'src/recurringTasks/recurringTasks.service';
+
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
@@ -40,7 +42,8 @@ export class TodoService {
     @InjectRepository(Event)
     private eventsRepository: Repository<Event>,
     @InjectRepository(RecurringTask)
-    private recurringTasksRepository: Repository<RecurringTask>
+    private recurringTasksRepository: Repository<RecurringTask>,
+    private readonly recurringTasksService: RecurringTasksService
   ) {}
 
   private parabolaPointFunction(x: number): number {
@@ -75,26 +78,6 @@ export class TodoService {
     return points;
   }
 
-  private getRecurringTaskDueDate(task: RecurringTask): Dayjs {
-    const now = dayjs.utc().startOf('day');
-    let dueDate = dayjs.utc(task.startDate);
-  
-    const unitMap: Record<Interval, dayjs.ManipulateType> = {
-      daily: 'day',
-      weekly: 'week',
-      monthly: 'month',
-      yearly: 'year',
-    };
-  
-    const intervalUnit = unitMap[task.interval];
-  
-    while (dueDate.isBefore(now)) {
-      dueDate = dueDate.add(1, intervalUnit);
-    }
-  
-    return dueDate;
-  }
-
   private getBasePointsForRecurringTask(task: RecurringTask, userTimezone: string): number {
     let points: number = 0;
 
@@ -104,7 +87,7 @@ export class TodoService {
     points += this.parabolaPointFunction(task.priority) * Number(process.env.POINTS_PRIORITY_MULTIPLIER);
 
     // add points proportional to how close the due date is
-    const duedate = this.getRecurringTaskDueDate(task);
+    const duedate = this.recurringTasksService.getRecurringTaskDueDate(task, dayjs.utc().toISOString(), userTimezone);
     const userCurrentDate = dayjs().tz(userTimezone).startOf('day').utc();
     const daysDifference: number = duedate.diff(userCurrentDate, 'days');
 
@@ -136,93 +119,6 @@ export class TodoService {
     const parentPoints = task.parentTask ? await this.getPointsForTask(task.parentTask, userTimezone) : 0;
     const basePoints = await this.getBasePointsForRecurringTask(task, userTimezone);
     return parentPoints + basePoints;
-  }
-
-  private isRecurringTaskCompleted(task: RecurringTask, userTimezone: string): boolean {
-    const nowLocal: Dayjs = dayjs.utc().tz(userTimezone);
-    const startDate: Dayjs = dayjs.utc(task.startDate).tz(userTimezone);
-
-    if (!task.completions || task.completions.length === 0) {
-      return false;
-    }
-
-    // check for any early completion before or on startDate (counts for first interval)
-    const hasEarlyCompletion = task.completions.some(c => {
-      const completedDate = dayjs(c.completedDate);
-      return completedDate.isSameOrBefore(startDate);
-    });
-
-    if (hasEarlyCompletion && nowLocal.isBefore(startDate)) {
-      return true; // user completed before it even began
-    }
-
-    if (nowLocal.isBefore(startDate)) {
-      return false; // task hasn't started yet and wasn't completed early
-    }
-
-    let intervalStart: Dayjs;
-    let intervalEnd: Dayjs;
-
-    switch (task.interval) {
-      case 'daily': {
-        const daysPassed = nowLocal.diff(startDate, 'day');
-        intervalStart = startDate.add(daysPassed, 'day').startOf('day');
-        intervalEnd = intervalStart.endOf('day');
-        break;
-      }
-      case 'weekly': {
-        const weeksPassed = nowLocal.diff(startDate.add(1, 'day'), 'week');
-        const dateOfEndOfLastInterval = startDate.add(weeksPassed, 'week');
-
-        if (dateOfEndOfLastInterval.isSame(startDate)) {
-          intervalStart = dateOfEndOfLastInterval;
-          intervalEnd = intervalStart.add(1, 'week').endOf('day');
-        } else {
-          intervalStart = dateOfEndOfLastInterval.add(1, 'day');
-          intervalEnd = intervalStart.add(1, 'week').subtract(1, 'day').endOf('day');
-        }
-        break;
-      }
-      case 'monthly': {
-        const monthsPassed = nowLocal.diff(startDate.add(1, 'day'), 'month');
-        const dateOfEndOfLastInterval = startDate.add(monthsPassed, 'month');
-
-        if (dateOfEndOfLastInterval.isSame(startDate)) {
-          intervalStart = dateOfEndOfLastInterval;
-          intervalEnd = intervalStart.add(1, 'month').endOf('day');
-        } else {
-          intervalStart = dateOfEndOfLastInterval.add(1, 'day');
-          intervalEnd = intervalStart.add(1, 'month').subtract(1, 'day').endOf('day');
-        }
-        break;
-      }
-      case 'yearly': {
-        const yearsPassed = nowLocal.diff(startDate.add(1, 'day'), 'year');
-        const dateOfEndOfLastInterval = startDate.add(yearsPassed, 'year');
-
-        if (dateOfEndOfLastInterval.isSame(startDate)) {
-          intervalStart = dateOfEndOfLastInterval;
-          intervalEnd = intervalStart.add(1, 'year').endOf('day');
-        } else {
-          intervalStart = dateOfEndOfLastInterval.add(1, 'day');
-          intervalEnd = intervalStart.add(1, 'year').subtract(1, 'day').endOf('day');
-        }
-        break;
-      }
-      default: {
-        throw new Error(`Unsupported interval: ${task.interval}`);
-      }
-    }
-
-    // check for any completion within the current interval
-    if (task.completions) {
-      return task.completions.some(c => {
-        const completedDate = dayjs.utc(c.completedDate).tz(userTimezone);
-        return completedDate.isBetween(intervalStart, intervalEnd, null, '[]'); // inclusive
-      });
-    }
-
-    return false;
   }
 
   private getTopItem(sortedTasks: TaskWithPoints[], sortedRecuringTasks: RecurringTaskWithPoints[]) {
@@ -362,7 +258,7 @@ export class TodoService {
 
     const activeRecurringTasks = await recurringTasksQuery.getMany();
     const uncompleteRecurringTasks = activeRecurringTasks.filter((task: RecurringTask) => {
-      return !this.isRecurringTaskCompleted(task, owner.timezone);
+      return !this.recurringTasksService.isRecurringTaskCompleted(task, dayjs.utc().toISOString(), owner.timezone);
     });
     const activeRecurringTasksWithPoints: RecurringTaskWithPoints[] = await Promise.all(uncompleteRecurringTasks.map(async (task: RecurringTask) => {
       return {

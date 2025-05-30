@@ -47,6 +47,9 @@ export class RecurringTask {
   createdDate: string;
 
   @Column({ type: 'timestamptz', nullable: true })
+  permanentlyCompletedDate: string;
+
+  @Column({ type: 'timestamptz', nullable: true })
   updatedDate: string;
 
   /* foreign keys */
