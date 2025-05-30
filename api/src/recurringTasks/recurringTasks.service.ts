@@ -29,8 +29,10 @@ export class RecurringTasksService {
     private readonly recurringTaskGateway: RecurringTasksGateway,
   ) {}
 
-  isRecurringTaskCompleted(task: RecurringTask, time: string, userTimezone: string): boolean {
-    const nowLocal: Dayjs = dayjs.utc(time).tz(userTimezone);
+  isRecurringTaskCompleted(task: RecurringTask, userTimezone: string, limitingTime?: string): boolean {
+    const nowLocal: Dayjs = limitingTime
+      ? dayjs.utc(limitingTime).tz(userTimezone)
+      : dayjs.utc().tz(userTimezone);
     const startDate: Dayjs = dayjs.utc(task.startDate).tz(userTimezone);
 
     if (!task.completions || task.completions.length === 0) {
@@ -103,6 +105,10 @@ export class RecurringTasksService {
       default: {
         throw new Error(`Unsupported interval: ${task.interval}`);
       }
+    }
+
+    if (limitingTime) {
+      intervalEnd = dayjs.utc(limitingTime);
     }
     
     // check for any completion within the current interval

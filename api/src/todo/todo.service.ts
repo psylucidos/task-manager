@@ -258,7 +258,7 @@ export class TodoService {
 
     const activeRecurringTasks = await recurringTasksQuery.getMany();
     const uncompleteRecurringTasks = activeRecurringTasks.filter((task: RecurringTask) => {
-      return !this.recurringTasksService.isRecurringTaskCompleted(task, dayjs.utc().toISOString(), owner.timezone);
+      return !this.recurringTasksService.isRecurringTaskCompleted(task, owner.timezone);
     });
     const activeRecurringTasksWithPoints: RecurringTaskWithPoints[] = await Promise.all(uncompleteRecurringTasks.map(async (task: RecurringTask) => {
       return {

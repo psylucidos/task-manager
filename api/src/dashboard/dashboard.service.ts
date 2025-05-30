@@ -164,8 +164,7 @@ export class DashboardService {
           : true;
         
         if (notPermanentlyCompleted) {
-          // this function appears to conisder tasks as completed when their completion is in the future
-          const notCompleted = !this.recurringTasksService.isRecurringTaskCompleted(task, currentDateLocalTime.utc().toISOString(), owner.timezone);
+          const notCompleted = !this.recurringTasksService.isRecurringTaskCompleted(task, owner.timezone, currentDateLocalTime.utc().toISOString());
           const createdBeforeCurrentDate = dayjs.utc(task.createdDate).isSameOrBefore(currentDateLocalTime.utc());
           return acc + Number(notCompleted && createdBeforeCurrentDate);
         } else {
