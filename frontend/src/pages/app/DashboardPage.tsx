@@ -116,13 +116,6 @@ export default function DashboardPage() {
           </Masonry>
         ) : (
           <Stack spacing={2}>
-            <Box sx={{
-              width: '100%',
-              height: '200px',
-            }}>
-              <CompletionsHeatmap />
-            </Box>
-
             <Grid container spacing={2}>
               <Grid size={8}>
                 <OpenItemsOverTime />
@@ -133,6 +126,13 @@ export default function DashboardPage() {
                 <TotalRecurringTasks />
               </Grid>
             </Grid>
+
+            <Box sx={{
+              width: '100%',
+              height: '200px',
+            }}>
+              <CompletionsHeatmap />
+            </Box>
 
             <Grid container spacing={2}>
               <Grid size={4}>
