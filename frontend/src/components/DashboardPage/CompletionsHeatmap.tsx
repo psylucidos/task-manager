@@ -1,6 +1,6 @@
 import * as React from 'react';
 // mui
-import { Box, Card, Grid, Skeleton, Stack, Tooltip } from '@mui/material';
+import { Box, Card, CardHeader, Grid, Skeleton, Stack, Tooltip } from '@mui/material';
 // dayjs
 import dayjs from 'dayjs';
 // components
@@ -65,8 +65,9 @@ export default function CompletionsHeatmap() {
   }, [])
 
   return (
-    <Card sx={{ p: 2, height: '200px' }} variant="outlined">
-      <Box sx={{ width: '100%', minHeight: 300, pl: 2, pr: 1 }}>
+    <Card sx={{ p: 2, pt: 1, pb: 4 }} variant="outlined">
+      <CardHeader subheader="Tasks Completed" />
+      <Box sx={{ width: '100%', pl: 2, pr: 1 }}>
         <Grid container columns={54} spacing={0.5}>
           {(monthLabels.length > 0) ? (
             <React.Fragment>

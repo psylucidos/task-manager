@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { LineChart } from '@mui/x-charts/LineChart';
-import { Card, CardHeader, Container } from '@mui/material';
+import { Card, CardHeader, Container, Skeleton } from '@mui/material';
 import api from '../../axios';
 import dayjs from 'dayjs';
 
@@ -35,9 +35,9 @@ export default function BasicLineChart() {
     <Card sx={{ p: 1 }} variant="outlined">
       <CardHeader
         sx={{ position: 'absolute' }}
-        subheader={"Open Items over Time"}
+        subheader={"Number of Unfinished Tasks"}
       />
-      {(chartData.length && chartLabels.length) && (
+      {(chartData.length && chartLabels.length) ? (
         <Container sx={{ m: '20px 0 0 10px !important', p: '0 !important' }}>
           <LineChart
             xAxis={[{ scaleType: 'point', data: chartLabels }]}
@@ -49,9 +49,10 @@ export default function BasicLineChart() {
               },
             ]}
             height={300}
-            title="Uncomplete Items In Last Two Weeks"
           />
         </Container>
+      ) : (
+        <Skeleton variant='rounded' height={270} sx={{ mt: '40px' }} width={"100%"} />
       )}
     </Card>
   );

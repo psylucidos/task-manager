@@ -51,3 +51,12 @@ export const selectCompleteRecurringTasksByParentId = (parentTaskId: number | nu
     })
   }
 );
+
+export const selectCompleteRecurringTasks = () => createSelector(
+  [selectRecurringTasks],
+  (recurringTasks) => {
+    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
+      return task.permanentlyCompleted === true;
+    })
+  }
+);

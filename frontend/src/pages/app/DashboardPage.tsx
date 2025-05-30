@@ -14,23 +14,22 @@ import Masonry from '@mui/lab/Masonry';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
 import { setTasks } from '../../store/slices/tasksSlice';
+import { setRecurringTasks } from '../../store/slices/recurringTaskSlice';
+import { setEvents } from '../../store/slices/eventsSlice';
 // axios
 import api from '../../axios';
 // types
 import Task from '../../interfaces/Task.interface';
+import RecurringTask from '../../interfaces/RecurringTask.interface';
+import Event from '../../interfaces/Event.interface';
 // components
-import TotalTasks from '../../components/DashboardPage/TotalTasks';
-import TotalEvents from '../../components/DashboardPage/TotalEvents';
-import TotalRecurringTasks from '../../components/DashboardPage/TotalRecurringTasks';
 import EnergyChart from '../../components/DashboardPage/EnergyChart';
 import PriorityChart from '../../components/DashboardPage/PriorityChart';
 import TimeChart from '../../components/DashboardPage/TimeChart';
-import { setEvents } from '../../store/slices/eventsSlice';
-import RecurringTask from '../../interfaces/RecurringTask.interface';
-import Event from '../../interfaces/Event.interface';
-import { setRecurringTasks } from '../../store/slices/recurringTaskSlice';
 import OpenItemsOverTime from '../../components/DashboardPage/OpenItemsOverTime';
 import CompletionsHeatmap from '../../components/DashboardPage/CompletionsHeatmap';
+import ItemsCount from '../../components/DashboardPage/ItemsCount';
+import DueTodayGauge from '../../components/DashboardPage/DueTodayGauge';
 
 export default function DashboardPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -98,14 +97,11 @@ export default function DashboardPage() {
     <Box sx={{ width: '100%', minHeight: 393 }}>
       { isMobile ? (
         <React.Fragment>
-          <TotalTasks />
-          <TotalEvents />
-          <TotalRecurringTasks />
+          <DueTodayGauge />
+          <OpenItemsOverTime />
           <EnergyChart />
           <PriorityChart />
           <TimeChart />
-          <OpenItemsOverTime />
-          <CompletionsHeatmap />
         </React.Fragment>
       ) : (
         !(tasksReady && eventsReady && recurringTasksReady) ? (
@@ -121,15 +117,12 @@ export default function DashboardPage() {
                 <OpenItemsOverTime />
               </Grid>
               <Grid size={4}>
-                <TotalTasks />
-                <TotalEvents />
-                <TotalRecurringTasks />
+                <DueTodayGauge />
               </Grid>
             </Grid>
 
             <Box sx={{
-              width: '100%',
-              height: '200px',
+              width: '100%'
             }}>
               <CompletionsHeatmap />
             </Box>
@@ -146,12 +139,11 @@ export default function DashboardPage() {
               </Grid>
             </Grid>
 
-            {/* <Grid container spacing={2}>
-              <Grid size={4}>
-                <PriorityChart />
-              </Grid>
-            </Grid> */}
-            {/* <CompletionsHeatmap /> */}
+            <Box sx={{
+              width: '100%',
+            }}>
+              <ItemsCount />
+            </Box>
           </Stack>
         )
       )}

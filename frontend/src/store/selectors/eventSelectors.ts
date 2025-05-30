@@ -51,3 +51,12 @@ export const selectCompleteEventsByParentId = (parentTaskId: number | null) => c
     })
   }
 );
+
+export const selectCompleteEvents = () => createSelector(
+  [selectEvents],
+  (events) => {
+    return events.events.filter((event: Event) => {
+      return event.completed === true;
+    })
+  }
+);
