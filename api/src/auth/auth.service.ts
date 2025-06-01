@@ -26,8 +26,27 @@ export class AuthService {
 
   async login(user: any): Promise<Object> {
     const payload: Object = { email: user.email, id: user.id, timezone: user.timezone };
+
+    const accessToken = this.jwtService.sign(payload);
+
+    const refreshToken = this.jwtService.sign(payload, {
+      secret: process.env.JWT_REFRESH_SECRET,
+      expiresIn: '30d',
+    });
+    
     return {
-      access_token: this.jwtService.sign(payload),
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    };
+  }
+
+  async getNewAccessToken(user: any) {
+    const payload: Object = { email: user.email, id: user.id, timezone: user.timezone };
+
+    const accessToken = this.jwtService.sign(payload);
+    
+    return {
+      access_token: accessToken,
     };
   }
 

@@ -7,6 +7,7 @@ import { JwtStrategy } from './jwt.strategy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
 import { MailService } from '../mail.service';
+import { JwtRefreshStrategy } from './jwt-refresh.strategy';
 
 @Module({
   imports: [
@@ -26,7 +27,7 @@ import { MailService } from '../mail.service';
       isGlobal: true,
     }),
   ],
-  providers: [AuthService, JwtStrategy, MailService],
+  providers: [AuthService, JwtStrategy, JwtRefreshStrategy, MailService],
   controllers: [AuthController],
   exports: [AuthService],
 })

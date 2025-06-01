@@ -68,7 +68,7 @@ export default function CompletionsHeatmap() {
     <Card sx={{ p: 2, pt: 1, pb: 4 }} variant="outlined">
       <CardHeader subheader="Tasks Completed" />
       <Box sx={{ width: '100%', pl: 2, pr: 1 }}>
-        <Grid container columns={54} spacing={0.5}>
+        <Grid container columns={55} spacing={0.5}>
           {(monthLabels.length > 0) ? (
             <React.Fragment>
               {monthLabels.map((label, i) => (
@@ -105,7 +105,7 @@ export default function CompletionsHeatmap() {
             </React.Fragment>
           )}
         </Grid>
-        <Grid container columns={54} spacing={0.5}>
+        <Grid container columns={55} spacing={0.5}>
           <Grid size={1}>
             <Stack spacing={0.5}>
               <React.Fragment>

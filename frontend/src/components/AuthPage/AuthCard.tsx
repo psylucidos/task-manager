@@ -97,6 +97,7 @@ export default function AuthCard() {
         const { data } = res;
         if (tab === 0) { // login
           localStorage.setItem('jwtToken', data.access_token);
+          localStorage.setItem('refreshToken', data.refresh_token);
           dispatch(setToken(data.access_token));
           navigate('/app/');
         } else { // register

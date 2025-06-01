@@ -1,7 +1,8 @@
-import { Controller, Post, Body, Get, UnauthorizedException, Query, BadRequestException } from '@nestjs/common';
+import { Controller, Post, Body, Get, UnauthorizedException, Query, BadRequestException, UseGuards, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterDto } from './auth.dto';
 import { verify } from 'jsonwebtoken';
+import { JwtRefreshGuard } from './jwt-refresh.guard';
 
 interface EmailConfirmationJWT {
   email: string
@@ -9,7 +10,9 @@ interface EmailConfirmationJWT {
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+  ) {}
 
   @Post('register')
   async register(@Body() body: RegisterDto) {
@@ -28,6 +31,13 @@ export class AuthController {
     } else {
       return this.authService.login(user);
     }
+  }
+
+  @Post('refresh')
+  @UseGuards(JwtRefreshGuard)
+  refresh(@Req() req) {
+    const user = req.user;
+    return this.authService.getNewAccessToken(user);
   }
 
   @Get('confirm')
