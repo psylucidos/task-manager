@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { store } from './store/store';
+import { clearToken, setToken } from './store/slices/authSlice';
 
 const api = axios.create({
   baseURL: process.env.REACT_APP_SERVER_URL || 'http://localhost:8000',
@@ -23,11 +24,28 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const originalRequest = error.config;
     const url: string = error.request.responseURL;
     
-    if (!url.includes('auth') && error.response?.status === 401) {
-      window.location.href = '/auth';
+    if (!url.includes('auth') && error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      try {
+        const response = await api.post('/auth/refresh', {
+          refreshToken: localStorage.getItem('refreshToken'),
+        });
+        console.log(response);
+
+        const newAccessToken = response.data.access_token;
+        store.dispatch(setToken(newAccessToken));
+        originalRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
+        localStorage.setItem('jwtToken', newAccessToken);
+        return axios(originalRequest);
+      } catch (err) {
+        store.dispatch(clearToken());
+        window.location.href = '/auth';
+      }
     }
 
     return Promise.reject(error);
