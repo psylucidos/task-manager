@@ -4,6 +4,7 @@ import tasksReducer from './slices/tasksSlice';
 import recuringTasksReducer from './slices/recurringTaskSlice';
 import projectsReducer from './slices/projectsSlice';
 import eventsReducer from './slices/eventsSlice';
+import errorReducer from './slices/apiErrorSlice';
 import { socketMiddleware } from './middleware/socketMiddleware';
 
 export const store = configureStore({
@@ -12,7 +13,8 @@ export const store = configureStore({
     tasks: tasksReducer,
     recurringTasks: recuringTasksReducer,
     projects: projectsReducer,
-    events: eventsReducer
+    events: eventsReducer,
+    apiErrors: errorReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(socketMiddleware),
 });

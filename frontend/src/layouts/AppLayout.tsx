@@ -11,6 +11,8 @@ import {
   Drawer,
   AppBar,
   Toolbar,
+  Snackbar,
+  Alert,
 } from '@mui/material';
 import LayoutMenu from '../components/Layout/LayoutMenu';
 // icons
@@ -19,6 +21,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { RootState } from '../store/store';
 import { useDispatch, useSelector } from 'react-redux';
 import { setToken } from '../store/slices/authSlice';
+import { clearError } from '../store/slices/apiErrorSlice';
 
 const drawerWidth = 240;
 
@@ -26,7 +29,9 @@ export default function AppLayout() {
   const theme = useTheme();
   const dispatch = useDispatch();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const authToken = useSelector((state: RootState) => state.auth.token)
+
+  const authToken = useSelector((state: RootState) => state.auth.token);
+  const apiError = useSelector((state: RootState) => state.apiErrors.error);
 
   const [ mobileOpen, setMobileOpen ] = React.useState(false);
   const [ isClosing, setIsClosing ] = React.useState(false);
@@ -51,6 +56,14 @@ export default function AppLayout() {
       dispatch(setToken(authToken)); // force refresh of socket with token
     }
   }, []);
+
+  React.useEffect(() => {
+    if (!!apiError) {
+      setTimeout(() => {
+        dispatch(clearError());
+      }, 1000*10);
+    }
+  }, [apiError]);
 
   return (
     <Box sx={{ display: 'flex' }}>
@@ -131,9 +144,23 @@ export default function AppLayout() {
           </Drawer>
         }
       </Box>
+
       <Box component="main" sx={{ flexGrow: 1, p: isMobile ? 0 : 3 }}>
         <Toolbar />
+
         <Outlet />
+        
+        <Snackbar
+          open={!!apiError}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'center'
+          }}
+        >
+          <Alert severity="error" sx={{ width: '100%' }}>
+            {apiError}
+          </Alert>
+        </Snackbar>
       </Box>
     </Box>
   )
