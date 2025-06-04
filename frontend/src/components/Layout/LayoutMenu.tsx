@@ -22,6 +22,7 @@ import ShowChartIcon from '@mui/icons-material/ShowChart';
 import BugReportIcon from '@mui/icons-material/BugReport';
 import AddCommentIcon from '@mui/icons-material/AddComment';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import SettingsIcon from '@mui/icons-material/Settings';
 // router
 import { useNavigate } from 'react-router';
 // redux
@@ -68,26 +69,11 @@ export default function LayoutMenu(props: LayoutMenuProps) {
   const [ focusedProject, setFocusedProject ] = React.useState<Project | null>(null);
 
   // navigate functions
-  const linkToToDo = () => {
+  const linkTo = (page: string) => {
     if (onClickCallback) { onClickCallback(); }
-    navigate('/app/todo');
+    navigate(`/app/${page}`);
   }
-  const linkToUpcoming = () => {
-    if (onClickCallback) { onClickCallback(); }
-    navigate('/app/upcoming');
-  }
-  const linkToDashboard = () => {
-    if (onClickCallback) { onClickCallback(); }
-    navigate('/app/dashboard');
-  }
-  const linkToBugReport = () => {
-    if (onClickCallback) { onClickCallback(); }
-    navigate('/app/bugreport');
-  }
-  const linkToFeedback = () => {
-    if (onClickCallback) { onClickCallback(); }
-    navigate('/app/feedback');
-  }
+  
   const linkToTasksByProject = (projectId: number | null) => {
     dispatch(setSelectedProject(projectId));
 
@@ -98,6 +84,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
 
     if (onClickCallback) { onClickCallback(); }
   }
+
   // when the user clicks on a task project
   const handleProjectDropdownButtonClick = (event: React.MouseEvent<HTMLButtonElement>, project: Project) => {
     event.stopPropagation();
@@ -181,7 +168,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
         <ListItem disablePadding>
           <ListItemButton
             selected={window.location.href.includes('todo')}
-            onClick={linkToToDo}
+            onClick={() => linkTo('todo')}
             sx={{ pl: 2 }}
           >
             <ListItemIcon sx={{ minWidth: '40px' }}>
@@ -194,7 +181,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
         <ListItem disablePadding>
           <ListItemButton
             selected={window.location.href.includes('upcoming')}
-            onClick={linkToUpcoming}
+            onClick={() => linkTo('upcoming')}
             sx={{ pl: 2 }}
           >
             <ListItemIcon sx={{ minWidth: '40px' }}>
@@ -207,13 +194,26 @@ export default function LayoutMenu(props: LayoutMenuProps) {
         <ListItem disablePadding>
           <ListItemButton
             selected={window.location.href.includes('dashboard')}
-            onClick={linkToDashboard}
+            onClick={() => linkTo('dashboard')}
             sx={{ pl: 2 }}
           >
             <ListItemIcon sx={{ minWidth: '40px' }}>
               <ShowChartIcon />
             </ListItemIcon>
             <ListItemText primary="Dashboard" />
+          </ListItemButton>
+        </ListItem>
+
+        <ListItem disablePadding>
+          <ListItemButton
+            selected={window.location.href.includes('settings')}
+            onClick={() => linkTo('settings')}
+            sx={{ pl: 2 }}
+          >
+            <ListItemIcon sx={{ minWidth: '40px' }}>
+              <SettingsIcon />
+            </ListItemIcon>
+            <ListItemText primary="Settings" />
           </ListItemButton>
         </ListItem>
 
@@ -224,7 +224,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
         <ListItem disablePadding>
           <ListItemButton
             selected={window.location.href.includes('bugreport')}
-            onClick={linkToBugReport}
+            onClick={() => linkTo('bugreport')}
             sx={{ pl: 2 }}
           >
             <ListItemIcon sx={{ minWidth: '40px' }}>
@@ -237,7 +237,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
         <ListItem disablePadding>
           <ListItemButton
             selected={window.location.href.includes('feedback')}
-            onClick={linkToFeedback}
+            onClick={() => linkTo('feedback')}
             sx={{ pl: 2 }}
           >
             <ListItemIcon sx={{ minWidth: '40px' }}>
