@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { store } from './store/store';
 import { clearToken, setToken } from './store/slices/authSlice';
+import { setError } from './store/slices/apiErrorSlice';
 
 const api = axios.create({
   baseURL: process.env.REACT_APP_SERVER_URL || 'http://localhost:8000',
@@ -46,6 +47,14 @@ api.interceptors.response.use(
         store.dispatch(clearToken());
         window.location.href = '/auth';
       }
+    }
+
+    if (!url.includes('auth')) {
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        'Something went wrong. Please try again.';
+      store.dispatch(setError(message));
     }
 
     return Promise.reject(error);
