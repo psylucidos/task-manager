@@ -1,19 +1,15 @@
 import * as React from 'react';
 // mui
 import {
-  Alert,
   Box,
   Button,
   Card,
-  CardActions,
   CardContent,
   CardHeader,
-  Container,
   Divider,
   Grid,
   MenuItem,
   Select,
-  Snackbar,
   TextField,
   Typography
 } from '@mui/material';
@@ -26,6 +22,25 @@ const timezones: string[] = Intl.supportedValuesOf("timeZone");
 
 export default function SettingsPage() {
   const [ timezone, setTimezone ] = React.useState('Australia/Sydney');
+  const [ email, setEmail ] = React.useState('');
+
+  const updateTimezone = () => {
+    api
+      .post('/users/timezone', { timezone })
+      .then((res) => {
+        console.log(res);
+      })
+      .catch(console.error);
+  }
+
+  const resetPassword = () => {
+    api
+      .post('/users/resetpw', { email })
+      .then((res) => {
+        console.log(res);
+      })
+      .catch(console.error);
+  }
 
   return (
     <Box
@@ -46,6 +61,7 @@ export default function SettingsPage() {
                 label="Email"
                 variant="standard"
                 type="email"
+                value={email}
                 fullWidth
                 sx={{ paddingBottom: 2 }}
               />
@@ -83,6 +99,7 @@ export default function SettingsPage() {
               <Button
                 fullWidth
                 sx={{ mt: 1 }}
+                onClick={updateTimezone}
                 variant="outlined"
               >
                 Update

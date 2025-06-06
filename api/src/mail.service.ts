@@ -27,6 +27,20 @@ export class MailService {
     }
   }
 
+  async sendPasswordResetEmail(to: string, token: string) {
+    const resetUrl = `${process.env.FRONTEND_URL}/auth/reset?token=${token}`;
+    try {
+      await this.transporter.sendMail({
+        from: `"Task Manager" <${process.env.MAIL_USER}>`,
+        to,
+        subject: 'Reset Your Password',
+        html: `<p>Click <a href="${resetUrl}">here</a> to reset your password.</p>`,
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
   async sendBugReport(bugContent: string, userEmail: string) {
     try {
       await this.transporter.sendMail({
