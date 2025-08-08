@@ -15,20 +15,31 @@ import {
 } from '@mui/material';
 // icons
 import CheckIcon from '@mui/icons-material/Check';
+// redux
+import { useDispatch, useSelector } from 'react-redux';
 // axios
 import api from '../../axios';
+import { selectTimezone } from '../../store/selectors/authSelectors';
+import { setTimezone } from '../../store/slices/authSlice';
 
 const timezones: string[] = Intl.supportedValuesOf("timeZone");
 
 export default function SettingsPage() {
-  const [ timezone, setTimezone ] = React.useState('Australia/Sydney');
+  const dispatch = useDispatch();
+
+  const userTimezone: string | null = useSelector(selectTimezone());
+
+  const [ localTimezone, setLocalTimezone ] = React.useState<string>(userTimezone || '');
   const [ email, setEmail ] = React.useState('');
 
   const updateTimezone = () => {
     api
-      .post('/users/timezone', { timezone })
+      .post('/users/settimezone', { timezone: localTimezone })
       .then((res) => {
         console.log(res);
+        if (res.data === 'OK') {
+          dispatch(setTimezone(localTimezone))
+        }
       })
       .catch(console.error);
   }
@@ -85,12 +96,12 @@ export default function SettingsPage() {
               <Select
                 labelId="demo-simple-select-label"
                 id="demo-simple-select"
-                value={timezone}
+                value={localTimezone}
                 label="Timezone"
                 variant="standard"
                 sx={{ p: 1 }}
                 fullWidth
-                onChange={(newTimezone) => { setTimezone(newTimezone.target.value); }}
+                onChange={(e) => { setLocalTimezone(e.target.value); }}
               >
                 { timezones.map((currentTimezone, i) => (
                   <MenuItem key={i} value={currentTimezone}>{currentTimezone}</MenuItem>

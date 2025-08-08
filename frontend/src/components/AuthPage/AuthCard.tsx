@@ -19,7 +19,7 @@ import {
 import { useNavigate } from 'react-router';
 // redux
 import { useAppDispatch } from '../../store/hooks';
-import { setToken } from '../../store/slices/authSlice';
+import { setToken, setTimezone } from '../../store/slices/authSlice';
 // axios
 import api from '../../axios';
 
@@ -98,7 +98,9 @@ export default function AuthCard() {
         if (tab === 0) { // login
           localStorage.setItem('jwtToken', data.access_token);
           localStorage.setItem('refreshToken', data.refresh_token);
+          localStorage.setItem('timezone', data.timezone);
           dispatch(setToken(data.access_token));
+          dispatch(setTimezone(data.timezone));
           navigate('/app/');
         } else { // register
           setEmail('');

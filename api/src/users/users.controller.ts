@@ -8,7 +8,7 @@ import { AuthGuard } from '@nestjs/passport';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post('timezone')
+  @Post('settimezone')
   @HttpCode(200)
   async updateTimezone(@Request() req, @Body() body: TimezoneDto): Promise<string> {
     const updatedUser = await this.usersService.updateTimezone(req.user, body.timezone);
