@@ -25,3 +25,10 @@ export class RegisterDto {
   @IsNotEmpty()
   key: string;
 }
+
+export class ResetPasswordDto {
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(4)
+  password: string;
+}

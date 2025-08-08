@@ -7,7 +7,8 @@ import {
   Grid,
   Snackbar,
   Typography,
-  Box
+  Box,
+  TextField
 } from '@mui/material';
 // router
 import { useNavigate, useSearchParams } from 'react-router';
@@ -18,15 +19,27 @@ export default function ResetPasswordPage() {
   const navigate = useNavigate();
   
   const [ searchParams ] = useSearchParams();
+  const [ newPassword, setNewPassword ] = React.useState('');
+  const [ passwordError, setPasswordError ] = React.useState<string>('');
   const [ isLoading, setIsLoading ] = React.useState(false);
   const [ showSnackbar, setShowSnackbar ] = React.useState(false);
   const token = searchParams.get('token');
 
   const handleContinueButtonClick = (e: any) => {
     e.preventDefault();
+
+    if (newPassword.length < 4) {
+      setPasswordError('Password must be longer than 4 characters!');
+      return;
+    } else {
+      setPasswordError('');
+    }
+
     setIsLoading(true);
     if (token) {
-      api.get(`/auth/confirm?token=${token}`)
+      api.post(`/auth/reset?token=${token}`, {
+        password: newPassword,
+      })
         .then((res) => {
           console.log(res);
           navigate('/auth');
@@ -62,8 +75,18 @@ export default function ResetPasswordPage() {
           >
             <Card sx={{ width: 500, p: 3 }}>
               <Typography variant='h6'>Reset Password</Typography>
-              <Typography>Please click the button below to reset your password. You can now login with your new password!</Typography>
-              <br />
+              <Typography>Please enter your new password.</Typography>
+              <TextField
+                value={newPassword}
+                onChange={(e) => { setNewPassword(e.target.value); }}
+                required
+                fullWidth
+                error={!!passwordError}
+                helperText={passwordError}
+                id="outlined-password-input"
+                label="Password"
+                type="password"
+              />
               <Button loading={isLoading} fullWidth variant='contained' onClick={handleContinueButtonClick}>Reset Password</Button>
             </Card>
           </Box>
@@ -82,7 +105,7 @@ export default function ResetPasswordPage() {
             variant="filled"
             sx={{ width: '100%' }}
           >
-            There was an error with veryifying your email!
+            There was an error with resetting your password!
           </Alert>
         </Snackbar>
       </Grid>

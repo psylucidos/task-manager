@@ -22,6 +22,7 @@ import FeedbackPage from './pages/app/FeedbackPage';
 import DashboardPage from './pages/app/DashboardPage';
 import UpcomingPage from './pages/app/UpcomingPage';
 import SettingsPage from './pages/app/Settings';
+import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 
 const rootElement = document.getElementById('root');
 const root = ReactDOM.createRoot(rootElement!);
@@ -36,6 +37,7 @@ root.render(
           <Route path="/auth">
             <Route index element={<AuthPage />} />
             <Route path="confirm" element={<EmailConfirmationPage />} />
+            <Route path="reset" element={<ResetPasswordPage />} />
           </Route>
           <Route path="/app">
             <Route element={<AppLayout />}>

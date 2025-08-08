@@ -62,6 +62,16 @@ export class UsersService {
       process.env.PASSWORD_RESET_SECRET,
       { expiresIn: '1h' },
     );
-    this.mailService.sendConfirmationEmail(user.email, token);
+    this.mailService.sendPasswordResetEmail(user.email, token);
+  }
+
+  async resetPassword(email: string, newPassword: string) {
+    const foundUser = await this.usersRepository.findOne({ where: { email } });
+    const hashedPassword: any = await bcrypt.hash(newPassword, 10);
+    if (!foundUser) throw new NotFoundException('No user registered with this email!');
+    foundUser.password = hashedPassword;
+    const savedUser = await this.usersRepository.save(foundUser);
+    delete savedUser.password;
+    return savedUser;
   }
 }

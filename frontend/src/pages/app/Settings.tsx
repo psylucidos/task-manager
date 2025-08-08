@@ -62,6 +62,7 @@ export default function SettingsPage() {
                 variant="standard"
                 type="email"
                 value={email}
+                onChange={(e) => { setEmail(e.target.value); }}
                 fullWidth
                 sx={{ paddingBottom: 2 }}
               />
@@ -71,6 +72,7 @@ export default function SettingsPage() {
                 fullWidth
                 sx={{ mt: 1 }}
                 variant="outlined"
+                onClick={resetPassword}
               >
                 Reset
               </Button>

@@ -75,4 +75,8 @@ export class AuthService {
   async confirmEmail(email: string): Promise<TaskManagerUser> {
     return this.usersService.confirmEmail(email);
   }
+
+  async resetPassword(email: string, newPassword: string): Promise<TaskManagerUser> {
+    return this.usersService.resetPassword(email, newPassword);
+  }
 }
