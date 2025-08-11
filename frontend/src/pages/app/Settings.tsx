@@ -1,6 +1,7 @@
 import * as React from 'react';
 // mui
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -10,6 +11,7 @@ import {
   Grid,
   MenuItem,
   Select,
+  Snackbar,
   TextField,
   Typography
 } from '@mui/material';
@@ -29,28 +31,43 @@ export default function SettingsPage() {
 
   const userTimezone: string | null = useSelector(selectTimezone());
 
+  const [ snackbarMessage, setSnackbarMessage ] = React.useState<string | null>(null);
+
   const [ localTimezone, setLocalTimezone ] = React.useState<string>(userTimezone || '');
+  const [ timezoneLoading, setTimezoneLoading ] = React.useState<boolean>(false);
+
   const [ email, setEmail ] = React.useState('');
+  const [ resetPasswordLoading, setResetPasswordLoading ] = React.useState<boolean>(false);
 
   const updateTimezone = () => {
+    setTimezoneLoading(true);
     api
       .post('/users/settimezone', { timezone: localTimezone })
       .then((res) => {
         console.log(res);
         if (res.data === 'OK') {
-          dispatch(setTimezone(localTimezone))
+          dispatch(setTimezone(localTimezone));
+          setSnackbarMessage('Timezone Updated!');
         }
       })
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => {
+        setTimezoneLoading(false);
+      });
   }
 
   const resetPassword = () => {
+    setResetPasswordLoading(true);
     api
       .post('/users/resetpw', { email })
       .then((res) => {
         console.log(res);
+        setSnackbarMessage('Email With Reset Password Instructions Sent!');
       })
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => {
+        setResetPasswordLoading(false);
+      });
   }
 
   return (
@@ -82,6 +99,7 @@ export default function SettingsPage() {
               <Button
                 fullWidth
                 sx={{ mt: 1 }}
+                loading={resetPasswordLoading}
                 variant="outlined"
                 onClick={resetPassword}
               >
@@ -112,6 +130,7 @@ export default function SettingsPage() {
               <Button
                 fullWidth
                 sx={{ mt: 1 }}
+                loading={timezoneLoading}
                 onClick={updateTimezone}
                 variant="outlined"
               >
@@ -131,6 +150,24 @@ export default function SettingsPage() {
           </Card>
         </CardContent>
       </Card>
+
+      <Snackbar
+        open={!!snackbarMessage}
+        autoHideDuration={6000}
+        onClose={() => { setSnackbarMessage(null); }}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'center'
+        }}
+      >
+        <Alert
+          severity="success"
+          variant="filled"
+          sx={{ width: '100%' }}
+        >
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }
