@@ -112,6 +112,11 @@ export default function AuthCard() {
       .catch((err) => {
         if (err.response?.data?.message === 'Email already registered!') {
           setEmailError('Email already in use!');
+        } if (err.response?.data?.message === 'User Email Not Confirmed!') {
+          setEmail('');
+          setPassword('');
+          setKey('');
+          setShowEmailConfirmationNotice(true);
         } else {
           setShowSnackbar(true);
         }

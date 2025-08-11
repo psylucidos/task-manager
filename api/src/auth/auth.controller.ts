@@ -29,12 +29,8 @@ export class AuthController {
 
   @Post('login')
   async login(@Body() body: LoginDto) {
-    const user = await this.authService.validateUser(body.email.toLocaleLowerCase(), body.password);
-    if (!user) {
-      throw new UnauthorizedException('Invalid credentials!');
-    } else {
-      return this.authService.login(user);
-    }
+    const user: Object = await this.authService.validateUser(body.email.toLocaleLowerCase(), body.password);
+    return this.authService.login(user);
   }
 
   @Post('refresh')
