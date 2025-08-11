@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { sign } from 'jsonwebtoken';
 import { UsersService } from '../users/users.service';
@@ -14,13 +14,23 @@ export class AuthService {
     private mailService: MailService
   ) {}
 
-  async validateUser(email: string, pass: string): Promise<Object | null> {
+  async validateUser(email: string, pass: string): Promise<Object> {
     const user: TaskManagerUser = await this.usersService.findOneByEmail(email);
-    if (user && user.isEmailConfirmed && await bcrypt.compare(pass, user.password)) {
-      const { password, ...result } = user;
-      return result;
+    if (user && await bcrypt.compare(pass, user.password)) {
+      if (user.isEmailConfirmed) {
+        const { password, ...result } = user;
+        return result;
+      } else {
+        const token: string = sign(
+          { email: user.email },
+          process.env.EMAIL_CONFIRM_SECRET,
+          { expiresIn: '1d' },
+        );
+        this.mailService.sendConfirmationEmail(email, token);
+        throw new BadRequestException('User Email Not Confirmed!');
+      }
     } else {
-      return null;
+      throw new UnauthorizedException('Invalid Credentials!');
     }
   }
 
@@ -37,6 +47,7 @@ export class AuthService {
     return {
       access_token: accessToken,
       refresh_token: refreshToken,
+      timezone: user.timezone,
     };
   }
 
@@ -74,5 +85,9 @@ export class AuthService {
 
   async confirmEmail(email: string): Promise<TaskManagerUser> {
     return this.usersService.confirmEmail(email);
+  }
+
+  async resetPassword(email: string, newPassword: string): Promise<TaskManagerUser> {
+    return this.usersService.resetPassword(email, newPassword);
   }
 }

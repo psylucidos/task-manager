@@ -1,10 +1,14 @@
 import { Controller, Post, Body, Get, UnauthorizedException, Query, BadRequestException, UseGuards, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { LoginDto, RegisterDto } from './auth.dto';
+import { LoginDto, RegisterDto, ResetPasswordDto } from './auth.dto';
 import { verify } from 'jsonwebtoken';
 import { JwtRefreshGuard } from './jwt-refresh.guard';
 
 interface EmailConfirmationJWT {
+  email: string
+}
+
+interface PasswordResetJWT {
   email: string
 }
 
@@ -25,12 +29,8 @@ export class AuthController {
 
   @Post('login')
   async login(@Body() body: LoginDto) {
-    const user = await this.authService.validateUser(body.email.toLocaleLowerCase(), body.password);
-    if (!user) {
-      throw new UnauthorizedException('Invalid credentials!');
-    } else {
-      return this.authService.login(user);
-    }
+    const user: Object = await this.authService.validateUser(body.email.toLocaleLowerCase(), body.password);
+    return this.authService.login(user);
   }
 
   @Post('refresh')
@@ -46,6 +46,17 @@ export class AuthController {
       const payload: EmailConfirmationJWT = verify(token, process.env.EMAIL_CONFIRM_SECRET) as EmailConfirmationJWT;
       await this.authService.confirmEmail(payload.email);
       return { message: 'Email confirmed successfully' };
+    } catch (e) {
+      throw new BadRequestException('Invalid or expired token!');
+    }
+  }
+
+  @Post('reset')
+  async resetPassword(@Query('token') token: string, @Body() body: ResetPasswordDto) {
+    try {
+      const payload: PasswordResetJWT = verify(token, process.env.PASSWORD_RESET_SECRET) as PasswordResetJWT;
+      await this.authService.resetPassword(payload.email, body.password);
+      return { message: 'Password reset successfully' };
     } catch (e) {
       throw new BadRequestException('Invalid or expired token!');
     }
