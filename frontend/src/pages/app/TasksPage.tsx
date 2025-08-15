@@ -5,7 +5,7 @@ import {
 } from '@mui/material';
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { AppDispatch } from '../../store/store';
+import { AppDispatch, RootState } from '../../store/store';
 import { setTasks } from '../../store/slices/tasksSlice';
 import { setEvents } from '../../store/slices/eventsSlice';
 import { setRecurringTasks } from '../../store/slices/recurringTaskSlice';
@@ -28,6 +28,7 @@ export default function TasksPage() {
   const [ recurringTasksReady, setRecurringTasksReady ] = React.useState<boolean>(false);
 
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
+  const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
 
   const fetchTasks = async (projectId: number) => {
     setTasksReady(false);
@@ -72,13 +73,13 @@ export default function TasksPage() {
   };
 
   React.useEffect(() => {
-    // when selected project ID changes
-    if (localSelectedProjectId) {
+    // when selected project ID changes OR socket reconnect
+    if (localSelectedProjectId && socketConnected) {
       fetchTasks(localSelectedProjectId);
       fetchEvents(localSelectedProjectId);
       fetchRecurringTasks(localSelectedProjectId);
     }
-  }, [localSelectedProjectId]);
+  }, [localSelectedProjectId, socketConnected]);
 
   return (
     <Box
@@ -87,7 +88,7 @@ export default function TasksPage() {
       minHeight="100%"
     >
       <Box sx={{ width: '100%', m: 0, background: '#121212' }}>
-        { tasksReady && eventsReady && recurringTasksReady ?
+        { tasksReady && eventsReady && recurringTasksReady && socketConnected ?
           <TaskList
             parentTaskId={null}
             padding={-4}
