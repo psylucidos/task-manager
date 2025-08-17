@@ -6,6 +6,7 @@ import { createEvent, deleteEvent, updateEvent } from '../slices/eventsSlice';
 import { createRecurringTask, deleteRecurringTask, updateRecurringTask } from '../slices/recurringTaskSlice';
 import { RootState } from '../store';
 import { setSelectedProject } from '../slices/projectsSlice';
+import { setSocketConnected } from '../slices/authSlice';
 
 const selectSelectedProjectId = (state: RootState) => state.projects.selectedProjectId;
 
@@ -24,18 +25,22 @@ export const socketMiddleware: Middleware = store => next => action => {
       // socketio events
       socket.on('connect', () => {
         console.log('socket connected:', socket.id);
+        store.dispatch(setSocketConnected(true));
       });
 
       socket.on('disconnect', () => {
         console.log('socket disconnected');
+        store.dispatch(setSocketConnected(false));
       });
 
       socket.on('connect_error', (err) => {
         console.log('socket connection error', err);
+        store.dispatch(setSocketConnected(false));
       })
 
       socket.on('error', (err) => {
         console.log('socket error', err);
+        store.dispatch(setSocketConnected(false));
       });
 
       // tasks

@@ -4,8 +4,8 @@ import {
   Box,
 } from '@mui/material';
 // redux
-import { useDispatch } from 'react-redux';
-import { AppDispatch } from '../../store/store';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../store/store';
 import { setTasks } from '../../store/slices/tasksSlice';
 import { setEvents } from '../../store/slices/eventsSlice';
 import { setRecurringTasks } from '../../store/slices/recurringTaskSlice';
@@ -25,6 +25,8 @@ export default function UpcomingPage() {
   const [ tasksReady, setTasksReady ] = React.useState<boolean>(false);
   const [ eventsReady, setEventsReady ] = React.useState<boolean>(false);
   const [ recurringTasksReady, setRecurringTasksReady ] = React.useState<boolean>(false);
+
+  const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
 
   const fetchTasks = async () => {
     setTasksReady(false);
@@ -74,6 +76,14 @@ export default function UpcomingPage() {
     fetchRecurringTasks();
   }, []);
 
+  React.useEffect(() => {
+    if (socketConnected) {
+      fetchTasks();
+      fetchEvents();
+      fetchRecurringTasks();
+    }
+  }, [socketConnected]);
+
   return (
     <Box
       display="flex"
@@ -81,7 +91,7 @@ export default function UpcomingPage() {
       minHeight="100%"
     >
       <Box sx={{ width: '100%', m: 0, background: '#121212' }}>
-        { tasksReady && eventsReady && recurringTasksReady ?
+        { tasksReady && eventsReady && recurringTasksReady && socketConnected ?
           <UpcomingList />
         : <UpcomingListSkeleton />}
       </Box>

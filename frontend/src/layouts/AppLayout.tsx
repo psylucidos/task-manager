@@ -31,6 +31,7 @@ export default function AppLayout() {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const authToken = useSelector((state: RootState) => state.auth.token);
+  const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
   const apiError = useSelector((state: RootState) => state.apiErrors.error);
 
   const [ mobileOpen, setMobileOpen ] = React.useState(false);
@@ -160,6 +161,16 @@ export default function AppLayout() {
           <Alert severity="error" sx={{ width: '100%' }}>
             {apiError}
           </Alert>
+        </Snackbar>
+
+        <Snackbar
+          open={!socketConnected}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'right'
+          }}
+        >
+          <Alert severity="error" sx={{ width: '100%' }}>Disconnected!</Alert>
         </Snackbar>
       </Box>
     </Box>
