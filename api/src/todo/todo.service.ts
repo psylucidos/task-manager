@@ -185,9 +185,6 @@ export class TodoService {
       .createQueryBuilder('task')
       .where('task.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('task.completed = false')
-      .andWhere('(task.touchDate IS NULL OR task.touchDate != :currentDate)', {
-        currentDate: currentDate,
-      })
       .andWhere('task.time <= :maxTime', { maxTime })
       .andWhere('task.energy <= :maxEnergy', { maxEnergy })
       .andWhere(qb => {
@@ -243,10 +240,7 @@ export class TodoService {
       .where('recurringTask.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('recurringTask.permanentlyCompleted = false')
       .andWhere('recurringTask.energy <= :maxEnergy', { maxEnergy })
-      .andWhere('recurringTask.time <= :maxTime', { maxTime })
-      .andWhere('(recurringTask.touchDate IS NULL OR recurringTask.touchDate != :currentDate)', {
-        currentDate: currentDate,
-      })
+      .andWhere('recurringTask.time <= :maxTime', { maxTime });
 
     if (excludedRecurringTaskIds.length > 0) {
       recurringTasksQuery.andWhere(`recurringTask.id NOT IN (${excludedRecurringTaskIds.join(', ')})`);

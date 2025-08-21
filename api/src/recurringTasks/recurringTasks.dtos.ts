@@ -81,11 +81,6 @@ export class UpdateRecurringTaskDto {
   interval?: string;
 
   @IsOptional()
-  @IsString()
-  @IsISO8601() // ensure date format is correct
-  touchDate?: string;
-
-  @IsOptional()
   @IsBoolean()
   permanentlyCompleted: boolean;
 

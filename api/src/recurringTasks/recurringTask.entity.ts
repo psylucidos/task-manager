@@ -29,9 +29,6 @@ export class RecurringTask {
   @Column('int')
   priority: number;
 
-  @Column({ type: 'timestamptz', nullable: true })
-  touchDate: string;
-
   @Column({ type: 'timestamptz' })
   startDate: string;
 

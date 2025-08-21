@@ -73,11 +73,6 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsString()
   @IsISO8601() // ensure date format is correct
-  touchDate?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsISO8601() // ensure date format is correct
   dueDate?: string;
 
   @IsOptional()

@@ -21,8 +21,6 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import DoneIcon from '@mui/icons-material/Done';
 import ReplayIcon from '@mui/icons-material/Replay';
 import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
-import EventAvailableIcon from '@mui/icons-material/EventAvailable';
-import ClearIcon from '@mui/icons-material/Clear';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 // redux
 import { useSelector } from 'react-redux';
@@ -100,19 +98,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
     }
   }
 
-  const handleLocalDoneForTodayRemoval = () => {
-      api.put(`/recurring/update/${localRecurringTask.id}`, {
-        touchDate: null
-      })
-        .then((res) => {
-          console.log(res);
-          const updatedTask: RecurringTask = res.data;
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    }
-
   const handleLocalPermCompleteToggle = () => {
     if (localRecurringTask.permanentlyCompleted) {
       api.put(`/recurring/permuncomplete/${localRecurringTask.id}`)
@@ -164,23 +149,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       {/* conditionally render buttons if user is hovering over task */}
       { (isHovered && !isMobile) &&
         <React.Fragment>
-          { (localRecurringTask.touchDate === dayjs().startOf('day').utc().toISOString()) &&
-            <Tooltip title="Remove 'Marked as Done for Today'">
-              <IconButton
-                sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-                onClick={(e) => { e.stopPropagation(); handleLocalDoneForTodayRemoval(); }}
-                onMouseEnter={() => setDoneForTodayButtonHovered(true)}
-                onMouseLeave={() => setDoneForTodayButtonHovered(false)}
-              >
-                { doneForTodayButtonHovered ? (
-                  <ClearIcon />
-                ) : (
-                  <EventAvailableIcon />
-                )}
-              </IconButton>
-            </Tooltip>
-          }
-
           {/* complete / uncomplete button */}
           { (!localParentTask?.completed && !localRecurringTask.permanentlyCompleted) &&
             <Tooltip
@@ -244,19 +212,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
             <MoreVertIcon />
           </IconButton>
           <Menu anchorEl={mobileMenuAnchorEl} open={Boolean(mobileMenuAnchorEl)} onClose={handleMobileMenuClose}>
-          {localRecurringTask.touchDate === dayjs().startOf('day').utc().toISOString() && (
-            <MenuItem
-              onClick={(e) => {
-                handleMobileMenuClose(e);
-                handleLocalDoneForTodayRemoval();
-              }}
-            >
-              <ListItemIcon>
-                <ClearIcon />
-              </ListItemIcon>
-              <ListItemText primary="Remove 'Done for Today'" />
-            </MenuItem>
-          )}
 
           {!localParentTask?.completed && !localRecurringTask.permanentlyCompleted && (
             <MenuItem

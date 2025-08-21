@@ -18,8 +18,6 @@ import {
 } from '@mui/material';
 // icons
 import ReplayIcon from '@mui/icons-material/Replay';
-import EventAvailableIcon from '@mui/icons-material/EventAvailable';
-import ClearIcon from '@mui/icons-material/Clear';
 import AddIcon from '@mui/icons-material/Add';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
@@ -101,21 +99,6 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
     setMobileMenuAnchorEl(null);
   };
 
-  const handleLocalDoneForTodayRemoval = () => {
-    api.put(`/tasks/normalized/update/${localTask.id}`, {
-      touchDate: null
-    })
-      .then((res) => {
-        console.log(res);
-        const updatedTask: Task = res.data;
-        
-        dispatch(updateTask(updatedTask));
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }
-
   const handleLocalCompleteToggle = () => {
     const taskToUpdate: Task = { ...localTask, completed: !localTask.completed }; // do we need to include all this data?
 
@@ -158,24 +141,6 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
       {/* conditionally render buttons if user is hovering over task */}
       { (isHovered && !isMobile) &&
         <React.Fragment>
-          {/* 'marked as done for today' icon / removal button */}
-          { (localTask.touchDate === currentISODate) &&
-            <Tooltip title="Remove 'Marked as Done for Today'">
-              <IconButton
-                sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-                onClick={(e) => { e.stopPropagation(); handleLocalDoneForTodayRemoval(); }}
-                onMouseEnter={() => setDoneForTodayButtonHovered(true)}
-                onMouseLeave={() => setDoneForTodayButtonHovered(false)}
-              >
-                { doneForTodayButtonHovered ?
-                  <ClearIcon />
-                :
-                  <EventAvailableIcon />
-                }
-              </IconButton>
-            </Tooltip>
-          }
-
           {/* add subtask button */}
           { !localTask.completed &&
             <Tooltip title="Add Subtask">
@@ -254,26 +219,6 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
             <MoreVertIcon />
           </IconButton>
           <Menu anchorEl={mobileMenuAnchorEl} open={Boolean(mobileMenuAnchorEl)} onClose={handleMobileMenuClose}>
-            {localTask.touchDate === currentISODate && (
-              <MenuItem
-                onClick={(e) => {
-                  handleMobileMenuClose(e);
-                  handleLocalDoneForTodayRemoval();
-                }}
-                onMouseEnter={() => setDoneForTodayButtonHovered(true)}
-                onMouseLeave={() => setDoneForTodayButtonHovered(false)}
-              >
-                <ListItemIcon>
-                  {doneForTodayButtonHovered ? (
-                    <ClearIcon />
-                  ) : (
-                    <EventAvailableIcon />
-                  )}
-                </ListItemIcon>
-                <ListItemText primary="Remove 'Done for Today'" />
-              </MenuItem>
-            )}
-
             {!localTask.completed && (
               <>
                 <MenuItem

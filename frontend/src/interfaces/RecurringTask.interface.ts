@@ -10,7 +10,6 @@ export default interface RecurringTask {
   energy: number;
   time: number;
   priority: number;
-  touchDate: string | null;
   startDate: string;
   interval: Interval;
   completions?: TaskCompletion[];

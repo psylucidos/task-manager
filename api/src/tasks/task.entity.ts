@@ -35,9 +35,6 @@ export class Task {
   priority: number;
 
   @Column({ type: 'timestamptz', nullable: true })
-  touchDate: string;
-
-  @Column({ type: 'timestamptz', nullable: true })
   dueDate: string;
 
   @Column({ default: false })

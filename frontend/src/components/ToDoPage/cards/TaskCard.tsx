@@ -3,11 +3,6 @@ import * as React from 'react';
 import {
   CardHeader,
   Collapse,
-  Dialog,
-  DialogActions, 
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
   ListItemButton,
   TextField,
   useMediaQuery,
@@ -16,6 +11,8 @@ import {
   CardContent,
   Button,
   Typography,
+  Select,
+  MenuItem,
 } from '@mui/material';
 // icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
@@ -60,6 +57,7 @@ export default function TaskCard(props: TaskCardProps) {
   const [ excuseLoading, setExcuseLoading ] = React.useState<boolean>(false);
   const [ completeLoading, setCompleteLoading ] = React.useState<boolean>(false);
   const [ touchLoading, setTouchLoading ] = React.useState<boolean>(false);
+  const [ excuseDuration, setExcuseDuration ] = React.useState<string>('30m');
 
   const handleExcuseSubmission = () => {
     setExcuseLoading(true);
@@ -80,22 +78,6 @@ export default function TaskCard(props: TaskCardProps) {
       .finally(() => {
         setExcuseLoading(false);
       })
-  }
-
-  const handleConfirmTouchButton = () => {
-    setTouchLoading(true);
-    api.put(`/tasks/normalized/update/${taskData.id}`, {
-      touchDate: dayjs().startOf('day').utc().toISOString()
-    })
-      .then((res) => {
-        console.log(res);
-        moveToNextTaskCallback();
-      })
-      .catch(console.log)
-      .finally(() => {
-        setTouchLoading(false);
-        setConfirmTouchDialogStatus(false);
-      });
   }
 
   const handleComplete = () => {
@@ -198,6 +180,7 @@ export default function TaskCard(props: TaskCardProps) {
             rows={4}
             fullWidth
           />
+          
           <Button
             loading={excuseLoading}
             onClick={handleExcuseSubmission}
@@ -208,26 +191,6 @@ export default function TaskCard(props: TaskCardProps) {
           </Button>
         </Collapse>
       </CardContent>
-
-      <Dialog
-        open={confirmTouchDialogStatus}
-        onClose={() => setConfirmTouchDialogStatus(false)}
-      >
-        <DialogTitle>
-          Mark Task as Done for Today?
-        </DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            Have you truly done everything that can be done for this task today? If not, submit an excuse for why you cannot complete it.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button variant='outlined' loading={touchLoading} onClick={() => { handleConfirmTouchButton(); }} autoFocus>
-            Mark As Done
-          </Button>
-          <Button variant='contained' onClick={() => setConfirmTouchDialogStatus(false)}>Cancel</Button>
-        </DialogActions>
-      </Dialog>
     </Card>
   );
 }
