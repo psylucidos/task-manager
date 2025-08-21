@@ -4,12 +4,14 @@ interface AuthState {
   token: string | null;
   timezone: string | null;
   socketConnected: boolean;
+  socketInitialized: boolean;
 }
 
 const initialState: AuthState = {
   token: localStorage.getItem('jwtToken'),
   timezone: localStorage.getItem('timezone'),
   socketConnected: false,
+  socketInitialized: false,
 };
 
 const authSlice = createSlice({
@@ -28,8 +30,11 @@ const authSlice = createSlice({
     setSocketConnected: (state, action: PayloadAction<boolean>) => {
       state.socketConnected = action.payload;
     },
+    setSocketInitialized: (state, action: PayloadAction<boolean>) => {
+      state.socketInitialized = action.payload;
+    },
   },
 });
 
-export const { setToken, clearToken, setTimezone, setSocketConnected } = authSlice.actions;
+export const { setToken, clearToken, setTimezone, setSocketConnected, setSocketInitialized } = authSlice.actions;
 export default authSlice.reducer;

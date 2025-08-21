@@ -29,6 +29,7 @@ export default function TasksPage() {
 
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
   const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
+  const socketInitialized = useSelector((state: RootState) => state.auth.socketInitialized);
 
   const fetchTasks = async (projectId: number) => {
     setTasksReady(false);

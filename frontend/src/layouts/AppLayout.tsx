@@ -32,6 +32,7 @@ export default function AppLayout() {
 
   const authToken = useSelector((state: RootState) => state.auth.token);
   const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
+  const socketInitialized = useSelector((state: RootState) => state.auth.socketInitialized);
   const apiError = useSelector((state: RootState) => state.apiErrors.error);
 
   const [ mobileOpen, setMobileOpen ] = React.useState(false);
@@ -164,7 +165,7 @@ export default function AppLayout() {
         </Snackbar>
 
         <Snackbar
-          open={!socketConnected}
+          open={socketInitialized && !socketConnected}
           anchorOrigin={{
             vertical: 'bottom',
             horizontal: 'right'
