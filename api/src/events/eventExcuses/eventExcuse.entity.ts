@@ -13,6 +13,9 @@ export class EventExcuse {
   @Column({ type: 'timestamptz' })
   date: string;
 
+  @Column({ type: 'interval', default: '10 minutes' })
+  duration: string;
+
   /* foreign keys */
 
   @ManyToOne(() => TaskManagerUser)

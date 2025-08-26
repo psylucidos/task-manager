@@ -13,13 +13,14 @@ import {
   Typography,
   Select,
   MenuItem,
+  FormControl,
+  InputLabel,
 } from '@mui/material';
 // icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 import FlagIcon from '@mui/icons-material/Flag';
 import ClearIcon from '@mui/icons-material/Clear';
 import DoneIcon from '@mui/icons-material/Done';
@@ -35,6 +36,7 @@ import api from '../../../axios';
 import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
+import { excuseDurationOptions } from './ExcuseDurationOptions';
 
 interface TaskCardProps {
   taskData: Task;
@@ -52,18 +54,17 @@ export default function TaskCard(props: TaskCardProps) {
 
   // state
   const [ showExcuseForm, setShowExcuseForm ] = React.useState(false);
-  const [ confirmTouchDialogStatus, setConfirmTouchDialogStatus ] = React.useState(false);
   const [ excuseValue, setExcuseValue ] = React.useState<String>('');
   const [ excuseLoading, setExcuseLoading ] = React.useState<boolean>(false);
   const [ completeLoading, setCompleteLoading ] = React.useState<boolean>(false);
-  const [ touchLoading, setTouchLoading ] = React.useState<boolean>(false);
-  const [ excuseDuration, setExcuseDuration ] = React.useState<string>('30m');
+  const [ excuseDuration, setExcuseDuration ] = React.useState<string>('');
 
   const handleExcuseSubmission = () => {
     setExcuseLoading(true);
     api.post('/tasks/excuses/create', {
       content: excuseValue,
       taskId: taskData.id,
+      duration: excuseDuration,
       date: dayjs.utc().toISOString()
     })
       .then((res) => {
@@ -77,6 +78,7 @@ export default function TaskCard(props: TaskCardProps) {
       .catch(console.log)
       .finally(() => {
         setExcuseLoading(false);
+        setExcuseDuration('');
       })
   }
 
@@ -92,20 +94,12 @@ export default function TaskCard(props: TaskCardProps) {
       .catch(console.log)
       .finally(() => {
         setCompleteLoading(false);
+        setExcuseDuration('');
       });
   }
 
   const actions = (
     <React.Fragment>
-      <Button
-        loading={touchLoading}
-        onClick={() => setConfirmTouchDialogStatus(true)}
-        sx={{ mr: 2, width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0 }}
-        variant='outlined'
-      >
-        <KeyboardDoubleArrowRightIcon sx={{ pr: 1 }} /> Done for Today
-      </Button>
-
       <Button
         variant='contained'
         loading={completeLoading}
@@ -180,7 +174,21 @@ export default function TaskCard(props: TaskCardProps) {
             rows={4}
             fullWidth
           />
-          
+
+          <FormControl fullWidth>
+            <InputLabel id="demo-simple-select-label">Excuse Valid For</InputLabel>
+            <Select
+              sx={{ mb: 2 }}
+              value={excuseDuration}
+              label="Excuse Valid For"
+              onChange={(e) => { setExcuseDuration(e.target.value); }}
+            >
+              { excuseDurationOptions.map((duration: any, i: number) => (
+                <MenuItem key={i} value={duration.value}>{duration.label}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
           <Button
             loading={excuseLoading}
             onClick={handleExcuseSubmission}

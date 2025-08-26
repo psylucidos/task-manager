@@ -34,6 +34,7 @@ export class RecurringTaskExcusesService {
         const excuse: RecurringTaskExcuse = this.excusesRepository.create({
           content: excuseData.content,
           date: excuseData.date,
+          duration: excuseData.duration,
           recurringTask: task,
           owner: user
         });

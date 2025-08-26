@@ -10,6 +10,9 @@ export class TaskExcuse {
   @Column({ type: 'text', default: '' })
   content: string;
 
+  @Column({ type: 'interval', default: '10 minutes' })
+  duration: string;
+
   @Column({ type: 'timestamptz' })
   date: string;
 

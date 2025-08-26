@@ -35,6 +35,7 @@ export class EventExcusesService {
         const excuse: EventExcuse = this.excusesRepository.create({
           content: excuseData.content,
           date: excuseData.date,
+          duration: excuseData.duration,
           event: event,
           owner: user
         });

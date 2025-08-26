@@ -147,9 +147,6 @@ export class TodoService {
     owner: TaskManagerUser,
     maxTime: number,
     maxEnergy: number,
-    excludedEventIds: number[],
-    excludedTaskIds: number[],
-    excludedRecurringTaskIds: number[],
     excludedProjectIds: number[],
   ): Promise<TodoResponse> {
     // events
@@ -159,11 +156,17 @@ export class TodoService {
       .createQueryBuilder('event')
       .where('event.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('event.completed = false')
-      .andWhere(':nowUtc BETWEEN event.startTime AND event.endTime', { nowUtc });
-    
-    if (excludedEventIds.length > 0) {
-      eventsQuery.andWhere(`event.id NOT IN (${excludedEventIds.join(', ')})`);
-    }
+      .andWhere(':nowUtc BETWEEN event.startTime AND event.endTime', { nowUtc })
+      .andWhere(qb => {
+        const excusesSubQuery = qb
+          .subQuery()
+          .select("1")
+          .from("event_excuse", "e")
+          .where("e.eventId = event.id")
+          .andWhere("NOW() BETWEEN e.date AND (e.date + e.duration)")
+          .getQuery();
+        return `NOT EXISTS ${excusesSubQuery}`;
+      });
 
     if (excludedProjectIds.length > 0) {
       eventsQuery.andWhere(`event.projectId NOT IN (${excludedProjectIds.join(', ')})`);
@@ -213,11 +216,17 @@ export class TodoService {
           .andWhere('recurringTask.permanentlyCompleted = false')
           .getQuery();
         return `NOT EXISTS ${recurringSubquery}`;
+      })
+      .andWhere(qb => {
+        const excusesSubQuery = qb
+          .subQuery()
+          .select("1")
+          .from("task_excuse", "e")
+          .where("e.taskId = task.id")
+          .andWhere("NOW() BETWEEN e.date AND (e.date + e.duration)")
+          .getQuery();
+        return `NOT EXISTS ${excusesSubQuery}`;
       });
-
-    if (excludedTaskIds.length > 0) {
-      tasksQuery.andWhere(`task.id NOT IN (${excludedTaskIds.join(', ')})`);
-    }
 
     if (excludedProjectIds.length > 0) {
       tasksQuery.andWhere(`task.projectId NOT IN (${excludedProjectIds.join(', ')})`);
@@ -240,11 +249,17 @@ export class TodoService {
       .where('recurringTask.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('recurringTask.permanentlyCompleted = false')
       .andWhere('recurringTask.energy <= :maxEnergy', { maxEnergy })
-      .andWhere('recurringTask.time <= :maxTime', { maxTime });
-
-    if (excludedRecurringTaskIds.length > 0) {
-      recurringTasksQuery.andWhere(`recurringTask.id NOT IN (${excludedRecurringTaskIds.join(', ')})`);
-    }
+      .andWhere('recurringTask.time <= :maxTime', { maxTime })
+      .andWhere(qb => {
+        const excusesSubQuery = qb
+          .subQuery()
+          .select("1")
+          .from("recurring_task_excuse", "e")
+          .where("e.recurringTaskId = recurringTask.id")
+          .andWhere("NOW() BETWEEN e.date AND (e.date + e.duration)")
+          .getQuery();
+        return `NOT EXISTS ${excusesSubQuery}`;
+      });
 
     if (excludedProjectIds.length > 0) {
       recurringTasksQuery.andWhere(`recurringTask.projectId NOT IN (${excludedProjectIds.join(', ')})`);

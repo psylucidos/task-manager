@@ -34,18 +34,6 @@ interface TodoResponse {
   item: Task | Event | RecurringTask | null;
 };
 
-interface ExcludeList {
-  events: number[];
-  tasks: number[];
-  recurringTasks: number[];
-}
-
-const emptyExcludeList: ExcludeList = {
-  events: [],
-  tasks: [],
-  recurringTasks: []
-}
-
 export default function ToDoPage() {
   // hooks
   const dispatch = useDispatch<AppDispatch>();
@@ -58,17 +46,14 @@ export default function ToDoPage() {
   const [ timePreference, setTimePreference ] = React.useState<number>(0);
   const [ energyPreference, setEnergyPreference ] = React.useState<number>(0);
   const [ excludedProjectIds, setExcludedProjectIds ] = React.useState<number[]>([]);
+  const [ taskCounter, setTaskCounter ] = React.useState<number>(0);
 
-  const [ localExcludeList, setLocalExcludeList ] = React.useState<ExcludeList>(emptyExcludeList);
   const [ itemData, setItemData ] = React.useState<TodoResponse>();
   
-  const fetchItem = (time: number, energy: number, excludeList: ExcludeList, excludedProjectIds: number[]) => {
+  const fetchItem = (time: number, energy: number, excludedProjectIds: number[]) => {
     api.post('/todo', {
       time,
       energy,
-      excludedEventIds: excludeList.events,
-      excludedTaskIds: excludeList.tasks,
-      excludedRecurringTaskIds: excludeList.recurringTasks,
       excludedProjectIds: excludedProjectIds,
     })
       .then((res) => {
@@ -76,6 +61,7 @@ export default function ToDoPage() {
         let todoRes: TodoResponse = res.data;
         
         if (todoRes) {
+          setTaskCounter(taskCounter + 1);
           setItemData(todoRes);
           setPage(todoRes.type);
         } else {
@@ -89,37 +75,16 @@ export default function ToDoPage() {
     setTimePreference(time);
     setEnergyPreference(energy);
     setExcludedProjectIds(excludedProjectIds);
-    fetchItem(time, energy, emptyExcludeList, excludedProjectIds);
+    fetchItem(time, energy, excludedProjectIds);
   }
 
   const handleBackToForm = () => {
     setPage('form');
-    setLocalExcludeList(emptyExcludeList);
+    setTaskCounter(0);
   }
 
   const handleMoveToNextTask = () => {
-    let updatedExcludeList;
-    if (itemData?.type === 'task' && itemData.item?.id) {
-      updatedExcludeList = {
-        ...localExcludeList,
-        tasks: [...localExcludeList.tasks, itemData.item.id],
-      };
-    } else if (itemData?.type === 'event' && itemData.item?.id) {
-      updatedExcludeList = {
-        ...localExcludeList,
-        events: [...localExcludeList.events, itemData.item.id],
-      };
-    } else if (itemData?.type === 'recurring' && itemData.item?.id) {
-      updatedExcludeList = {
-        ...localExcludeList,
-        recurringTasks: [...localExcludeList.recurringTasks, itemData.item.id],
-      };
-    } else {
-      throw new Error('Cannot move to next task if no data present for first task!');
-    }
-
-    setLocalExcludeList(updatedExcludeList); // update this and pass seperately below due to delay
-    fetchItem(timePreference, energyPreference, updatedExcludeList, excludedProjectIds);
+    fetchItem(timePreference, energyPreference, excludedProjectIds);
   }
 
   const fetchTasks = async () => {
@@ -157,7 +122,7 @@ export default function ToDoPage() {
               Task To Do
             </ListItemText> 
             <ListItemText sx={{ color: 'grey', minWidth: '100px' }}>
-              Task #{localExcludeList.tasks.length + localExcludeList.recurringTasks.length + localExcludeList.events.length + 1}
+              Task #{taskCounter}
             </ListItemText>
           </ListItem>
           { itemData.type === 'task' &&

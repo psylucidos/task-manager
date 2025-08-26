@@ -34,6 +34,7 @@ export class TaskExcusesService {
         const excuse: TaskExcuse = this.excusesRepository.create({
           content: excuseData.content,
           date: excuseData.date,
+          duration: excuseData.duration,
           task: task,
           owner: user
         });

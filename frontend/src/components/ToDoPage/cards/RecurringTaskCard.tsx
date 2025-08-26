@@ -11,6 +11,10 @@ import {
   CardContent,
   Button,
   Typography,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
 } from '@mui/material';
 // icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
@@ -34,6 +38,7 @@ import RecurringTask from '../../../interfaces/RecurringTask.interface';
 import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
+import { excuseDurationOptions } from './ExcuseDurationOptions';
 
 interface RecurringTaskCardProps {
   taskData: RecurringTask;
@@ -55,13 +60,15 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
   const [ excuseLoading, setExcuseLoading ] = React.useState<boolean>(false);
   const [ completeLoading, setCompleteLoading ] = React.useState<boolean>(false);
   const [ permCompleteLoading, setPermCompleteLoading ] = React.useState<boolean>(false);
+  const [ excuseDuration, setExcuseDuration ] = React.useState<string>('');
 
   const handleExcuseSubmission = () => {
     setExcuseLoading(true);
     api.post('/recurring/excuses/create', {
       content: excuseValue,
       recurringTaskId: taskData.id,
-      date: dayjs.utc().toISOString()
+      date: dayjs.utc().toISOString(),
+      duration: excuseDuration,
     })
       .then((res) => {
         console.log(res);
@@ -74,6 +81,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
       .catch(console.log)
       .finally(() => {
         setExcuseLoading(false);
+        setExcuseDuration('');
       })
   }
 
@@ -89,6 +97,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
       .catch(console.log)
       .finally(() => {
         setCompleteLoading(false);
+        setExcuseDuration('');
       });
   }
 
@@ -104,6 +113,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
       .catch(console.log)
       .finally(() => {
         setPermCompleteLoading(false);
+        setExcuseDuration('');
       });
   }
 
@@ -199,6 +209,21 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
             rows={4}
             fullWidth
           />
+
+          <FormControl fullWidth>
+            <InputLabel id="demo-simple-select-label">Excuse Valid For</InputLabel>
+            <Select
+              sx={{ mb: 2 }}
+              value={excuseDuration}
+              label="Excuse Valid For"
+              onChange={(e) => { setExcuseDuration(e.target.value); }}
+            >
+              { excuseDurationOptions.map((duration: any, i: number) => (
+                <MenuItem key={i} value={duration.value}>{duration.label}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
           <Button
             loading={excuseLoading}
             onClick={handleExcuseSubmission}
