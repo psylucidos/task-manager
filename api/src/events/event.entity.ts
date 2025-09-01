@@ -2,11 +2,13 @@ import {
   Entity,
   Column,
   PrimaryGeneratedColumn,
-  ManyToOne
+  ManyToOne,
+  OneToMany
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
 import { Task } from '../tasks/task.entity';
+import { EventExcuse } from './eventExcuses/eventExcuse.entity';
 
 @Entity()
 export class Event {
@@ -58,4 +60,7 @@ export class Event {
 
   @ManyToOne(() => Project, { onDelete: 'CASCADE' })
   project: Project;
+
+  @OneToMany(() => EventExcuse, excuse => excuse.event)
+  excuses: EventExcuse[];
 }

@@ -7,10 +7,11 @@ export default interface NormalizedTask {
   energy: number;
   time: number;
   priority: number;
-  touchDate: string | null;
   dueDate: string | null;
   completed: boolean;
   subtaskIds: number[];
+  excused: boolean;
+  excuseExpiresAt: string | null;
 
   createdDate: string | null;
   completedDate: string | null;

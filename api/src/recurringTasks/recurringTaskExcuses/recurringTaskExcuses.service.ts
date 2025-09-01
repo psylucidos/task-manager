@@ -34,6 +34,7 @@ export class RecurringTaskExcusesService {
         const excuse: RecurringTaskExcuse = this.excusesRepository.create({
           content: excuseData.content,
           date: excuseData.date,
+          duration: excuseData.duration,
           recurringTask: task,
           owner: user
         });
@@ -64,6 +65,22 @@ export class RecurringTaskExcusesService {
     const excuse: RecurringTaskExcuse = await this.excusesRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (excuse) {
       return this.excusesRepository.delete({ id, owner: { id: owner.id } });
+    } else {
+      throw new NotFoundException('Excuse not found!');
+    }
+  }
+
+  async deleteExcuseByRecurringTaskId(owner: TaskManagerUser, id: number): Promise<Object> {
+    const excuse = await this.excusesRepository
+      .createQueryBuilder("excuse")
+      .leftJoinAndSelect("excuse.owner", "owner")
+      .where("excuse.recurringTaskId = :id", { id })
+      .andWhere("owner.id = :ownerId", { ownerId: owner.id })
+      .andWhere("excuse.date + excuse.duration > NOW()")
+      .getOne();
+
+    if (excuse) {
+      return this.excusesRepository.delete({ id: excuse.id, owner: { id: owner.id } });
     } else {
       throw new NotFoundException('Excuse not found!');
     }

@@ -12,14 +12,5 @@ export class TodoDto {
   energy: number;
 
   @IsNumber({}, { each: true })
-  excludedEventIds: number[];
-
-  @IsNumber({}, { each: true })
-  excludedTaskIds: number[];
-
-  @IsNumber({}, { each: true })
-  excludedRecurringTaskIds: number[];
-
-  @IsNumber({}, { each: true })
   excludedProjectIds: number[];
 }

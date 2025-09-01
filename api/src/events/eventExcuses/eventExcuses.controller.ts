@@ -41,6 +41,15 @@ export class EventExcusesController {
     return this.excusesService.updateExcuse(req.user, id, content);
   }
 
+  @Delete('remove/event/:id')
+  @HttpCode(200)
+  deleteExcuseByEventId(
+    @Request() req,
+    @Param('id') id: number
+  ): Promise<Object> {
+    return this.excusesService.deleteExcuseByEventId(req.user, id);
+  }
+
   @Delete('delete/:id')
   @HttpCode(200)
   deleteExcuseById(

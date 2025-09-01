@@ -1,7 +1,7 @@
 import { Middleware } from '@reduxjs/toolkit';
 import { initializeSocket, getSocket } from '../../socket';
 import { updateTask, deleteTask, createTask } from '../slices/tasksSlice';
-import { setToken, clearToken  } from '../slices/authSlice';
+import { setToken, clearToken, setSocketInitialized  } from '../slices/authSlice';
 import { createEvent, deleteEvent, updateEvent } from '../slices/eventsSlice';
 import { createRecurringTask, deleteRecurringTask, updateRecurringTask } from '../slices/recurringTaskSlice';
 import { RootState } from '../store';
@@ -26,6 +26,7 @@ export const socketMiddleware: Middleware = store => next => action => {
       socket.on('connect', () => {
         console.log('socket connected:', socket.id);
         store.dispatch(setSocketConnected(true));
+        store.dispatch(setSocketInitialized(true));
       });
 
       socket.on('disconnect', () => {
@@ -45,7 +46,6 @@ export const socketMiddleware: Middleware = store => next => action => {
 
       // tasks
       socket.on('task.updated', (updateData) => {
-        console.log('task update event');
         const state = store.getState();
         const selectedProjectId: number | null = selectSelectedProjectId(state);
         
@@ -61,7 +61,6 @@ export const socketMiddleware: Middleware = store => next => action => {
       });
 
       socket.on('task.created', (createdData) => {
-        console.log('task created event');
         const state = store.getState();
         const selectedProjectId: number | null = selectSelectedProjectId(state);
 

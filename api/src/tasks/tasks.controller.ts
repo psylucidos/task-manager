@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode, BadRequestException } from '@nestjs/common';
 import { NormalizedTasksService } from './tasks.service';
 import { AuthGuard } from '@nestjs/passport';
-import { CreateTaskDto, UpdateTaskDto, NormalizedTask } from './tasks.dtos';
+import { CreateTaskDto, UpdateTaskDto, NormalizedTask, TaskWithExcuseData } from './tasks.dtos';
 import { Task } from './task.entity';
 import { TasksGateway } from './tasks.gateway';
 import { DeleteResult } from 'typeorm';
@@ -14,14 +14,14 @@ export class NormalizedTasksController {
     private readonly tasksGateway: TasksGateway,
   ) {}
 
-  private normalizeTaskList(taskList: Task[]): NormalizedTask[] {
-    return taskList.map((task: Task) => this.normalizedTasksService.normalizeTask(task));
+  private normalizeTaskList(taskList: TaskWithExcuseData[]): NormalizedTask[] {
+    return taskList.map((task: TaskWithExcuseData) => this.normalizedTasksService.normalizeTask(task));
   }
 
   @Get('get')
   @HttpCode(200)
   async getTasks(@Request() req): Promise<NormalizedTask[]> {
-    const tasksWithSubtasks: Task[] = await this.normalizedTasksService.getTasksWithSubtasks(req.user);
+    const tasksWithSubtasks: TaskWithExcuseData[] = await this.normalizedTasksService.getTasksWithSubtasks(req.user);
     const normalizedTasks: NormalizedTask[] = this.normalizeTaskList(tasksWithSubtasks);
     return normalizedTasks;
   }
@@ -30,7 +30,7 @@ export class NormalizedTasksController {
   @Get('get/upcoming')
   @HttpCode(200)
   async getUpcomingTasks(@Request() req): Promise<NormalizedTask[]> {
-    const tasksWithSubtasks: Task[] = await this.normalizedTasksService.getTasksWithDueDateWithSubtasks(req.user);
+    const tasksWithSubtasks: TaskWithExcuseData[] = await this.normalizedTasksService.getTasksWithDueDateWithSubtasks(req.user);
     const normalizedTasks: NormalizedTask[] = this.normalizeTaskList(tasksWithSubtasks);
     return normalizedTasks;
   }
@@ -38,7 +38,7 @@ export class NormalizedTasksController {
   @Get('get/project/:project')
   @HttpCode(200)
   async getTasksByProject(@Request() req, @Param('project') projectId: number): Promise<NormalizedTask[]> {
-    const tasksWithSubtasks: Task[] = await this.normalizedTasksService.getTasksByProjectWithSubtasks(req.user, projectId);
+    const tasksWithSubtasks: TaskWithExcuseData[] = await this.normalizedTasksService.getTasksByProjectWithSubtasks(req.user, projectId);
     const normalizedTasks: NormalizedTask[] = this.normalizeTaskList(tasksWithSubtasks);
     return normalizedTasks;
   }
@@ -51,7 +51,7 @@ export class NormalizedTasksController {
   ): Promise<NormalizedTask> {
     if (typeof id !== 'number') { throw new BadRequestException('Id must be a number!'); }
 
-    const taskWithSubtasks: Task = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, id);
+    const taskWithSubtasks: TaskWithExcuseData = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, id);
     const normalizedTask = this.normalizedTasksService.normalizeTask(taskWithSubtasks);
     return normalizedTask;
   }
@@ -59,8 +59,8 @@ export class NormalizedTasksController {
   @Post('create')
   @HttpCode(201)
   async createTask(@Request() req, @Body() taskData: CreateTaskDto): Promise<NormalizedTask> {
-    const createdTask: Task = await this.normalizedTasksService.createTask(req.user, taskData);
-    const taskWithSubtasks: Task = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, createdTask.id);
+    const createdTask: TaskWithExcuseData = await this.normalizedTasksService.createTask(req.user, taskData);
+    const taskWithSubtasks: TaskWithExcuseData = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, createdTask.id);
     const normalizedTask = this.normalizedTasksService.normalizeTask(taskWithSubtasks);
     this.tasksGateway.broadcastTaskCreated(req.user, normalizedTask);
     return normalizedTask;
@@ -73,8 +73,8 @@ export class NormalizedTasksController {
     @Param('id') id: number,
     @Body() updateData: UpdateTaskDto,
   ): Promise<NormalizedTask> {
-    const updatedTask: Task = await this.normalizedTasksService.updateTask(req.user, id, updateData);
-    const taskWithSubtasks: Task = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, updatedTask.id);
+    const updatedTask: TaskWithExcuseData = await this.normalizedTasksService.updateTask(req.user, id, updateData);
+    const taskWithSubtasks: TaskWithExcuseData = await this.normalizedTasksService.getTaskByIdWithSubtasks(req.user, updatedTask.id);
     const normalizedTask = this.normalizedTasksService.normalizeTask(taskWithSubtasks);
     this.tasksGateway.broadcastTaskUpdated(req.user, normalizedTask);
     return normalizedTask;

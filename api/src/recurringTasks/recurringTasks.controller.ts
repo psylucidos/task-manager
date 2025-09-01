@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, Ht
 import { RecurringTasksService } from './recurringTasks.service';
 import { RecurringTask } from './recurringTask.entity';
 import { AuthGuard } from '@nestjs/passport';
-import { CompleteRecurringTaskDto, CreateRecurringTaskDto, UpdateRecurringTaskDto } from './recurringTasks.dtos';
+import { CompleteRecurringTaskDto, CreateRecurringTaskDto, RecurringTaskWithExcuseData, UpdateRecurringTaskDto } from './recurringTasks.dtos';
 
 @Controller('recurring')
 @UseGuards(AuthGuard('jwt'))
@@ -11,13 +11,13 @@ export class RecurringTasksController {
 
   @Get('get')
   @HttpCode(200)
-  getRecurringTasks(@Request() req): Promise<RecurringTask[]> {
+  getRecurringTasks(@Request() req): Promise<RecurringTaskWithExcuseData[]> {
     return this.recurringTasksService.getRecurringTasks(req.user);
   }
 
   @Get('get/project/:project')
   @HttpCode(200)
-  getTasksRecurringByProject(@Request() req, @Param('project') project: number): Promise<RecurringTask[]> {
+  getTasksRecurringByProject(@Request() req, @Param('project') project: number): Promise<RecurringTaskWithExcuseData[]> {
     return this.recurringTasksService.getRecurringTasksByProject(req.user, project);
   }
 
@@ -26,13 +26,13 @@ export class RecurringTasksController {
   getRecurringTaskById(
     @Request() req,
     @Param('id') id: number
-  ): Promise<RecurringTask> {
+  ): Promise<RecurringTaskWithExcuseData> {
     return this.recurringTasksService.getRecurringTaskById(req.user, id);
   }
 
   @Post('create')
   @HttpCode(201)
-  createRecurringTask(@Request() req, @Body() taskData: CreateRecurringTaskDto): Promise<RecurringTask> {
+  createRecurringTask(@Request() req, @Body() taskData: CreateRecurringTaskDto): Promise<RecurringTaskWithExcuseData> {
     return this.recurringTasksService.createRecurringTask(req.user, taskData);
   }
 
@@ -42,7 +42,7 @@ export class RecurringTasksController {
     @Request() req,
     @Param('id') id: number,
     @Body() updateData: UpdateRecurringTaskDto,
-  ): Promise<RecurringTask> {
+  ): Promise<RecurringTaskWithExcuseData> {
     return this.recurringTasksService.updateRecurringTask(req.user, id, updateData);
   }
 
@@ -52,7 +52,7 @@ export class RecurringTasksController {
     @Request() req,
     @Param('id') id: number,
     @Body() updateData: CompleteRecurringTaskDto,
-  ): Promise<RecurringTask> {
+  ): Promise<RecurringTaskWithExcuseData> {
     return this.recurringTasksService.completeRecurringTask(req.user, id, updateData);
   }
 
@@ -62,7 +62,7 @@ export class RecurringTasksController {
     @Request() req,
     @Param('id') id: number,
     @Body() updateData: CompleteRecurringTaskDto,
-  ): Promise<RecurringTask> {
+  ): Promise<RecurringTaskWithExcuseData> {
     return this.recurringTasksService.permanentlyCompleteRecurringTask(req.user, Number(id), updateData);
   }
 
@@ -71,7 +71,7 @@ export class RecurringTasksController {
   uncompleteRecurringTask(
     @Request() req,
     @Param('id') id: number,
-  ): Promise<RecurringTask> {
+  ): Promise<RecurringTaskWithExcuseData> {
     return this.recurringTasksService.uncompleteRecurringTask(req.user, id);
   }
 
@@ -80,7 +80,7 @@ export class RecurringTasksController {
   permanentlyUncompleteRecurringTask(
     @Request() req,
     @Param('id') id: number,
-  ): Promise<RecurringTask> {
+  ): Promise<RecurringTaskWithExcuseData> {
     return this.recurringTasksService.permanentlyUncompleteRecurringTask(req.user, id);
   }
   

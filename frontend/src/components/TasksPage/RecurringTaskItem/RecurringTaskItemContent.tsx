@@ -37,7 +37,7 @@ export default function RecurringTaskItemContent(props: TaskListItemContentProps
 
   return (
     <ListItemText
-      sx={{color: localRecurringTask.completed || localRecurringTask.permanentlyCompleted ? 'grey' : 'inherit'}}
+      sx={{color: localRecurringTask.completed || localRecurringTask.permanentlyCompleted || localRecurringTask.excused ? 'grey' : 'inherit'}}
       primary={localRecurringTask.title}
       secondary={
         <Typography

@@ -10,11 +10,12 @@ export default interface RecurringTask {
   energy: number;
   time: number;
   priority: number;
-  touchDate: string | null;
   startDate: string;
   interval: Interval;
   completions?: TaskCompletion[];
   permanentlyCompleted: boolean;
+  excused: boolean;
+  excuseExpiresAt: string | null;
 
   createdDate: string | null;
   updatedDate: string | null;

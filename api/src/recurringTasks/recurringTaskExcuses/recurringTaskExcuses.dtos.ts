@@ -11,6 +11,10 @@ export class CreateExcuseDto {
   date: string;
 
   @IsNotEmpty()
+  @IsString()
+  duration: string;
+
+  @IsNotEmpty()
   @IsNumber()
   recurringTaskId: number;
 }

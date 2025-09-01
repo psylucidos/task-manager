@@ -23,9 +23,6 @@ export class TodoController {
       req.user,
       body.time,
       body.energy,
-      body.excludedEventIds,
-      body.excludedTaskIds,
-      body.excludedRecurringTaskIds,
       body.excludedProjectIds,
     );
   }

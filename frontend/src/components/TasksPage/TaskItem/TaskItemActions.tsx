@@ -18,21 +18,20 @@ import {
 } from '@mui/material';
 // icons
 import ReplayIcon from '@mui/icons-material/Replay';
-import EventAvailableIcon from '@mui/icons-material/EventAvailable';
-import ClearIcon from '@mui/icons-material/Clear';
 import AddIcon from '@mui/icons-material/Add';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DoneIcon from '@mui/icons-material/Done';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { ClearIcon } from '@mui/x-date-pickers';
 // dayjs
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { updateTask } from '../../../store/slices/tasksSlice';
+import { clearExcuse as clearTaskExcuse, updateTask } from '../../../store/slices/tasksSlice';
 import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
 import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
 import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
@@ -84,37 +83,22 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
   const canCompleteTask: boolean = localSubtasks.filter(uncompleteFilter).length == 0 
     && localEvents.filter(uncompleteFilter).length == 0
     && localRecurringTasks.filter((task: RecurringTask) => !task.permanentlyCompleted).length == 0;
-  const currentISODate: string = dayjs().startOf('day').utc().toISOString();
 
   // local state
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
-  const [ doneForTodayButtonHovered, setDoneForTodayButtonHovered ] = React.useState<boolean>(false);
 
   const [ mobileMenuAnchorEl, setMobileMenuAnchorEl ] = React.useState<null | HTMLElement>(null);
+
   const handleMobileMenuClick = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     setMobileMenuAnchorEl(event.currentTarget);
   };
+  
   const handleMobileMenuClose = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     setMobileMenuAnchorEl(null);
   };
-
-  const handleLocalDoneForTodayRemoval = () => {
-    api.put(`/tasks/normalized/update/${localTask.id}`, {
-      touchDate: null
-    })
-      .then((res) => {
-        console.log(res);
-        const updatedTask: Task = res.data;
-        
-        dispatch(updateTask(updatedTask));
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }
 
   const handleLocalCompleteToggle = () => {
     const taskToUpdate: Task = { ...localTask, completed: !localTask.completed }; // do we need to include all this data?
@@ -153,25 +137,32 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
       })
   }
 
+  const handleRemoveExcuse = () => {
+    api.delete(`/tasks/excuses/remove/task/${taskId}`)
+      .then((res) => {
+        console.log(res);
+
+        if (res.data.affected) {
+          dispatch(clearTaskExcuse(taskId));
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }
+
   return (
     <React.Fragment>
       {/* conditionally render buttons if user is hovering over task */}
       { (isHovered && !isMobile) &&
         <React.Fragment>
-          {/* 'marked as done for today' icon / removal button */}
-          { (localTask.touchDate === currentISODate) &&
-            <Tooltip title="Remove 'Marked as Done for Today'">
+          { (!localTask.completed && localTask.excused) &&
+            <Tooltip title="Remove Excuse">
               <IconButton
                 sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-                onClick={(e) => { e.stopPropagation(); handleLocalDoneForTodayRemoval(); }}
-                onMouseEnter={() => setDoneForTodayButtonHovered(true)}
-                onMouseLeave={() => setDoneForTodayButtonHovered(false)}
+                onClick={(e) => { e.stopPropagation(); handleRemoveExcuse(); }}
               >
-                { doneForTodayButtonHovered ?
-                  <ClearIcon />
-                :
-                  <EventAvailableIcon />
-                }
+                <ClearIcon />
               </IconButton>
             </Tooltip>
           }
@@ -254,28 +245,22 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
             <MoreVertIcon />
           </IconButton>
           <Menu anchorEl={mobileMenuAnchorEl} open={Boolean(mobileMenuAnchorEl)} onClose={handleMobileMenuClose}>
-            {localTask.touchDate === currentISODate && (
-              <MenuItem
-                onClick={(e) => {
-                  handleMobileMenuClose(e);
-                  handleLocalDoneForTodayRemoval();
-                }}
-                onMouseEnter={() => setDoneForTodayButtonHovered(true)}
-                onMouseLeave={() => setDoneForTodayButtonHovered(false)}
-              >
-                <ListItemIcon>
-                  {doneForTodayButtonHovered ? (
-                    <ClearIcon />
-                  ) : (
-                    <EventAvailableIcon />
-                  )}
-                </ListItemIcon>
-                <ListItemText primary="Remove 'Done for Today'" />
-              </MenuItem>
-            )}
-
             {!localTask.completed && (
               <>
+                { (!localTask.completed && localTask.excused) && (
+                  <MenuItem
+                    onClick={(e) => {
+                      handleMobileMenuClose(e);
+                      handleRemoveExcuse();
+                    }}
+                  >
+                    <ListItemIcon>
+                      <ClearIcon />
+                    </ListItemIcon>
+                    <ListItemText primary="Remove Excuse" />
+                  </MenuItem>
+                )}
+
                 <MenuItem
                   onClick={(e) => {
                     handleMobileMenuClose(e);
@@ -287,6 +272,7 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
                   </ListItemIcon>
                   <ListItemText primary="Add Subtask" />
                 </MenuItem>
+
                 <MenuItem
                   onClick={(e) => {
                     handleMobileMenuClose(e);
@@ -298,6 +284,7 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
                   </ListItemIcon>
                   <ListItemText primary="Add Event" />
                 </MenuItem>
+
                 <MenuItem
                   onClick={(e) => {
                     handleMobileMenuClose(e);

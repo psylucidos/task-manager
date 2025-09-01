@@ -35,7 +35,7 @@ export default function EventItemContent(props: EventItemContentProps) {
 
   return (
     <ListItemText
-      sx={{color: localEvent.completed ? 'grey' : 'inherit'}}
+      sx={{color: localEvent.completed || localEvent.excused ? 'grey' : 'inherit'}}
       primary={localEvent.title}
       secondary={
         <Typography

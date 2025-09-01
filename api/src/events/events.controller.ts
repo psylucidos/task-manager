@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, Ht
 import { EventsService } from './events.service';
 import { Event } from './event.entity';
 import { AuthGuard } from '@nestjs/passport';
-import { CreateEventDto, UpdateEventDto } from './events.dtos';
+import { CreateEventDto, EventWithExcuseData, UpdateEventDto } from './events.dtos';
 
 @Controller('events')
 @UseGuards(AuthGuard('jwt'))
@@ -20,19 +20,19 @@ export class EventsController {
   getEventById(
     @Request() req,
     @Param('id') id: number
-  ): Promise<Event> {
+  ): Promise<EventWithExcuseData> {
     return this.eventsService.getEventById(req.user, id);
   }
 
   @Get('get/project/:project')
   @HttpCode(200)
-  getEventsByProject(@Request() req, @Param('project') project: number): Promise<Event[]> {
+  getEventsByProject(@Request() req, @Param('project') project: number): Promise<EventWithExcuseData[]> {
     return this.eventsService.getEventsByProject(req.user, project);
   }
 
   @Post('create')
   @HttpCode(201)
-  createEvent(@Request() req, @Body() eventData: CreateEventDto): Promise<Event> {
+  createEvent(@Request() req, @Body() eventData: CreateEventDto): Promise<EventWithExcuseData> {
     return this.eventsService.createEvent(req.user, eventData);
   }
 
@@ -42,7 +42,7 @@ export class EventsController {
     @Request() req,
     @Param('id') id: number,
     @Body() updateData: UpdateEventDto,
-  ): Promise<Event> {
+  ): Promise<EventWithExcuseData> {
     return this.eventsService.updateEvent(req.user, id, updateData);
   }
 

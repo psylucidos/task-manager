@@ -34,7 +34,6 @@ describe('NormalizedTasksService', () => {
     energy: 1,
     time: 1,
     priority: 1,
-    touchDate: new Date().toISOString(),
     completed: false
   };
 

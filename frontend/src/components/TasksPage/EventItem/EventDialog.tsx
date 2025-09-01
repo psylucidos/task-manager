@@ -62,6 +62,8 @@ const emptyEventData: Event = {
   completedDate: null,
   projectId: null,
   completed: false,
+  excused: false,
+  excuseExpiresAt: null,
 };
 
 interface EventDialogProps {

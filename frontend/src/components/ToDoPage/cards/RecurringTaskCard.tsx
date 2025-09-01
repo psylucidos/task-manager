@@ -3,11 +3,6 @@ import * as React from 'react';
 import {
   CardHeader,
   Collapse,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
   ListItemButton,
   TextField,
   useMediaQuery,
@@ -16,13 +11,16 @@ import {
   CardContent,
   Button,
   Typography,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
 } from '@mui/material';
 // icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 import FlagIcon from '@mui/icons-material/Flag';
 import ClearIcon from '@mui/icons-material/Clear';
 import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
@@ -40,6 +38,7 @@ import RecurringTask from '../../../interfaces/RecurringTask.interface';
 import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
+import { excuseDurationOptions } from './ExcuseDurationOptions';
 
 interface RecurringTaskCardProps {
   taskData: RecurringTask;
@@ -57,18 +56,19 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
 
   // state
   const [ showExcuseForm, setShowExcuseForm ] = React.useState(false);
-  const [ confirmTouchDialogStatus, setConfirmTouchDialogStatus ] = React.useState(false);
   const [ excuseValue, setExcuseValue ] = React.useState<String>('');
   const [ excuseLoading, setExcuseLoading ] = React.useState<boolean>(false);
   const [ completeLoading, setCompleteLoading ] = React.useState<boolean>(false);
-  const [ touchLoading, setTouchLoading ] = React.useState<boolean>(false);
+  const [ permCompleteLoading, setPermCompleteLoading ] = React.useState<boolean>(false);
+  const [ excuseDuration, setExcuseDuration ] = React.useState<string>('');
 
   const handleExcuseSubmission = () => {
     setExcuseLoading(true);
     api.post('/recurring/excuses/create', {
       content: excuseValue,
       recurringTaskId: taskData.id,
-      date: dayjs.utc().toISOString()
+      date: dayjs.utc().toISOString(),
+      duration: excuseDuration,
     })
       .then((res) => {
         console.log(res);
@@ -81,23 +81,8 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
       .catch(console.log)
       .finally(() => {
         setExcuseLoading(false);
+        setExcuseDuration('');
       })
-  }
-
-  const handleConfirmTouchButton = () => {
-    setTouchLoading(true);
-    api.put(`/recurring/update/${taskData.id}`, {
-      touchDate: dayjs().startOf('day').utc().toISOString()
-    })
-      .then((res) => {
-        console.log(res);
-        moveToNextTaskCallback();
-      })
-      .catch(console.log)
-      .finally(() => {
-        setTouchLoading(false);
-        setConfirmTouchDialogStatus(false);
-      });
   }
 
   const handleComplete = () => {
@@ -112,11 +97,12 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
       .catch(console.log)
       .finally(() => {
         setCompleteLoading(false);
+        setExcuseDuration('');
       });
   }
 
   const handlePermComplete = () => {
-    setCompleteLoading(true);
+    setPermCompleteLoading(true);
     api.put(`/recurring/permcomplete/${taskData.id}`, {
       date: dayjs().startOf('day').utc().toISOString()
     })
@@ -126,23 +112,15 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
       })
       .catch(console.log)
       .finally(() => {
-        setCompleteLoading(false);
+        setPermCompleteLoading(false);
+        setExcuseDuration('');
       });
   }
 
   const actions = (
     <React.Fragment>
       <Button
-        loading={touchLoading}
-        onClick={() => setConfirmTouchDialogStatus(true)}
-        sx={{ mr: 2, width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0 }}
-        variant='outlined'
-      >
-        <KeyboardDoubleArrowRightIcon sx={{ pr: 1 }} /> Done for Today
-      </Button>
-
-      <Button
-        loading={touchLoading}
+        loading={permCompleteLoading}
         onClick={handlePermComplete}
         sx={{ mr: 2, width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0 }}
         variant='outlined'
@@ -231,9 +209,25 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
             rows={4}
             fullWidth
           />
+
+          <FormControl fullWidth>
+            <InputLabel id="demo-simple-select-label">Excuse Valid For</InputLabel>
+            <Select
+              sx={{ mb: 2 }}
+              value={excuseDuration}
+              label="Excuse Valid For"
+              onChange={(e) => { setExcuseDuration(e.target.value); }}
+            >
+              { excuseDurationOptions.map((duration: any, i: number) => (
+                <MenuItem key={i} value={duration.value}>{duration.label}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
           <Button
             loading={excuseLoading}
             onClick={handleExcuseSubmission}
+            disabled={!excuseDuration || !excuseValue}
             variant='outlined'
             fullWidth
           >
@@ -241,26 +235,6 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
           </Button>
         </Collapse>
       </CardContent>
-
-      <Dialog
-        open={confirmTouchDialogStatus}
-        onClose={() => setConfirmTouchDialogStatus(false)}
-      >
-        <DialogTitle>
-          Mark Task as Done for Today?
-        </DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            Have you truly done everything that can be done for this task today? If not, submit an excuse for why you cannot complete it.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button variant='outlined' loading={touchLoading} onClick={() => { handleConfirmTouchButton(); }} autoFocus>
-            Mark As Done
-          </Button>
-          <Button variant='contained' onClick={() => setConfirmTouchDialogStatus(false)}>Cancel</Button>
-        </DialogActions>
-      </Dialog>
     </Card>
   );
 }

@@ -1,4 +1,5 @@
 import { IsInt, Min, Max, IsNotEmpty, IsBoolean, IsString, IsOptional, IsNumber, IsISO8601 } from 'class-validator';
+import { RecurringTask } from './recurringTask.entity';
 
 export class CreateRecurringTaskDto {
   @IsNotEmpty()
@@ -81,11 +82,6 @@ export class UpdateRecurringTaskDto {
   interval?: string;
 
   @IsOptional()
-  @IsString()
-  @IsISO8601() // ensure date format is correct
-  touchDate?: string;
-
-  @IsOptional()
   @IsBoolean()
   permanentlyCompleted: boolean;
 
@@ -99,4 +95,9 @@ export class CompleteRecurringTaskDto {
   @IsString()
   @IsISO8601()
   date: string;
+}
+
+export interface RecurringTaskWithExcuseData extends RecurringTask {
+  excused: boolean;
+  excuseExpiresAt: string | null;
 }

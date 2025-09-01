@@ -21,13 +21,12 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import DoneIcon from '@mui/icons-material/Done';
 import ReplayIcon from '@mui/icons-material/Replay';
 import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
-import EventAvailableIcon from '@mui/icons-material/EventAvailable';
-import ClearIcon from '@mui/icons-material/Clear';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 // redux
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
+import { clearExcuse as clearRecurringTaskExcuse } from '../../../store/slices/recurringTaskSlice';
 // dayjs
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -37,6 +36,7 @@ import Task from '../../../interfaces/Task.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // axios
 import api from '../../../axios';
+import { ClearIcon } from '@mui/x-date-pickers';
 
 interface RecurringTaskItemActionsProps {
   taskId: number;
@@ -53,6 +53,7 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
   // hooks
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const dispatch = useDispatch();
 
   // redux
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
@@ -63,14 +64,15 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
   const localParentTask: Task | null = parentTaskRaw ?? null;
 
   // state
-  const [ doneForTodayButtonHovered, setDoneForTodayButtonHovered ] = React.useState(false);
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
   const [ mobileMenuAnchorEl, setMobileMenuAnchorEl ] = React.useState<null | HTMLElement>(null);
+
   const handleMobileMenuClick = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     setMobileMenuAnchorEl(event.currentTarget);
   };
+  
   const handleMobileMenuClose = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     setMobileMenuAnchorEl(null);
@@ -81,7 +83,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       api.put(`/recurring/uncomplete/${localRecurringTask.id}`)
         .then((res) => {
           console.log(res);
-          const updatedTask: RecurringTask = res.data;
         })
         .catch((err) => {
           console.log(err);
@@ -92,7 +93,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       })
         .then((res) => {
           console.log(res);
-          const updatedTask: RecurringTask = res.data;
         })
         .catch((err) => {
           console.log(err);
@@ -100,25 +100,11 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
     }
   }
 
-  const handleLocalDoneForTodayRemoval = () => {
-      api.put(`/recurring/update/${localRecurringTask.id}`, {
-        touchDate: null
-      })
-        .then((res) => {
-          console.log(res);
-          const updatedTask: RecurringTask = res.data;
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    }
-
   const handleLocalPermCompleteToggle = () => {
     if (localRecurringTask.permanentlyCompleted) {
       api.put(`/recurring/permuncomplete/${localRecurringTask.id}`)
         .then((res) => {
           console.log(res);
-          const updatedTask: RecurringTask = res.data;
         })
         .catch((err) => {
           console.log(err);
@@ -129,7 +115,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       })
         .then((res) => {
           console.log(res);
-          const updatedTask: RecurringTask = res.data;
         })
         .catch((err) => {
           console.log(err);
@@ -156,7 +141,21 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       })
       .finally(() => {
         setConfirmDeleteLoading(false);
+      });
+  }
+
+  const handleRemoveExcuse = () => {
+    api.delete(`/recurring/excuses/remove/recurring/${recurringTaskId}`)
+      .then((res) => {
+        console.log(res);
+
+        if (res.data.affected) {
+          dispatch(clearRecurringTaskExcuse(recurringTaskId));
+        }
       })
+      .catch((err) => {
+        console.log(err);
+      });
   }
 
   return (
@@ -164,19 +163,13 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       {/* conditionally render buttons if user is hovering over task */}
       { (isHovered && !isMobile) &&
         <React.Fragment>
-          { (localRecurringTask.touchDate === dayjs().startOf('day').utc().toISOString()) &&
-            <Tooltip title="Remove 'Marked as Done for Today'">
+          { (!localRecurringTask.completed && localRecurringTask.excused) &&
+            <Tooltip title="Remove Excuse">
               <IconButton
                 sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
-                onClick={(e) => { e.stopPropagation(); handleLocalDoneForTodayRemoval(); }}
-                onMouseEnter={() => setDoneForTodayButtonHovered(true)}
-                onMouseLeave={() => setDoneForTodayButtonHovered(false)}
+                onClick={(e) => { e.stopPropagation(); handleRemoveExcuse(); }}
               >
-                { doneForTodayButtonHovered ? (
-                  <ClearIcon />
-                ) : (
-                  <EventAvailableIcon />
-                )}
+                <ClearIcon />
               </IconButton>
             </Tooltip>
           }
@@ -243,81 +236,82 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
           >
             <MoreVertIcon />
           </IconButton>
+
           <Menu anchorEl={mobileMenuAnchorEl} open={Boolean(mobileMenuAnchorEl)} onClose={handleMobileMenuClose}>
-          {localRecurringTask.touchDate === dayjs().startOf('day').utc().toISOString() && (
+            { (!localRecurringTask.permanentlyCompleted && localRecurringTask.excused) && (
+              <MenuItem
+                onClick={(e) => {
+                  handleMobileMenuClose(e);
+                  handleRemoveExcuse();
+                }}
+              >
+                <ListItemIcon>
+                  <ClearIcon />
+                </ListItemIcon>
+                <ListItemText primary="Remove Excuse" />
+              </MenuItem>
+            )}
+
+            { !localParentTask?.completed && !localRecurringTask.permanentlyCompleted && (
+              <MenuItem
+                disabled={localParentTask?.completed}
+                onClick={(e) => {
+                  handleMobileMenuClose(e);
+                  handleLocalCompleteToggle();
+                }}
+              >
+                <ListItemIcon>
+                  {localRecurringTask.completed ? (
+                    <ReplayIcon />
+                  ) : (
+                    <DoneIcon color="primary" />
+                  )}
+                </ListItemIcon>
+                <ListItemText
+                  primary={
+                    localRecurringTask.completed ? 'Undo Task Completion' : 'Complete Task'
+                  }
+                />
+              </MenuItem>
+            )}
+
+            { !localParentTask?.completed && (
+              <MenuItem
+                disabled={localParentTask?.completed}
+                onClick={(e) => {
+                  handleMobileMenuClose(e);
+                  handleLocalPermCompleteToggle();
+                }}
+              >
+                <ListItemIcon>
+                  {localRecurringTask.permanentlyCompleted ? (
+                    <ReplayIcon />
+                  ) : (
+                    <PublishedWithChangesIcon color="primary" />
+                  )}
+                </ListItemIcon>
+                <ListItemText
+                  primary={
+                    localRecurringTask.permanentlyCompleted
+                      ? 'Undo Permanent Completion'
+                      : 'Permanently Complete'
+                  }
+                />
+              </MenuItem>
+            )}
+
             <MenuItem
               onClick={(e) => {
                 handleMobileMenuClose(e);
-                handleLocalDoneForTodayRemoval();
+                setConfirmDeleteDialogStatus(true);
               }}
             >
               <ListItemIcon>
-                <ClearIcon />
+                <DeleteIcon />
               </ListItemIcon>
-              <ListItemText primary="Remove 'Done for Today'" />
+              <ListItemText primary="Delete Task" />
             </MenuItem>
-          )}
-
-          {!localParentTask?.completed && !localRecurringTask.permanentlyCompleted && (
-            <MenuItem
-              disabled={localParentTask?.completed}
-              onClick={(e) => {
-                handleMobileMenuClose(e);
-                handleLocalCompleteToggle();
-              }}
-            >
-              <ListItemIcon>
-                {localRecurringTask.completed ? (
-                  <ReplayIcon />
-                ) : (
-                  <DoneIcon color="primary" />
-                )}
-              </ListItemIcon>
-              <ListItemText
-                primary={
-                  localRecurringTask.completed ? 'Undo Task Completion' : 'Complete Task'
-                }
-              />
-            </MenuItem>
-          )}
-
-          {!localParentTask?.completed && (
-            <MenuItem
-              disabled={localParentTask?.completed}
-              onClick={(e) => {
-                handleMobileMenuClose(e);
-                handleLocalPermCompleteToggle();
-              }}
-            >
-              <ListItemIcon>
-                {localRecurringTask.permanentlyCompleted ? (
-                  <ReplayIcon />
-                ) : (
-                  <PublishedWithChangesIcon color="primary" />
-                )}
-              </ListItemIcon>
-              <ListItemText
-                primary={
-                  localRecurringTask.permanentlyCompleted
-                    ? 'Undo Permanent Completion'
-                    : 'Permanently Complete'
-                }
-              />
-            </MenuItem>
-          )}
-
-          <MenuItem
-            onClick={(e) => {
-              handleMobileMenuClose(e);
-              setConfirmDeleteDialogStatus(true);
-            }}
-          >
-            <ListItemIcon>
-              <DeleteIcon />
-            </ListItemIcon>
-            <ListItemText primary="Delete Task" />
-          </MenuItem>
-        </Menu>
+          </Menu>
         </React.Fragment>
       )}
 

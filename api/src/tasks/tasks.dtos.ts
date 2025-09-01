@@ -73,11 +73,6 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsString()
   @IsISO8601() // ensure date format is correct
-  touchDate?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsISO8601() // ensure date format is correct
   dueDate?: string;
 
   @IsOptional()
@@ -93,4 +88,11 @@ type TaskWithoutSubtasks = Omit<Task, 'subtasks'>;
 
 export interface NormalizedTask extends TaskWithoutSubtasks {
   subtaskIds: number[];
+  excused: boolean;
+  excuseExpiresAt: string | null;
+}
+
+export interface TaskWithExcuseData extends Task {
+  excused: boolean;
+  excuseExpiresAt: string | null;
 }
