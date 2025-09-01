@@ -41,6 +41,16 @@ const tasksSlice = createSlice({
     deleteTask: (state, action: PayloadAction<number>) => {
       state.normalizedTasks = state.normalizedTasks.filter((task) => task.id !== action.payload);
     },
+    clearExcuse(state, action: PayloadAction<number>) {
+      state.normalizedTasks = state.normalizedTasks
+        .map((task) =>
+          task.id === action.payload ? {
+            ...task,
+            excused: false,
+            excuseExpiresAt: null,
+          } : task
+        );
+    },
   },
 });
 
@@ -48,7 +58,8 @@ export const {
   setTasks,
   createTask,
   updateTask,
-  deleteTask
+  deleteTask,
+  clearExcuse,
 } = tasksSlice.actions;
 
 export default tasksSlice.reducer;

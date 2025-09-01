@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DeleteResult, IsNull, Not, Repository } from 'typeorm';
+import { DeleteResult, IsNull, Not, Repository, SelectQueryBuilder } from 'typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
@@ -9,11 +9,14 @@ import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 import { TasksGateway } from './tasks.gateway';
 import { EventsGateway } from 'src/events/events.gateway';
 import { RecurringTasksGateway } from 'src/recurringTasks/recurringTasks.gatway';
-import { NormalizedTask } from './tasks.dtos';
+import { NormalizedTask, TaskWithExcuseData } from './tasks.dtos';
 import dayjs from 'dayjs';
+
 
 @Injectable()
 export class NormalizedTasksService {
+  tasksWithExcuseDataQuery: SelectQueryBuilder<Task>;
+
   constructor(
     @InjectRepository(Task)
     private tasksRepository: Repository<Task>,
@@ -28,7 +31,31 @@ export class NormalizedTasksService {
     private readonly tasksGateway: TasksGateway,
     private readonly eventsGateway: EventsGateway,
     private readonly recurringTasksGateway: RecurringTasksGateway,
-  ) {}
+  ) {
+    this.tasksWithExcuseDataQuery = this.tasksRepository
+        .createQueryBuilder('task')
+        .leftJoinAndSelect('task.subtasks', 'subtask')
+        .addSelect(`
+          EXISTS (
+            SELECT 1
+            FROM task_excuse te
+            WHERE te."taskId" = task.id
+              AND te."date" <= NOW()
+              AND (te."date" + te."duration"::interval) > NOW()
+          )
+        `, 'task_excused')
+        .addSelect(`
+          (
+            SELECT (te."date" + te."duration"::interval)
+            FROM task_excuse te
+            WHERE te."taskId" = task.id
+              AND te."date" <= NOW()
+              AND (te."date" + te."duration"::interval) > NOW()
+            ORDER BY te."date" DESC
+            LIMIT 1
+          )
+        `, 'task_excuse_expires_at');
+  }
 
   private async getTasks(owner: TaskManagerUser): Promise<Task[]> {
     return this.tasksRepository.find({
@@ -43,7 +70,7 @@ export class NormalizedTasksService {
     * @param {Task with subtasks} task
     * @returns {NormalizedTask} task
     */
-  normalizeTask(task: Task): NormalizedTask {
+  normalizeTask(task: TaskWithExcuseData): NormalizedTask {
     const { subtasks, ...taskWithoutSubtasks } = task;
     return {
       ...taskWithoutSubtasks,
@@ -51,69 +78,99 @@ export class NormalizedTasksService {
     };
   }
 
-  async getTasksWithSubtasks(owner: TaskManagerUser): Promise<Task[]> {
-    return this.tasksRepository.find({
-      where: {
-        owner: { id: owner.id }
-      },
-      relations: [ 'subtasks' ],
-      order: {
-        dueDate: 'ASC'
-      }
-    });
+  async getTasksWithSubtasks(owner: TaskManagerUser): Promise<TaskWithExcuseData[]> {
+    const tasks = await this.tasksWithExcuseDataQuery
+      .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
+      .orderBy('task.dueDate', 'ASC')
+      .getRawAndEntities();
+
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
+      ...task,
+      excused: tasks.raw[idx].task_excused,
+      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
+    }));
+
+    return enriched;
   }
 
-  async getTasksWithDueDateWithSubtasks(owner: TaskManagerUser): Promise<Task[]> {
-    return this.tasksRepository.find({
-      where: {
-        owner: { id: owner.id },
-        dueDate: Not(IsNull()),
-      },
-      relations: [ 'subtasks' ],
-      order: {
-        dueDate: 'ASC'
-      }
-    });
+  async getTasksWithDueDateWithSubtasks(owner: TaskManagerUser): Promise<TaskWithExcuseData[]> {
+    const tasks = await this.tasksWithExcuseDataQuery
+      .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
+      .andWhere('task.dueDate IS NOT NULL')
+      .orderBy('task.dueDate', 'ASC')
+      .getRawAndEntities();
+
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
+      ...task,
+      excused: tasks.raw[idx].task_excused,
+      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
+    }));
+
+    return enriched;
   }
 
-  async getTasksByProjectWithSubtasks(owner: TaskManagerUser, projectId: number): Promise<Task[]> {
+  async getTasksByProjectWithSubtasks(owner: TaskManagerUser, projectId: number): Promise<TaskWithExcuseData[]> {
     const project: Project = await this.projectRepository.findOneBy({ id: projectId });
 
     if (project) {
-      const tasks: Task[] = await this.tasksRepository.find({
-        where: {
-          projectId: projectId,
-          owner: { id: owner.id },
-        },
-        relations: ['subtasks'],
-        order: {
-          dueDate: 'ASC'
-        }
-      });
+      const tasks = await this.tasksWithExcuseDataQuery
+        .where('task.projectId = :projectId', { projectId })
+        .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
+        .orderBy('task.dueDate', 'ASC')
+        .getRawAndEntities();
 
-      return tasks;
+      const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
+        ...task,
+        excused: tasks.raw[idx].task_excused,
+        excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
+      }));
+
+      return enriched;
     } else {
       throw new NotFoundException('Cannot find tasks! Project does not exist!');
     }
   }
 
-  async getTaskByIdWithSubtasks(owner: TaskManagerUser, taskId: number): Promise<Task> {
-    const task: Task = await this.tasksRepository.findOne({
-      where: {
-        id: taskId,
-        owner: { id: owner.id },
-      },
-      relations: ['subtasks'],
-    });
+  async getTaskByIdWithSubtasks(owner: TaskManagerUser, taskId: number): Promise<TaskWithExcuseData> {
+    const tasks = await this.tasksWithExcuseDataQuery
+      .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
+      .andWhere('task.id = :id', { id: taskId })
+      .getRawAndEntities();
 
-    if (task) {
-      return task;
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
+      ...task,
+      excused: tasks.raw[idx].task_excused,
+      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
+    }));
+
+    if (enriched[0]) {
+      return enriched[0];
     } else {
       throw new NotFoundException('Cannot find task!');
     }
   }
 
-  async createTask(owner: TaskManagerUser, taskData: Partial<Task>): Promise<Task> {
+  async getTaskById(owner: TaskManagerUser, taskId: number): Promise<TaskWithExcuseData> {
+    const tasks = await this.tasksWithExcuseDataQuery
+      .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
+      .andWhere('task.id = :id', { id: taskId })
+      .orderBy('task.dueDate', 'ASC')
+      .getRawAndEntities();
+
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
+      ...task,
+      excused: tasks.raw[idx].task_excused,
+      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
+    }));
+
+    if (enriched[0]) {
+      return enriched[0];
+    } else {
+      throw new NotFoundException('Cannot find task!');
+    }
+  }
+
+  async createTask(owner: TaskManagerUser, taskData: Partial<Task>): Promise<TaskWithExcuseData> {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
 
     if (user) {
@@ -155,7 +212,14 @@ export class NormalizedTasksService {
       const dependencyIsCircular: Boolean = await this.checkIfDependencyCircular(taskToBeSaved, allTasksOfOwner);
   
       if (!dependencyIsCircular) {
-        return this.tasksRepository.save(taskToBeSaved);
+        // fetching excuse data may not be needed as it is fetched later in the controller
+        const savedTask: Task = await this.tasksRepository.save(taskToBeSaved);
+
+        return {
+          ...savedTask,
+          excused: false,
+          excuseExpiresAt: null,
+        } as TaskWithExcuseData;
       } else {
         throw new ForbiddenException('Cannot create task! Circular dependency detected!');
       }
@@ -164,7 +228,7 @@ export class NormalizedTasksService {
     }
   }
 
-  async updateTask(owner: TaskManagerUser, id: number, updateData: Partial<Task>): Promise<Task> {
+  async updateTask(owner: TaskManagerUser, id: number, updateData: Partial<Task>): Promise<TaskWithExcuseData> {
     const taskToBeUpdated: Task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } }, relations: ['subtasks'] });
     let parentTaskProjectId = null;
     if (taskToBeUpdated) {
@@ -240,7 +304,8 @@ export class NormalizedTasksService {
         });
         // ensure all subtasks share the same project
         await this.updateSubtasksProject(owner, updatedTask, allTasksOfOwner);
-        return updatedTask;
+
+        return this.getTaskById(owner, taskToBeUpdated.id);
       }
     } else {
       throw new NotFoundException('Task not found!');
@@ -292,7 +357,7 @@ export class NormalizedTasksService {
         subtask.projectId = currentTask.projectId;
         subtask.updatedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
         await this.tasksRepository.save(subtask);
-        const updatedTaskWithColumnsPopulated: Task = await this.getTaskByIdWithSubtasks(owner, subtask.id);
+        const updatedTaskWithColumnsPopulated: TaskWithExcuseData = await this.getTaskByIdWithSubtasks(owner, subtask.id);
         this.tasksGateway.broadcastTaskUpdated(owner, this.normalizeTask(updatedTaskWithColumnsPopulated));
       }
       await this.updateSubtasksProject(owner, subtask, allTasksOfOwner);

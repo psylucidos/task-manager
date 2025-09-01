@@ -185,6 +185,7 @@ export default function EventCard(props: EventCardProps) {
           <Button
             loading={excuseLoading}
             onClick={handleExcuseSubmission}
+            disabled={!excuseDuration || !excuseValue}
             variant='outlined'
             fullWidth
           >

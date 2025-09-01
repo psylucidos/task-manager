@@ -55,7 +55,7 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
 
   return (
     <ListItemText
-      sx={{color: localTask.completed ? 'grey' : 'inherit'}}
+      sx={{color: localTask.completed || localTask.excused ? 'grey' : 'inherit'}}
       primary={localTask.title}
       secondary={
         <Typography

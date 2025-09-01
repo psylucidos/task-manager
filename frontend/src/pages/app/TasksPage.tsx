@@ -6,9 +6,9 @@ import {
 // redux
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../store/store';
-import { setTasks } from '../../store/slices/tasksSlice';
-import { setEvents } from '../../store/slices/eventsSlice';
-import { setRecurringTasks } from '../../store/slices/recurringTaskSlice';
+import { clearExcuse as clearTaskExcuse, setTasks } from '../../store/slices/tasksSlice';
+import { clearExcuse as clearEventExcuse, setEvents } from '../../store/slices/eventsSlice';
+import { clearExcuse as clearRecurringTaskExcuse, setRecurringTasks } from '../../store/slices/recurringTaskSlice';
 import { selectSelectedProjectId } from '../../store/selectors/projectSelectors';
 // types
 import Task from '../../interfaces/Task.interface';
@@ -29,7 +29,10 @@ export default function TasksPage() {
 
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
   const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
-  const socketInitialized = useSelector((state: RootState) => state.auth.socketInitialized);
+
+  const taskTimersRef = React.useRef<Record<number, NodeJS.Timeout>>({});
+  const eventTimersRef = React.useRef<Record<number, NodeJS.Timeout>>({});
+  const recurringTimersRef = React.useRef<Record<number, NodeJS.Timeout>>({});
 
   const fetchTasks = async (projectId: number) => {
     setTasksReady(false);
@@ -38,6 +41,21 @@ export default function TasksPage() {
       .then((res) => {
         console.log(res);
         const fetchedTasks: Task[] = res.data;
+
+        fetchedTasks.forEach((task: any) => {
+          if (task.excused && task.excuseExpiresAt) {
+            const expiresAt = new Date(task.excuseExpiresAt).getTime();
+            const now = Date.now();
+            const delay = expiresAt - now;
+
+            if (delay > 0) {
+              taskTimersRef.current[task.id] = setTimeout(() => {
+                dispatch(clearTaskExcuse(task.id));
+                delete taskTimersRef.current[task.id];
+              }, delay);
+            }
+          }
+        });
 
         dispatch(setTasks(fetchedTasks));
         setTasksReady(true);
@@ -53,6 +71,21 @@ export default function TasksPage() {
         console.log(res);
         const fetchedEvents: Event[] = res.data;
 
+        fetchedEvents.forEach((event: any) => {
+          if (event.excused && event.excuseExpiresAt) {
+            const expiresAt = new Date(event.excuseExpiresAt).getTime();
+            const now = Date.now();
+            const delay = expiresAt - now;
+
+            if (delay > 0) {
+              eventTimersRef.current[event.id] = setTimeout(() => {
+                dispatch(clearEventExcuse(event.id));
+                delete eventTimersRef.current[event.id];
+              }, delay);
+            }
+          }
+        });
+
         dispatch(setEvents(fetchedEvents));
         setEventsReady(true);
       })
@@ -65,9 +98,24 @@ export default function TasksPage() {
     api.get(`/recurring/get/project/${projectId}`)
       .then((res) => {
         console.log(res);
-        const fetchedEvents: RecurringTask[] = res.data;
+        const fetchedTasks: RecurringTask[] = res.data;
 
-        dispatch(setRecurringTasks(fetchedEvents));
+        fetchedTasks.forEach((task: any) => {
+          if (task.excused && task.excuseExpiresAt) {
+            const expiresAt = new Date(task.excuseExpiresAt).getTime();
+            const now = Date.now();
+            const delay = expiresAt - now;
+
+            if (delay > 0) {
+              recurringTimersRef.current[task.id] = setTimeout(() => {
+                dispatch(clearRecurringTaskExcuse(task.id));
+                delete recurringTimersRef.current[task.id];
+              }, delay);
+            }
+          }
+        });
+
+        dispatch(setRecurringTasks(fetchedTasks));
         setRecurringTasksReady(true);
       })
       .catch(console.log);
@@ -81,6 +129,21 @@ export default function TasksPage() {
       fetchRecurringTasks(localSelectedProjectId);
     }
   }, [localSelectedProjectId, socketConnected]);
+
+  React.useEffect(() => {
+    return () => {
+      console.log('unloading!!');
+
+      Object.values(taskTimersRef.current).forEach((id) => clearTimeout(id));
+      taskTimersRef.current = [];
+
+      Object.values(eventTimersRef.current).forEach((id) => clearTimeout(id));
+      eventTimersRef.current = [];
+
+      Object.values(recurringTimersRef.current).forEach((id) => clearTimeout(id));
+      recurringTimersRef.current = [];
+    }
+  }, []);
 
   return (
     <Box

@@ -178,6 +178,16 @@ const recurringTasksSlice = createSlice({
     deleteRecurringTask: (state, action: PayloadAction<number>) => {
       state.recurringTasks = state.recurringTasks.filter((recurringTask: RecurringTask) => recurringTask.id !== action.payload);
     },
+    clearExcuse(state, action: PayloadAction<number>) {
+      state.recurringTasks = state.recurringTasks
+        .map((recurringTask) =>
+          recurringTask.id === action.payload ? {
+            ...recurringTask,
+            excused: false,
+            excuseExpiresAt: null,
+          } : recurringTask
+        );
+    },
   },
 });
 
@@ -186,6 +196,7 @@ export const {
   createRecurringTask,
   updateRecurringTask,
   deleteRecurringTask,
+  clearExcuse,
 } = recurringTasksSlice.actions;
 
 export default recurringTasksSlice.reducer;

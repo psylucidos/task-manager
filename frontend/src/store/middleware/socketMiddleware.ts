@@ -46,7 +46,6 @@ export const socketMiddleware: Middleware = store => next => action => {
 
       // tasks
       socket.on('task.updated', (updateData) => {
-        console.log('task update event');
         const state = store.getState();
         const selectedProjectId: number | null = selectSelectedProjectId(state);
         
@@ -62,7 +61,6 @@ export const socketMiddleware: Middleware = store => next => action => {
       });
 
       socket.on('task.created', (createdData) => {
-        console.log('task created event');
         const state = store.getState();
         const selectedProjectId: number | null = selectSelectedProjectId(state);
 

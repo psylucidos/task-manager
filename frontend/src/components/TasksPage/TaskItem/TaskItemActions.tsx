@@ -40,6 +40,7 @@ import Event from '../../../interfaces/Event.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // axios
 import api from '../../../axios';
+import { ClearIcon } from '@mui/x-date-pickers';
 
 interface TaskItemActionsProps {
   taskId: number;
@@ -136,11 +137,26 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
       })
   }
 
+  const handleRemoveExcuse = () => {
+
+  }
+
   return (
     <React.Fragment>
       {/* conditionally render buttons if user is hovering over task */}
       { (isHovered && !isMobile) &&
         <React.Fragment>
+          { (!localTask.completed && localTask.excused) &&
+            <Tooltip title="Remove Excuse">
+              <IconButton
+                sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+                onClick={(e) => { e.stopPropagation(); handleRemoveExcuse(); }}
+              >
+                <ClearIcon />
+              </IconButton>
+            </Tooltip>
+          }
+
           {/* add subtask button */}
           { !localTask.completed &&
             <Tooltip title="Add Subtask">
@@ -221,6 +237,20 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
           <Menu anchorEl={mobileMenuAnchorEl} open={Boolean(mobileMenuAnchorEl)} onClose={handleMobileMenuClose}>
             {!localTask.completed && (
               <>
+                { (!localTask.completed && localTask.excused) && (
+                  <MenuItem
+                    onClick={(e) => {
+                      handleMobileMenuClose(e);
+                      handleRemoveExcuse();
+                    }}
+                  >
+                    <ListItemIcon>
+                      <ClearIcon />
+                    </ListItemIcon>
+                    <ListItemText primary="Remove Excuse" />
+                  </MenuItem>
+                )}
+
                 <MenuItem
                   onClick={(e) => {
                     handleMobileMenuClose(e);
@@ -232,6 +262,7 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
                   </ListItemIcon>
                   <ListItemText primary="Add Subtask" />
                 </MenuItem>
+
                 <MenuItem
                   onClick={(e) => {
                     handleMobileMenuClose(e);
@@ -243,6 +274,7 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
                   </ListItemIcon>
                   <ListItemText primary="Add Event" />
                 </MenuItem>
+
                 <MenuItem
                   onClick={(e) => {
                     handleMobileMenuClose(e);

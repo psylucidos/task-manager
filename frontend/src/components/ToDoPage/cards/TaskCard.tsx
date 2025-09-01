@@ -192,6 +192,7 @@ export default function TaskCard(props: TaskCardProps) {
           <Button
             loading={excuseLoading}
             onClick={handleExcuseSubmission}
+            disabled={!excuseDuration || !excuseValue}
             variant='outlined'
             fullWidth
           >

@@ -9,6 +9,8 @@ export default interface Event {
   startTime: string;
   endTime: string;
   completed: boolean;
+  excused: boolean;
+  excuseExpiresAt: string | null;
 
   createdDate: string | null;
   completedDate: string | null;

@@ -12,6 +12,7 @@ import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
 import { Event } from '../events/event.entity';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
+import { TaskExcuse } from './taskExcuses/taskExcuse.entity';
 
 @Entity()
 @Tree("closure-table")
@@ -76,4 +77,7 @@ export class Task {
 
   @OneToMany(() => RecurringTask, (recurringTask) => recurringTask.parentTask)
   recurringTasks: RecurringTask[];
+
+  @OneToMany(() => TaskExcuse, excuse => excuse.task)
+  excuses: TaskExcuse[];
 }

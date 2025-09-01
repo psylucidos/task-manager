@@ -36,6 +36,16 @@ const eventsSlice = createSlice({
     deleteEvent: (state, action: PayloadAction<number>) => {
       state.events = state.events.filter((event) => event.id !== action.payload);
     },
+    clearExcuse(state, action: PayloadAction<number>) {
+      state.events = state.events
+        .map((event) =>
+          event.id === action.payload ? {
+            ...event,
+            excused: false,
+            excuseExpiresAt: null,
+          } : event
+        );
+    },
   },
 });
 
@@ -44,6 +54,7 @@ export const {
   createEvent,
   updateEvent,
   deleteEvent,
+  clearExcuse,
 } = eventsSlice.actions;
 
 export default eventsSlice.reducer;

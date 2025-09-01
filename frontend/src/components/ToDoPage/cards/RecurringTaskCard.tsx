@@ -227,6 +227,7 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
           <Button
             loading={excuseLoading}
             onClick={handleExcuseSubmission}
+            disabled={!excuseDuration || !excuseValue}
             variant='outlined'
             fullWidth
           >

@@ -1,10 +1,11 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
 import { Event } from './event.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
 import { Task } from '../tasks/task.entity';
+import { EventWithExcuseData } from './events.dtos';
 import { EventsGateway } from './events.gateway';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -14,6 +15,8 @@ dayjs.extend(timezone);
 
 @Injectable()
 export class EventsService {
+  eventsWithExcuseDataQuery: SelectQueryBuilder<Event>;
+  
   constructor(
     @InjectRepository(Event)
     private eventsRepository: Repository<Event>,
@@ -24,7 +27,30 @@ export class EventsService {
     @InjectRepository(Project)
     private projectRepository: Repository<Project>,
     private readonly eventsGateway: EventsGateway
-  ) {}
+  ) {
+    this.eventsWithExcuseDataQuery = this.eventsRepository
+      .createQueryBuilder('event')
+      .addSelect(`
+        EXISTS (
+          SELECT 1
+          FROM event_excuse te
+          WHERE te."eventId" = event.id
+            AND te."date" <= NOW()
+            AND (te."date" + te."duration"::interval) > NOW()
+        )
+      `, 'event_excused')
+      .addSelect(`
+        (
+          SELECT (te."date" + te."duration"::interval)
+          FROM event_excuse te
+          WHERE te."eventId" = event.id
+            AND te."date" <= NOW()
+            AND (te."date" + te."duration"::interval) > NOW()
+          ORDER BY te."date" DESC
+          LIMIT 1
+        )
+      `, 'event_excuse_expires_at');
+  }
 
   async getEvents(owner: TaskManagerUser): Promise<Event[]> {
     return this.eventsRepository.find({
@@ -37,33 +63,47 @@ export class EventsService {
     });
   }
 
-  async getEventById(owner: TaskManagerUser, eventId: number): Promise<Event> {
-    const event: Event = await this.eventsRepository.findOne({
-      where: { owner: { id: owner.id }, id: eventId },
-    });
+  async getEventById(owner: TaskManagerUser, eventId: number): Promise<EventWithExcuseData> {
+    const events = await this.eventsWithExcuseDataQuery
+      .andWhere('event.ownerId = :ownerId', { ownerId: owner.id })
+      .andWhere('event.id = :id', { id: eventId })
+      .getRawAndEntities();
 
-    if (event) {
-      return event;
+    const enriched: EventWithExcuseData[] = events.entities.map((event, idx) => ({
+      ...event,
+      excused: events.raw[idx].event_excused,
+      excuseExpiresAt: events.raw[idx].event_excuse_expires_at,
+    }));
+
+    if (enriched[0]) {
+      return enriched[0];
     } else {
       throw new NotFoundException('Cannot find event!');
     }
   }
 
-  async getEventsByProject(owner: TaskManagerUser, projectId: number): Promise<Event[]> {
+  async getEventsByProject(owner: TaskManagerUser, projectId: number): Promise<EventWithExcuseData[]> {
     const project: Project = await this.projectRepository.findOneBy({ id: projectId });
 
     if (project) {
-      const events: Event[] = await this.eventsRepository.find({
-        where: { owner: { id: owner.id }, projectId: projectId },
-      });
-    
-      return events;
+      const events = await this.eventsWithExcuseDataQuery
+        .where('event.projectId = :projectId', { projectId })
+        .andWhere('event.ownerId = :ownerId', { ownerId: owner.id })
+        .getRawAndEntities();
+
+      const enriched: EventWithExcuseData[] = events.entities.map((event, idx) => ({
+        ...event,
+        excused: events.raw[idx].event_excused,
+        excuseExpiresAt: events.raw[idx].event_excuse_expires_at,
+      }));
+
+      return enriched;
     } else {
       throw new NotFoundException('Cannot find events! Project does not exist!');
     }
   }
 
-  async createEvent(owner: TaskManagerUser, eventData: Partial<Event>): Promise<Event> {
+  async createEvent(owner: TaskManagerUser, eventData: Partial<Event>): Promise<EventWithExcuseData> {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
 
     if (user) {
@@ -106,13 +146,18 @@ export class EventsService {
       const savedEvent = await this.eventsRepository.save(eventToBeSaved);
       delete savedEvent.owner;
       this.eventsGateway.broadcastEventCreated(owner, savedEvent);
-      return savedEvent;
+
+      return {
+        ...savedEvent,
+        excused: false,
+        excuseExpiresAt: null,
+      } as EventWithExcuseData;
     } else {
       throw new NotFoundException('Cannot create event! User does not exist!');
     }
   }
 
-  async updateEvent(owner: TaskManagerUser, id: number, updateData: Partial<Event>): Promise<Event> {
+  async updateEvent(owner: TaskManagerUser, id: number, updateData: Partial<Event>): Promise<EventWithExcuseData> {
     const eventToBeUpdated: Event = await this.eventsRepository.findOne({ where: { id, owner: { id: owner.id } } });
 
     let parentTaskProjectId = null;
@@ -167,8 +212,9 @@ export class EventsService {
       Object.assign(eventToBeUpdated, updateData); // update the existing event object locally
       
       const updatedEvent: Event = await this.eventsRepository.save(eventToBeUpdated);
-      this.eventsGateway.broadcastEventUpdated(owner, updatedEvent);
-      return updatedEvent;
+      const fetchedEvent: EventWithExcuseData = await this.getEventById(owner, eventToBeUpdated.id);
+      this.eventsGateway.broadcastEventUpdated(owner, fetchedEvent);
+      return fetchedEvent;
     } else {
       throw new NotFoundException('Event not found!');
     }

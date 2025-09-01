@@ -30,6 +30,7 @@ import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
 // axios
 import api from '../../../axios';
+import { ClearIcon } from '@mui/x-date-pickers';
 
 interface EventItemActionsProps {
   eventId: number;
@@ -103,6 +104,10 @@ export default function EventItemActions(props: EventItemActionsProps) {
       })
   }
 
+  const handleRemoveExcuse = () => {
+
+  }
+
   return (
     <React.Fragment>
       { isMobile ? (
@@ -114,7 +119,21 @@ export default function EventItemActions(props: EventItemActionsProps) {
             <MoreVertIcon />
           </IconButton>
           <Menu anchorEl={mobileMenuAnchorEl} open={Boolean(mobileMenuAnchorEl)} onClose={handleMobileMenuClose}>
-            {!localParentTask?.completed && (
+            { (!localEvent.completed && localEvent.excused) && (
+              <MenuItem
+                onClick={(e) => {
+                  handleMobileMenuClose(e);
+                  handleRemoveExcuse();
+                }}
+              >
+                <ListItemIcon>
+                  <ClearIcon />
+                </ListItemIcon>
+                <ListItemText primary="Remove Excuse" />
+              </MenuItem>
+            )}
+            
+            { !localParentTask?.completed && (
               <MenuItem
                 onClick={(e) => {
                   handleMobileMenuClose(e);
@@ -152,6 +171,17 @@ export default function EventItemActions(props: EventItemActionsProps) {
         <React.Fragment>
           { isHovered && ( // display only if hovered
             <React.Fragment>
+              { (!localEvent.completed && localEvent.excused) &&
+                <Tooltip title="Remove Excuse">
+                  <IconButton
+                    sx={{ color: 'lightgrey', p: isMobile ? 0 : '' }}
+                    onClick={(e) => { e.stopPropagation(); handleRemoveExcuse(); }}
+                  >
+                    <ClearIcon />
+                  </IconButton>
+                </Tooltip>
+              }
+              
               {/* complete / uncomplete button */}
               { !localParentTask?.completed &&
                 <Tooltip

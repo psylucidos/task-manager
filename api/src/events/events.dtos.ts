@@ -1,4 +1,5 @@
 import { IsInt, Min, Max, IsNotEmpty, IsBoolean, IsString, IsOptional, IsNumber, IsISO8601, IsMilitaryTime } from 'class-validator';
+import { Event } from './event.entity';
 
 export class CreateEventDto {
   @IsNotEmpty()
@@ -68,4 +69,9 @@ export class UpdateEventDto {
   @IsOptional()
   @IsNumber()
   projectId?: number;
+}
+
+export interface EventWithExcuseData extends Event {
+  excused: boolean;
+  excuseExpiresAt: string | null;
 }

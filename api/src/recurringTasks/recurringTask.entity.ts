@@ -8,6 +8,7 @@ import {
 import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
 import { Task } from '../tasks/task.entity';
+import { RecurringTaskExcuse } from './recurringTaskExcuses/recurringTaskExcuse.entity';
 
 @Entity()
 export class RecurringTask {
@@ -68,6 +69,9 @@ export class RecurringTask {
 
   @ManyToOne(() => Project, { onDelete: 'CASCADE' })
   project: Project;
+
+  @OneToMany(() => RecurringTaskExcuse, excuse => excuse.recurringTask)
+  excuses: RecurringTaskExcuse[];
 }
 
 @Entity()

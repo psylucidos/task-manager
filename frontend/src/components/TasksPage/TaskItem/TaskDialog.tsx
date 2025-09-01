@@ -60,7 +60,9 @@ const emptyTaskData: Task = {
   createdDate: null,
   updatedDate: null,
   completedDate: null,
-  subtaskIds: []
+  excused: false,
+  excuseExpiresAt: null,
+  subtaskIds: [],
 }
 
 interface TaskDialogProps {

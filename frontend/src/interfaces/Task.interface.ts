@@ -10,6 +10,8 @@ export default interface NormalizedTask {
   dueDate: string | null;
   completed: boolean;
   subtaskIds: number[];
+  excused: boolean;
+  excuseExpiresAt: string | null;
 
   createdDate: string | null;
   completedDate: string | null;

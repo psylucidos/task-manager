@@ -14,6 +14,8 @@ export default interface RecurringTask {
   interval: Interval;
   completions?: TaskCompletion[];
   permanentlyCompleted: boolean;
+  excused: boolean;
+  excuseExpiresAt: string | null;
 
   createdDate: string | null;
   updatedDate: string | null;
