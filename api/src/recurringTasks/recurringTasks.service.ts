@@ -32,8 +32,6 @@ export class RecurringTasksService {
   ) {
     this.recurringTaskWithExcuseDataQuery = this.recurringTasksRepository
       .createQueryBuilder('recurring_task')
-      .leftJoinAndSelect('recurring_task.completions', 'completions')
-      .leftJoinAndSelect('recurring_task.excuses', 'excuse')
       .addSelect(`
         EXISTS (
           SELECT 1
@@ -174,11 +172,15 @@ export class RecurringTasksService {
       .where('recurring_task.ownerId = :ownerId', { ownerId: owner.id })
       .getRawAndEntities();
 
-    const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-      ...task,
-      excused: tasks.raw[idx].recurring_task_excused,
-      excuseExpiresAt: tasks.raw[idx].recurring_task_excuse_expires_at,
-    }));
+    const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task) => {
+      const raw = tasks.raw.find(r => r.task_id === task.id);
+
+      return {
+        ...task,
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });;
 
     return enriched;
   }
@@ -189,11 +191,15 @@ export class RecurringTasksService {
       .andWhere('recurring_task.id = :id', { id: taskId })
       .getRawAndEntities();
 
-    const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-      ...task,
-      excused: tasks.raw[idx].recurring_task_excused,
-      excuseExpiresAt: tasks.raw[idx].recurring_task_excuse_expires_at,
-    }));
+    const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task) => {
+      const raw = tasks.raw.find(r => r.task_id === task.id);
+
+      return {
+        ...task,
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });;
 
     if (enriched[0]) {
       return enriched[0];
@@ -211,11 +217,15 @@ export class RecurringTasksService {
         .andWhere('recurring_task.projectId = :projectId', { projectId })
         .getRawAndEntities();
 
-      const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-        ...task,
-        excused: tasks.raw[idx].recurring_task_excused,
-        excuseExpiresAt: tasks.raw[idx].recurring_task_excuse_expires_at,
-      }));
+      const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task) => {
+        const raw = tasks.raw.find(r => r.task_id === task.id);
+
+        return {
+          ...task,
+          excused: raw?.task_excused ?? false,
+          excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+        }
+      });;
 
       return enriched;
     } else {

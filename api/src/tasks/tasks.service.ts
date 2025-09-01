@@ -33,28 +33,28 @@ export class NormalizedTasksService {
     private readonly recurringTasksGateway: RecurringTasksGateway,
   ) {
     this.tasksWithExcuseDataQuery = this.tasksRepository
-        .createQueryBuilder('task')
-        .leftJoinAndSelect('task.subtasks', 'subtask')
-        .addSelect(`
-          EXISTS (
-            SELECT 1
-            FROM task_excuse te
-            WHERE te."taskId" = task.id
-              AND te."date" <= NOW()
-              AND (te."date" + te."duration"::interval) > NOW()
-          )
-        `, 'task_excused')
-        .addSelect(`
-          (
-            SELECT (te."date" + te."duration"::interval)
-            FROM task_excuse te
-            WHERE te."taskId" = task.id
-              AND te."date" <= NOW()
-              AND (te."date" + te."duration"::interval) > NOW()
-            ORDER BY te."date" DESC
-            LIMIT 1
-          )
-        `, 'task_excuse_expires_at');
+      .createQueryBuilder('task')
+      .leftJoinAndSelect('task.subtasks', 'subtask')
+      .addSelect(`
+        EXISTS (
+          SELECT 1
+          FROM task_excuse te
+          WHERE te."taskId" = task.id
+            AND te."date" <= NOW()
+            AND (te."date" + te."duration"::interval) > NOW()
+        )
+      `, 'task_excused')
+      .addSelect(`
+        (
+          SELECT (te."date" + te."duration"::interval)
+          FROM task_excuse te
+          WHERE te."taskId" = task.id
+            AND te."date" <= NOW()
+            AND (te."date" + te."duration"::interval) > NOW()
+          ORDER BY te."date" DESC
+          LIMIT 1
+        )
+      `, 'task_excuse_expires_at');
   }
 
   private async getTasks(owner: TaskManagerUser): Promise<Task[]> {
@@ -84,11 +84,15 @@ export class NormalizedTasksService {
       .orderBy('task.dueDate', 'ASC')
       .getRawAndEntities();
 
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-      ...task,
-      excused: tasks.raw[idx].task_excused,
-      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
-    }));
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
+      const raw = tasks.raw.find(r => r.task_id === task.id);
+
+      return {
+        ...task,
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });
 
     return enriched;
   }
@@ -100,11 +104,15 @@ export class NormalizedTasksService {
       .orderBy('task.dueDate', 'ASC')
       .getRawAndEntities();
 
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-      ...task,
-      excused: tasks.raw[idx].task_excused,
-      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
-    }));
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
+      const raw = tasks.raw.find(r => r.task_id === task.id);
+
+      return {
+        ...task,
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });
 
     return enriched;
   }
@@ -119,11 +127,15 @@ export class NormalizedTasksService {
         .orderBy('task.dueDate', 'ASC')
         .getRawAndEntities();
 
-      const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-        ...task,
-        excused: tasks.raw[idx].task_excused,
-        excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
-      }));
+      const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
+        const raw = tasks.raw.find(r => r.task_id === task.id);
+
+        return {
+          ...task,
+          excused: raw?.task_excused ?? false,
+          excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+        }
+      });
 
       return enriched;
     } else {
@@ -137,11 +149,15 @@ export class NormalizedTasksService {
       .andWhere('task.id = :id', { id: taskId })
       .getRawAndEntities();
 
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-      ...task,
-      excused: tasks.raw[idx].task_excused,
-      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
-    }));
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
+      const raw = tasks.raw.find(r => r.task_id === task.id);
+
+      return {
+        ...task,
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });
 
     if (enriched[0]) {
       return enriched[0];
@@ -157,11 +173,15 @@ export class NormalizedTasksService {
       .orderBy('task.dueDate', 'ASC')
       .getRawAndEntities();
 
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-      ...task,
-      excused: tasks.raw[idx].task_excused,
-      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
-    }));
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
+      const raw = tasks.raw.find(r => r.task_id === task.id);
+
+      return {
+        ...task,
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });
 
     if (enriched[0]) {
       return enriched[0];

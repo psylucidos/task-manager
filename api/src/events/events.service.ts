@@ -69,11 +69,15 @@ export class EventsService {
       .andWhere('event.id = :id', { id: eventId })
       .getRawAndEntities();
 
-    const enriched: EventWithExcuseData[] = events.entities.map((event, idx) => ({
-      ...event,
-      excused: events.raw[idx].event_excused,
-      excuseExpiresAt: events.raw[idx].event_excuse_expires_at,
-    }));
+    const enriched: EventWithExcuseData[] = events.entities.map((event) => {
+      const raw = events.raw.find(r => r.task_id === event.id);
+
+      return {
+        ...event,
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });
 
     if (enriched[0]) {
       return enriched[0];
@@ -91,11 +95,15 @@ export class EventsService {
         .andWhere('event.ownerId = :ownerId', { ownerId: owner.id })
         .getRawAndEntities();
 
-      const enriched: EventWithExcuseData[] = events.entities.map((event, idx) => ({
+      const enriched: EventWithExcuseData[] = events.entities.map((event) => {
+      const raw = events.raw.find(r => r.task_id === event.id);
+
+      return {
         ...event,
-        excused: events.raw[idx].event_excused,
-        excuseExpiresAt: events.raw[idx].event_excuse_expires_at,
-      }));
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });
 
       return enriched;
     } else {
