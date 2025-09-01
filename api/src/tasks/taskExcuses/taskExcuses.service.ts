@@ -69,4 +69,20 @@ export class TaskExcusesService {
       throw new NotFoundException('Excuse not found!');
     }
   }
+
+  async deleteExcuseByTaskId(owner: TaskManagerUser, id: number): Promise<Object> {
+    const excuse = await this.excusesRepository
+      .createQueryBuilder("excuse")
+      .leftJoinAndSelect("excuse.owner", "owner")
+      .where("excuse.taskId = :id", { id })
+      .andWhere("owner.id = :ownerId", { ownerId: owner.id })
+      .andWhere("excuse.date + excuse.duration > NOW()")
+      .getOne();
+
+    if (excuse) {
+      return this.excusesRepository.delete({ id: excuse.id, owner: { id: owner.id } });
+    } else {
+      throw new NotFoundException('Excuse not found!');
+    }
+  }
 }

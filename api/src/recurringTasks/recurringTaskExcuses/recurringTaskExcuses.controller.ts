@@ -41,6 +41,15 @@ export class RecurringTaskExcusesController {
     return this.excusesService.updateExcuse(req.user, id, content);
   }
 
+  @Delete('remove/recurring/:id')
+  @HttpCode(200)
+  deleteExcuseByRecurringTaskId(
+    @Request() req,
+    @Param('id') id: number
+  ): Promise<Object> {
+    return this.excusesService.deleteExcuseByRecurringTaskId(req.user, id);
+  }
+
   @Delete('delete/:id')
   @HttpCode(200)
   deleteExcuseById(

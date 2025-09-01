@@ -23,9 +23,10 @@ import ReplayIcon from '@mui/icons-material/Replay';
 import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 // redux
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
+import { clearExcuse as clearRecurringTaskExcuse } from '../../../store/slices/recurringTaskSlice';
 // dayjs
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -52,6 +53,7 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
   // hooks
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const dispatch = useDispatch();
 
   // redux
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
@@ -62,14 +64,15 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
   const localParentTask: Task | null = parentTaskRaw ?? null;
 
   // state
-  const [ doneForTodayButtonHovered, setDoneForTodayButtonHovered ] = React.useState(false);
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
   const [ mobileMenuAnchorEl, setMobileMenuAnchorEl ] = React.useState<null | HTMLElement>(null);
+
   const handleMobileMenuClick = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     setMobileMenuAnchorEl(event.currentTarget);
   };
+  
   const handleMobileMenuClose = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     setMobileMenuAnchorEl(null);
@@ -80,7 +83,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       api.put(`/recurring/uncomplete/${localRecurringTask.id}`)
         .then((res) => {
           console.log(res);
-          const updatedTask: RecurringTask = res.data;
         })
         .catch((err) => {
           console.log(err);
@@ -91,7 +93,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       })
         .then((res) => {
           console.log(res);
-          const updatedTask: RecurringTask = res.data;
         })
         .catch((err) => {
           console.log(err);
@@ -104,7 +105,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       api.put(`/recurring/permuncomplete/${localRecurringTask.id}`)
         .then((res) => {
           console.log(res);
-          const updatedTask: RecurringTask = res.data;
         })
         .catch((err) => {
           console.log(err);
@@ -115,7 +115,6 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       })
         .then((res) => {
           console.log(res);
-          const updatedTask: RecurringTask = res.data;
         })
         .catch((err) => {
           console.log(err);
@@ -142,11 +141,21 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       })
       .finally(() => {
         setConfirmDeleteLoading(false);
-      })
+      });
   }
 
   const handleRemoveExcuse = () => {
+    api.delete(`/recurring/excuses/remove/recurring/${recurringTaskId}`)
+      .then((res) => {
+        console.log(res);
 
+        if (res.data.affected) {
+          dispatch(clearRecurringTaskExcuse(recurringTaskId));
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+      });
   }
 
   return (

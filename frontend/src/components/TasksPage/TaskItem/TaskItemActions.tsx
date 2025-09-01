@@ -24,13 +24,14 @@ import AddCircleIcon from '@mui/icons-material/AddCircle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DoneIcon from '@mui/icons-material/Done';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { ClearIcon } from '@mui/x-date-pickers';
 // dayjs
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 // redux
 import { useDispatch, useSelector } from 'react-redux';
-import { updateTask } from '../../../store/slices/tasksSlice';
+import { clearExcuse as clearTaskExcuse, updateTask } from '../../../store/slices/tasksSlice';
 import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
 import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
 import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
@@ -40,7 +41,6 @@ import Event from '../../../interfaces/Event.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // axios
 import api from '../../../axios';
-import { ClearIcon } from '@mui/x-date-pickers';
 
 interface TaskItemActionsProps {
   taskId: number;
@@ -83,18 +83,18 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
   const canCompleteTask: boolean = localSubtasks.filter(uncompleteFilter).length == 0 
     && localEvents.filter(uncompleteFilter).length == 0
     && localRecurringTasks.filter((task: RecurringTask) => !task.permanentlyCompleted).length == 0;
-  const currentISODate: string = dayjs().startOf('day').utc().toISOString();
 
   // local state
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
-  const [ doneForTodayButtonHovered, setDoneForTodayButtonHovered ] = React.useState<boolean>(false);
 
   const [ mobileMenuAnchorEl, setMobileMenuAnchorEl ] = React.useState<null | HTMLElement>(null);
+
   const handleMobileMenuClick = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     setMobileMenuAnchorEl(event.currentTarget);
   };
+  
   const handleMobileMenuClose = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     setMobileMenuAnchorEl(null);
@@ -138,7 +138,17 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
   }
 
   const handleRemoveExcuse = () => {
+    api.delete(`/tasks/excuses/remove/task/${taskId}`)
+      .then((res) => {
+        console.log(res);
 
+        if (res.data.affected) {
+          dispatch(clearTaskExcuse(taskId));
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+      });
   }
 
   return (

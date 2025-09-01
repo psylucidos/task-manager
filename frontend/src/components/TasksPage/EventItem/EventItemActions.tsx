@@ -22,9 +22,10 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import DoneIcon from '@mui/icons-material/Done';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 // redux
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { selectEventById } from '../../../store/selectors/eventSelectors';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
+import { clearExcuse as clearEventExcuse } from '../../../store/slices/eventsSlice';
 // types
 import Event from '../../../interfaces/Event.interface';
 import Task from '../../../interfaces/Task.interface';
@@ -47,6 +48,7 @@ export default function EventItemActions(props: EventItemActionsProps) {
   // hooks
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const dispatch = useDispatch();
 
   // redux
   const localEvent: Event = useSelector(selectEventById(eventId)) as Event;
@@ -60,10 +62,12 @@ export default function EventItemActions(props: EventItemActionsProps) {
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
   const [ confirmDeleteLoading, setConfirmDeleteLoading ] = React.useState(false);
   const [ mobileMenuAnchorEl, setMobileMenuAnchorEl ] = React.useState<null | HTMLElement>(null);
+
   const handleMobileMenuClick = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     setMobileMenuAnchorEl(event.currentTarget);
   };
+  
   const handleMobileMenuClose = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     setMobileMenuAnchorEl(null);
@@ -75,7 +79,6 @@ export default function EventItemActions(props: EventItemActionsProps) {
     })
       .then((res) => {
         console.log(res);
-        const updatedEvent: Event = res.data;
       })
       .catch((err) => {
         console.log(err);
@@ -105,7 +108,17 @@ export default function EventItemActions(props: EventItemActionsProps) {
   }
 
   const handleRemoveExcuse = () => {
+    api.delete(`/events/excuses/remove/event/${eventId}`)
+      .then((res) => {
+        console.log(res);
 
+        if (res.data.affected) {
+          dispatch(clearEventExcuse(eventId));
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+      });
   }
 
   return (

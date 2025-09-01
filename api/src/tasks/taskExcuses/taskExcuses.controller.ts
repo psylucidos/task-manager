@@ -41,6 +41,15 @@ export class TaskExcusesController {
     return this.excusesService.updateExcuse(req.user, id, content);
   }
 
+  @Delete('remove/task/:id')
+  @HttpCode(200)
+  deleteExcuseByTaskId(
+    @Request() req,
+    @Param('id') id: number
+  ): Promise<Object> {
+    return this.excusesService.deleteExcuseByTaskId(req.user, id);
+  }
+
   @Delete('delete/:id')
   @HttpCode(200)
   deleteExcuseById(
