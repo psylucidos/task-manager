@@ -32,6 +32,7 @@ export class RecurringTasksService {
   ) {
     this.recurringTaskWithExcuseDataQuery = this.recurringTasksRepository
       .createQueryBuilder('recurring_task')
+      .leftJoinAndSelect('recurring_task.completions', 'completions')
       .addSelect(`
         EXISTS (
           SELECT 1
@@ -173,12 +174,12 @@ export class RecurringTasksService {
       .getRawAndEntities();
 
     const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task) => {
-      const raw = tasks.raw.find(r => r.task_id === task.id);
+      const raw = tasks.raw.find(r => r.recurring_task_id === task.id);
 
       return {
         ...task,
-        excused: raw?.task_excused ?? false,
-        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+        excused: raw?.recurring_task_excused ?? false,
+        excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
       }
     });;
 
@@ -192,12 +193,12 @@ export class RecurringTasksService {
       .getRawAndEntities();
 
     const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task) => {
-      const raw = tasks.raw.find(r => r.task_id === task.id);
+      const raw = tasks.raw.find(r => r.recurring_task_id === task.id);
 
       return {
         ...task,
-        excused: raw?.task_excused ?? false,
-        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+        excused: raw?.recurring_task_excused ?? false,
+        excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
       }
     });;
 
@@ -218,14 +219,14 @@ export class RecurringTasksService {
         .getRawAndEntities();
 
       const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task) => {
-        const raw = tasks.raw.find(r => r.task_id === task.id);
+        const raw = tasks.raw.find(r => r.recurring_task_id === task.id);
 
         return {
           ...task,
-          excused: raw?.task_excused ?? false,
-          excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+          excused: raw?.recurring_task_excused ?? false,
+          excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
         }
-      });;
+      });
 
       return enriched;
     } else {

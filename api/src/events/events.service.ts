@@ -70,12 +70,12 @@ export class EventsService {
       .getRawAndEntities();
 
     const enriched: EventWithExcuseData[] = events.entities.map((event) => {
-      const raw = events.raw.find(r => r.task_id === event.id);
+      const raw = events.raw.find(r => r.event_id === event.id);
 
       return {
         ...event,
-        excused: raw?.task_excused ?? false,
-        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+        excused: raw?.event_excused ?? false,
+        excuseExpiresAt: raw?.event_excuse_expires_at ?? null,
       }
     });
 
@@ -96,14 +96,14 @@ export class EventsService {
         .getRawAndEntities();
 
       const enriched: EventWithExcuseData[] = events.entities.map((event) => {
-      const raw = events.raw.find(r => r.task_id === event.id);
+        const raw = events.raw.find(r => r.event_id === event.id);
 
-      return {
-        ...event,
-        excused: raw?.task_excused ?? false,
-        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
-      }
-    });
+        return {
+          ...event,
+          excused: raw?.event_excused ?? false,
+          excuseExpiresAt: raw?.event_excuse_expires_at ?? null,
+        }
+      });
 
       return enriched;
     } else {
