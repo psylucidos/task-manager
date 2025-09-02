@@ -15,8 +15,6 @@ dayjs.extend(timezone);
 
 @Injectable()
 export class EventsService {
-  eventsWithExcuseDataQuery: SelectQueryBuilder<Event>;
-  
   constructor(
     @InjectRepository(Event)
     private eventsRepository: Repository<Event>,
@@ -27,8 +25,10 @@ export class EventsService {
     @InjectRepository(Project)
     private projectRepository: Repository<Project>,
     private readonly eventsGateway: EventsGateway
-  ) {
-    this.eventsWithExcuseDataQuery = this.eventsRepository
+  ) {}
+
+  private createEventsWithExcuseDataQuery(): SelectQueryBuilder<Event> {
+    return this.eventsRepository
       .createQueryBuilder('event')
       .addSelect(`
         EXISTS (
@@ -64,7 +64,7 @@ export class EventsService {
   }
 
   async getEventById(owner: TaskManagerUser, eventId: number): Promise<EventWithExcuseData> {
-    const events = await this.eventsWithExcuseDataQuery
+    const events = await this.createEventsWithExcuseDataQuery()
       .andWhere('event.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('event.id = :id', { id: eventId })
       .getRawAndEntities();
@@ -90,7 +90,7 @@ export class EventsService {
     const project: Project = await this.projectRepository.findOneBy({ id: projectId });
 
     if (project) {
-      const events = await this.eventsWithExcuseDataQuery
+      const events = await this.createEventsWithExcuseDataQuery()
         .where('event.projectId = :projectId', { projectId })
         .andWhere('event.ownerId = :ownerId', { ownerId: owner.id })
         .getRawAndEntities();

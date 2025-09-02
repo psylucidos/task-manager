@@ -15,8 +15,6 @@ import dayjs from 'dayjs';
 
 @Injectable()
 export class NormalizedTasksService {
-  tasksWithExcuseDataQuery: SelectQueryBuilder<Task>;
-
   constructor(
     @InjectRepository(Task)
     private tasksRepository: Repository<Task>,
@@ -31,8 +29,10 @@ export class NormalizedTasksService {
     private readonly tasksGateway: TasksGateway,
     private readonly eventsGateway: EventsGateway,
     private readonly recurringTasksGateway: RecurringTasksGateway,
-  ) {
-    this.tasksWithExcuseDataQuery = this.tasksRepository
+  ) {}
+
+  private createTasksWithExcuseDataQuery(): SelectQueryBuilder<Task> {
+    return this.tasksRepository
       .createQueryBuilder('task')
       .leftJoinAndSelect('task.subtasks', 'subtask')
       .addSelect(`
@@ -79,7 +79,7 @@ export class NormalizedTasksService {
   }
 
   async getTasksWithSubtasks(owner: TaskManagerUser): Promise<TaskWithExcuseData[]> {
-    const tasks = await this.tasksWithExcuseDataQuery
+    let tasks: any = await this.createTasksWithExcuseDataQuery()
       .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
       .orderBy('task.dueDate', 'ASC')
       .getRawAndEntities();
@@ -98,7 +98,7 @@ export class NormalizedTasksService {
   }
 
   async getTasksWithDueDateWithSubtasks(owner: TaskManagerUser): Promise<TaskWithExcuseData[]> {
-    const tasks = await this.tasksWithExcuseDataQuery
+    const tasks = await this.createTasksWithExcuseDataQuery()
       .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('task.dueDate IS NOT NULL')
       .orderBy('task.dueDate', 'ASC')
@@ -121,7 +121,7 @@ export class NormalizedTasksService {
     const project: Project = await this.projectRepository.findOneBy({ id: projectId });
 
     if (project) {
-      const tasks = await this.tasksWithExcuseDataQuery
+      const tasks = await this.createTasksWithExcuseDataQuery()
         .where('task.projectId = :projectId', { projectId })
         .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
         .orderBy('task.dueDate', 'ASC')
@@ -144,7 +144,7 @@ export class NormalizedTasksService {
   }
 
   async getTaskByIdWithSubtasks(owner: TaskManagerUser, taskId: number): Promise<TaskWithExcuseData> {
-    const tasks = await this.tasksWithExcuseDataQuery
+    const tasks = await this.createTasksWithExcuseDataQuery()
       .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('task.id = :id', { id: taskId })
       .getRawAndEntities();
@@ -167,7 +167,7 @@ export class NormalizedTasksService {
   }
 
   async getTaskById(owner: TaskManagerUser, taskId: number): Promise<TaskWithExcuseData> {
-    const tasks = await this.tasksWithExcuseDataQuery
+    const tasks = await this.createTasksWithExcuseDataQuery()
       .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('task.id = :id', { id: taskId })
       .orderBy('task.dueDate', 'ASC')
