@@ -14,22 +14,22 @@ export const selectAllRecurringTasks = () => createSelector(
 export const selectRecurringTaskById = (id: number) => createSelector(
   [selectRecurringTasks],
   (tasks) => {
-    return tasks.recurringTasks.find((task: RecurringTask) => task.id === id);
+    return tasks.recurringTasks.find((recurringTask: RecurringTask) => recurringTask.id === id);
   }
 );
 
 export const selectRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
   [selectRecurringTasks],
   (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: RecurringTask) => task.parentTaskId === parentTaskId)
+    return recurringTasks.recurringTasks.filter((recurringTask: RecurringTask) => recurringTask.parentTaskId === parentTaskId)
   }
 );
 
 export const selectUncompleteRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
   [selectRecurringTasks],
   (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
-      return task.parentTaskId === parentTaskId && task.permanentlyCompleted === false;
+    return recurringTasks.recurringTasks.filter((recurringTask: RecurringTask) => {
+      return recurringTask.parentTaskId === parentTaskId && recurringTask.permanentlyCompleted === false;
     })
   }
 );
@@ -37,8 +37,8 @@ export const selectUncompleteRecurringTasksByParentId = (parentTaskId: number | 
 export const selectUncompleteRecurringTasks = () => createSelector(
   [selectRecurringTasks],
   (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
-      return task.permanentlyCompleted === false;
+    return recurringTasks.recurringTasks.filter((recurringTask: RecurringTask) => {
+      return recurringTask.permanentlyCompleted === false;
     })
   }
 );
@@ -46,8 +46,8 @@ export const selectUncompleteRecurringTasks = () => createSelector(
 export const selectCompleteRecurringTasksByParentId = (parentTaskId: number | null) => createSelector(
   [selectRecurringTasks],
   (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
-      return task.parentTaskId === parentTaskId && task.permanentlyCompleted === true;
+    return recurringTasks.recurringTasks.filter((recurringTask: RecurringTask) => {
+      return recurringTask.parentTaskId === parentTaskId && recurringTask.permanentlyCompleted === true;
     })
   }
 );
@@ -55,8 +55,8 @@ export const selectCompleteRecurringTasksByParentId = (parentTaskId: number | nu
 export const selectCompleteRecurringTasks = () => createSelector(
   [selectRecurringTasks],
   (recurringTasks) => {
-    return recurringTasks.recurringTasks.filter((task: RecurringTask) => {
-      return task.completed === true;
+    return recurringTasks.recurringTasks.filter((recurringTask: RecurringTask) => {
+      return recurringTask.completed === true;
     })
   }
 );

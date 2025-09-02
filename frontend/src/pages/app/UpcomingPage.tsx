@@ -62,9 +62,9 @@ export default function UpcomingPage() {
     api.get(`/recurring/get`)
       .then((res) => {
         console.log(res);
-        const fetchedTasks: RecurringTask[] = res.data;
+        const fetchedRecurringTasks: RecurringTask[] = res.data;
 
-        dispatch(setRecurringTasks(fetchedTasks));
+        dispatch(setRecurringTasks(fetchedRecurringTasks));
         setRecurringTasksReady(true);
       })
       .catch(console.log);

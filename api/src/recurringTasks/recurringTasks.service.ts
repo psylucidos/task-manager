@@ -53,18 +53,18 @@ export class RecurringTasksService {
       `, 'recurring_task_excuse_expires_at');
   }
 
-  isRecurringTaskCompleted(task: RecurringTask, userTimezone: string, limitingTime?: string): boolean {
+  isRecurringTaskCompleted(recurringTask: RecurringTask, userTimezone: string, limitingTime?: string): boolean {
     const nowLocal: Dayjs = limitingTime
       ? dayjs.utc(limitingTime).tz(userTimezone)
       : dayjs.utc().tz(userTimezone);
-    const startDate: Dayjs = dayjs.utc(task.startDate).tz(userTimezone);
+    const startDate: Dayjs = dayjs.utc(recurringTask.startDate).tz(userTimezone);
 
-    if (!task.completions || task.completions.length === 0) {
+    if (!recurringTask.completions || recurringTask.completions.length === 0) {
       return false;
     }
 
     // check for any early completion before or on startDate (counts for first interval)
-    const hasEarlyCompletion = task.completions.some(c => {
+    const hasEarlyCompletion = recurringTask.completions.some(c => {
       const completedDate = dayjs(c.completedDate);
       return completedDate.isSameOrBefore(startDate);
     });
@@ -80,7 +80,7 @@ export class RecurringTasksService {
     let intervalStart: Dayjs;
     let intervalEnd: Dayjs;
 
-    switch (task.interval) {
+    switch (recurringTask.interval) {
       case 'daily': {
         const daysPassed = nowLocal.diff(startDate, 'day');
         intervalStart = startDate.add(daysPassed, 'day').startOf('day');
@@ -127,7 +127,7 @@ export class RecurringTasksService {
         break;
       }
       default: {
-        throw new Error(`Unsupported interval: ${task.interval}`);
+        throw new Error(`Unsupported interval: ${recurringTask.interval}`);
       }
     }
 
@@ -136,8 +136,8 @@ export class RecurringTasksService {
     }
     
     // check for any completion within the current interval
-    if (task.completions) {
-      return task.completions.some(c => {
+    if (recurringTask.completions) {
+      return recurringTask.completions.some(c => {
         const completedDate = dayjs.utc(c.completedDate).tz(userTimezone);
         return completedDate.isBetween(intervalStart, intervalEnd, null, '[]'); // inclusive
       });
@@ -146,9 +146,9 @@ export class RecurringTasksService {
     return false;
   }
 
-  getRecurringTaskDueDate(task: RecurringTask, time: string, userTimezone: string): Dayjs {
+  getRecurringTaskDueDate(recurringTask: RecurringTask, time: string, userTimezone: string): Dayjs {
     const now = dayjs.utc(time).tz(userTimezone).startOf('day');
-    let dueDate = dayjs.utc(task.startDate).tz(userTimezone);
+    let dueDate = dayjs.utc(recurringTask.startDate).tz(userTimezone);
   
     const unitMap: Record<Interval, dayjs.ManipulateType> = {
       daily: 'day',
@@ -157,7 +157,7 @@ export class RecurringTasksService {
       yearly: 'year',
     };
   
-    const intervalUnit = unitMap[task.interval];
+    const intervalUnit = unitMap[recurringTask.interval];
   
     while (dueDate.isBefore(now)) {
       dueDate = dueDate.add(1, intervalUnit);
@@ -167,15 +167,15 @@ export class RecurringTasksService {
   }
 
   async getRecurringTasks(owner: TaskManagerUser): Promise<RecurringTaskWithExcuseData[]> {
-    const tasks = await this.createRecurringTasksWithExcuseDataQuery()
+    const recurringTasks = await this.createRecurringTasksWithExcuseDataQuery()
       .where('recurring_task.ownerId = :ownerId', { ownerId: owner.id })
       .getRawAndEntities();
 
-    const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task) => {
-      const raw = tasks.raw.find(r => r.recurring_task_id === task.id);
+    const enriched: RecurringTaskWithExcuseData[] = recurringTasks.entities.map((recurringTask) => {
+      const raw = recurringTasks.raw.find(r => r.recurring_task_id === recurringTask.id);
 
       return {
-        ...task,
+        ...recurringTask,
         excused: raw?.recurring_task_excused ?? false,
         excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
       }
@@ -184,17 +184,17 @@ export class RecurringTasksService {
     return enriched;
   }
 
-  async getRecurringTaskById(owner: TaskManagerUser, taskId: number): Promise<RecurringTaskWithExcuseData> {
-    const tasks = await this.createRecurringTasksWithExcuseDataQuery()
+  async getRecurringTaskById(owner: TaskManagerUser, id: number): Promise<RecurringTaskWithExcuseData> {
+    const recurringTasks = await this.createRecurringTasksWithExcuseDataQuery()
       .where('recurring_task.ownerId = :ownerId', { ownerId: owner.id })
-      .andWhere('recurring_task.id = :id', { id: taskId })
+      .andWhere('recurring_task.id = :id', { id })
       .getRawAndEntities();
 
-    const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task) => {
-      const raw = tasks.raw.find(r => r.recurring_task_id === task.id);
+    const enriched: RecurringTaskWithExcuseData[] = recurringTasks.entities.map((recurringTask) => {
+      const raw = recurringTasks.raw.find(r => r.recurring_task_id === recurringTask.id);
 
       return {
-        ...task,
+        ...recurringTask,
         excused: raw?.recurring_task_excused ?? false,
         excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
       }
@@ -203,7 +203,7 @@ export class RecurringTasksService {
     if (enriched[0]) {
       return enriched[0];
     } else {
-      throw new NotFoundException('Cannot find task!');
+      throw new NotFoundException('Cannot find recurring task!');
     }
   }
 
@@ -211,16 +211,16 @@ export class RecurringTasksService {
     const project: Project = await this.projectRepository.findOneBy({ id: projectId });
 
     if (project) {
-      const tasks = await this.createRecurringTasksWithExcuseDataQuery()
+      const recurringTasks = await this.createRecurringTasksWithExcuseDataQuery()
         .where('recurring_task.ownerId = :ownerId', { ownerId: owner.id })
         .andWhere('recurring_task.projectId = :projectId', { projectId })
         .getRawAndEntities();
 
-      const enriched: RecurringTaskWithExcuseData[] = tasks.entities.map((task) => {
-        const raw = tasks.raw.find(r => r.recurring_task_id === task.id);
+      const enriched: RecurringTaskWithExcuseData[] = recurringTasks.entities.map((recurringTask) => {
+        const raw = recurringTasks.raw.find(r => r.recurring_task_id === recurringTask.id);
 
         return {
-          ...task,
+          ...recurringTask,
           excused: raw?.recurring_task_excused ?? false,
           excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
         }
@@ -228,88 +228,88 @@ export class RecurringTasksService {
 
       return enriched;
     } else {
-      throw new NotFoundException('Cannot find tasks! Project does not exist!');
+      throw new NotFoundException('Cannot find recurring tasks! Project does not exist!');
     }
   }
 
-  async createRecurringTask(owner: TaskManagerUser, taskData: Partial<RecurringTask>): Promise<RecurringTaskWithExcuseData> {
+  async createRecurringTask(owner: TaskManagerUser, recurringTaskData: Partial<RecurringTask>): Promise<RecurringTaskWithExcuseData> {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
 
     if (user) {
       let parentTaskProjectId = null;
 
-      if (taskData.parentTaskId) {
-        const parentTask: Task = await this.tasksRepository.findOneBy({ id: taskData.parentTaskId });
+      if (recurringTaskData.parentTaskId) {
+        const parentTask: Task = await this.tasksRepository.findOneBy({ id: recurringTaskData.parentTaskId });
 
         if (parentTask) {
-          taskData.parentTask = parentTask;
-          delete taskData.parentTaskId;
+          recurringTaskData.parentTask = parentTask;
+          delete recurringTaskData.parentTaskId;
 
           parentTaskProjectId = parentTask.projectId;
         } else {
-          throw new NotFoundException('Cannot create task! Parent task does not exist!');
+          throw new NotFoundException('Cannot create recurring task! Parent recurring task does not exist!');
         }
       }
 
-      if (taskData.projectId) {
-        if (parentTaskProjectId && parentTaskProjectId !== taskData.projectId) {
-          throw new ForbiddenException('Cannot create task! Task project does not match parent!');
+      if (recurringTaskData.projectId) {
+        if (parentTaskProjectId && parentTaskProjectId !== recurringTaskData.projectId) {
+          throw new ForbiddenException('Cannot create recurring task! Task project does not match parent!');
         }
 
-        const project: Project = await this.projectRepository.findOneBy({ id: taskData.projectId });
+        const project: Project = await this.projectRepository.findOneBy({ id: recurringTaskData.projectId });
 
         if (project) {
-          taskData.project = project;
-          delete taskData.projectId;
+          recurringTaskData.project = project;
+          delete recurringTaskData.projectId;
         } else {
-          throw new NotFoundException('Cannot create task! Project does not exist!');
+          throw new NotFoundException('Cannot create recurring task! Project does not exist!');
         }
       }
 
-      taskData.createdDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
-      const taskToBeSaved: RecurringTask = this.recurringTasksRepository.create({ ...taskData, owner: user });
+      recurringTaskData.createdDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
+      const recurringTaskToBeSaved: RecurringTask = this.recurringTasksRepository.create({ ...recurringTaskData, owner: user });
 
-      const savedTask = await this.recurringTasksRepository.save(taskToBeSaved);
-      delete savedTask.owner;
+      const savedRecurringTask = await this.recurringTasksRepository.save(recurringTaskToBeSaved);
+      delete savedRecurringTask.owner;
 
-      const createdTask: RecurringTaskWithExcuseData = {
-        ...savedTask,
+      const createdRecurringTask: RecurringTaskWithExcuseData = {
+        ...savedRecurringTask,
         excused: false,
         excuseExpiresAt: null,
       };
 
-      return createdTask;
+      return createdRecurringTask;
     } else {
-      throw new NotFoundException('Cannot create task! User does not exist!');
+      throw new NotFoundException('Cannot create recurring task! User does not exist!');
     }
   }
 
-  async updateRecurringTask(owner: TaskManagerUser, id: number, updateData: Partial<Task>): Promise<RecurringTaskWithExcuseData> {
-    const taskToBeUpdated: RecurringTask = await this.recurringTasksRepository.findOne({
+  async updateRecurringTask(owner: TaskManagerUser, id: number, updateData: Partial<RecurringTask>): Promise<RecurringTaskWithExcuseData> {
+    const recurringTaskToBeUpdated: RecurringTask = await this.recurringTasksRepository.findOne({
       where: { id, owner: { id: owner.id } },
       relations: ['completions']
     });
 
     let parentTaskProjectId = null;
-    if (taskToBeUpdated) {
+    if (recurringTaskToBeUpdated) {
       // update parent
       if (updateData.parentTaskId) {
-        const parentTask: Task = await this.tasksRepository.findOneBy({ id: updateData.parentTaskId });
+        const parentRecurringTask: Task = await this.tasksRepository.findOneBy({ id: updateData.parentTaskId });
 
-        if (parentTask) {
-          updateData.parentTask = parentTask;
+        if (parentRecurringTask) {
+          updateData.parentTask = parentRecurringTask;
           delete updateData.parentTaskId;
 
-          parentTaskProjectId = parentTask.projectId;
+          parentTaskProjectId = parentRecurringTask.projectId;
         } else {
-          throw new NotFoundException('Cannot update task! Parent task does not exist!');
+          throw new NotFoundException('Cannot update recurring task! Parent task does not exist!');
         }
       }
       
       // update project
       if (updateData.projectId) {
         if (parentTaskProjectId && parentTaskProjectId !== updateData.projectId) {
-          throw new ForbiddenException('Cannot update task! Task project does not match parent!');
+          throw new ForbiddenException('Cannot update recurring task! Task project does not match parent!');
         }
 
         const project: Project = await this.projectRepository.findOneBy({ id: updateData.projectId });
@@ -318,26 +318,26 @@ export class RecurringTasksService {
           updateData.project = project;
           delete updateData.projectId;
         } else {
-          throw new NotFoundException('Cannot update task! Project does not exist!');
+          throw new NotFoundException('Cannot update recurring task! Project does not exist!');
         }
       }
 
       updateData.updatedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
-      Object.assign(taskToBeUpdated, updateData); // update the existing task object locally
+      Object.assign(recurringTaskToBeUpdated, updateData); // update the existing task object locally
       
-      const savedTask: RecurringTask = await this.recurringTasksRepository.save(taskToBeUpdated);
-      const updatedTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, savedTask.id);
-      return updatedTask;
+      const savedRecurringTask: RecurringTask = await this.recurringTasksRepository.save(recurringTaskToBeUpdated);
+      const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, savedRecurringTask.id);
+      return updatedRecurringTask;
     } else {
       throw new NotFoundException('Task not found!');
     }
   }
 
-  async completeRecurringTask(owner: TaskManagerUser, taskId: number, completionData: CompleteRecurringTaskDto): Promise<RecurringTaskWithExcuseData> {
+  async completeRecurringTask(owner: TaskManagerUser, id: number, completionData: CompleteRecurringTaskDto): Promise<RecurringTaskWithExcuseData> {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
 
     if (user) {
-      const recurringTask = await this.recurringTasksRepository.findOneBy({ id: taskId });
+      const recurringTask = await this.recurringTasksRepository.findOneBy({ id });
 
       if (recurringTask) {
         // need to check if a completion already exists
@@ -357,37 +357,37 @@ export class RecurringTasksService {
         const savedCompletion = await this.recurringTaskCompletionsRepository.save(completionToBeSaved);
 
         if (savedCompletion) {
-          const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, taskId);
+          const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, id);
 
           return updatedRecurringTask;
         } else {
-          throw new InternalServerErrorException('Unable to complete task!');
+          throw new InternalServerErrorException('Unable to complete recurring task!');
         }
       } else {
         throw new NotFoundException('Task not found!');
       }
     } else {
-      throw new NotFoundException('Cannot complete task! User does not exist!');
+      throw new NotFoundException('Cannot complete recurring task! User does not exist!');
     }
   }
 
-  async permanentlyCompleteRecurringTask(owner: TaskManagerUser, taskId: number, completionData: CompleteRecurringTaskDto): Promise<RecurringTaskWithExcuseData> {
+  async permanentlyCompleteRecurringTask(owner: TaskManagerUser, id: number, completionData: CompleteRecurringTaskDto): Promise<RecurringTaskWithExcuseData> {
     // check task is not already complete for this interval
     const existingCompletion = await this.recurringTaskCompletionsRepository.find({
       where: {
         owner: { id: owner.id },
-        recurringTask: { id: taskId },
+        recurringTask: { id },
         completedDate: completionData.date
       }
     });
 
     let fetchedRecurringTask: RecurringTask;
     if (!existingCompletion) {
-      fetchedRecurringTask = await this.completeRecurringTask(owner, taskId, completionData); // create a completion entry
+      fetchedRecurringTask = await this.completeRecurringTask(owner, id, completionData); // create a completion entry
     } else {
       fetchedRecurringTask = await this.recurringTasksRepository.findOne({
         where: {
-          id: taskId,
+          id,
           owner: { id: owner.id },
         },
         relations: ['completions']
@@ -399,21 +399,21 @@ export class RecurringTasksService {
     });
 
     if (savedRecurringTask) {
-      const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, taskId);
+      const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, id);
       return updatedRecurringTask;
     } else {
       throw new InternalServerErrorException('Unable to permanently complete task!');
     }
   }
 
-  async uncompleteRecurringTask(owner: TaskManagerUser, taskId: number): Promise<RecurringTaskWithExcuseData> {
+  async uncompleteRecurringTask(owner: TaskManagerUser, id: number): Promise<RecurringTaskWithExcuseData> {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
     if (!user) {
-      throw new NotFoundException('Cannot uncomplete task! User does not exist!');
+      throw new NotFoundException('Cannot uncomplete recurring task! User does not exist!');
     }
 
     const recurringTask = await this.recurringTasksRepository.findOne({
-      where: { id: taskId },
+      where: { id },
       relations: ['completions'],
     });
 
@@ -456,19 +456,19 @@ export class RecurringTasksService {
 
     await this.recurringTaskCompletionsRepository.delete(completion.id);
 
-    const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, taskId);
+    const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, id);
     return updatedRecurringTask;
   }
 
-  async permanentlyUncompleteRecurringTask(owner: TaskManagerUser, taskId: number): Promise<RecurringTaskWithExcuseData> {
+  async permanentlyUncompleteRecurringTask(owner: TaskManagerUser, id: number): Promise<RecurringTaskWithExcuseData> {
     let populatedRecurringTask: RecurringTask;
     try {
       // if there is no completion entry, an error will be thrown
-      populatedRecurringTask = await this.uncompleteRecurringTask(owner, taskId);
+      populatedRecurringTask = await this.uncompleteRecurringTask(owner, id);
     } catch {
       populatedRecurringTask = await this.recurringTasksRepository.findOne({
         where: {
-          id: taskId,
+          id,
           owner: { id: owner.id }
         },
       });
@@ -480,16 +480,16 @@ export class RecurringTasksService {
     });
 
     if (savedRecurringTask) {
-      const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, taskId);
+      const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, id);
       return updatedRecurringTask;
     } else {
-      throw new InternalServerErrorException('Unable to permanently uncomplete task!');
+      throw new InternalServerErrorException('Unable to permanently uncomplete recurring task!');
     }
   }
 
   async deleteRecurringTask(owner: TaskManagerUser, id: number): Promise<DeleteResult> {
-    const task: RecurringTask = await this.recurringTasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
-    if (task) {
+    const recurringTask: RecurringTask = await this.recurringTasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
+    if (recurringTask) {
       const result: DeleteResult = await this.recurringTasksRepository.delete({ id, owner: { id: owner.id } });
 
       return result;

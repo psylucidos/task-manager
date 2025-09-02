@@ -103,24 +103,25 @@ export const socketMiddleware: Middleware = store => next => action => {
         const state = store.getState();
         const selectedProjectId: number | null = selectSelectedProjectId(state);
         
-        if (updateData.task.projectId !== selectedProjectId) {
-          store.dispatch(deleteRecurringTask(Number(updateData.task.id)));
+        if (updateData.recurringTask.projectId !== selectedProjectId) {
+          store.dispatch(deleteRecurringTask(Number(updateData.recurringTask.id)));
         } else {
-          store.dispatch(updateRecurringTask(updateData.task));
+          store.dispatch(updateRecurringTask(updateData.recurringTask));
         }
       });
 
-      socket.on('recurring.deleted', (taskId) => {
-        store.dispatch(deleteRecurringTask(Number(taskId.taskId)));
+      socket.on('recurring.deleted', (deletedData) => {
+        store.dispatch(deleteRecurringTask(Number(deletedData.recurringTaskId)));
       });
 
-      socket.on('recurring.created', (createdData) => {const state = store.getState();
+      socket.on('recurring.created', (createdData) => {
+        const state = store.getState();
         const selectedProjectId: number | null = selectSelectedProjectId(state);
 
-        if (createdData.task.projectId !== selectedProjectId) {
-          store.dispatch(setSelectedProject(createdData.task.projectId));
+        if (createdData.recurringTask.projectId !== selectedProjectId) {
+          store.dispatch(setSelectedProject(createdData.recurringTask.projectId));
         } else {
-          store.dispatch(createRecurringTask(createdData.task));
+          store.dispatch(createRecurringTask(createdData.recurringTask));
         }
       });
 

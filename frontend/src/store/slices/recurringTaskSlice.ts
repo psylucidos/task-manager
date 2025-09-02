@@ -9,7 +9,6 @@ dayjs.extend(isSameOrBefore);
 dayjs.extend(isBetween);
 // types
 import RecurringTask, { Interval } from '../../interfaces/RecurringTask.interface';
-import Project from '../../interfaces/Project.interface';
 
 interface RecurringTasksState {
   recurringTasks: RecurringTask[];
@@ -19,9 +18,9 @@ const initialState: RecurringTasksState = {
   recurringTasks: [],
 };
 
-function getRecurringTaskDueDate(task: RecurringTask): Dayjs {
+function getRecurringTaskDueDate(recurringTask: RecurringTask): Dayjs {
   const now = dayjs().startOf('day').utc();
-  let dueDate = dayjs.utc(task.startDate);
+  let dueDate = dayjs.utc(recurringTask.startDate);
 
   const unitMap: Record<Interval, dayjs.ManipulateType> = {
     daily: 'day',
@@ -30,9 +29,9 @@ function getRecurringTaskDueDate(task: RecurringTask): Dayjs {
     yearly: 'year',
   };
 
-  const intervalUnit = unitMap[task.interval];
+  const intervalUnit = unitMap[recurringTask.interval];
 
-  if (task.interval !== 'daily' && now.isSame(task.startDate)) {
+  if (recurringTask.interval !== 'daily' && now.isSame(recurringTask.startDate)) {
     while (dueDate.isSameOrBefore(now)) {
       dueDate = dueDate.add(1, intervalUnit);
     }
@@ -45,25 +44,25 @@ function getRecurringTaskDueDate(task: RecurringTask): Dayjs {
   return dueDate;
 }
 
-function sortTasks(taskA: RecurringTask, taskB: RecurringTask): number {
-  const dateA = dayjs(taskA.dueDate);
-  const dateB = dayjs(taskB.dueDate);
+function sortTasks(recurringTaskA: RecurringTask, recurringTaskB: RecurringTask): number {
+  const dateA = dayjs(recurringTaskA.dueDate);
+  const dateB = dayjs(recurringTaskB.dueDate);
 
   if (dateA.isBefore(dateB)) return -1;
   if (dateA.isAfter(dateB)) return 1;
   return 0; // keep original order if dates are equal
 }
 
-function isTaskCompletedInCurrentInterval(task: RecurringTask): boolean {
+function isTaskCompletedInCurrentInterval(recurringTask: RecurringTask): boolean {
   const now: Dayjs = dayjs();
-  const startDate: Dayjs = dayjs.utc(task.startDate).local();
+  const startDate: Dayjs = dayjs.utc(recurringTask.startDate).local();
 
-  if (!task.completions || task.completions.length === 0) {
+  if (!recurringTask.completions || recurringTask.completions.length === 0) {
     return false;
   }
 
   // check for any early completion before or on startDate (counts for first interval)
-  const hasEarlyCompletion = task.completions.some(c => {
+  const hasEarlyCompletion = recurringTask.completions.some(c => {
     const completedDate = dayjs(c.completedDate);
     return completedDate.isSameOrBefore(startDate);
   });
@@ -79,7 +78,7 @@ function isTaskCompletedInCurrentInterval(task: RecurringTask): boolean {
   let intervalStart: Dayjs;
   let intervalEnd: Dayjs;
 
-  switch (task.interval) {
+  switch (recurringTask.interval) {
     case 'daily': {
       const daysPassed = now.diff(startDate, 'day');
       intervalStart = startDate.add(daysPassed, 'day').startOf('day');
@@ -126,13 +125,13 @@ function isTaskCompletedInCurrentInterval(task: RecurringTask): boolean {
       break;
     }
     default: {
-      throw new Error(`Unsupported interval: ${task.interval}`);
+      throw new Error(`Unsupported interval: ${recurringTask.interval}`);
     }
   }
 
   // check for any completion within the current interval
-  if (task.completions) {
-    return task.completions.some(c => {
+  if (recurringTask.completions) {
+    return recurringTask.completions.some(c => {
       const completedDate = dayjs.utc(c.completedDate).local();
       return completedDate.isBetween(intervalStart, intervalEnd, null, '[]'); // inclusive
     });
@@ -146,15 +145,15 @@ const recurringTasksSlice = createSlice({
   initialState,
   reducers: {
     setRecurringTasks: (state, action: PayloadAction<RecurringTask[]>) => {
-      let tasksToBeAdded = action.payload;
-      tasksToBeAdded = tasksToBeAdded.map((task: RecurringTask) => {
+      let recurringTasksToBeAdded = action.payload;
+      recurringTasksToBeAdded = recurringTasksToBeAdded.map((recurringTask: RecurringTask) => {
         return {
-          ...task,
-          completed: isTaskCompletedInCurrentInterval(task),
-          dueDate: getRecurringTaskDueDate(task).toISOString()
+          ...recurringTask,
+          completed: isTaskCompletedInCurrentInterval(recurringTask),
+          dueDate: getRecurringTaskDueDate(recurringTask).toISOString()
         };
       });
-      state.recurringTasks = tasksToBeAdded.sort(sortTasks);
+      state.recurringTasks = recurringTasksToBeAdded.sort(sortTasks);
     },
     createRecurringTask: (state, action: PayloadAction<RecurringTask>) => {
       state.recurringTasks.push({
@@ -165,7 +164,7 @@ const recurringTasksSlice = createSlice({
       state.recurringTasks.sort(sortTasks);
     },
     updateRecurringTask: (state, action: PayloadAction<RecurringTask>) => {
-      const index = state.recurringTasks.findIndex((task) => task.id === action.payload.id);
+      const index = state.recurringTasks.findIndex((recurringTask) => recurringTask.id === action.payload.id);
       if (index !== -1) {
         state.recurringTasks[index] = {
           ...action.payload,

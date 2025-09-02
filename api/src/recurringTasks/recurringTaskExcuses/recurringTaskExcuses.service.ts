@@ -11,7 +11,7 @@ export class RecurringTaskExcusesService {
     @InjectRepository(RecurringTaskExcuse)
     private excusesRepository: Repository<RecurringTaskExcuse>,
     @InjectRepository(RecurringTask)
-    private tasksRepository: Repository<RecurringTask>,
+    private recurringTasksRepository: Repository<RecurringTask>,
     @InjectRepository(TaskManagerUser)
     private usersRepository: Repository<TaskManagerUser>,
   ) {}
@@ -28,16 +28,17 @@ export class RecurringTaskExcusesService {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
     
     if (user) {
-      const task = await this.tasksRepository.findOneBy({ id: excuseData.recurringTaskId });
+      const recurringTask = await this.recurringTasksRepository.findOneBy({ id: excuseData.recurringTaskId });
     
-      if (task) {
+      if (recurringTask) {
         const excuse: RecurringTaskExcuse = this.excusesRepository.create({
           content: excuseData.content,
           date: excuseData.date,
           duration: excuseData.duration,
-          recurringTask: task,
+          recurringTask: recurringTask,
           owner: user
         });
+        
         const createdExcuse: RecurringTaskExcuse = await this.excusesRepository.save(excuse);
         delete createdExcuse.owner;
         delete createdExcuse.recurringTask;

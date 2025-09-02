@@ -216,7 +216,7 @@ export class EventsService {
       updateData.updatedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
       Object.assign(eventToBeUpdated, updateData); // update the existing event object locally
       
-      this.eventsRepository.save(eventToBeUpdated);
+      await this.eventsRepository.save(eventToBeUpdated);
       
       const fetchedEvent: EventWithExcuseData = await this.getEventById(owner, eventToBeUpdated.id);
       return fetchedEvent;

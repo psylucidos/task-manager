@@ -129,7 +129,7 @@ export default function ToDoPage() {
             <TaskCard onMoveToNextTask={handleMoveToNextTask} taskData={itemData.item as Task} />
           }
           { itemData.type === 'recurring' &&
-            <RecurringTaskCard onMoveToNextTask={handleMoveToNextTask} taskData={itemData.item as RecurringTask} />
+            <RecurringTaskCard onMoveToNextTask={handleMoveToNextTask} recurringTaskData={itemData.item as RecurringTask} />
           }
           { itemData.type === 'event' &&
             <EventCard onMoveToNextTask={handleMoveToNextTask} eventData={itemData.item as Event} />
