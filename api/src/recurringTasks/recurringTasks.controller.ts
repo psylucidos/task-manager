@@ -3,11 +3,16 @@ import { RecurringTasksService } from './recurringTasks.service';
 import { RecurringTask } from './recurringTask.entity';
 import { AuthGuard } from '@nestjs/passport';
 import { CompleteRecurringTaskDto, CreateRecurringTaskDto, RecurringTaskWithExcuseData, UpdateRecurringTaskDto } from './recurringTasks.dtos';
+import { RecurringTasksGateway } from './recurringTasks.gatway';
+import { DeleteResult } from 'typeorm';
 
 @Controller('recurring')
 @UseGuards(AuthGuard('jwt'))
 export class RecurringTasksController {
-  constructor(private readonly recurringTasksService: RecurringTasksService) {}
+  constructor(
+    private readonly recurringTasksService: RecurringTasksService,
+    private readonly recurringTasksGateway: RecurringTasksGateway
+  ) {}
 
   @Get('get')
   @HttpCode(200)
@@ -32,61 +37,79 @@ export class RecurringTasksController {
 
   @Post('create')
   @HttpCode(201)
-  createRecurringTask(@Request() req, @Body() taskData: CreateRecurringTaskDto): Promise<RecurringTaskWithExcuseData> {
-    return this.recurringTasksService.createRecurringTask(req.user, taskData);
+  async createRecurringTask(@Request() req, @Body() taskData: CreateRecurringTaskDto): Promise<RecurringTaskWithExcuseData> {
+    const createdRecurringTask: RecurringTaskWithExcuseData = await this.recurringTasksService.createRecurringTask(req.user, taskData);
+    this.recurringTasksGateway.broadcastRecurringTaskCreated(req.user, createdRecurringTask);
+    return createdRecurringTask;
   }
 
   @Put('update/:id')
   @HttpCode(200)
-  updateRecurringTask(
+  async updateRecurringTask(
     @Request() req,
     @Param('id') id: number,
     @Body() updateData: UpdateRecurringTaskDto,
   ): Promise<RecurringTaskWithExcuseData> {
-    return this.recurringTasksService.updateRecurringTask(req.user, id, updateData);
+    const updatedRecurringTask: RecurringTaskWithExcuseData = await this.recurringTasksService.updateRecurringTask(req.user, id, updateData);
+    this.recurringTasksGateway.broadcastRecurringTaskUpdated(req.user, updatedRecurringTask);
+    return updatedRecurringTask;
   }
 
   @Put('complete/:id')
   @HttpCode(200)
-  completeRecurringTask(
+  async completeRecurringTask(
     @Request() req,
     @Param('id') id: number,
     @Body() updateData: CompleteRecurringTaskDto,
   ): Promise<RecurringTaskWithExcuseData> {
-    return this.recurringTasksService.completeRecurringTask(req.user, id, updateData);
+    const completedRecurringTask: RecurringTaskWithExcuseData = await this.recurringTasksService.completeRecurringTask(req.user, id, updateData);
+    this.recurringTasksGateway.broadcastRecurringTaskUpdated(req.user, completedRecurringTask);
+    return completedRecurringTask;
   }
 
   @Put('permcomplete/:id')
   @HttpCode(200)
-  permanentlyCompleteRecurringTask(
+  async permanentlyCompleteRecurringTask(
     @Request() req,
     @Param('id') id: number,
     @Body() updateData: CompleteRecurringTaskDto,
   ): Promise<RecurringTaskWithExcuseData> {
-    return this.recurringTasksService.permanentlyCompleteRecurringTask(req.user, Number(id), updateData);
+    const permanentlyCompleteRecurringTask: RecurringTaskWithExcuseData = await this.recurringTasksService.permanentlyCompleteRecurringTask(req.user, Number(id), updateData);
+    this.recurringTasksGateway.broadcastRecurringTaskUpdated(req.user, permanentlyCompleteRecurringTask);
+    return permanentlyCompleteRecurringTask;
   }
 
   @Put('uncomplete/:id')
   @HttpCode(200)
-  uncompleteRecurringTask(
+  async uncompleteRecurringTask(
     @Request() req,
     @Param('id') id: number,
   ): Promise<RecurringTaskWithExcuseData> {
-    return this.recurringTasksService.uncompleteRecurringTask(req.user, id);
+    const uncompleteRecurringTask = await this.recurringTasksService.uncompleteRecurringTask(req.user, id);
+    this.recurringTasksGateway.broadcastRecurringTaskUpdated(req.user, uncompleteRecurringTask);
+    return uncompleteRecurringTask;
   }
 
   @Put('permuncomplete/:id')
   @HttpCode(200)
-  permanentlyUncompleteRecurringTask(
+  async permanentlyUncompleteRecurringTask(
     @Request() req,
     @Param('id') id: number,
   ): Promise<RecurringTaskWithExcuseData> {
-    return this.recurringTasksService.permanentlyUncompleteRecurringTask(req.user, id);
+    const permanentlyUncompleteRecurringTask = await this.recurringTasksService.permanentlyUncompleteRecurringTask(req.user, id);
+    this.recurringTasksGateway.broadcastRecurringTaskUpdated(req.user, permanentlyUncompleteRecurringTask);
+    return permanentlyUncompleteRecurringTask;
   }
   
   @Delete('delete/:id')
   @HttpCode(200)
-  deleteRecurringTask(@Request() req, @Param('id') id: number): Promise<Object> {
-    return this.recurringTasksService.deleteRecurringTask(req.user, id);
+  async deleteRecurringTask(@Request() req, @Param('id') id: number): Promise<Object> {
+    const deleteResult: DeleteResult = await this.recurringTasksService.deleteRecurringTask(req.user, id);
+
+    if (deleteResult.affected) {
+      this.recurringTasksGateway.broadcastRecurringTaskDeleted(req.user, id);
+    }
+    
+    return deleteResult;
   }
 }

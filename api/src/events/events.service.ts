@@ -1,12 +1,11 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, SelectQueryBuilder } from 'typeorm';
+import { DeleteResult, Repository, SelectQueryBuilder } from 'typeorm';
 import { Event } from './event.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
 import { Task } from '../tasks/task.entity';
 import { EventWithExcuseData } from './events.dtos';
-import { EventsGateway } from './events.gateway';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
@@ -23,8 +22,7 @@ export class EventsService {
     @InjectRepository(TaskManagerUser)
     private usersRepository: Repository<TaskManagerUser>,
     @InjectRepository(Project)
-    private projectRepository: Repository<Project>,
-    private readonly eventsGateway: EventsGateway
+    private projectRepository: Repository<Project>
   ) {}
 
   private createEventsWithExcuseDataQuery(): SelectQueryBuilder<Event> {
@@ -153,7 +151,6 @@ export class EventsService {
       const eventToBeSaved: Event = this.eventsRepository.create({ ...eventData, owner: user });
       const savedEvent = await this.eventsRepository.save(eventToBeSaved);
       delete savedEvent.owner;
-      this.eventsGateway.broadcastEventCreated(owner, savedEvent);
 
       return {
         ...savedEvent,
@@ -219,22 +216,20 @@ export class EventsService {
       updateData.updatedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
       Object.assign(eventToBeUpdated, updateData); // update the existing event object locally
       
-      const updatedEvent: Event = await this.eventsRepository.save(eventToBeUpdated);
+      this.eventsRepository.save(eventToBeUpdated);
+      
       const fetchedEvent: EventWithExcuseData = await this.getEventById(owner, eventToBeUpdated.id);
-      this.eventsGateway.broadcastEventUpdated(owner, fetchedEvent);
       return fetchedEvent;
     } else {
       throw new NotFoundException('Event not found!');
     }
   }
 
-  async deleteEvent(owner: TaskManagerUser, id: number): Promise<Object> {
+  async deleteEvent(owner: TaskManagerUser, id: number): Promise<DeleteResult> {
     const event: Event = await this.eventsRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (event) {
       const result = await this.eventsRepository.delete({ id, owner: { id: owner.id } });
-      if (result.affected) {
-      this.eventsGateway.broadcastEventDeleted(owner, id);
-      }
+
       return result;
     } else {
       throw new NotFoundException('Event not found!');

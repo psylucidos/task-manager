@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, SelectQueryBuilder } from 'typeorm';
+import { DeleteResult, Repository, SelectQueryBuilder } from 'typeorm';
 import { RecurringTask, RecurringTaskCompletion } from './recurringTask.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
@@ -9,7 +9,6 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 import { Task } from '../tasks/task.entity';
 import { CompleteRecurringTaskDto, RecurringTaskWithExcuseData } from './recurringTasks.dtos';
-import { RecurringTasksGateway } from './recurringTasks.gatway';
 
 type Interval = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
@@ -26,7 +25,6 @@ export class RecurringTasksService {
     private usersRepository: Repository<TaskManagerUser>,
     @InjectRepository(Project)
     private projectRepository: Repository<Project>,
-    private readonly recurringTaskGateway: RecurringTasksGateway,
   ) {}
 
   private createRecurringTasksWithExcuseDataQuery(): SelectQueryBuilder<RecurringTask> {
@@ -280,7 +278,6 @@ export class RecurringTasksService {
         excuseExpiresAt: null,
       };
 
-      this.recurringTaskGateway.broadcastRecurringTaskCreated(owner, createdTask);
       return createdTask;
     } else {
       throw new NotFoundException('Cannot create task! User does not exist!');
@@ -330,7 +327,6 @@ export class RecurringTasksService {
       
       const savedTask: RecurringTask = await this.recurringTasksRepository.save(taskToBeUpdated);
       const updatedTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, savedTask.id);
-      this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, updatedTask);
       return updatedTask;
     } else {
       throw new NotFoundException('Task not found!');
@@ -363,7 +359,6 @@ export class RecurringTasksService {
         if (savedCompletion) {
           const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, taskId);
 
-          this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, updatedRecurringTask);
           return updatedRecurringTask;
         } else {
           throw new InternalServerErrorException('Unable to complete task!');
@@ -405,7 +400,6 @@ export class RecurringTasksService {
 
     if (savedRecurringTask) {
       const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, taskId);
-      this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, updatedRecurringTask);
       return updatedRecurringTask;
     } else {
       throw new InternalServerErrorException('Unable to permanently complete task!');
@@ -463,8 +457,6 @@ export class RecurringTasksService {
     await this.recurringTaskCompletionsRepository.delete(completion.id);
 
     const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, taskId);
-
-    this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, updatedRecurringTask);
     return updatedRecurringTask;
   }
 
@@ -489,21 +481,17 @@ export class RecurringTasksService {
 
     if (savedRecurringTask) {
       const updatedRecurringTask: RecurringTaskWithExcuseData = await this.getRecurringTaskById(owner, taskId);
-
-      this.recurringTaskGateway.broadcastRecurringTaskUpdated(owner, updatedRecurringTask);
       return updatedRecurringTask;
     } else {
       throw new InternalServerErrorException('Unable to permanently uncomplete task!');
     }
   }
 
-  async deleteRecurringTask(owner: TaskManagerUser, id: number): Promise<Object> {
+  async deleteRecurringTask(owner: TaskManagerUser, id: number): Promise<DeleteResult> {
     const task: RecurringTask = await this.recurringTasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (task) {
-      const result = await this.recurringTasksRepository.delete({ id, owner: { id: owner.id } });
-      if (result.affected) {
-        this.recurringTaskGateway.broadcastRecurringTaskDeleted(owner, id);
-      }
+      const result: DeleteResult = await this.recurringTasksRepository.delete({ id, owner: { id: owner.id } });
+
       return result;
     } else {
       throw new NotFoundException('Task not found!');

@@ -84,9 +84,11 @@ export class NormalizedTasksController {
   @HttpCode(200)
   async deleteTask(@Request() req, @Param('id') id: number): Promise<Object> {
     const deleteResult: DeleteResult = await this.normalizedTasksService.deleteTask(req.user, id);
+
     if (deleteResult.affected) {
       this.tasksGateway.broadcastTaskDeleted(req.user, id);
     }
+    
     return deleteResult;
   }
 }

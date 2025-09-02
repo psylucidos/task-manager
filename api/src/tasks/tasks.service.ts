@@ -415,6 +415,7 @@ export class NormalizedTasksService {
     const task: Task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (task) {
       const result: DeleteResult = await this.tasksRepository.delete({ id, owner: { id: owner.id } });
+      
       return result;
     } else {
       throw new NotFoundException('Task not found!');
