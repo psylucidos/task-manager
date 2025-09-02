@@ -2,7 +2,6 @@ import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, Ht
 import { NormalizedTasksService } from './tasks.service';
 import { AuthGuard } from '@nestjs/passport';
 import { CreateTaskDto, UpdateTaskDto, NormalizedTask, TaskWithExcuseData } from './tasks.dtos';
-import { Task } from './task.entity';
 import { TasksGateway } from './tasks.gateway';
 import { DeleteResult } from 'typeorm';
 

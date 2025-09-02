@@ -3,7 +3,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EventExcuse } from './eventExcuse.entity';
 import { TaskManagerUser } from '../../users/user.entity';
-import { RecurringTask } from '../../recurringTasks/recurringTask.entity';
 import { Event } from '../event.entity';
 
 @Injectable()

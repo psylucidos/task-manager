@@ -1,6 +1,5 @@
 import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode } from '@nestjs/common';
 import { RecurringTasksService } from './recurringTasks.service';
-import { RecurringTask } from './recurringTask.entity';
 import { AuthGuard } from '@nestjs/passport';
 import { CompleteRecurringTaskDto, CreateRecurringTaskDto, RecurringTaskWithExcuseData, UpdateRecurringTaskDto } from './recurringTasks.dtos';
 import { RecurringTasksGateway } from './recurringTasks.gatway';
