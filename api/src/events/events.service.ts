@@ -15,8 +15,6 @@ dayjs.extend(timezone);
 
 @Injectable()
 export class EventsService {
-  eventsWithExcuseDataQuery: SelectQueryBuilder<Event>;
-  
   constructor(
     @InjectRepository(Event)
     private eventsRepository: Repository<Event>,
@@ -27,8 +25,10 @@ export class EventsService {
     @InjectRepository(Project)
     private projectRepository: Repository<Project>,
     private readonly eventsGateway: EventsGateway
-  ) {
-    this.eventsWithExcuseDataQuery = this.eventsRepository
+  ) {}
+
+  private createEventsWithExcuseDataQuery(): SelectQueryBuilder<Event> {
+    return this.eventsRepository
       .createQueryBuilder('event')
       .addSelect(`
         EXISTS (
@@ -64,16 +64,20 @@ export class EventsService {
   }
 
   async getEventById(owner: TaskManagerUser, eventId: number): Promise<EventWithExcuseData> {
-    const events = await this.eventsWithExcuseDataQuery
+    const events = await this.createEventsWithExcuseDataQuery()
       .andWhere('event.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('event.id = :id', { id: eventId })
       .getRawAndEntities();
 
-    const enriched: EventWithExcuseData[] = events.entities.map((event, idx) => ({
-      ...event,
-      excused: events.raw[idx].event_excused,
-      excuseExpiresAt: events.raw[idx].event_excuse_expires_at,
-    }));
+    const enriched: EventWithExcuseData[] = events.entities.map((event) => {
+      const raw = events.raw.find(r => r.event_id === event.id);
+
+      return {
+        ...event,
+        excused: raw?.event_excused ?? false,
+        excuseExpiresAt: raw?.event_excuse_expires_at ?? null,
+      }
+    });
 
     if (enriched[0]) {
       return enriched[0];
@@ -86,16 +90,20 @@ export class EventsService {
     const project: Project = await this.projectRepository.findOneBy({ id: projectId });
 
     if (project) {
-      const events = await this.eventsWithExcuseDataQuery
+      const events = await this.createEventsWithExcuseDataQuery()
         .where('event.projectId = :projectId', { projectId })
         .andWhere('event.ownerId = :ownerId', { ownerId: owner.id })
         .getRawAndEntities();
 
-      const enriched: EventWithExcuseData[] = events.entities.map((event, idx) => ({
-        ...event,
-        excused: events.raw[idx].event_excused,
-        excuseExpiresAt: events.raw[idx].event_excuse_expires_at,
-      }));
+      const enriched: EventWithExcuseData[] = events.entities.map((event) => {
+        const raw = events.raw.find(r => r.event_id === event.id);
+
+        return {
+          ...event,
+          excused: raw?.event_excused ?? false,
+          excuseExpiresAt: raw?.event_excuse_expires_at ?? null,
+        }
+      });
 
       return enriched;
     } else {

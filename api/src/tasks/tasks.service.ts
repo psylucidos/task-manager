@@ -15,8 +15,6 @@ import dayjs from 'dayjs';
 
 @Injectable()
 export class NormalizedTasksService {
-  tasksWithExcuseDataQuery: SelectQueryBuilder<Task>;
-
   constructor(
     @InjectRepository(Task)
     private tasksRepository: Repository<Task>,
@@ -31,30 +29,32 @@ export class NormalizedTasksService {
     private readonly tasksGateway: TasksGateway,
     private readonly eventsGateway: EventsGateway,
     private readonly recurringTasksGateway: RecurringTasksGateway,
-  ) {
-    this.tasksWithExcuseDataQuery = this.tasksRepository
-        .createQueryBuilder('task')
-        .leftJoinAndSelect('task.subtasks', 'subtask')
-        .addSelect(`
-          EXISTS (
-            SELECT 1
-            FROM task_excuse te
-            WHERE te."taskId" = task.id
-              AND te."date" <= NOW()
-              AND (te."date" + te."duration"::interval) > NOW()
-          )
-        `, 'task_excused')
-        .addSelect(`
-          (
-            SELECT (te."date" + te."duration"::interval)
-            FROM task_excuse te
-            WHERE te."taskId" = task.id
-              AND te."date" <= NOW()
-              AND (te."date" + te."duration"::interval) > NOW()
-            ORDER BY te."date" DESC
-            LIMIT 1
-          )
-        `, 'task_excuse_expires_at');
+  ) {}
+
+  private createTasksWithExcuseDataQuery(): SelectQueryBuilder<Task> {
+    return this.tasksRepository
+      .createQueryBuilder('task')
+      .leftJoinAndSelect('task.subtasks', 'subtask')
+      .addSelect(`
+        EXISTS (
+          SELECT 1
+          FROM task_excuse te
+          WHERE te."taskId" = task.id
+            AND te."date" <= NOW()
+            AND (te."date" + te."duration"::interval) > NOW()
+        )
+      `, 'task_excused')
+      .addSelect(`
+        (
+          SELECT (te."date" + te."duration"::interval)
+          FROM task_excuse te
+          WHERE te."taskId" = task.id
+            AND te."date" <= NOW()
+            AND (te."date" + te."duration"::interval) > NOW()
+          ORDER BY te."date" DESC
+          LIMIT 1
+        )
+      `, 'task_excuse_expires_at');
   }
 
   private async getTasks(owner: TaskManagerUser): Promise<Task[]> {
@@ -79,32 +79,40 @@ export class NormalizedTasksService {
   }
 
   async getTasksWithSubtasks(owner: TaskManagerUser): Promise<TaskWithExcuseData[]> {
-    const tasks = await this.tasksWithExcuseDataQuery
+    let tasks: any = await this.createTasksWithExcuseDataQuery()
       .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
       .orderBy('task.dueDate', 'ASC')
       .getRawAndEntities();
 
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-      ...task,
-      excused: tasks.raw[idx].task_excused,
-      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
-    }));
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
+      const raw = tasks.raw.find(r => r.task_id === task.id);
+
+      return {
+        ...task,
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });
 
     return enriched;
   }
 
   async getTasksWithDueDateWithSubtasks(owner: TaskManagerUser): Promise<TaskWithExcuseData[]> {
-    const tasks = await this.tasksWithExcuseDataQuery
+    const tasks = await this.createTasksWithExcuseDataQuery()
       .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('task.dueDate IS NOT NULL')
       .orderBy('task.dueDate', 'ASC')
       .getRawAndEntities();
 
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-      ...task,
-      excused: tasks.raw[idx].task_excused,
-      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
-    }));
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
+      const raw = tasks.raw.find(r => r.task_id === task.id);
+
+      return {
+        ...task,
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });
 
     return enriched;
   }
@@ -113,17 +121,21 @@ export class NormalizedTasksService {
     const project: Project = await this.projectRepository.findOneBy({ id: projectId });
 
     if (project) {
-      const tasks = await this.tasksWithExcuseDataQuery
+      const tasks = await this.createTasksWithExcuseDataQuery()
         .where('task.projectId = :projectId', { projectId })
         .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
         .orderBy('task.dueDate', 'ASC')
         .getRawAndEntities();
 
-      const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-        ...task,
-        excused: tasks.raw[idx].task_excused,
-        excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
-      }));
+      const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
+        const raw = tasks.raw.find(r => r.task_id === task.id);
+
+        return {
+          ...task,
+          excused: raw?.task_excused ?? false,
+          excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+        }
+      });
 
       return enriched;
     } else {
@@ -132,16 +144,20 @@ export class NormalizedTasksService {
   }
 
   async getTaskByIdWithSubtasks(owner: TaskManagerUser, taskId: number): Promise<TaskWithExcuseData> {
-    const tasks = await this.tasksWithExcuseDataQuery
+    const tasks = await this.createTasksWithExcuseDataQuery()
       .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('task.id = :id', { id: taskId })
       .getRawAndEntities();
 
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-      ...task,
-      excused: tasks.raw[idx].task_excused,
-      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
-    }));
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
+      const raw = tasks.raw.find(r => r.task_id === task.id);
+
+      return {
+        ...task,
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });
 
     if (enriched[0]) {
       return enriched[0];
@@ -151,17 +167,21 @@ export class NormalizedTasksService {
   }
 
   async getTaskById(owner: TaskManagerUser, taskId: number): Promise<TaskWithExcuseData> {
-    const tasks = await this.tasksWithExcuseDataQuery
+    const tasks = await this.createTasksWithExcuseDataQuery()
       .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('task.id = :id', { id: taskId })
       .orderBy('task.dueDate', 'ASC')
       .getRawAndEntities();
 
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task, idx) => ({
-      ...task,
-      excused: tasks.raw[idx].task_excused,
-      excuseExpiresAt: tasks.raw[idx].task_excuse_expires_at,
-    }));
+    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
+      const raw = tasks.raw.find(r => r.task_id === task.id);
+
+      return {
+        ...task,
+        excused: raw?.task_excused ?? false,
+        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
+      }
+    });
 
     if (enriched[0]) {
       return enriched[0];
