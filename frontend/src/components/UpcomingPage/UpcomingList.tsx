@@ -92,7 +92,7 @@ export default function UpcomingList() {
     )
   }
 
-  const renderSkeletonTasks = (): React.ReactNode => {
+  const renderUpcomingTasks = (): React.ReactNode => {
     return dates.map((date, index) => (
       <Box key={index} sx={{ mb: 2 }}>
         <ListSubheader>{
@@ -144,7 +144,7 @@ export default function UpcomingList() {
   return (
     <List disablePadding>
       {renderOverdueTasks()}
-      {renderSkeletonTasks()}
+      {renderUpcomingTasks()}
       <Button
         sx={{ mt: 2 }}
         fullWidth

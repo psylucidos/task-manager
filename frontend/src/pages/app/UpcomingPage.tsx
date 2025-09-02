@@ -31,7 +31,7 @@ export default function UpcomingPage() {
   const fetchTasks = async () => {
     setTasksReady(false);
 
-    api.get(`/tasks/normalized/get`)
+    api.get(`/tasks/normalized/get/upcoming`)
       .then((res) => {
         console.log(res);
         const fetchedTasks: Task[] = res.data;
