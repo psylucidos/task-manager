@@ -21,9 +21,6 @@ export default function ItemContentDate(props: TaskItemContentDateProps) {
   const itemType = props.itemType;
   const padLeft = props.padLeft || false;
 
-  const [ dateString, setDateString ] = React.useState<string>('');
-  const [ color, setColor ] = React.useState<string>('');
-
   const determineDateStringAndColor = (targetLocalDate: Dayjs) => {
     const today: Dayjs = dayjs(); // local time "now"
     const diffInDays: number = targetLocalDate.startOf('day').diff(today.startOf('day'), 'day');
@@ -66,46 +63,50 @@ export default function ItemContentDate(props: TaskItemContentDateProps) {
     return start.isSame(start.startOf('day')) && end.isSame(start.endOf('day'));
   };
 
-  React.useEffect(() => {
-    if (itemType === 'task') {
-      const task: Task = itemData as Task;
+  let tempColor: string = '';
+  let tempDateString: string = '';
 
-      const dueDateLocal: Dayjs = dayjs.utc(task.dueDate).local();
-      const dueDateStringAndColor = determineDateStringAndColor(dueDateLocal);
-      setColor(dueDateStringAndColor.color);
-      setDateString(dueDateStringAndColor.dateString);
-    } else if (itemType === 'event') {
-      const event: Event = itemData as Event;
+  if (itemType === 'task') {
+    const task: Task = itemData as Task;
 
-      const startDateUTC: Dayjs = dayjs.utc(event.startTime);
-      const endDateUTC: Dayjs = dayjs.utc(event.endTime);
-      const startDateLocal: Dayjs = startDateUTC.local();
-      const endDateLocal: Dayjs = endDateUTC.local();
-  
-      if (startDateLocal.isSame(endDateLocal, 'day')) {
-        const dateStringAndColor = determineDateStringAndColor(startDateLocal);
-        setColor(dateStringAndColor.color);
-  
-        if (isFullDaySpan(startDateLocal, endDateLocal)) {
-          setDateString(dateStringAndColor.dateString);
-        } else {
-          setDateString(`${dateStringAndColor.dateString} ${startDateLocal.format('HH:mm')} - ${endDateLocal.format('HH:mm')}`);
-        }
+    const dueDateLocal: Dayjs = dayjs.utc(task.dueDate).local();
+    const dueDateStringAndColor = determineDateStringAndColor(dueDateLocal);
+    tempColor = dueDateStringAndColor.color;
+    tempDateString = dueDateStringAndColor.dateString;
+  } else if (itemType === 'event') {
+    const event: Event = itemData as Event;
+
+    const startDateUTC: Dayjs = dayjs.utc(event.startTime);
+    const endDateUTC: Dayjs = dayjs.utc(event.endTime);
+    const startDateLocal: Dayjs = startDateUTC.local();
+    const endDateLocal: Dayjs = endDateUTC.local();
+
+    if (startDateLocal.isSame(endDateLocal, 'day')) {
+      const dateStringAndColor = determineDateStringAndColor(startDateLocal);
+      tempColor = dateStringAndColor.color;
+
+      if (isFullDaySpan(startDateLocal, endDateLocal)) {
+        tempDateString = dateStringAndColor.dateString;
       } else {
-        const startStringAndColor = determineDateStringAndColor(startDateLocal);
-        const endStringAndColor = determineDateStringAndColor(endDateLocal);
-        setColor(startStringAndColor.color);
-        setDateString(`${startStringAndColor.dateString} ${startDateLocal.format('HH:mm')} - ${endStringAndColor.dateString} ${endDateLocal.format('HH:mm')}`);
+        tempDateString = `${dateStringAndColor.dateString} ${startDateLocal.format('HH:mm')} - ${endDateLocal.format('HH:mm')}`;
       }
-    } else if (itemType === 'recurring') {
-      const recurringTask: RecurringTask = itemData as RecurringTask;
-
-      const nextDueDate: Dayjs = dayjs(recurringTask.dueDate);
-      const dueDateStringAndColor = determineDateStringAndColor(nextDueDate);
-      setColor(dueDateStringAndColor.color);
-      setDateString(dueDateStringAndColor.dateString);
+    } else {
+      const startStringAndColor = determineDateStringAndColor(startDateLocal);
+      const endStringAndColor = determineDateStringAndColor(endDateLocal);
+      tempColor = startStringAndColor.color;
+      tempDateString = `${startStringAndColor.dateString} ${startDateLocal.format('HH:mm')} - ${endStringAndColor.dateString} ${endDateLocal.format('HH:mm')}`;
     }
-  }, [itemData, itemType])
+  } else if (itemType === 'recurring') {
+    const recurringTask: RecurringTask = itemData as RecurringTask;
+
+    const nextDueDate: Dayjs = dayjs(recurringTask.dueDate);
+    const dueDateStringAndColor = determineDateStringAndColor(nextDueDate);
+    tempColor = dueDateStringAndColor.color;
+    tempDateString = dueDateStringAndColor.dateString;
+  }
+
+  const dateString: string = tempDateString;
+  const color: string = tempColor;
 
   return (
     <React.Fragment><span style={{ color: color }}>
