@@ -27,7 +27,7 @@ import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
 import AccessAlarmIcon from '@mui/icons-material/AccessAlarm';
 import FlagIcon from '@mui/icons-material/Flag';
 // redux
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
 import { selectAllProjects, selectSelectedProjectId } from '../../../store/selectors/projectSelectors';
 import { selectRecurringTaskById } from '../../../store/selectors/recuringTaskSelectors';
@@ -46,7 +46,7 @@ import api from '../../../axios';
 import { desktopSliderMarks, mobileSliderMarks } from '../../common/sliderMarks';
 import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 
-const emptyTaskData: RecurringTask = {
+const emptyRecurringTaskData: RecurringTask = {
   id: 0,
   title: '',
   description: '',
@@ -75,7 +75,6 @@ interface RecurringTaskDialogProps {
 export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   const { onSave, onCancel, addMode, parentTaskId, recurringTaskId } = props;
 
-  const dispatch = useDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -89,8 +88,8 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   const selectRecurringTasks: any = recurringTaskId
     ? selectRecurringTaskById(recurringTaskId)
     : () => null;
-  const taskRaw: RecurringTask | undefined = useSelector(selectRecurringTasks);
-  const originalRecurringTaskData: RecurringTask = taskRaw ?? emptyTaskData;
+  const recurringTaskRaw: RecurringTask | undefined = useSelector(selectRecurringTasks);
+  const originalRecurringTaskData: RecurringTask = recurringTaskRaw ?? emptyRecurringTaskData;
 
   const localProjects: Project[] = useSelector(selectAllProjects());
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());

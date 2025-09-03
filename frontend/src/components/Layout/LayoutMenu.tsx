@@ -12,7 +12,8 @@ import {
   Menu,
   MenuItem,
   useMediaQuery,
-  useTheme
+  useTheme,
+  Skeleton
 } from '@mui/material';
 // icons
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -121,22 +122,29 @@ export default function LayoutMenu(props: LayoutMenuProps) {
           </ListSubheader>
         }
       >
-        {localProjects.map((project: Project) => (
-          <ListItemButton
-            key={project.id}
-            dense
-            onClick={() => linkToTasksByProject(project.id)}
-            sx={{ pl: 4 }}
-            selected={window.location.href.includes('tasks') && localSelectedProjectId === project.id}
-          >
-            <ListItemText primary={project.name} />
-            <ListItemIcon sx={{ minWidth: '24px' }}>
-              <IconButton disabled={project.isBaseProject} onClick={(e) => { handleProjectDropdownButtonClick(e, project) }}>
-                <MoreVertIcon />
-              </IconButton>
-            </ListItemIcon>
-          </ListItemButton>
-        ))}
+        { localProjects.length ? <>
+          {localProjects.map((project: Project) => (
+            <ListItemButton
+              key={project.id}
+              dense
+              onClick={() => linkToTasksByProject(project.id)}
+              sx={{ pl: 4 }}
+              selected={window.location.href.includes('tasks') && localSelectedProjectId === project.id}
+            >
+              <ListItemText primary={project.name} />
+              <ListItemIcon sx={{ minWidth: '24px' }}>
+                <IconButton disabled={project.isBaseProject} onClick={(e) => { handleProjectDropdownButtonClick(e, project) }}>
+                  <MoreVertIcon />
+                </IconButton>
+              </ListItemIcon>
+            </ListItemButton>
+          ))}
+        </> : <>
+          <Skeleton variant="rounded" sx={{ mx: 2, mb: 1 }} height={40} />
+          <Skeleton variant="rounded" sx={{ mx: 2, mb: 1 }} height={40} />
+          <Skeleton variant="rounded" sx={{ mx: 2, mb: 1 }} height={40} />
+        </>}
+        
         <ListItemButton
           sx={{ pl: 4 }}
           onClick={() => { setShowAddProjectDialog(true); }}

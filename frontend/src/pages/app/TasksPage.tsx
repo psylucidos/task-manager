@@ -98,24 +98,24 @@ export default function TasksPage() {
     api.get(`/recurring/get/project/${projectId}`)
       .then((res) => {
         console.log(res);
-        const fetchedTasks: RecurringTask[] = res.data;
+        const fetchedRecurringTasks: RecurringTask[] = res.data;
 
-        fetchedTasks.forEach((task: any) => {
-          if (task.excused && task.excuseExpiresAt) {
-            const expiresAt = new Date(task.excuseExpiresAt).getTime();
+        fetchedRecurringTasks.forEach((recurringTask: any) => {
+          if (recurringTask.excused && recurringTask.excuseExpiresAt) {
+            const expiresAt = new Date(recurringTask.excuseExpiresAt).getTime();
             const now = Date.now();
             const delay = expiresAt - now;
 
             if (delay > 0) {
-              recurringTimersRef.current[task.id] = setTimeout(() => {
-                dispatch(clearRecurringTaskExcuse(task.id));
-                delete recurringTimersRef.current[task.id];
+              recurringTimersRef.current[recurringTask.id] = setTimeout(() => {
+                dispatch(clearRecurringTaskExcuse(recurringTask.id));
+                delete recurringTimersRef.current[recurringTask.id];
               }, delay);
             }
           }
         });
 
-        dispatch(setRecurringTasks(fetchedTasks));
+        dispatch(setRecurringTasks(fetchedRecurringTasks));
         setRecurringTasksReady(true);
       })
       .catch(console.log);

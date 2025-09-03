@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TaskExcuse } from './taskExcuse.entity';
@@ -31,17 +31,30 @@ export class TaskExcusesService {
       const task = await this.tasksRepository.findOneBy({ id: excuseData.taskId });
     
       if (task) {
-        const excuse: TaskExcuse = this.excusesRepository.create({
-          content: excuseData.content,
-          date: excuseData.date,
-          duration: excuseData.duration,
-          task: task,
-          owner: user
-        });
-        const createdExcuse: TaskExcuse = await this.excusesRepository.save(excuse);
-        delete createdExcuse.owner;
-        delete createdExcuse.task;
-        return createdExcuse;
+        const existingActiveExcuse: TaskExcuse = await this.excusesRepository
+          .createQueryBuilder("excuse")
+          .leftJoinAndSelect("excuse.owner", "owner")
+          .where("excuse.taskId = :id", { id: task.id })
+          .andWhere("owner.id = :ownerId", { ownerId: owner.id })
+          .andWhere("excuse.date + excuse.duration > NOW()")
+          .getOne();
+
+        if (!existingActiveExcuse) {
+          const excuse: TaskExcuse = this.excusesRepository.create({
+            content: excuseData.content,
+            date: excuseData.date,
+            duration: excuseData.duration,
+            task: task,
+            owner: user
+          });
+
+          const createdExcuse: TaskExcuse = await this.excusesRepository.save(excuse);
+          delete createdExcuse.owner;
+          delete createdExcuse.task;
+          return createdExcuse;
+        } else {
+          throw new ForbiddenException('Cannot create excuse! Task already currently excused!');
+        }
       } else {
         throw new NotFoundException('Cannot create excuse! Task does not exist!');
       }

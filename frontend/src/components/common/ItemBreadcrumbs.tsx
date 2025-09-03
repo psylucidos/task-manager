@@ -83,7 +83,7 @@ export default function ItemBreadcrumbs(props: ItemBreadcrumbsProps) {
     } else {
       setParentTaskNames(includeCurrentItem ? [currentItem.title] : []); // no parents
     }
-  }, []);
+  }, [currentItem]);
   
   return (
     <React.Fragment>

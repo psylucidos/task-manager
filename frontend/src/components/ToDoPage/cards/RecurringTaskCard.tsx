@@ -41,13 +41,13 @@ import ItemContentDate from '../../common/ItemContentDate';
 import { excuseDurationOptions } from './ExcuseDurationOptions';
 
 interface RecurringTaskCardProps {
-  taskData: RecurringTask;
+  recurringTaskData: RecurringTask;
   onMoveToNextTask: () => void;
 }
 
 export default function RecurringTaskCard(props: RecurringTaskCardProps) {
   // props
-  const taskData: RecurringTask = props.taskData;
+  const recurringTaskData: RecurringTask = props.recurringTaskData;
   const moveToNextTaskCallback = props.onMoveToNextTask;
 
   // hooks
@@ -64,9 +64,10 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
 
   const handleExcuseSubmission = () => {
     setExcuseLoading(true);
+
     api.post('/recurring/excuses/create', {
       content: excuseValue,
-      recurringTaskId: taskData.id,
+      recurringTaskId: recurringTaskData.id,
       date: dayjs.utc().toISOString(),
       duration: excuseDuration,
     })
@@ -87,7 +88,8 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
 
   const handleComplete = () => {
     setCompleteLoading(true);
-    api.put(`/recurring/complete/${taskData.id}`, {
+
+    api.put(`/recurring/complete/${recurringTaskData.id}`, {
       date: dayjs().startOf('day').utc().toISOString()
     })
       .then((res) => {
@@ -103,7 +105,8 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
 
   const handlePermComplete = () => {
     setPermCompleteLoading(true);
-    api.put(`/recurring/permcomplete/${taskData.id}`, {
+    
+    api.put(`/recurring/permcomplete/${recurringTaskData.id}`, {
       date: dayjs().startOf('day').utc().toISOString()
     })
       .then((res) => {
@@ -147,45 +150,45 @@ export default function RecurringTaskCard(props: RecurringTaskCardProps) {
             <RestartAltIcon sx={{
               mb: '-3px',
               mr: '2px'
-            }} />{taskData.title}
+            }} />{recurringTaskData.title}
           </React.Fragment>
         }
         subheader={
           <React.Fragment>
-            {taskData.dueDate &&
-              <ItemContentDate itemData={taskData} itemType="recurring" />
+            {recurringTaskData.dueDate &&
+              <ItemContentDate itemData={recurringTaskData} itemType="recurring" />
             }
             <FlagIcon sx={{
               height: '18px',
               width: '20px',
               marginBottom: '-4px',
-              ml: taskData.dueDate ? '4px' : ''
-            }} />{convertPriorityToString(taskData.priority)} 
+              ml: recurringTaskData.dueDate ? '4px' : ''
+            }} />{convertPriorityToString(recurringTaskData.priority)} 
             <ElectricBoltIcon sx={{
               height: '18px',
               width: '20px',
               marginBottom: '-4px',
               marginLeft: '8px'
-            }} />{convertEnergyToString(taskData.energy)} 
+            }} />{convertEnergyToString(recurringTaskData.energy)} 
             <AccessAlarmIcon sx={{
               height: '18px',
               width: '20px',
               marginBottom: '-4px',
               marginLeft: '8px'
-            }} />{convertTimeToMinutesString(taskData.time)}
+            }} />{convertTimeToMinutesString(recurringTaskData.time)}
           </React.Fragment>
         }
         action={ isMobile ? null : actions }
       />
       <CardContent sx={{ pt: 0 }}>
         <ItemBreadcrumbs
-          currentItem={taskData}
+          currentItem={recurringTaskData}
           itemType="recurring"
           includeCurrentItem={true}
         />
 
-        { taskData.description && 
-          <Typography>{taskData.description.split('\n').map((line, index) => (
+        { recurringTaskData.description && 
+          <Typography>{recurringTaskData.description.split('\n').map((line, index) => (
             <React.Fragment key={index}>
               {line}
               <br />

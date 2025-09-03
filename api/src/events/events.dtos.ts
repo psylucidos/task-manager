@@ -1,4 +1,4 @@
-import { IsInt, Min, Max, IsNotEmpty, IsBoolean, IsString, IsOptional, IsNumber, IsISO8601, IsMilitaryTime } from 'class-validator';
+import { IsInt, Min, Max, IsNotEmpty, IsBoolean, IsString, IsOptional, IsNumber, IsISO8601 } from 'class-validator';
 import { Event } from './event.entity';
 
 export class CreateEventDto {

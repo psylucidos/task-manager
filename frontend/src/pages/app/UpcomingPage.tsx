@@ -31,7 +31,7 @@ export default function UpcomingPage() {
   const fetchTasks = async () => {
     setTasksReady(false);
 
-    api.get(`/tasks/normalized/get`)
+    api.get(`/tasks/normalized/get/upcoming`)
       .then((res) => {
         console.log(res);
         const fetchedTasks: Task[] = res.data;
@@ -62,9 +62,9 @@ export default function UpcomingPage() {
     api.get(`/recurring/get`)
       .then((res) => {
         console.log(res);
-        const fetchedTasks: RecurringTask[] = res.data;
+        const fetchedRecurringTasks: RecurringTask[] = res.data;
 
-        dispatch(setRecurringTasks(fetchedTasks));
+        dispatch(setRecurringTasks(fetchedRecurringTasks));
         setRecurringTasksReady(true);
       })
       .catch(console.log);

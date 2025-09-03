@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DeleteResult, IsNull, Not, Repository, SelectQueryBuilder } from 'typeorm';
+import { DeleteResult, Repository, SelectQueryBuilder } from 'typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
@@ -415,6 +415,7 @@ export class NormalizedTasksService {
     const task: Task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } } });
     if (task) {
       const result: DeleteResult = await this.tasksRepository.delete({ id, owner: { id: owner.id } });
+      
       return result;
     } else {
       throw new NotFoundException('Task not found!');

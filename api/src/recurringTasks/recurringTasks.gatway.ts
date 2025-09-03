@@ -5,7 +5,6 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from "@nestjs/websockets";
-
 import { Server, Socket } from "socket.io";
 import { RecurringTask } from "./recurringTask.entity";
 import { TaskManagerUser } from "src/users/user.entity";
@@ -40,30 +39,30 @@ export class RecurringTasksGateway implements OnGatewayInit, OnGatewayConnection
     this.userSocketsMap.get(user.id)?.delete(client.id);
   }
 
-  broadcastRecurringTaskUpdated(owner: TaskManagerUser, task: RecurringTask) {
+  broadcastRecurringTaskUpdated(owner: TaskManagerUser, recurringTask: RecurringTask) {
     const sockets = this.userSocketsMap.get(owner.id);
     if (!sockets) { return; }
 
     sockets.forEach((socketId) => {
-      this.server.to(socketId).emit('recurring.updated', { task });
+      this.server.to(socketId).emit('recurring.updated', { recurringTask });
     });
   }
 
-  broadcastRecurringTaskCreated(owner: TaskManagerUser, task: RecurringTask) {
+  broadcastRecurringTaskCreated(owner: TaskManagerUser, recurringTask: RecurringTask) {
     const sockets = this.userSocketsMap.get(owner.id);
     if (!sockets) { return; }
 
     sockets.forEach((socketId) => {
-      this.server.to(socketId).emit('recurring.created', { task });
+      this.server.to(socketId).emit('recurring.created', { recurringTask });
     });
   }
 
-  broadcastRecurringTaskDeleted(owner: TaskManagerUser, taskId: number) {
+  broadcastRecurringTaskDeleted(owner: TaskManagerUser, recurringTaskId: number) {
     const sockets = this.userSocketsMap.get(owner.id);
     if (!sockets) { return; }
 
     sockets.forEach((socketId) => {
-      this.server.to(socketId).emit('recurring.deleted', { taskId });
+      this.server.to(socketId).emit('recurring.deleted', { recurringTaskId });
     });
   }
 }

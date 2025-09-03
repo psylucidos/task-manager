@@ -2,7 +2,6 @@ import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, Ht
 import { NormalizedTasksService } from './tasks.service';
 import { AuthGuard } from '@nestjs/passport';
 import { CreateTaskDto, UpdateTaskDto, NormalizedTask, TaskWithExcuseData } from './tasks.dtos';
-import { Task } from './task.entity';
 import { TasksGateway } from './tasks.gateway';
 import { DeleteResult } from 'typeorm';
 
@@ -84,9 +83,11 @@ export class NormalizedTasksController {
   @HttpCode(200)
   async deleteTask(@Request() req, @Param('id') id: number): Promise<Object> {
     const deleteResult: DeleteResult = await this.normalizedTasksService.deleteTask(req.user, id);
+
     if (deleteResult.affected) {
       this.tasksGateway.broadcastTaskDeleted(req.user, id);
     }
+    
     return deleteResult;
   }
 }

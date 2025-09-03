@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Request, HttpCode } from '@nestjs/common';
 import { Task } from '../tasks/task.entity';
 import { AuthGuard } from '@nestjs/passport';
 import { TodoDto } from './todo.dtos';
