@@ -1,6 +1,6 @@
 import { Middleware } from '@reduxjs/toolkit';
 import { initializeSocket, getSocket } from '../../socket';
-import { updateTask, deleteTask, createTask } from '../slices/tasksSlice';
+import { updateTask, deleteTask, createTask, updateTaskMiniTask, deleteTaskMiniTask, createTaskMiniTask } from '../slices/tasksSlice';
 import { setToken, clearToken, setSocketInitialized  } from '../slices/authSlice';
 import { createEvent, deleteEvent, updateEvent } from '../slices/eventsSlice';
 import { createRecurringTask, deleteRecurringTask, updateRecurringTask } from '../slices/recurringTaskSlice';
@@ -69,6 +69,22 @@ export const socketMiddleware: Middleware = store => next => action => {
         } else {
           store.dispatch(createTask(createdData.task));
         }
+      });
+
+      // mini tasks
+      socket.on('miniTask.updated', (updateData) => {
+        console.log('mini task updated', updateData);
+        store.dispatch(updateTaskMiniTask(updateData.miniTask));
+      });
+
+      socket.on('miniTask.deleted', (miniTaskId) => {
+        console.log('mini task deleted', miniTaskId)
+        store.dispatch(deleteTaskMiniTask(Number(miniTaskId.miniTaskId)));
+      });
+
+      socket.on('miniTask.created', (createdData) => {
+        console.log('mini task creatred', createdData);
+        store.dispatch(createTaskMiniTask(createdData.miniTask));
       });
 
       // events

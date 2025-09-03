@@ -33,6 +33,7 @@ import TaskItemContent from './TaskItemContent';
 import TaskItemActions from './TaskItemActions';
 import EventDialog from '../EventItem/EventDialog';
 import RecurringTaskDialog from '../RecurringTaskItem/RecurringTaskDialog';
+import MiniTaskList from './MiniTaskList';
 
 interface TaskItemProps {
   padding: number;
@@ -125,6 +126,11 @@ export default function TaskItem(props: TaskItemProps) {
         <TaskList
           parentTaskId={localTask.id}
           padding={inheritedPadding}
+        />
+
+        <MiniTaskList
+          parentTaskId={localTask.id}
+          padding={inheritedPadding + 4}
         />
       </Collapse>
 

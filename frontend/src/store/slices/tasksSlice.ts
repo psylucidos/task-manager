@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 // types
 import Task from '../../interfaces/Task.interface';
+import MiniTask from '../../interfaces/MiniTask.interface';
 
 interface TasksState {
   normalizedTasks: Task[];
@@ -38,6 +39,64 @@ const tasksSlice = createSlice({
         )
         .sort(sortTasks);
     },
+    updateTaskMiniTask: (state, action: PayloadAction<MiniTask>) => {
+      state.normalizedTasks = state.normalizedTasks
+        .map((task: Task): Task => {
+          if (task.id === action.payload.parentTaskId) {
+            const currentTaskMiniTasks = task.miniTasks;
+            const updatedMiniTasks = currentTaskMiniTasks.map((miniTask: MiniTask) =>
+              miniTask.id === action.payload.id ? action.payload : miniTask
+            );
+
+            return {
+              ...task,
+              miniTasks: updatedMiniTasks
+            };
+          } else {
+            return task;
+          }
+        })
+        .sort(sortTasks);
+    },
+    deleteTaskMiniTask: (state, action: PayloadAction<number>) => {
+      state.normalizedTasks = state.normalizedTasks
+        .map((task: Task): Task => {
+          const targetMiniTaskIndex = task.miniTasks.findIndex((miniTask: MiniTask) => {
+            if (miniTask.id === action.payload) { return true; }
+            else { return false }
+          });
+
+          if (targetMiniTaskIndex > -1) {
+            console.log('found task to delete mini task! at ', task.title, 'with index', targetMiniTaskIndex);
+            const currentTaskMiniTasks = [...task.miniTasks];
+            currentTaskMiniTasks.splice(targetMiniTaskIndex, 1);
+
+            return {
+              ...task,
+              miniTasks: currentTaskMiniTasks
+            };
+          } else {
+            return task;
+          }
+        })
+        .sort(sortTasks);
+    },
+    createTaskMiniTask: (state, action: PayloadAction<MiniTask>) => {
+      state.normalizedTasks = state.normalizedTasks
+        .map((task: Task): Task => {
+          if (task.id === action.payload.parentTaskId) {
+            const currentTaskMiniTasks = task.miniTasks;
+
+            return {
+              ...task,
+              miniTasks: [...currentTaskMiniTasks, action.payload]
+            };
+          } else {
+            return task;
+          }
+        })
+        .sort(sortTasks);
+    },
     deleteTask: (state, action: PayloadAction<number>) => {
       state.normalizedTasks = state.normalizedTasks.filter((task) => task.id !== action.payload);
     },
@@ -60,6 +119,9 @@ export const {
   updateTask,
   deleteTask,
   clearExcuse,
+  updateTaskMiniTask,
+  deleteTaskMiniTask,
+  createTaskMiniTask
 } = tasksSlice.actions;
 
 export default tasksSlice.reducer;
