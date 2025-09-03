@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EventExcuse } from './eventExcuse.entity';
@@ -31,17 +31,30 @@ export class EventExcusesService {
       const event: Event = await this.eventsRepository.findOneBy({ id: excuseData.eventId });
     
       if (event) {
-        const excuse: EventExcuse = this.excusesRepository.create({
-          content: excuseData.content,
-          date: excuseData.date,
-          duration: excuseData.duration,
-          event: event,
-          owner: user
-        });
-        const createdExcuse: EventExcuse = await this.excusesRepository.save(excuse);
-        delete createdExcuse.owner;
-        delete createdExcuse.event;
-        return createdExcuse;
+        const existingActiveExcuse: EventExcuse = await this.excusesRepository
+          .createQueryBuilder("excuse")
+          .leftJoinAndSelect("excuse.owner", "owner")
+          .where("excuse.eventId = :id", { id: event.id })
+          .andWhere("owner.id = :ownerId", { ownerId: owner.id })
+          .andWhere("excuse.date + excuse.duration > NOW()")
+          .getOne();
+
+        if (!existingActiveExcuse) {
+          const excuse: EventExcuse = this.excusesRepository.create({
+            content: excuseData.content,
+            date: excuseData.date,
+            duration: excuseData.duration,
+            event: event,
+            owner: user
+          });
+          
+          const createdExcuse: EventExcuse = await this.excusesRepository.save(excuse);
+          delete createdExcuse.owner;
+          delete createdExcuse.event;
+          return createdExcuse;
+        } else {
+          throw new ForbiddenException('Cannot create excuse! Event already currently excused!');
+        }
       } else {
         throw new NotFoundException('Cannot create excuse! Task does not exist!');
       }

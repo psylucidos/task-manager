@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RecurringTaskExcuse } from './recurringTaskExcuse.entity';
@@ -31,20 +31,32 @@ export class RecurringTaskExcusesService {
       const recurringTask = await this.recurringTasksRepository.findOneBy({ id: excuseData.recurringTaskId });
     
       if (recurringTask) {
-        const excuse: RecurringTaskExcuse = this.excusesRepository.create({
-          content: excuseData.content,
-          date: excuseData.date,
-          duration: excuseData.duration,
-          recurringTask: recurringTask,
-          owner: user
-        });
-        
-        const createdExcuse: RecurringTaskExcuse = await this.excusesRepository.save(excuse);
-        delete createdExcuse.owner;
-        delete createdExcuse.recurringTask;
-        return createdExcuse;
+        const existingActiveExcuse: RecurringTaskExcuse = await this.excusesRepository
+          .createQueryBuilder("excuse")
+          .leftJoinAndSelect("excuse.owner", "owner")
+          .where("excuse.recurringTaskId = :id", { id: recurringTask.id })
+          .andWhere("owner.id = :ownerId", { ownerId: owner.id })
+          .andWhere("excuse.date + excuse.duration > NOW()")
+          .getOne();
+
+        if (!existingActiveExcuse) {
+          const excuse: RecurringTaskExcuse = this.excusesRepository.create({
+            content: excuseData.content,
+            date: excuseData.date,
+            duration: excuseData.duration,
+            recurringTask: recurringTask,
+            owner: user
+          });
+          
+          const createdExcuse: RecurringTaskExcuse = await this.excusesRepository.save(excuse);
+          delete createdExcuse.owner;
+          delete createdExcuse.recurringTask;
+          return createdExcuse;
+        } else {
+          throw new ForbiddenException('Cannot create excuse! Recurring task already currently excused!');
+        }
       } else {
-        throw new NotFoundException('Cannot create excuse! Task does not exist!');
+        throw new NotFoundException('Cannot create excuse! Recurring task does not exist!');
       }
     } else {
       throw new NotFoundException('Cannot create excuse! User does not exist!');
