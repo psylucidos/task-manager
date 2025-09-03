@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module';
 import { TasksModule } from './tasks/tasks.module';
 import { Task } from './tasks/task.entity';
 import { TaskExcuse } from './tasks/taskExcuses/taskExcuse.entity';
+import { MiniTask } from './tasks/miniTasks/miniTask.entity';
 
 import { UsersModule } from './users/users.module';
 import { TaskManagerUser } from './users/user.entity';
@@ -47,7 +48,8 @@ import { DashboardModule } from './dashboard/dashboard.module';
         Project,
         TaskExcuse,
         RecurringTaskExcuse,
-        EventExcuse
+        EventExcuse,
+        MiniTask
       ],
       synchronize: true,
     }),

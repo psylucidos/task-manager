@@ -35,6 +35,7 @@ export class NormalizedTasksService {
     return this.tasksRepository
       .createQueryBuilder('task')
       .leftJoinAndSelect('task.subtasks', 'subtask')
+      .leftJoinAndSelect('task.miniTasks', 'mini_task')
       .addSelect(`
         EXISTS (
           SELECT 1
