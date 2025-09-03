@@ -40,6 +40,11 @@ interface TaskListProps {
   parentTaskId: number | null;
 }
 
+interface TaskListItem {
+  type: 'task' | 'recurring' | 'event';
+  data: Task | RecurringTask | Event;
+}
+
 export default function TaskList(props: TaskListProps) {
   const inheritedPadding: number = props.padding;
   const localParentTaskId: number | null = props.parentTaskId;
@@ -54,14 +59,38 @@ export default function TaskList(props: TaskListProps) {
   const parentTaskRaw = useSelector(selectParentTask);
   const localParentTask: Task | null = parentTaskRaw ?? null;
 
-  const localUncompletedTasks = useSelector(selectUncompleteTasksByParentId(localParentTaskId));
-  const localCompletedTasks: Task[] = useSelector(selectCompleteTasksByParentId(localParentTaskId));
+  const uncompleteTasksSelector = React.useMemo(
+    () => selectUncompleteTasksByParentId(localParentTaskId),
+    [localParentTaskId]
+  );
+  const localUncompletedTasks = useSelector(uncompleteTasksSelector);
+  const completeTasksSelector = React.useMemo(
+    () => selectCompleteTasksByParentId(localParentTaskId),
+    [localParentTaskId]
+  );
+  const localCompletedTasks: Task[] = useSelector(completeTasksSelector);
 
-  const localUncompletedEvents: Event[] = useSelector(selectUncompleteEventsByParentId(localParentTaskId));
-  const localCompletedEvents: Event[] = useSelector(selectCompleteEventsByParentId(localParentTaskId));
+  const uncompletedEventsSelector = React.useMemo(
+    () => selectUncompleteEventsByParentId(localParentTaskId),
+    [localParentTaskId]
+  );
+  const localUncompletedEvents: Event[] = useSelector(uncompletedEventsSelector);
+  const completedEventsSelector = React.useMemo(
+    () => selectCompleteEventsByParentId(localParentTaskId),
+    [localParentTaskId]
+  );
+  const localCompletedEvents: Event[] = useSelector(completedEventsSelector);
 
-  const localUncompleteRecurringTasks: RecurringTask[] = useSelector(selectUncompleteRecurringTasksByParentId(localParentTaskId));
-  const localCompleteRecurringTasks: RecurringTask[] = useSelector(selectCompleteRecurringTasksByParentId(localParentTaskId));
+  const uncompletedRecurringTasksSelector = React.useMemo(
+    () => selectUncompleteRecurringTasksByParentId(localParentTaskId),
+    [localParentTaskId]
+  );
+  const localUncompleteRecurringTasks: RecurringTask[] = useSelector(uncompletedRecurringTasksSelector);
+  const completedRecurringTasksSelector = React.useMemo(
+    () => selectCompleteRecurringTasksByParentId(localParentTaskId),
+    [localParentTaskId]
+  );
+  const localCompleteRecurringTasks: RecurringTask[] = useSelector(completedRecurringTasksSelector);
 
   // local state for managing whether completed subtasks are shown, set to true if the parent task is completed
   const [ showCompletedSubtasks, setShowCompletedSubtasks ] = React.useState<boolean>(localParentTask ? localParentTask.completed : false);
@@ -83,6 +112,108 @@ export default function TaskList(props: TaskListProps) {
 
   const openEventDialog = () => setAddEventDialogStatus(true);
   const closeEventDialog = () => setAddEventDialogStatus(false);
+
+  const buildTaskLists = () => {
+    const uncompleteFlatList: TaskListItem[] = [];
+    const completeFlatList: TaskListItem[] = [];
+
+    for (let i = 0; i < localUncompletedTasks.length; i += 1) {
+      uncompleteFlatList.push({ type: 'task', data: localUncompletedTasks[i], });
+    }
+
+    for (let i = 0; i < localCompletedTasks.length; i += 1) {
+      completeFlatList.push({ type: 'task', data: localCompletedTasks[i], });
+    }
+
+    for (let i = 0; i < localUncompletedEvents.length; i += 1) {
+      uncompleteFlatList.push({ type: 'event', data: localUncompletedEvents[i], });
+    }
+
+    for (let i = 0; i < localCompletedEvents.length; i += 1) {
+      completeFlatList.push({ type: 'event', data: localCompletedEvents[i], });
+    }
+
+    for (let i = 0; i < localUncompleteRecurringTasks.length; i += 1) {
+      uncompleteFlatList.push({ type: 'recurring', data: localUncompleteRecurringTasks[i], });
+    }
+
+    for (let i = 0; i < localCompleteRecurringTasks.length; i += 1) {
+      completeFlatList.push({ type: 'recurring', data: localCompleteRecurringTasks[i], });
+    }
+
+    const extractDateFromItem = (item: TaskListItem): string | null => {
+      if (item.type === 'task') return (item.data as Task).dueDate;
+      if (item.type === 'recurring') return (item.data as RecurringTask).dueDate || null;
+      if (item.type === 'event') return (item.data as Event).startTime;
+      return null;
+    }
+
+    const sortItems = (a: TaskListItem, b: TaskListItem) => {
+      let aDueDateString: string | null = extractDateFromItem(a);
+      let bDueDateString: string | null = extractDateFromItem(b);
+      let aTime = aDueDateString ? new Date(aDueDateString).getTime() : 3000000000000;
+      let bTime = bDueDateString ? new Date(bDueDateString).getTime() : 3000000000000;
+
+      if (aTime === bTime) { // if both have the same due date
+        const priorityDiff: number = b.data.priority - a.data.priority;
+        
+        if (priorityDiff === 0) {
+          return a.data.title.localeCompare(b.data.title); // sort alphabetically
+        } else {
+          return priorityDiff; // sort by priority
+        }
+      } else {
+        return aTime - bTime; // sort by due date
+      }
+    };
+
+    const sortedUncompleteList = [...uncompleteFlatList].sort(sortItems);
+    const sortedCompleteList = [...completeFlatList].sort(sortItems);
+
+    return {
+      sortedUncompleteList,
+      sortedCompleteList,
+    }
+  }
+
+  // sorted complete and uncomplete item list
+  const { sortedUncompleteList, sortedCompleteList } = buildTaskLists();
+  const uncompleteTaskListItems = sortedUncompleteList;
+  const completeTaskListItems = sortedCompleteList;
+
+  const renderTaskListItems = (item: TaskListItem, i: number) => {
+    if (item.type === 'task') {
+      // render task
+      return (
+        <TaskItem
+          key={i}
+          taskId={item.data.id}
+          parentTaskId={localParentTaskId}
+          padding={inheritedPadding + 4}
+        />
+      );
+    } else if (item.type === 'recurring') {
+      // render recurring
+      return (
+        <TaskListRecurringItem
+          key={i}
+          recurringTaskId={item.data.id}
+          parentTaskId={localParentTaskId}
+          padding={inheritedPadding + 4}
+        />
+      );
+    } else if (item.type === 'event') {
+      // render event
+      return (
+        <EventItem
+          key={i}
+          eventId={item.data.id}
+          parentTaskId={localParentTaskId}
+          padding={inheritedPadding + 4}
+        />
+      );
+    }
+  };
 
   return (
     <Box>
@@ -134,35 +265,8 @@ export default function TaskList(props: TaskListProps) {
           </Grid>
         }
 
-        {/* uncomplete events list */}
-        { localUncompletedEvents.map((event: Event) =>
-          <EventItem
-            key={event.id}
-            eventId={event.id}
-            parentTaskId={localParentTaskId}
-            padding={inheritedPadding + 4}
-          />
-        )}
-
-        {/* uncomplete events list */}
-        { localUncompleteRecurringTasks.map((task: RecurringTask) =>
-          <TaskListRecurringItem
-            key={task.id}
-            recurringTaskId={task.id}
-            parentTaskId={localParentTaskId}
-            padding={inheritedPadding + 4}
-          />
-        )}
-
-        {/* uncomplete tasks list */}
-        { localUncompletedTasks.map((task: Task) =>
-          <TaskItem
-            key={task.id}
-            taskId={task.id}
-            parentTaskId={localParentTaskId}
-            padding={inheritedPadding + 4}
-          />
-        )}
+        {/* rendered list of uncomplete tasks */}
+        { uncompleteTaskListItems.map(renderTaskListItems) }
 
         {/* show completed tasks dropdown button */}
         { ((localCompletedTasks.length > 0 || localCompletedEvents.length > 0 || localCompleteRecurringTasks.length > 0)
@@ -185,33 +289,8 @@ export default function TaskList(props: TaskListProps) {
         {/* collapse that contains list of completed tasks */}
         <Collapse in={showCompletedSubtasks} timeout="auto" unmountOnExit>
           <List component="div" disablePadding>
-            {/* complete events list */}
-            { localCompletedEvents.map((event: Event) =>
-              <EventItem
-                key={event.id}
-                eventId={event.id}
-                parentTaskId={localParentTaskId}
-                padding={inheritedPadding + 4}
-              />
-            )}
-            {/* complete recurring tasks list */}
-            { localCompleteRecurringTasks.map((task: RecurringTask) =>
-              <TaskListRecurringItem
-                key={task.id}
-                recurringTaskId={task.id}
-                parentTaskId={localParentTaskId}
-                padding={inheritedPadding + 4}
-              />
-            )}
-            {/* complete tasks list */}
-            {localCompletedTasks.map((task: Task) =>
-              <TaskItem
-                key={task.id}
-                taskId={task.id}
-                parentTaskId={localParentTaskId}
-                padding={inheritedPadding + 4}
-              />
-            )}
+            {/* rendered list of completed tasks */}
+            { completeTaskListItems.map(renderTaskListItems) }
           </List>
         </Collapse>
       </List>
