@@ -1,3 +1,4 @@
+import MiniTask from "./MiniTask.interface";
 import Project from "./Project.interface";
 
 export default interface NormalizedTask {
@@ -12,6 +13,7 @@ export default interface NormalizedTask {
   subtaskIds: number[];
   excused: boolean;
   excuseExpiresAt: string | null;
+  miniTasks: MiniTask[];
 
   createdDate: string | null;
   completedDate: string | null;

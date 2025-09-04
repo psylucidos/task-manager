@@ -11,11 +11,13 @@ import { Event } from '../events/event.entity';
 import { TasksGateway } from './tasks.gateway';
 import { EventsGateway } from 'src/events/events.gateway';
 import { RecurringTasksGateway } from 'src/recurringTasks/recurringTasks.gatway';
+import { MiniTasksModule } from './miniTasks/miniTasks.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Task, TaskManagerUser, Event, Project, RecurringTask]),
     TaskExcusesModule,
+    MiniTasksModule,
   ],
   providers: [NormalizedTasksService, TasksGateway, EventsGateway, RecurringTasksGateway],
   controllers: [NormalizedTasksController],

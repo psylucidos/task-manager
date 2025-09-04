@@ -99,7 +99,7 @@ export default function ToDoPage() {
   };
 
   React.useEffect(() => {
-    // fetch tasks for displaying ancestry breadcrumbs
+    // fetch tasks for displaying ancestry breadcrumbs and for dynamic modification of mini tasks
     fetchTasks();
   }, []);
 

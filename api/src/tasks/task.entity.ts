@@ -13,6 +13,7 @@ import { Project } from '../projects/project.entity';
 import { Event } from '../events/event.entity';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 import { TaskExcuse } from './taskExcuses/taskExcuse.entity';
+import { MiniTask } from './miniTasks/miniTask.entity';
 
 @Entity()
 @Tree("closure-table")
@@ -59,6 +60,9 @@ export class Task {
 
   @TreeChildren()
   subtasks: Task[];
+
+  @OneToMany(() => MiniTask, (miniTask) => miniTask.parentTask)
+  miniTasks: MiniTask[];
 
   @Column({ nullable: true })
   parentTaskId: number;

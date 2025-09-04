@@ -35,6 +35,7 @@ export class NormalizedTasksService {
     return this.tasksRepository
       .createQueryBuilder('task')
       .leftJoinAndSelect('task.subtasks', 'subtask')
+      .leftJoinAndSelect('task.miniTasks', 'mini_task')
       .addSelect(`
         EXISTS (
           SELECT 1
@@ -249,7 +250,14 @@ export class NormalizedTasksService {
   }
 
   async updateTask(owner: TaskManagerUser, id: number, updateData: Partial<Task>): Promise<TaskWithExcuseData> {
-    const taskToBeUpdated: Task = await this.tasksRepository.findOne({ where: { id, owner: { id: owner.id } }, relations: ['subtasks'] });
+    const taskToBeUpdated: Task = await this.tasksRepository.findOne({
+      where: {
+        id,
+        owner: { id: owner.id }
+      },
+      relations: ['subtasks', 'miniTasks'],
+    });
+
     let parentTaskProjectId = null;
     if (taskToBeUpdated) {
       // update parent
@@ -292,7 +300,8 @@ export class NormalizedTasksService {
       if (taskToBeUpdated.completed !== updateData?.completed) {
         if (updateData.completed) { // if task is being set to completed
           const allSubtasksCompleted: Boolean = taskToBeUpdated.subtasks.every(subtask => subtask.completed);
-          if (!allSubtasksCompleted) {
+          const allMiniTasksCompleted: Boolean = taskToBeUpdated.miniTasks.every(miniTask => miniTask.completed);
+          if (!allSubtasksCompleted || !allMiniTasksCompleted) {
             throw new ForbiddenException('Cannot complete task! All subtasks must be completed first!');
           }
           updateData.completedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();

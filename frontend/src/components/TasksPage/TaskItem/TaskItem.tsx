@@ -33,6 +33,7 @@ import TaskItemContent from './TaskItemContent';
 import TaskItemActions from './TaskItemActions';
 import EventDialog from '../EventItem/EventDialog';
 import RecurringTaskDialog from '../RecurringTaskItem/RecurringTaskDialog';
+import AddMiniTaskDialog from './AddMiniTaskDialog';
 
 interface TaskItemProps {
   padding: number;
@@ -58,6 +59,12 @@ export default function TaskItem(props: TaskItemProps) {
   const localEvents: Event[] = useSelector(selectEventsByParentId(taskId));
   const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(taskId));
 
+  const hasSubtasks =
+    localSubtasks.length
+    + localEvents.length
+    + localRecurringTasks.length
+    + localTask.miniTasks.length !== 0;
+
   // local state
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
   const [ itemIsHovered, setItemIsHovered ] = React.useState<boolean>(false);
@@ -70,6 +77,8 @@ export default function TaskItem(props: TaskItemProps) {
   const [ addEventDialogStatus, setAddEventDialogStatus ] = React.useState(false);
   // add recurring task dialog
   const [ addRecurringTaskDialogStatus, setAddRecurringTaskDialogStatus ] = React.useState(false);
+  // add recurring task dialog
+  const [ addMiniTaskDialogStatus, setAddMiniTaskDialogStatus ] = React.useState(false);
 
   const handleEditDialogSave = () => {
     setEditTaskDialogStatus(false);
@@ -79,6 +88,12 @@ export default function TaskItem(props: TaskItemProps) {
     event.stopPropagation(); // prevent dialog from opening when button clicked
     setShowSubtasks(!showSubtasks);
   }
+
+  React.useEffect(() => {
+    if (!hasSubtasks) {
+      setShowSubtasks(false);
+    }
+  }, [hasSubtasks])
 
   return (
     <Box>
@@ -93,9 +108,7 @@ export default function TaskItem(props: TaskItemProps) {
           sx={{ minWidth: isMobile ? 36 : 46, color: 'lightgrey' }}
         >
           <IconButton
-            disabled={
-              (localSubtasks.length + localEvents.length + localRecurringTasks.length) === 0
-            }
+            disabled={!hasSubtasks}
             sx={{ p: isMobile ? 1 : '' }}
             onClick={handleLocalDropdownClick}
           >
@@ -116,6 +129,7 @@ export default function TaskItem(props: TaskItemProps) {
           onOpenAddTaskDialog={() => { setAddTaskDialogStatus(true); }}
           onOpenAddEventDialog={() => { setAddEventDialogStatus(true); }}
           onOpenAddRecurringTaskDialog={() => { setAddRecurringTaskDialogStatus(true); }}
+          onOpenAddMiniTaskDialog={() => { setAddMiniTaskDialogStatus(true); }}
         />
       </ListItemButton>
       <Divider sx={{ ml: (isMobile ? inheritedPadding+1 : inheritedPadding), mr: isMobile ? '8px' : 'auto' }} />
@@ -167,6 +181,14 @@ export default function TaskItem(props: TaskItemProps) {
           parentTaskId={localTask.id}
           recurringTaskId={null}
           addMode={true}
+        /> }
+
+      {/* dialog for adding mini task */}
+      { addMiniTaskDialogStatus && 
+        <AddMiniTaskDialog 
+          onSave={() => { setShowSubtasks(true); setAddMiniTaskDialogStatus(false); }}
+          onCancel={() => { setAddMiniTaskDialogStatus(false); }}
+          parentTaskId={localTask.id}
         /> }
     </Box>
   );
