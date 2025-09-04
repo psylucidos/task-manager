@@ -55,10 +55,10 @@ export default function TaskCard(props: TaskCardProps) {
   // props
   const taskData = props.taskData;
   const moveToNextTaskCallback = props.onMoveToNextTask;
-  const uncompleteMiniTasks: number =
-    (useSelector(selectTaskById(taskData.id)) as Task)
-    .miniTasks
-    .filter((miniTask) => !miniTask.completed).length;
+  const taskFromRedux: Task | undefined = useSelector(selectTaskById(taskData.id));
+  const uncompleteMiniTasks: number = taskFromRedux
+    ? taskFromRedux.miniTasks.filter((miniTask) => !miniTask.completed).length
+    : 0;
 
   // hooks
   const theme = useTheme();
