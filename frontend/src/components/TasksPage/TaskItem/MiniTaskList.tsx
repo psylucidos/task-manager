@@ -130,8 +130,9 @@ function MiniTaskListItem({ item, inheritedPadding, isMobile, parentTask }: Mini
         {isInEditMode ? (
           <TextField
             size="small"
-            variant="outlined"
+            variant="standard"
             autoFocus
+            fullWidth
             onBlur={onCancelTitleText}
             onChange={(e) => setLocalTitleText(e.target.value)}
             onKeyDown={(e) => { if (e.code === 'Enter') onSaveTitleText(localTitleText); }}

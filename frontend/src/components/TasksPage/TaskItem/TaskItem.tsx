@@ -59,6 +59,12 @@ export default function TaskItem(props: TaskItemProps) {
   const localEvents: Event[] = useSelector(selectEventsByParentId(taskId));
   const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(taskId));
 
+  const hasSubtasks =
+    localSubtasks.length
+    + localEvents.length
+    + localRecurringTasks.length
+    + localTask.miniTasks.length !== 0;
+
   // local state
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
   const [ itemIsHovered, setItemIsHovered ] = React.useState<boolean>(false);
@@ -83,6 +89,12 @@ export default function TaskItem(props: TaskItemProps) {
     setShowSubtasks(!showSubtasks);
   }
 
+  React.useEffect(() => {
+    if (!hasSubtasks) {
+      setShowSubtasks(false);
+    }
+  }, [hasSubtasks])
+
   return (
     <Box>
       <ListItemButton
@@ -96,9 +108,7 @@ export default function TaskItem(props: TaskItemProps) {
           sx={{ minWidth: isMobile ? 36 : 46, color: 'lightgrey' }}
         >
           <IconButton
-            disabled={
-              (localSubtasks.length + localEvents.length + localRecurringTasks.length + localTask.miniTasks.length) === 0
-            }
+            disabled={!hasSubtasks}
             sx={{ p: isMobile ? 1 : '' }}
             onClick={handleLocalDropdownClick}
           >

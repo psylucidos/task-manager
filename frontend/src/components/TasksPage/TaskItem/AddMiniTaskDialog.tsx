@@ -93,13 +93,14 @@ export default function AddMiniTaskDialog(props: TaskDialogProps) {
         />
       </DialogTitle>
       <Divider />
-      <DialogContent sx={{ px: isMobile ? 2 : '' }}>
+      <DialogContent sx={{ px: isMobile ? 2 : '', py: 0.5 }}>
         <Grid sx={{ mb: 2 }} container spacing={1}>
           <Grid size={12} >
             <TextField
               value={newMiniTaskTitle}
               onChange={(e) => { setNewMiniTaskTitle(e.target.value); }}
-              sx={{ mt: 0 }}
+              onKeyDown={(e) => { if (e.code === 'Enter') handleDialogSave() }}
+              sx={{ my: 0 }}
               autoFocus
               required
               margin="dense"

@@ -282,7 +282,7 @@ export default function TaskList(props: TaskListProps) {
         { ((localCompletedTasks.length > 0
         || localCompletedEvents.length > 0
         || localCompleteRecurringTasks.length > 0
-        || (localParentTask ? localParentTask.miniTasks.length > 0 : false))
+        || (localParentTask ? localParentTask.miniTasks.filter((miniTask) => miniTask.completed).length > 0 : false))
           && !localParentTask?.completed) &&
           <ListItemButton
             onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
