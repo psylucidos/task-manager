@@ -34,6 +34,7 @@ import TaskDialog from './TaskItem/TaskDialog';
 import TaskItem from './TaskItem/TaskItem';
 import EventItem from './EventItem/EventItem';
 import EventDialog from './EventItem/EventDialog';
+import MiniTaskList from './TaskItem/MiniTaskList';
 
 interface TaskListProps {
   padding: number;
@@ -268,8 +269,20 @@ export default function TaskList(props: TaskListProps) {
         {/* rendered list of uncomplete tasks */}
         { uncompleteTaskListItems.map(renderTaskListItems) }
 
+        {/* rendered list of uncomplete mini tasks */}
+        { (localParentTaskId !== null) && (
+          <MiniTaskList
+            parentTaskId={localParentTaskId}
+            padding={inheritedPadding + 4}
+            isCompletedList={false}
+          />
+        )}
+
         {/* show completed tasks dropdown button */}
-        { ((localCompletedTasks.length > 0 || localCompletedEvents.length > 0 || localCompleteRecurringTasks.length > 0)
+        { ((localCompletedTasks.length > 0
+        || localCompletedEvents.length > 0
+        || localCompleteRecurringTasks.length > 0
+        || (localParentTask ? localParentTask.miniTasks.length > 0 : false))
           && !localParentTask?.completed) &&
           <ListItemButton
             onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
@@ -291,6 +304,15 @@ export default function TaskList(props: TaskListProps) {
           <List component="div" disablePadding>
             {/* rendered list of completed tasks */}
             { completeTaskListItems.map(renderTaskListItems) }
+
+            {/* rendered list of completed mini tasks */}
+            { (localParentTaskId !== null) && (
+              <MiniTaskList
+                parentTaskId={localParentTaskId}
+                padding={inheritedPadding + 4}
+                isCompletedList={true}
+              />
+            )}
           </List>
         </Collapse>
       </List>

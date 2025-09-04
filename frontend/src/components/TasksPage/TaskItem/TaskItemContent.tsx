@@ -25,6 +25,7 @@ import Project from '../../../interfaces/Project.interface';
 // components
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
+import MiniTask from '../../../interfaces/MiniTask.interface';
 
 interface TaskListItemContentProps {
   taskId: number;
@@ -50,8 +51,9 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
   const completedItemsCount =
     localSubtasks.filter(completedFilter).length +
     localEvents.filter(completedFilter).length +
-    localRecurringTasks.filter((task: RecurringTask) => task.permanentlyCompleted).length;
-  const totalItemsCount = localSubtasks.length + localEvents.length + localRecurringTasks.length;
+    localRecurringTasks.filter((task: RecurringTask) => task.permanentlyCompleted).length +
+    localTask.miniTasks.filter((miniTask: MiniTask) => miniTask.completed).length;
+  const totalItemsCount = localSubtasks.length + localEvents.length + localRecurringTasks.length + localTask.miniTasks.length;
 
   return (
     <ListItemText

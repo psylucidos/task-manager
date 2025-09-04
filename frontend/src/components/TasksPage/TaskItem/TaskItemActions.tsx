@@ -24,6 +24,7 @@ import AddCircleIcon from '@mui/icons-material/AddCircle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DoneIcon from '@mui/icons-material/Done';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { ClearIcon } from '@mui/x-date-pickers';
 // dayjs
 import dayjs from 'dayjs';
@@ -41,6 +42,7 @@ import Event from '../../../interfaces/Event.interface';
 import RecurringTask from '../../../interfaces/RecurringTask.interface';
 // axios
 import api from '../../../axios';
+import MiniTask from '../../../interfaces/MiniTask.interface';
 
 interface TaskItemActionsProps {
   taskId: number;
@@ -49,6 +51,7 @@ interface TaskItemActionsProps {
   onOpenAddTaskDialog: () => void;
   onOpenAddEventDialog: () => void;
   onOpenAddRecurringTaskDialog: () => void;
+  onOpenAddMiniTaskDialog: () => void;
 }
 
 export default function TaskItemActions(props: TaskItemActionsProps) {
@@ -64,6 +67,7 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
   const addTaskDialogCallback = props.onOpenAddTaskDialog;
   const addEventDialogCallback = props.onOpenAddEventDialog;
   const addRecurringTaskDialogCallback = props.onOpenAddRecurringTaskDialog;
+  const addMiniTaskDialogCallback = props.onOpenAddMiniTaskDialog;
 
   // redux
   const localTask: Task = useSelector(selectTaskById(taskId)) as Task;
@@ -82,7 +86,8 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
   }
   const canCompleteTask: boolean = localSubtasks.filter(uncompleteFilter).length == 0 
     && localEvents.filter(uncompleteFilter).length == 0
-    && localRecurringTasks.filter((task: RecurringTask) => !task.permanentlyCompleted).length == 0;
+    && localRecurringTasks.filter((task: RecurringTask) => !task.permanentlyCompleted).length == 0
+    && localTask.miniTasks.filter((miniTask: MiniTask) => !miniTask.completed).length == 0;
 
   // local state
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
@@ -163,6 +168,18 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
                 onClick={(e) => { e.stopPropagation(); handleRemoveExcuse(); }}
               >
                 <ClearIcon />
+              </IconButton>
+            </Tooltip>
+          }
+
+          {/* add mini task button */}
+          { !localTask.completed &&
+            <Tooltip title="Add Mini Task">
+              <IconButton
+                sx={{ color: 'lightgrey' }}
+                onClick={(e) => { e.stopPropagation(); addMiniTaskDialogCallback(); }}
+              >
+                <AddCircleOutlineIcon />
               </IconButton>
             </Tooltip>
           }

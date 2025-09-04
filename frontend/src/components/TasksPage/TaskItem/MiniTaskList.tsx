@@ -32,7 +32,7 @@ import api from '../../../axios';
 interface MiniTaskListProps {
   padding: number;
   parentTaskId: number;
-  showProject?: boolean;
+  isCompletedList: boolean;
 }
 
 export default function MiniTaskList(props: MiniTaskListProps) {
@@ -43,7 +43,10 @@ export default function MiniTaskList(props: MiniTaskListProps) {
   // props
   const parentTaskId: number | null = props.parentTaskId;
   const parentTask: Task = useSelector(selectTaskById(parentTaskId)) as Task;
-  const miniTaskList: MiniTask[] = parentTask.miniTasks;
+  const isCompletedList = props.isCompletedList;
+  const miniTaskList: MiniTask[] = parentTask.miniTasks
+    .filter((miniTask: MiniTask) => miniTask.completed === isCompletedList)
+    .sort((a, b) => a.title.localeCompare(b.title)); // sort alphabetically
   const inheritedPadding: number = isMobile ? props.padding / 2 : props.padding;
 
   return (
@@ -103,9 +106,6 @@ function MiniTaskListItem({ item, inheritedPadding, isMobile, parentTask }: Mini
           '&.Mui-focusVisible': {
             backgroundColor: 'transparent', // removes focus highlight
           },
-          '&:hover': {
-            backgroundColor: 'transparent', // removes hover highlight
-          },
           '&.Mui-selected': {
             backgroundColor: 'transparent', // disable seelct highlight
           },
@@ -116,11 +116,11 @@ function MiniTaskListItem({ item, inheritedPadding, isMobile, parentTask }: Mini
         <Tooltip title={item.completed ? 'Uncomplete' : 'Complete'}>
           <ListItemIcon
             sx={{ minWidth: isMobile ? 36 : 46 }}
-            onClick={(e) => { e.stopPropagation(); onCompleteOrUncomplete(); }}
           >
             <IconButton
               sx={{ p: isMobile ? 1 : '', color: item.completed ? 'grey' : 'inherit' }}
               disabled={parentTask.completed}
+              onClick={(e) => { e.stopPropagation(); onCompleteOrUncomplete(); }}
             >
               {item.completed ? <CheckCircleOutlineIcon /> : <PanoramaFishEyeIcon />}
             </IconButton>

@@ -33,7 +33,7 @@ import TaskItemContent from './TaskItemContent';
 import TaskItemActions from './TaskItemActions';
 import EventDialog from '../EventItem/EventDialog';
 import RecurringTaskDialog from '../RecurringTaskItem/RecurringTaskDialog';
-import MiniTaskList from './MiniTaskList';
+import AddMiniTaskDialog from './AddMiniTaskDialog';
 
 interface TaskItemProps {
   padding: number;
@@ -71,6 +71,8 @@ export default function TaskItem(props: TaskItemProps) {
   const [ addEventDialogStatus, setAddEventDialogStatus ] = React.useState(false);
   // add recurring task dialog
   const [ addRecurringTaskDialogStatus, setAddRecurringTaskDialogStatus ] = React.useState(false);
+  // add recurring task dialog
+  const [ addMiniTaskDialogStatus, setAddMiniTaskDialogStatus ] = React.useState(false);
 
   const handleEditDialogSave = () => {
     setEditTaskDialogStatus(false);
@@ -95,7 +97,7 @@ export default function TaskItem(props: TaskItemProps) {
         >
           <IconButton
             disabled={
-              (localSubtasks.length + localEvents.length + localRecurringTasks.length) === 0
+              (localSubtasks.length + localEvents.length + localRecurringTasks.length + localTask.miniTasks.length) === 0
             }
             sx={{ p: isMobile ? 1 : '' }}
             onClick={handleLocalDropdownClick}
@@ -117,6 +119,7 @@ export default function TaskItem(props: TaskItemProps) {
           onOpenAddTaskDialog={() => { setAddTaskDialogStatus(true); }}
           onOpenAddEventDialog={() => { setAddEventDialogStatus(true); }}
           onOpenAddRecurringTaskDialog={() => { setAddRecurringTaskDialogStatus(true); }}
+          onOpenAddMiniTaskDialog={() => { setAddMiniTaskDialogStatus(true); }}
         />
       </ListItemButton>
       <Divider sx={{ ml: (isMobile ? inheritedPadding+1 : inheritedPadding), mr: isMobile ? '8px' : 'auto' }} />
@@ -126,11 +129,6 @@ export default function TaskItem(props: TaskItemProps) {
         <TaskList
           parentTaskId={localTask.id}
           padding={inheritedPadding}
-        />
-
-        <MiniTaskList
-          parentTaskId={localTask.id}
-          padding={inheritedPadding + 4}
         />
       </Collapse>
 
@@ -173,6 +171,14 @@ export default function TaskItem(props: TaskItemProps) {
           parentTaskId={localTask.id}
           recurringTaskId={null}
           addMode={true}
+        /> }
+
+      {/* dialog for adding mini task */}
+      { addMiniTaskDialogStatus && 
+        <AddMiniTaskDialog 
+          onSave={() => { setShowSubtasks(true); setAddMiniTaskDialogStatus(false); }}
+          onCancel={() => { setAddMiniTaskDialogStatus(false); }}
+          parentTaskId={localTask.id}
         /> }
     </Box>
   );
