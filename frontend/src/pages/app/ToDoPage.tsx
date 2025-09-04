@@ -63,6 +63,10 @@ export default function ToDoPage() {
         if (todoRes) {
           setTaskCounter(taskCounter + 1);
           setItemData(todoRes);
+          if (todoRes.type === 'task') {
+            // if the fetched item is a task, push in into redux for mini task manipulation later
+            dispatch(setTasks([todoRes.item as Task]));
+          }
           setPage(todoRes.type);
         } else {
           throw new Error('API response did not contain data!');

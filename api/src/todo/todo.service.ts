@@ -186,6 +186,7 @@ export class TodoService {
     const currentDate = dayjs().tz(owner.timezone).startOf('day').utc().toISOString();
     let tasksQuery = this.tasksRepository
       .createQueryBuilder('task')
+      .leftJoinAndSelect('task.miniTasks', 'mini_task')
       .where('task.ownerId = :ownerId', { ownerId: owner.id })
       .andWhere('task.completed = false')
       .andWhere('task.time <= :maxTime', { maxTime })

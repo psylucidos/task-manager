@@ -37,16 +37,28 @@ import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
 import { excuseDurationOptions } from './ExcuseDurationOptions';
+import MiniTaskList from '../../TasksPage/TaskItem/MiniTaskList';
+import { useSelector } from 'react-redux';
+import { selectTaskById } from '../../../store/selectors/taskSelectors';
 
 interface TaskCardProps {
   taskData: Task;
   onMoveToNextTask: () => void;
 }
 
+/*
+ * taskdata is passed in as an object
+ * task mini tasks are pulled from redux
+ * beware of this difference
+ */
 export default function TaskCard(props: TaskCardProps) {
   // props
   const taskData = props.taskData;
   const moveToNextTaskCallback = props.onMoveToNextTask;
+  const uncompleteMiniTasks: number =
+    (useSelector(selectTaskById(taskData.id)) as Task)
+    .miniTasks
+    .filter((miniTask) => !miniTask.completed).length;
 
   // hooks
   const theme = useTheme();
@@ -79,7 +91,7 @@ export default function TaskCard(props: TaskCardProps) {
       .finally(() => {
         setExcuseLoading(false);
         setExcuseDuration('');
-      })
+      });
   }
 
   const handleComplete = () => {
@@ -104,6 +116,7 @@ export default function TaskCard(props: TaskCardProps) {
         variant='contained'
         loading={completeLoading}
         onClick={handleComplete}
+        disabled={uncompleteMiniTasks !== 0}
         sx={{ width: isMobile ? '100%' : 'auto', mb: isMobile ? 1 : 0}}
       >
         <DoneIcon sx={{ pr: 1 }} /> Complete
@@ -157,6 +170,21 @@ export default function TaskCard(props: TaskCardProps) {
             </React.Fragment>
           ))}<br /></Typography>
         }
+
+        { taskData.miniTasks.length > 0 && (
+          <>
+            <MiniTaskList
+              parentTaskId={taskData.id}
+              padding={0}
+              isCompletedList={false}
+            />
+            <MiniTaskList
+              parentTaskId={taskData.id}
+              padding={0}
+              isCompletedList={true}
+            />
+          </>
+        )}
 
         {/* show action buttons here on mobile */}
         { isMobile && actions }
