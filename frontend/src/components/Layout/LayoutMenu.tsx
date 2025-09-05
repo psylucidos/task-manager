@@ -56,7 +56,6 @@ export default function LayoutMenu(props: LayoutMenuProps) {
   // redux
   const dispatch = useDispatch<AppDispatch>();
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
-  const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
   const localProjects: Project[] = useSelector(selectAllProjects());
 
   // local state
@@ -113,11 +112,8 @@ export default function LayoutMenu(props: LayoutMenuProps) {
   }
 
   React.useEffect(() => {
-    // fetch projects when socket connects/reconnects
-    if (socketConnected) {
-      fetchProjects();
-    }
-  }, [socketConnected]);
+    fetchProjects();
+  }, []);
 
   return (
     <Box sx={{ overflow: 'auto' }}>

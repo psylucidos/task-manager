@@ -27,6 +27,7 @@ export default function UpcomingPage() {
   const [ recurringTasksReady, setRecurringTasksReady ] = React.useState<boolean>(false);
 
   const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
+  const socketHasConnectedRef = React.useRef(false);
 
   const fetchTasks = async () => {
     setTasksReady(false);
@@ -71,11 +72,22 @@ export default function UpcomingPage() {
   };
 
   React.useEffect(() => {
-    // fetch data when socket connected/reconnected
+    fetchTasks();
+    fetchEvents();
+    fetchRecurringTasks();
+  }, []);
+
+  React.useEffect(() => {
     if (socketConnected) {
-      fetchTasks();
-      fetchEvents();
-      fetchRecurringTasks();
+      if (socketHasConnectedRef.current) {
+        // fetch again only on re-connects
+        fetchTasks();
+        fetchEvents();
+        fetchRecurringTasks();
+      } else {
+        // first connect, just mark as connected
+        socketHasConnectedRef.current = true;
+      }
     }
   }, [socketConnected]);
 
