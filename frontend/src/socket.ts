@@ -10,6 +10,7 @@ export const initializeSocket = (token: string) => {
       auth: {
         token,
       },
+      reconnectionAttempts: 3,
     });
   }
   return socket;

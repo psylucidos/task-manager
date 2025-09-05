@@ -33,6 +33,7 @@ export default function AppLayout() {
   const authToken = useSelector((state: RootState) => state.auth.token);
   const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
   const socketInitialized = useSelector((state: RootState) => state.auth.socketInitialized);
+  const reconnectionCountdown = useSelector((state: RootState) => state.auth.reconnectionCountdown);
   const apiError = useSelector((state: RootState) => state.apiErrors.error);
 
   const [ mobileOpen, setMobileOpen ] = React.useState(false);
@@ -171,7 +172,11 @@ export default function AppLayout() {
             horizontal: 'right'
           }}
         >
-          <Alert severity="error" sx={{ width: '100%' }}>Disconnected!</Alert>
+          <Alert severity="error" sx={{ width: '100%' }}>{
+            reconnectionCountdown === 0
+              ? 'Reconnecting...'
+              : `Disconnected (Retrying in ${reconnectionCountdown})`
+          }</Alert>
         </Snackbar>
       </Box>
     </Box>
