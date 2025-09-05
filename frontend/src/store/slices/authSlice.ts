@@ -5,6 +5,7 @@ interface AuthState {
   timezone: string | null;
   socketConnected: boolean;
   socketInitialized: boolean;
+  reconnectionCountdown: number;
 }
 
 const initialState: AuthState = {
@@ -12,6 +13,7 @@ const initialState: AuthState = {
   timezone: localStorage.getItem('timezone'),
   socketConnected: false,
   socketInitialized: false,
+  reconnectionCountdown: 0,
 };
 
 const authSlice = createSlice({
@@ -33,8 +35,18 @@ const authSlice = createSlice({
     setSocketInitialized: (state, action: PayloadAction<boolean>) => {
       state.socketInitialized = action.payload;
     },
+    setReconnectionCountdown: (state, action: PayloadAction<number>) => {
+      state.reconnectionCountdown = action.payload;
+    },
   },
 });
 
-export const { setToken, clearToken, setTimezone, setSocketConnected, setSocketInitialized } = authSlice.actions;
+export const {
+  setToken,
+  clearToken,
+  setTimezone,
+  setSocketConnected,
+  setSocketInitialized,
+  setReconnectionCountdown
+} = authSlice.actions;
 export default authSlice.reducer;

@@ -1,7 +1,7 @@
 import { Middleware } from '@reduxjs/toolkit';
 import { initializeSocket, getSocket } from '../../socket';
 import { updateTask, deleteTask, createTask, updateTaskMiniTask, deleteTaskMiniTask, createTaskMiniTask } from '../slices/tasksSlice';
-import { setToken, clearToken, setSocketInitialized  } from '../slices/authSlice';
+import { setToken, clearToken, setSocketInitialized, setReconnectionCountdown  } from '../slices/authSlice';
 import { createEvent, deleteEvent, updateEvent } from '../slices/eventsSlice';
 import { createRecurringTask, deleteRecurringTask, updateRecurringTask } from '../slices/recurringTaskSlice';
 import { RootState } from '../store';
@@ -34,10 +34,34 @@ export const socketMiddleware: Middleware = store => next => action => {
         store.dispatch(setSocketConnected(false));
       });
 
+      socket.io.on('reconnect', () => {
+        console.log('reconnected!');
+      });
+
+      socket.io.on('reconnect_failed', async () => {
+        console.log('reconnect failed!');
+
+        let counter = 10;
+
+        for (let i = 1; i <= 10; i += 1) {
+          setTimeout(() => {
+            counter -= 1;
+            store.dispatch(setReconnectionCountdown(counter));
+          }, i*1000);
+        }
+
+        setTimeout(() => {
+          // attempt to connect after 10 seconds
+          // if it fails again after 10 attempts, wait 10 seconds etc
+          socket.io.connect();
+          setReconnectionCountdown(0);
+        }, 10*1000);
+      });
+
       socket.on('connect_error', (err) => {
-        console.log('socket connection error', err);
+        // console.log('socket connection error', err);
         store.dispatch(setSocketConnected(false));
-      })
+      });
 
       socket.on('error', (err) => {
         console.log('socket error', err);

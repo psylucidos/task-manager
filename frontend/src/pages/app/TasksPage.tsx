@@ -131,9 +131,8 @@ export default function TasksPage() {
   }, [localSelectedProjectId, socketConnected]);
 
   React.useEffect(() => {
+    // when page unloaded
     return () => {
-      console.log('unloading!!');
-
       Object.values(taskTimersRef.current).forEach((id) => clearTimeout(id));
       taskTimersRef.current = [];
 

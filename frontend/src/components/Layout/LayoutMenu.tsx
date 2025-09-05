@@ -28,7 +28,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import { useNavigate } from 'react-router';
 // redux
 import { useSelector, useDispatch } from 'react-redux';
-import { AppDispatch } from '../../store/store';
+import { AppDispatch, RootState } from '../../store/store';
 import { selectSelectedProjectId, selectAllProjects } from '../../store/selectors/projectSelectors';
 import { setSelectedProject, setProjects, setBaseProjectId } from '../../store/slices/projectsSlice';
 // types
@@ -56,6 +56,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
   // redux
   const dispatch = useDispatch<AppDispatch>();
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
+  const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
   const localProjects: Project[] = useSelector(selectAllProjects());
 
   // local state
@@ -93,8 +94,7 @@ export default function LayoutMenu(props: LayoutMenuProps) {
     setFocusedProject(project);
   };
 
-  React.useEffect(() => {
-    // fetch projects when mounted
+  const fetchProjects = () => {
     api.get('/projects/get')
       .then((res) => {
         console.log(res);
@@ -109,8 +109,15 @@ export default function LayoutMenu(props: LayoutMenuProps) {
       })
       .catch((err) => {
         console.log(err);
-      })
-  }, []);
+      });
+  }
+
+  React.useEffect(() => {
+    // fetch projects when socket connects/reconnects
+    if (socketConnected) {
+      fetchProjects();
+    }
+  }, [socketConnected]);
 
   return (
     <Box sx={{ overflow: 'auto' }}>

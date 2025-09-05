@@ -71,12 +71,7 @@ export default function UpcomingPage() {
   };
 
   React.useEffect(() => {
-    fetchTasks();
-    fetchEvents();
-    fetchRecurringTasks();
-  }, []);
-
-  React.useEffect(() => {
+    // fetch data when socket connected/reconnected
     if (socketConnected) {
       fetchTasks();
       fetchEvents();
