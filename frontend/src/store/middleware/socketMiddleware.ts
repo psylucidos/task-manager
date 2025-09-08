@@ -49,12 +49,12 @@ export const socketMiddleware: Middleware = store => next => action => {
       });
 
       socket.io.on('reconnect', () => {
-        console.log('reconnected!');
+        console.log('socket reconnected!');
         currentlyRotatingAuth = false;
       });
 
       socket.io.on('reconnect_failed', async () => {
-        console.log('reconnect failed!');
+        console.log('socket reconnect failed!');
 
         let counter = 10;
 
@@ -79,6 +79,7 @@ export const socketMiddleware: Middleware = store => next => action => {
 
       // emitted by server before socket is disconnected due to auth token expiry
       socket.on('auth_expired', () => {
+        console.log('socket auth expired');
         // dont set redux socket disconnect to prevent reload
         currentlyRotatingAuth = true;
 
