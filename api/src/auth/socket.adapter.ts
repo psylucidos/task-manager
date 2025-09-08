@@ -21,6 +21,18 @@ export class AuthenticatedSocketIoAdapter extends IoAdapter {
 
         const payload = jwtService.verify(token);
         socket.data.user = payload;
+
+        // schedule disconnect at token expiry
+        const expiresAt = payload.exp * 1000; // exp is in seconds
+        const now = Date.now();
+        const ttl = expiresAt - now;
+        if (ttl > 0) {
+          setTimeout(() => {
+            socket.emit('auth_expired');
+            socket.disconnect(true);
+          }, ttl);
+        }
+
         next();
       } catch (err) {
         next(new Error('Unauthorized'));

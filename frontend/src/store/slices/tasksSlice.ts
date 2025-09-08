@@ -67,7 +67,6 @@ const tasksSlice = createSlice({
           });
 
           if (targetMiniTaskIndex > -1) {
-            console.log('found task to delete mini task! at ', task.title, 'with index', targetMiniTaskIndex);
             const currentTaskMiniTasks = [...task.miniTasks];
             currentTaskMiniTasks.splice(targetMiniTaskIndex, 1);
 

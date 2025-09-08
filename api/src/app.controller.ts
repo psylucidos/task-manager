@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards, Request, HttpCode } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards, Request, HttpCode, Get } from '@nestjs/common';
 import { AppService } from './app.service';
 import { AuthGuard } from '@nestjs/passport';
 
@@ -14,6 +14,12 @@ interface FeedbackData {
 @UseGuards(AuthGuard('jwt'))
 export class AppController {
   constructor(private readonly appService: AppService) {}
+
+  @Get('ping')
+  @HttpCode(200)
+  async authCheck(@Request() req): Promise<string> {
+    return 'OK';
+  }
 
   @Post('bug')
   @HttpCode(201)

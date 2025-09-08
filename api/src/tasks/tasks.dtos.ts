@@ -34,7 +34,6 @@ export class CreateTaskDto {
   dueDate?: string;
 
   @IsNumber()
-  @IsOptional()
   projectId: number;
 }
 

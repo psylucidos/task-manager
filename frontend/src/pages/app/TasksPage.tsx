@@ -29,6 +29,7 @@ export default function TasksPage() {
 
   const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
   const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
+  const socketHasConnectedRef = React.useRef(false);
 
   const taskTimersRef = React.useRef<Record<number, NodeJS.Timeout>>({});
   const eventTimersRef = React.useRef<Record<number, NodeJS.Timeout>>({});
@@ -123,13 +124,29 @@ export default function TasksPage() {
 
   React.useEffect(() => {
     // when selected project ID changes OR socket reconnect
-    if (localSelectedProjectId && socketConnected) {
+    if (localSelectedProjectId) {
       fetchTasks(localSelectedProjectId);
       fetchEvents(localSelectedProjectId);
       fetchRecurringTasks(localSelectedProjectId);
     }
-  }, [localSelectedProjectId, socketConnected]);
+  }, [localSelectedProjectId]);
 
+  React.useEffect(() => {
+    if (socketConnected) {
+      if (socketHasConnectedRef.current) {
+        // if a reconnection has occured fetch data
+        if (localSelectedProjectId) {
+          fetchTasks(localSelectedProjectId);
+          fetchEvents(localSelectedProjectId);
+          fetchRecurringTasks(localSelectedProjectId);
+        }
+      } else {
+        // for first connection dont refresh
+        socketHasConnectedRef.current = true;
+      }
+    }
+  }, [socketConnected]);
+  
   React.useEffect(() => {
     // when page unloaded
     return () => {
