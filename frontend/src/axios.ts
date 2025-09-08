@@ -57,7 +57,7 @@ api.interceptors.response.use(
       }
     }
 
-    if (!url.includes('auth')) {
+    if (!url.includes('auth') && !url.includes('ping')) {
       const message =
         error.response?.data?.message ||
         error.message ||
