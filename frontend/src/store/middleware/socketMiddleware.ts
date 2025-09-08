@@ -7,10 +7,21 @@ import { createRecurringTask, deleteRecurringTask, updateRecurringTask } from '.
 import { RootState } from '../store';
 import { setSelectedProject } from '../slices/projectsSlice';
 import { setSocketConnected } from '../slices/authSlice';
+import api from '../../axios';
 
 const selectSelectedProjectId = (state: RootState) => state.projects.selectedProjectId;
 
-let socketInitialized = false;
+let socketInitialized: boolean = false;
+let currentlyRotatingAuth: boolean = false;
+
+/* Socket connection flow
+ * 1. Try to connect with current auth token
+ * 2. If fails, catch in 'connect_error'
+ * 3. If unauthorized, make an axios request to /ping
+ * 4. Axios should catch the 401 and request for the generation of a new token
+ * 5. Axios interceptor will set new token state, calling the socketMiddleware function again
+ * 6. Reconnec with new access token
+ */
 
 export const socketMiddleware: Middleware = store => next => action => {
   // if the action is setToken
@@ -25,17 +36,21 @@ export const socketMiddleware: Middleware = store => next => action => {
       // socketio events
       socket.on('connect', () => {
         console.log('socket connected:', socket.id);
+        currentlyRotatingAuth = false;
         store.dispatch(setSocketConnected(true));
         store.dispatch(setSocketInitialized(true));
       });
 
       socket.on('disconnect', () => {
         console.log('socket disconnected');
-        store.dispatch(setSocketConnected(false));
+        if (!currentlyRotatingAuth) {
+          store.dispatch(setSocketConnected(false));
+        }
       });
 
       socket.io.on('reconnect', () => {
         console.log('reconnected!');
+        currentlyRotatingAuth = false;
       });
 
       socket.io.on('reconnect_failed', async () => {
@@ -58,14 +73,35 @@ export const socketMiddleware: Middleware = store => next => action => {
         }, 10*1000);
       });
 
-      socket.on('connect_error', (err) => {
-        // console.log('socket connection error', err);
+      socket.io.on('reconnect_error', (err) => {
         store.dispatch(setSocketConnected(false));
       });
 
-      socket.on('error', (err) => {
-        console.log('socket error', err);
-        store.dispatch(setSocketConnected(false));
+      // emitted by server before socket is disconnected due to auth token expiry
+      socket.on('auth_expired', () => {
+        // dont set redux socket disconnect to prevent reload
+        currentlyRotatingAuth = true;
+
+        // ping the api to check auth, if unauthorized, axios interceptors with fetch a new access token
+        api
+          .get('ping')
+          .catch(console.error);
+      });
+
+      socket.on('connect_error', (err) => {
+        console.log('socket connection error', err);
+
+        if (err.message === 'Unauthorized') {
+          socket.disconnect();
+          store.dispatch(setSocketConnected(false));
+
+          // ping the api to check auth, if unauthorized, axios interceptors with fetch a new access token
+          api
+            .get('ping')
+            .catch(console.error);
+        } else {
+          store.dispatch(setSocketConnected(false));
+        }
       });
 
       // tasks
@@ -166,6 +202,7 @@ export const socketMiddleware: Middleware = store => next => action => {
       // if the socket is initialized but the authToken has been updated
       try {
         const socket = getSocket();
+        // socket.disconnect();
         socket.auth = (cb) => cb({ token: authToken });
         socket.connect(); // triggers re-authentication
       } catch (e) {

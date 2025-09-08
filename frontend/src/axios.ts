@@ -23,29 +23,37 @@ api.interceptors.request.use(
   }
 );
 
+let currentlyRefreshingAuth: boolean = false;
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
     const url: string = error.request.responseURL;
-    
+
     if (!url.includes('auth') && error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      try {
-        const response = await api.post('/auth/refresh', {
-          refreshToken: localStorage.getItem('refreshToken'),
-        });
-        console.log(response);
+      if (!currentlyRefreshingAuth) {
+        currentlyRefreshingAuth = true;
+        
+        try {
+          const response = await api.post('/auth/refresh', {
+            refreshToken: localStorage.getItem('refreshToken'),
+          })
+            .finally(() => {
+              currentlyRefreshingAuth = false;
+            });
 
-        const newAccessToken = response.data.access_token;
-        store.dispatch(setToken(newAccessToken));
-        originalRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
-        localStorage.setItem('jwtToken', newAccessToken);
-        return axios(originalRequest);
-      } catch (err) {
-        store.dispatch(clearToken());
-        window.location.href = '/auth';
+          const newAccessToken = response.data.access_token;
+          store.dispatch(setToken(newAccessToken));
+          originalRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
+          localStorage.setItem('jwtToken', newAccessToken);
+          return axios(originalRequest);
+        } catch (err) {
+          store.dispatch(clearToken());
+          window.location.href = '/auth';
+        }
       }
     }
 

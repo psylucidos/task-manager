@@ -281,6 +281,18 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
                 <MenuItem
                   onClick={(e) => {
                     handleMobileMenuClose(e);
+                    addMiniTaskDialogCallback();
+                  }}
+                >
+                  <ListItemIcon>
+                    <AddCircleOutlineIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Add Mini Task" />
+                </MenuItem>
+
+                <MenuItem
+                  onClick={(e) => {
+                    handleMobileMenuClose(e);
                     addTaskDialogCallback();
                   }}
                 >

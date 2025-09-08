@@ -55,7 +55,7 @@ export default function AppLayout() {
   };
 
   React.useEffect(() => {
-    if (authToken) {
+    if (authToken && !socketConnected) {
       dispatch(setToken(authToken)); // force refresh of socket with token
     }
   }, []);
