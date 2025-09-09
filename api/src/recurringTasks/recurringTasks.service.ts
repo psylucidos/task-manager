@@ -158,9 +158,21 @@ export class RecurringTasksService {
     };
   
     const intervalUnit = unitMap[recurringTask.interval];
+    const allDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+    const selectedDays: string[] = recurringTask.selectedDays;
   
     while (dueDate.isBefore(now)) {
       dueDate = dueDate.add(1, intervalUnit);
+    }
+
+    if (recurringTask.interval === 'daily') {
+      for (let i = 0; i < 7; i += 1) {
+        if (selectedDays.includes(allDays[dueDate.day()])) {
+          break;
+        } else {
+          dueDate = dueDate.add(1, intervalUnit);
+        }
+      }
     }
   
     return dueDate;
@@ -241,6 +253,10 @@ export class RecurringTasksService {
   async createRecurringTask(owner: TaskManagerUser, recurringTaskData: Partial<RecurringTask>): Promise<RecurringTaskWithExcuseData> {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
 
+    if (recurringTaskData.interval === 'daily' && !recurringTaskData.selectedDays) {
+      throw new NotFoundException('Cannot create recurring task! Must have some active days!');
+    }
+
     if (user) {
       let parentTaskProjectId = null;
 
@@ -293,6 +309,10 @@ export class RecurringTasksService {
   }
 
   async updateRecurringTask(owner: TaskManagerUser, id: number, updateData: Partial<RecurringTask>): Promise<RecurringTaskWithExcuseData> {
+    if (updateData.interval === 'daily' && updateData.selectedDays?.length === 0) {
+      throw new NotFoundException('Cannot update recurring task! Must have some active days!');
+    }
+
     const recurringTaskToBeUpdated: RecurringTask = await this.recurringTasksRepository.findOne({
       where: { id, owner: { id: owner.id } },
       relations: ['completions']
@@ -328,6 +348,13 @@ export class RecurringTasksService {
         } else {
           throw new NotFoundException('Cannot update recurring task! Project does not exist!');
         }
+      }
+
+      // update interval
+      if (updateData.interval !== recurringTaskToBeUpdated.interval
+        && updateData.interval !== 'daily') {
+        // if interval is not daily, set selectedDays to null
+        updateData.selectedDays = null;
       }
 
       updateData.updatedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();

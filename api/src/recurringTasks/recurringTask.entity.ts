@@ -36,6 +36,9 @@ export class RecurringTask {
   @Column({ type: 'varchar' })
   interval: string;
 
+  @Column({ type: 'varchar', array: true, nullable: true })
+  selectedDays: string[];
+
   @Column({ type: 'boolean', default: false })
   permanentlyCompleted: boolean;
 

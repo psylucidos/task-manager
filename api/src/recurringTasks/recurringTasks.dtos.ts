@@ -1,4 +1,4 @@
-import { IsInt, Min, Max, IsNotEmpty, IsBoolean, IsString, IsOptional, IsNumber, IsISO8601 } from 'class-validator';
+import { IsInt, Min, Max, IsNotEmpty, IsBoolean, IsString, IsOptional, IsNumber, IsISO8601, IsArray, ArrayMinSize, ArrayMaxSize } from 'class-validator';
 import { RecurringTask } from './recurringTask.entity';
 
 export class CreateRecurringTaskDto {
@@ -31,6 +31,13 @@ export class CreateRecurringTaskDto {
   @IsString()
   @IsISO8601() // ensure date format is correct
   startDate: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @ArrayMinSize(1)
+  @ArrayMaxSize(7)
+  selectedDays?: string[];
 
   @IsString()
   interval: string;
@@ -80,6 +87,13 @@ export class UpdateRecurringTaskDto {
   @IsOptional()
   @IsString()
   interval?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @ArrayMinSize(1)
+  @ArrayMaxSize(7)
+  selectedDays?: string[];
 
   @IsOptional()
   @IsBoolean()

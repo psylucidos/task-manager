@@ -16,6 +16,8 @@ import {
   InputLabel,
   MenuItem,
   Select,
+  ToggleButtonGroup,
+  ToggleButton,
 } from '@mui/material';
 import {
   DatePicker,
@@ -64,6 +66,7 @@ const emptyRecurringTaskData: RecurringTask = {
   excuseExpiresAt: null,
   completed: false,
   dueDate: '',
+  selectedDays: []
 }
 
 interface RecurringTaskDialogProps {
@@ -112,6 +115,18 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
   const [ loading, setLoading ] = React.useState(false);
 
+
+  // const [ selectedDays, setSelectedDays ] = React.useState(recurringTaskData.selectedDays || []);
+  const handleSelectDay = (
+    event: React.MouseEvent<HTMLElement>,
+    newDays: string[],
+  ) => {
+    setRecurringTaskData({
+      ...recurringTaskData,
+      selectedDays: newDays
+    });
+  };
+
   const handleDialogClose = () => {
     onCancel();
     setOpen(false);
@@ -134,6 +149,14 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
           parentTaskId: parentTaskId
         };
       }
+
+      // include selected days if interval is daily
+      // if (saveData.interval === 'daily') {
+      //   saveData = {
+      //     ...saveData,
+      //     selectedDays: selectedDays
+      //   }
+      // }
 
       api.post(`/recurring/create`, saveData)
         .then((res) => {
@@ -277,6 +300,25 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
             </FormControl>
           </Grid>
         </Grid>
+
+        { recurringTaskData.interval === 'daily' &&
+          <ToggleButtonGroup
+            value={recurringTaskData.selectedDays}
+            onChange={handleSelectDay}
+            fullWidth
+            color="primary"
+            size={"small"}
+            sx={{ mb: 2, mt: 0 }}
+          >
+            <ToggleButton value="sunday">Sun</ToggleButton>
+            <ToggleButton value="monday">Mon</ToggleButton>
+            <ToggleButton value="tuesday">Tue</ToggleButton>
+            <ToggleButton value="wednesday">Wed</ToggleButton>
+            <ToggleButton value="thursday">Thu</ToggleButton>
+            <ToggleButton value="friday">Fri</ToggleButton>
+            <ToggleButton value="saturday">Sat</ToggleButton>
+          </ToggleButtonGroup>
+        }
         
         <TextField
           label="Description"
@@ -287,7 +329,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
               description: e.target.value
             });
           }}
-          sx={{ paddingBottom: 2 }}
+          sx={{ paddingBottom: 0 }}
           multiline
           rows={4}
           fullWidth
@@ -368,7 +410,10 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
           variant="contained"
           loading={loading}
           onClick={(e) => { e.preventDefault(); handleDialogSave() }}
-          disabled={!recurringTaskData.title || (recurringTaskData.startDate === '' && !dayjs(recurringTaskData.startDate).isValid())}
+          disabled={
+            !recurringTaskData.title
+          || (recurringTaskData.startDate === '' && !dayjs(recurringTaskData.startDate).isValid())
+          || (recurringTaskData.interval === 'daily' ? !recurringTaskData.selectedDays?.length : false)}
         >{addMode ? 'Create' : 'Save'}</Button>
       </DialogActions>
     </Dialog>

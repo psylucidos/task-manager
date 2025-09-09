@@ -16,6 +16,7 @@ export default interface RecurringTask {
   permanentlyCompleted: boolean;
   excused: boolean;
   excuseExpiresAt: string | null;
+  selectedDays: string[] | null;
 
   createdDate: string | null;
   updatedDate: string | null;
