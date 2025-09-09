@@ -98,6 +98,8 @@ export class CompleteRecurringTaskDto {
 }
 
 export interface RecurringTaskWithExcuseData extends RecurringTask {
+  dueDate: string;
+  completed: boolean;
   excused: boolean;
   excuseExpiresAt: string | null;
 }

@@ -20,14 +20,14 @@ export default interface RecurringTask {
   createdDate: string | null;
   updatedDate: string | null;
 
+  // backend computed properties
+  completed: boolean;
+  dueDate: string;
+
   parentTaskId: number | null;
   parentTask?: Task;
   projectId: number | null;
   project?: Project;
-
-  // frontend only computed property
-  completed?: boolean;
-  dueDate?: string;
 }
 
 export interface TaskCompletion {

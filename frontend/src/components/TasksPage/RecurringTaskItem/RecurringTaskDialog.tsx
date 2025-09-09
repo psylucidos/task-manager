@@ -62,6 +62,8 @@ const emptyRecurringTaskData: RecurringTask = {
   permanentlyCompleted: false,
   excused: false,
   excuseExpiresAt: null,
+  completed: false,
+  dueDate: '',
 }
 
 interface RecurringTaskDialogProps {

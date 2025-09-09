@@ -134,7 +134,7 @@ export class RecurringTasksService {
     if (limitingTime) {
       intervalEnd = dayjs.utc(limitingTime);
     }
-    
+
     // check for any completion within the current interval
     if (recurringTask.completions) {
       return recurringTask.completions.some(c => {
@@ -176,10 +176,12 @@ export class RecurringTasksService {
 
       return {
         ...recurringTask,
+        completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone),
+        dueDate: this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString(),
         excused: raw?.recurring_task_excused ?? false,
         excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
       }
-    });;
+    });
 
     return enriched;
   }
@@ -195,10 +197,12 @@ export class RecurringTasksService {
 
       return {
         ...recurringTask,
+        completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone),
+        dueDate: this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString(),
         excused: raw?.recurring_task_excused ?? false,
         excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
       }
-    });;
+    });
 
     if (enriched[0]) {
       return enriched[0];
@@ -221,6 +225,8 @@ export class RecurringTasksService {
 
         return {
           ...recurringTask,
+          completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone),
+          dueDate: this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString(),
           excused: raw?.recurring_task_excused ?? false,
           excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
         }
@@ -274,6 +280,8 @@ export class RecurringTasksService {
 
       const createdRecurringTask: RecurringTaskWithExcuseData = {
         ...savedRecurringTask,
+        completed: false,
+        dueDate: this.getRecurringTaskDueDate(savedRecurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString(),
         excused: false,
         excuseExpiresAt: null,
       };
