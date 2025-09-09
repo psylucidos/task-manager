@@ -78,7 +78,7 @@ export class TodoService {
     return points;
   }
 
-  private getBasePointsForRecurringTask(task: RecurringTask, userTimezone: string): number {
+  private getBasePointsForRecurringTask(task: RecurringTask, userTimezone: string, dueDate: Dayjs): number {
     let points: number = 0;
 
     // base points calculation for the task
@@ -87,9 +87,8 @@ export class TodoService {
     points += this.parabolaPointFunction(task.priority) * Number(process.env.POINTS_PRIORITY_MULTIPLIER);
 
     // add points proportional to how close the due date is
-    const duedate = this.recurringTasksService.getRecurringTaskDueDate(task, dayjs.utc().toISOString(), userTimezone);
     const userCurrentDate = dayjs().tz(userTimezone).startOf('day').utc();
-    const daysDifference: number = duedate.diff(userCurrentDate, 'days');
+    const daysDifference: number = dueDate.diff(userCurrentDate, 'days');
 
     if (daysDifference >= 0) { // ensure due date is in future
       points += this.duedatePointFunction(daysDifference);
@@ -115,9 +114,9 @@ export class TodoService {
     }
   }
 
-  private async getPointsForRecurringTask(task: RecurringTask, userTimezone: string): Promise<number> {
+  private async getPointsForRecurringTask(task: RecurringTask, userTimezone: string, dueDate: Dayjs): Promise<number> {
     const parentPoints = task.parentTask ? await this.getPointsForTask(task.parentTask, userTimezone) : 0;
-    const basePoints = await this.getBasePointsForRecurringTask(task, userTimezone);
+    const basePoints = await this.getBasePointsForRecurringTask(task, userTimezone, dueDate);
     return parentPoints + basePoints;
   }
 
@@ -183,7 +182,6 @@ export class TodoService {
     }
         
     // tasks
-    const currentDate = dayjs().tz(owner.timezone).startOf('day').utc().toISOString();
     let tasksQuery = this.tasksRepository
       .createQueryBuilder('task')
       .leftJoinAndSelect('task.miniTasks', 'mini_task')
@@ -270,10 +268,12 @@ export class TodoService {
     const uncompleteRecurringTasks = activeRecurringTasks.filter((task: RecurringTask) => {
       return !this.recurringTasksService.isRecurringTaskCompleted(task, owner.timezone);
     });
-    const activeRecurringTasksWithPoints: RecurringTaskWithPoints[] = await Promise.all(uncompleteRecurringTasks.map(async (task: RecurringTask) => {
+    const activeRecurringTasksWithPoints: RecurringTaskWithPoints[] = await Promise.all(uncompleteRecurringTasks.map(async (recurringTask: RecurringTask) => {
+      const dueDate: Dayjs = this.recurringTasksService.getRecurringTaskDueDate(recurringTask, dayjs().toISOString(), owner.timezone);
       return {
-        ...task,
-        points: await this.getPointsForRecurringTask(task, owner.timezone)
+        ...recurringTask,
+        dueDate: dueDate.toISOString(),
+        points: await this.getPointsForRecurringTask(recurringTask, owner.timezone, dueDate)
       }
     }));
     const sortedRecuringTasks = activeRecurringTasksWithPoints.sort((a: RecurringTaskWithPoints, b: RecurringTaskWithPoints) => b.points - a.points);
