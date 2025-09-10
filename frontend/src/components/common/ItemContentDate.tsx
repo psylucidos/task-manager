@@ -13,6 +13,7 @@ import RecurringTask from '../../interfaces/RecurringTask.interface';
 interface TaskItemContentDateProps {
   itemData: Task | Event | RecurringTask;
   itemType: 'task' | 'event' | 'recurring';
+  forceGrey?: boolean;
   padLeft?: boolean;
 }
 
@@ -20,6 +21,7 @@ export default function ItemContentDate(props: TaskItemContentDateProps) {
   const itemData: Task | Event | RecurringTask = props.itemData;
   const itemType = props.itemType;
   const padLeft = props.padLeft || false;
+  const forceGrey = props.forceGrey || false;
 
   const determineDateStringAndColor = (targetLocalDate: Dayjs) => {
     const today: Dayjs = dayjs(); // local time "now"
@@ -52,7 +54,7 @@ export default function ItemContentDate(props: TaskItemContentDateProps) {
       dateString += ', '+targetLocalDate.year();
     }
   
-    if (itemData.completed || (itemData as RecurringTask).permanentlyCompleted) {
+    if (itemData.completed || (itemData as RecurringTask).permanentlyCompleted || forceGrey) {
       color = '';
     }
 

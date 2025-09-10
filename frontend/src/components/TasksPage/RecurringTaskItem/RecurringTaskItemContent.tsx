@@ -39,20 +39,19 @@ export default function RecurringTaskItemContent(props: TaskListItemContentProps
 
   let isLocalRecurringTaskInactive: boolean = false;
   if (localRecurringTask.interval === 'daily') {
-    isLocalRecurringTaskInactive = localRecurringTask.selectedDays?.includes(dayNameMap[dayjs().day()]) || false;
+    isLocalRecurringTaskInactive = !localRecurringTask.selectedDays?.includes(dayNameMap[dayjs().day()]) || false;
   }
 
   return (
     <ListItemText
       sx={{ color: localRecurringTask.completed
                 || localRecurringTask.permanentlyCompleted
-                || localRecurringTask.excused 
-                || isLocalRecurringTaskInactive ? 'grey' : 'inherit'}}
+                || localRecurringTask.excused ? 'grey' : 'inherit'}}
       primary={localRecurringTask.title}
       secondary={
         <Typography
           variant={'caption'}
-          sx={{color: localRecurringTask.completed || localRecurringTask.permanentlyCompleted || isLocalRecurringTaskInactive ? 'grey' : '#9e9e9e'}}
+          sx={{color: localRecurringTask.completed || localRecurringTask.permanentlyCompleted ? 'grey' : '#9e9e9e'}}
         >
           { localRecurringTask.description &&
             <NotesIcon sx={{
@@ -67,6 +66,7 @@ export default function RecurringTaskItemContent(props: TaskListItemContentProps
           <ItemContentDate
             itemData={localRecurringTask}
             itemType="recurring"
+            forceGrey={isLocalRecurringTaskInactive}
           />
 
           {/* task info icons */}

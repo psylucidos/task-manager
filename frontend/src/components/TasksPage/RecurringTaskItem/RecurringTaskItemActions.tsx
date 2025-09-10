@@ -66,7 +66,7 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
 
   let isLocalRecurringTaskInactive: boolean = false;
   if (localRecurringTask.interval === 'daily') {
-    isLocalRecurringTaskInactive = localRecurringTask.selectedDays?.includes(dayNameMap[dayjs().day()]) || false;
+    isLocalRecurringTaskInactive = !localRecurringTask.selectedDays?.includes(dayNameMap[dayjs().day()]) || false;
   }
 
   // state
