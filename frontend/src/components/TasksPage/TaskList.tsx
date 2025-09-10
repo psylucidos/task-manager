@@ -286,7 +286,9 @@ export default function TaskList(props: TaskListProps) {
           && !localParentTask?.completed) &&
           <ListItemButton
             onClick={() => { setShowCompletedSubtasks(!showCompletedSubtasks); }}
-            sx={{ paddingLeft: (localParentTaskId ? inheritedPadding + (isMobile ? 3 : 6) : 2) }} // TODO: make this mess clearer
+            sx={{ paddingLeft: (localParentTaskId
+              ? (inheritedPadding + (isMobile ? 3 : 6))
+              : 2) }}
           >
             <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
               {showCompletedSubtasks ?
