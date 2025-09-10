@@ -133,7 +133,11 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   const handleDialogSave = () => {
     setLoading(true);
     
-    let saveData: RecurringTask = {...recurringTaskData};
+    let saveData: any = {...recurringTaskData};
+
+    if (saveData.interval !== 'daily') {
+      delete saveData.selectedDays;
+    }
 
     // local components use 0 for null, replace this before posting to API
     if (saveData.projectId === 0) {
@@ -284,6 +288,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
               >
                 <MenuItem value={'daily'}>Daily</MenuItem>
                 <MenuItem value={'weekly'}>Weekly</MenuItem>
+                <MenuItem value={'fortnightly'}>Fortnightly</MenuItem>
                 <MenuItem value={'monthly'}>Monthly</MenuItem>
                 <MenuItem value={'yearly'}>Yearly</MenuItem>
               </Select>

@@ -100,6 +100,20 @@ export class RecurringTasksService {
         }
         break;
       }
+      case 'fortnightly': {
+        const weeksPassed = nowLocal.diff(startDate.add(1, 'day'), 'week');
+        const fortnightsPassed = Math.floor(weeksPassed / 2);
+        const dateOfEndOfLastInterval = startDate.add(fortnightsPassed*2, 'week');
+
+        if (dateOfEndOfLastInterval.isSame(startDate)) {
+          intervalStart = dateOfEndOfLastInterval;
+          intervalEnd = intervalStart.add(2, 'week').endOf('day');
+        } else {
+          intervalStart = dateOfEndOfLastInterval.add(1, 'day');
+          intervalEnd = intervalStart.add(2, 'week').subtract(1, 'day').endOf('day');
+        }
+        break;
+      }
       case 'monthly': {
         const monthsPassed = nowLocal.diff(startDate.add(1, 'day'), 'month');
         const dateOfEndOfLastInterval = startDate.add(monthsPassed, 'month');
@@ -150,19 +164,21 @@ export class RecurringTasksService {
     const now = dayjs.utc(time).tz(userTimezone).startOf('day');
     let dueDate = dayjs.utc(recurringTask.startDate).tz(userTimezone);
   
-    const unitMap: Record<Interval, dayjs.ManipulateType> = {
-      daily: 'day',
-      weekly: 'week',
-      monthly: 'month',
-      yearly: 'year',
-    };
-  
-    const intervalUnit = unitMap[recurringTask.interval];
     const allDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
     const selectedDays: string[] = recurringTask.selectedDays;
   
     while (dueDate.isBefore(now)) {
-      dueDate = dueDate.add(1, intervalUnit);
+      if (recurringTask.interval === 'daily') {
+        dueDate = dueDate.add(1, 'day');
+      } else if (recurringTask.interval === 'weekly') {
+        dueDate = dueDate.add(1, 'day');
+      } else if (recurringTask.interval === 'fortnightly') {
+        dueDate = dueDate.add(2, 'week');
+      } else if (recurringTask.interval === 'monthly') {
+        dueDate = dueDate.add(1, 'month');
+      } else if (recurringTask.interval === 'yearly') {
+        dueDate = dueDate.add(1, 'year');
+      }
     }
 
     if (recurringTask.interval === 'daily') {
@@ -170,7 +186,7 @@ export class RecurringTasksService {
         if (selectedDays.includes(allDays[dueDate.day()])) {
           break;
         } else {
-          dueDate = dueDate.add(1, intervalUnit);
+          dueDate = dueDate.add(1, 'day');
         }
       }
     }
@@ -459,11 +475,16 @@ export class RecurringTasksService {
     const now = dayjs().tz(owner.timezone).startOf('day').utc();
     let intervalStart: dayjs.Dayjs;
 
+    // TODO: fix this - this is wrong it should take into account start date
     switch (recurringTask.interval) {
       case 'daily':
         intervalStart = now.startOf('day');
         break;
       case 'weekly':
+        intervalStart = now.startOf('week');
+        break;
+      case 'fortnightly':
+        // TODO: implement proper logic here
         intervalStart = now.startOf('week');
         break;
       case 'monthly':

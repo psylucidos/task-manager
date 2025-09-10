@@ -1,7 +1,7 @@
 import Task from './Task.interface';
 import Project from './Project.interface';
 
-export type Interval = 'daily' | 'weekly' | 'monthly' | 'yearly';
+export type Interval = 'daily' | 'weekly' | 'fortnightly' | 'monthly' | 'yearly';
 
 export default interface RecurringTask {
   id: number;
