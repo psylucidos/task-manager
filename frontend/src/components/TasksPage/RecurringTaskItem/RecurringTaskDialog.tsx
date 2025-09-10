@@ -115,8 +115,6 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
   const [ open, setOpen ] = React.useState(true); // by default open the modal as it is conditionally rendered in parent
   const [ loading, setLoading ] = React.useState(false);
 
-
-  // const [ selectedDays, setSelectedDays ] = React.useState(recurringTaskData.selectedDays || []);
   const handleSelectDay = (
     event: React.MouseEvent<HTMLElement>,
     newDays: string[],
@@ -149,14 +147,6 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
           parentTaskId: parentTaskId
         };
       }
-
-      // include selected days if interval is daily
-      // if (saveData.interval === 'daily') {
-      //   saveData = {
-      //     ...saveData,
-      //     selectedDays: selectedDays
-      //   }
-      // }
 
       api.post(`/recurring/create`, saveData)
         .then((res) => {
