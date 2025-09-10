@@ -164,15 +164,7 @@ export class DashboardService {
           : true;
         
         if (notPermanentlyCompleted) {
-          let notCompleted: boolean;
-          if (task.interval === 'daily') {
-            // if the task is daily, make sure to calculate the completion status based off the due date
-            // as it may not be today given that 'selectedDays' option
-            const dueDate = this.recurringTasksService.getRecurringTaskDueDate(task, currentDateLocalTime.utc().toISOString(), owner.timezone).toISOString()
-            notCompleted = !this.recurringTasksService.isRecurringTaskCompleted(task, owner.timezone, currentDateLocalTime.utc().toISOString(), dueDate);
-          } else {
-            notCompleted = !this.recurringTasksService.isRecurringTaskCompleted(task, owner.timezone);
-          }
+          const notCompleted = !this.recurringTasksService.isRecurringTaskCompleted(task, owner.timezone, currentDateLocalTime.utc().toISOString());
           const createdBeforeCurrentDate = dayjs.utc(task.createdDate).isSameOrBefore(currentDateLocalTime.utc());
           return acc + Number(notCompleted && createdBeforeCurrentDate);
         } else {

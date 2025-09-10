@@ -11,7 +11,6 @@ import { Task } from '../tasks/task.entity';
 import { CompleteRecurringTaskDto, RecurringTaskWithExcuseData } from './recurringTasks.dtos';
 
 type Interval = 'daily' | 'weekly' | 'monthly' | 'yearly';
-const dayNameMap = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 @Injectable()
 export class RecurringTasksService {
@@ -54,7 +53,7 @@ export class RecurringTasksService {
       `, 'recurring_task_excuse_expires_at');
   }
 
-  isRecurringTaskCompleted(recurringTask: RecurringTask, userTimezone: string, limitingTime?: string, overwriteDailyDueDate?: string): boolean {
+  isRecurringTaskCompleted(recurringTask: RecurringTask, userTimezone: string, limitingTime?: string): boolean {
     const nowLocal: Dayjs = limitingTime
       ? dayjs.utc(limitingTime).tz(userTimezone)
       : dayjs.utc().tz(userTimezone);
@@ -85,13 +84,7 @@ export class RecurringTasksService {
       case 'daily': {
         const daysPassed = nowLocal.diff(startDate, 'day');
         intervalStart = startDate.add(daysPassed, 'day').startOf('day');
-        // if task is daily with certain active days, the due date can be a distant date
-        // then overwrite the end of the interval to match the real due date
-        if (overwriteDailyDueDate) {
-          intervalEnd = dayjs(overwriteDailyDueDate).tz(userTimezone).endOf('day');
-        } else {
-          intervalEnd = intervalStart.endOf('day');
-        }
+        intervalEnd = intervalStart.endOf('day');
         break;
       }
       case 'weekly': {
@@ -193,12 +186,10 @@ export class RecurringTasksService {
     const enriched: RecurringTaskWithExcuseData[] = recurringTasks.entities.map((recurringTask) => {
       const raw = recurringTasks.raw.find(r => r.recurring_task_id === recurringTask.id);
 
-      const dueDate = this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString()
-
       return {
         ...recurringTask,
-        completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone, dayjs().utc().toISOString(), dueDate),
-        dueDate,
+        completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone),
+        dueDate: this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString(),
         excused: raw?.recurring_task_excused ?? false,
         excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
       }
@@ -216,12 +207,10 @@ export class RecurringTasksService {
     const enriched: RecurringTaskWithExcuseData[] = recurringTasks.entities.map((recurringTask) => {
       const raw = recurringTasks.raw.find(r => r.recurring_task_id === recurringTask.id);
 
-      const dueDate = this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString()
-
       return {
         ...recurringTask,
-        completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone, dayjs().utc().toISOString(), dueDate),
-        dueDate,
+        completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone),
+        dueDate: this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString(),
         excused: raw?.recurring_task_excused ?? false,
         excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
       }
@@ -246,12 +235,10 @@ export class RecurringTasksService {
       const enriched: RecurringTaskWithExcuseData[] = recurringTasks.entities.map((recurringTask) => {
         const raw = recurringTasks.raw.find(r => r.recurring_task_id === recurringTask.id);
 
-        const dueDate = this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString()
-
         return {
           ...recurringTask,
-          completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone, dayjs().utc().toISOString(), dueDate),
-          dueDate,
+          completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone),
+          dueDate: this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString(),
           excused: raw?.recurring_task_excused ?? false,
           excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
         }
