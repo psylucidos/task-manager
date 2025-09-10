@@ -266,7 +266,14 @@ export class TodoService {
 
     const activeRecurringTasks = await recurringTasksQuery.getMany();
     const uncompleteRecurringTasks = activeRecurringTasks.filter((task: RecurringTask) => {
-      return !this.recurringTasksService.isRecurringTaskCompleted(task, owner.timezone);
+      if (task.interval === 'daily') {
+        // if the task is daily, make sure to calculate the completion status based off the due date
+        // as it may not be today given that 'selectedDays' option
+        const dueDate = this.recurringTasksService.getRecurringTaskDueDate(task, dayjs().utc().toISOString(), owner.timezone).toISOString()
+        return !this.recurringTasksService.isRecurringTaskCompleted(task, owner.timezone, dayjs().utc().toISOString(), dueDate);
+      } else {
+        return !this.recurringTasksService.isRecurringTaskCompleted(task, owner.timezone);
+      }
     });
     const activeRecurringTasksWithPoints: RecurringTaskWithPoints[] = await Promise.all(uncompleteRecurringTasks.map(async (recurringTask: RecurringTask) => {
       const dueDate: Dayjs = this.recurringTasksService.getRecurringTaskDueDate(recurringTask, dayjs().toISOString(), owner.timezone);
