@@ -241,6 +241,9 @@ export class TodoService {
     const sortedTasks = uncompleteTasksWithPoints.sort((a: TaskWithPoints, b: TaskWithPoints) => b.points - a.points);
 
     // recurring tasks
+    const daysMap: string[] = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const userLocalDay: string = daysMap[dayjs.utc().tz(owner.timezone).day()];
+
     let recurringTasksQuery = await this.recurringTasksRepository
       .createQueryBuilder('recurringTask')
       .leftJoinAndSelect('recurringTask.completions', 'completion')
@@ -258,7 +261,11 @@ export class TodoService {
           .andWhere("NOW() BETWEEN e.date AND (e.date + e.duration)")
           .getQuery();
         return `NOT EXISTS ${excusesSubQuery}`;
-      });
+      })
+      .andWhere(
+        '(recurringTask.interval != :dailyInterval OR :today = ANY(recurringTask.selectedDays))',
+        { dailyInterval: 'daily', today: userLocalDay },
+      );
 
     if (excludedProjectIds.length > 0) {
       recurringTasksQuery.andWhere(`recurringTask.projectId NOT IN (${excludedProjectIds.join(', ')})`);
