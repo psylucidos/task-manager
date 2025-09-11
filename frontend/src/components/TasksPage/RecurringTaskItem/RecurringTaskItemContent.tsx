@@ -20,11 +20,13 @@ import Project from '../../../interfaces/Project.interface';
 // components
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
+import dayjs from 'dayjs';
 
 interface TaskListItemContentProps {
   recurringTaskId: number;
   showProject?: boolean;
 }
+const dayNameMap = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 export default function RecurringTaskItemContent(props: TaskListItemContentProps) {
   // props
@@ -35,9 +37,16 @@ export default function RecurringTaskItemContent(props: TaskListItemContentProps
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
   const localProject: Project = useSelector(selectProjectById(localRecurringTask.projectId)) as Project;
 
+  let isLocalRecurringTaskInactive: boolean = false;
+  if (localRecurringTask.interval === 'daily') {
+    isLocalRecurringTaskInactive = !localRecurringTask.selectedDays?.includes(dayNameMap[dayjs().day()]) || false;
+  }
+
   return (
     <ListItemText
-      sx={{color: localRecurringTask.completed || localRecurringTask.permanentlyCompleted || localRecurringTask.excused ? 'grey' : 'inherit'}}
+      sx={{ color: localRecurringTask.completed
+                || localRecurringTask.permanentlyCompleted
+                || localRecurringTask.excused ? 'grey' : 'inherit'}}
       primary={localRecurringTask.title}
       secondary={
         <Typography
@@ -57,6 +66,7 @@ export default function RecurringTaskItemContent(props: TaskListItemContentProps
           <ItemContentDate
             itemData={localRecurringTask}
             itemType="recurring"
+            forceGrey={isLocalRecurringTaskInactive}
           />
 
           {/* task info icons */}

@@ -1,7 +1,7 @@
 import Task from './Task.interface';
 import Project from './Project.interface';
 
-export type Interval = 'daily' | 'weekly' | 'monthly' | 'yearly';
+export type Interval = 'daily' | 'weekly' | 'fortnightly' | 'monthly' | 'yearly';
 
 export default interface RecurringTask {
   id: number;
@@ -16,18 +16,19 @@ export default interface RecurringTask {
   permanentlyCompleted: boolean;
   excused: boolean;
   excuseExpiresAt: string | null;
+  selectedDays: string[] | null;
 
   createdDate: string | null;
   updatedDate: string | null;
+
+  // backend computed properties
+  completed: boolean;
+  dueDate: string;
 
   parentTaskId: number | null;
   parentTask?: Task;
   projectId: number | null;
   project?: Project;
-
-  // frontend only computed property
-  completed?: boolean;
-  dueDate?: string;
 }
 
 export interface TaskCompletion {

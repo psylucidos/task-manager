@@ -10,8 +10,6 @@ dayjs.extend(utc);
 import { Task } from '../tasks/task.entity';
 import { CompleteRecurringTaskDto, RecurringTaskWithExcuseData } from './recurringTasks.dtos';
 
-type Interval = 'daily' | 'weekly' | 'monthly' | 'yearly';
-
 @Injectable()
 export class RecurringTasksService {
   constructor(
@@ -100,6 +98,20 @@ export class RecurringTasksService {
         }
         break;
       }
+      case 'fortnightly': {
+        const weeksPassed = nowLocal.diff(startDate.add(1, 'day'), 'week');
+        const fortnightsPassed = Math.floor(weeksPassed / 2);
+        const dateOfEndOfLastInterval = startDate.add(fortnightsPassed*2, 'week');
+
+        if (dateOfEndOfLastInterval.isSame(startDate)) {
+          intervalStart = dateOfEndOfLastInterval;
+          intervalEnd = intervalStart.add(2, 'week').endOf('day');
+        } else {
+          intervalStart = dateOfEndOfLastInterval.add(1, 'day');
+          intervalEnd = intervalStart.add(2, 'week').subtract(1, 'day').endOf('day');
+        }
+        break;
+      }
       case 'monthly': {
         const monthsPassed = nowLocal.diff(startDate.add(1, 'day'), 'month');
         const dateOfEndOfLastInterval = startDate.add(monthsPassed, 'month');
@@ -134,7 +146,7 @@ export class RecurringTasksService {
     if (limitingTime) {
       intervalEnd = dayjs.utc(limitingTime);
     }
-    
+
     // check for any completion within the current interval
     if (recurringTask.completions) {
       return recurringTask.completions.some(c => {
@@ -150,17 +162,31 @@ export class RecurringTasksService {
     const now = dayjs.utc(time).tz(userTimezone).startOf('day');
     let dueDate = dayjs.utc(recurringTask.startDate).tz(userTimezone);
   
-    const unitMap: Record<Interval, dayjs.ManipulateType> = {
-      daily: 'day',
-      weekly: 'week',
-      monthly: 'month',
-      yearly: 'year',
-    };
-  
-    const intervalUnit = unitMap[recurringTask.interval];
+    const allDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+    const selectedDays: string[] = recurringTask.selectedDays;
   
     while (dueDate.isBefore(now)) {
-      dueDate = dueDate.add(1, intervalUnit);
+      if (recurringTask.interval === 'daily') {
+        dueDate = dueDate.add(1, 'day');
+      } else if (recurringTask.interval === 'weekly') {
+        dueDate = dueDate.add(1, 'day');
+      } else if (recurringTask.interval === 'fortnightly') {
+        dueDate = dueDate.add(2, 'week');
+      } else if (recurringTask.interval === 'monthly') {
+        dueDate = dueDate.add(1, 'month');
+      } else if (recurringTask.interval === 'yearly') {
+        dueDate = dueDate.add(1, 'year');
+      }
+    }
+
+    if (recurringTask.interval === 'daily') {
+      for (let i = 0; i < 7; i += 1) {
+        if (selectedDays.includes(allDays[dueDate.day()])) {
+          break;
+        } else {
+          dueDate = dueDate.add(1, 'day');
+        }
+      }
     }
   
     return dueDate;
@@ -176,10 +202,12 @@ export class RecurringTasksService {
 
       return {
         ...recurringTask,
+        completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone),
+        dueDate: this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString(),
         excused: raw?.recurring_task_excused ?? false,
         excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
       }
-    });;
+    });
 
     return enriched;
   }
@@ -195,10 +223,12 @@ export class RecurringTasksService {
 
       return {
         ...recurringTask,
+        completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone),
+        dueDate: this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString(),
         excused: raw?.recurring_task_excused ?? false,
         excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
       }
-    });;
+    });
 
     if (enriched[0]) {
       return enriched[0];
@@ -221,6 +251,8 @@ export class RecurringTasksService {
 
         return {
           ...recurringTask,
+          completed: this.isRecurringTaskCompleted(recurringTask, owner.timezone),
+          dueDate: this.getRecurringTaskDueDate(recurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString(),
           excused: raw?.recurring_task_excused ?? false,
           excuseExpiresAt: raw?.recurring_task_excuse_expires_at ?? null,
         }
@@ -234,6 +266,10 @@ export class RecurringTasksService {
 
   async createRecurringTask(owner: TaskManagerUser, recurringTaskData: Partial<RecurringTask>): Promise<RecurringTaskWithExcuseData> {
     const user = await this.usersRepository.findOneBy({ id: owner.id });
+
+    if (recurringTaskData.interval === 'daily' && !recurringTaskData.selectedDays) {
+      throw new NotFoundException('Cannot create recurring task! Must have some active days!');
+    }
 
     if (user) {
       let parentTaskProjectId = null;
@@ -274,6 +310,8 @@ export class RecurringTasksService {
 
       const createdRecurringTask: RecurringTaskWithExcuseData = {
         ...savedRecurringTask,
+        completed: false,
+        dueDate: this.getRecurringTaskDueDate(savedRecurringTask, dayjs().utc().toISOString(), owner.timezone).toISOString(),
         excused: false,
         excuseExpiresAt: null,
       };
@@ -285,6 +323,10 @@ export class RecurringTasksService {
   }
 
   async updateRecurringTask(owner: TaskManagerUser, id: number, updateData: Partial<RecurringTask>): Promise<RecurringTaskWithExcuseData> {
+    if (updateData.interval === 'daily' && updateData.selectedDays?.length === 0) {
+      throw new NotFoundException('Cannot update recurring task! Must have some active days!');
+    }
+
     const recurringTaskToBeUpdated: RecurringTask = await this.recurringTasksRepository.findOne({
       where: { id, owner: { id: owner.id } },
       relations: ['completions']
@@ -320,6 +362,13 @@ export class RecurringTasksService {
         } else {
           throw new NotFoundException('Cannot update recurring task! Project does not exist!');
         }
+      }
+
+      // update interval
+      if (updateData.interval !== recurringTaskToBeUpdated.interval
+        && updateData.interval !== 'daily') {
+        // if interval is not daily, set selectedDays to null
+        updateData.selectedDays = null;
       }
 
       updateData.updatedDate = dayjs().tz(owner.timezone).startOf('day').toISOString();
@@ -421,24 +470,32 @@ export class RecurringTasksService {
       throw new NotFoundException('Task not found!');
     }
 
-    const now = dayjs().tz(owner.timezone).startOf('day').utc();
+    const nowLocal = dayjs().tz(owner.timezone).startOf('day').utc();
+    const startDate: Dayjs = dayjs(recurringTask.startDate);
     let intervalStart: dayjs.Dayjs;
 
-    switch (recurringTask.interval) {
-      case 'daily':
-        intervalStart = now.startOf('day');
-        break;
-      case 'weekly':
-        intervalStart = now.startOf('week');
-        break;
-      case 'monthly':
-        intervalStart = now.startOf('month');
-        break;
-      case 'yearly':
-        intervalStart = now.startOf('year');
-        break;
-      default:
-        throw new Error(`Unsupported interval: ${recurringTask.interval}`);
+    if (recurringTask.interval === 'daily') {
+      const daysPassed = nowLocal.diff(startDate, 'day');
+      intervalStart = startDate.add(daysPassed, 'day').startOf('day');
+    } else if(recurringTask.interval === 'weekly') {
+      const weeksPassed = nowLocal.diff(startDate.add(1, 'day'), 'week');
+      const dateOfEndOfLastInterval = startDate.add(weeksPassed, 'week');
+      intervalStart = dateOfEndOfLastInterval;
+    } else if(recurringTask.interval === 'fortnightly') {
+      const weeksPassed = nowLocal.diff(startDate.add(1, 'day'), 'week');
+      const fortnightsPassed = Math.floor(weeksPassed / 2);
+      const dateOfEndOfLastInterval = startDate.add(fortnightsPassed*2, 'week');
+      intervalStart = dateOfEndOfLastInterval;
+    } else if(recurringTask.interval === 'monthly') {
+      const monthsPassed = nowLocal.diff(startDate.add(1, 'day'), 'month');
+      const dateOfEndOfLastInterval = startDate.add(monthsPassed, 'month');
+      intervalStart = dateOfEndOfLastInterval;
+    } else if(recurringTask.interval === 'yearly') {
+      const yearsPassed = nowLocal.diff(startDate.add(1, 'day'), 'year');
+      const dateOfEndOfLastInterval = startDate.add(yearsPassed, 'year');
+      intervalStart = dateOfEndOfLastInterval;
+    } else {
+      throw new Error(`Unsupported interval: ${recurringTask.interval}`);
     }
 
     // Find the matching completion
@@ -446,7 +503,7 @@ export class RecurringTasksService {
       const completedDate = dayjs.utc(c.completedDate);
       return (
         completedDate.isSame(intervalStart) ||
-        (completedDate.isAfter(intervalStart) && completedDate.isBefore(now.add(1, 'day')))
+        (completedDate.isAfter(intervalStart) && completedDate.isBefore(nowLocal.add(1, 'day')))
       );
     });
 

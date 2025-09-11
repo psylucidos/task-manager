@@ -43,6 +43,7 @@ interface RecurringTaskItemActionsProps {
   parentTaskId: number | null;
   isHovered: boolean;
 }
+const dayNameMap = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 export default function RecurringTaskItemActions(props: RecurringTaskItemActionsProps) {
   // props
@@ -62,6 +63,11 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
     : () => null;
   const parentTaskRaw = useSelector(selectParentTask);
   const localParentTask: Task | null = parentTaskRaw ?? null;
+
+  let isLocalRecurringTaskInactive: boolean = false;
+  if (localRecurringTask.interval === 'daily') {
+    isLocalRecurringTaskInactive = !localRecurringTask.selectedDays?.includes(dayNameMap[dayjs().day()]) || false;
+  }
 
   // state
   const [ confirmDeleteDialogStatus, setConfirmDeleteDialogStatus ] = React.useState(false);
@@ -175,7 +181,7 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
           }
 
           {/* complete / uncomplete button */}
-          { (!localParentTask?.completed && !localRecurringTask.permanentlyCompleted) &&
+          { (!localParentTask?.completed && !localRecurringTask.permanentlyCompleted && !isLocalRecurringTaskInactive) &&
             <Tooltip
               title={ localRecurringTask.completed ? 'Undo Task Completion' : 'Complete Task' }
             >
