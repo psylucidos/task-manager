@@ -324,7 +324,7 @@ export default function RecurringTaskItemActions(props: RecurringTaskItemActions
       {/* dialog to confirm task deletion */}
       <Dialog
         open={confirmDeleteDialogStatus}
-        onClose={() => setConfirmDeleteDialogStatus(false)}
+        onClose={(e: any) => { e.stopPropagation(); setConfirmDeleteDialogStatus(false); }}
       >
         <DialogTitle>
           Delete "{localRecurringTask.title}"?

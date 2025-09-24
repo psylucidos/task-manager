@@ -6,9 +6,9 @@ import {
 // redux
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../store/store';
-import { setTasks } from '../../store/slices/tasksSlice';
-import { setEvents } from '../../store/slices/eventsSlice';
-import { setRecurringTasks } from '../../store/slices/recurringTaskSlice';
+import { clearExcuse as clearTaskExcuse, setTasks } from '../../store/slices/tasksSlice';
+import { clearExcuse as clearEventExcuse, setEvents } from '../../store/slices/eventsSlice';
+import { clearExcuse as clearRecurringTaskExcuse, setRecurringTasks } from '../../store/slices/recurringTaskSlice';
 // types
 import Task from '../../interfaces/Task.interface';
 import Event from '../../interfaces/Event.interface';
@@ -29,6 +29,37 @@ export default function UpcomingPage() {
   const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
   const socketHasConnectedRef = React.useRef(false);
 
+  const taskTimersRef = React.useRef<Record<number, NodeJS.Timeout>>({});
+  const eventTimersRef = React.useRef<Record<number, NodeJS.Timeout>>({});
+  const recurringTimersRef = React.useRef<Record<number, NodeJS.Timeout>>({});
+
+  const setExcuseTimeout = (item: any, type: string) => {
+    if (item.excused && item.excuseExpiresAt) {
+      const expiresAt = new Date(item.excuseExpiresAt).getTime();
+      const now = Date.now();
+      const delay = expiresAt - now;
+
+      if (delay > 0) {
+        if (type === 'task') {
+          taskTimersRef.current[item.id] = setTimeout(() => {
+            dispatch(clearTaskExcuse(item.id));
+            delete taskTimersRef.current[item.id];
+          }, delay);
+        } else if (type === 'event') {
+          eventTimersRef.current[item.id] = setTimeout(() => {
+            dispatch(clearEventExcuse(item.id));
+            delete eventTimersRef.current[item.id];
+          }, delay);
+        } else if (type === 'recurring') {
+          recurringTimersRef.current[item.id] = setTimeout(() => {
+            dispatch(clearRecurringTaskExcuse(item.id));
+            delete recurringTimersRef.current[item.id];
+          }, delay);
+        }
+      }
+    }
+  }
+
   const fetchTasks = async () => {
     setTasksReady(false);
 
@@ -36,6 +67,10 @@ export default function UpcomingPage() {
       .then((res) => {
         console.log(res);
         const fetchedTasks: Task[] = res.data;
+
+        fetchedTasks.forEach((task: any) => {
+          setExcuseTimeout(task, 'task');
+        });
 
         dispatch(setTasks(fetchedTasks));
         setTasksReady(true);
@@ -51,6 +86,10 @@ export default function UpcomingPage() {
         console.log(res);
         const fetchedEvents: Event[] = res.data;
 
+        fetchedEvents.forEach((event: any) => {
+          setExcuseTimeout(event, 'event');
+        });
+
         dispatch(setEvents(fetchedEvents));
         setEventsReady(true);
       })
@@ -64,6 +103,10 @@ export default function UpcomingPage() {
       .then((res) => {
         console.log(res);
         const fetchedRecurringTasks: RecurringTask[] = res.data;
+
+        fetchedRecurringTasks.forEach((recurringTask: any) => {
+          setExcuseTimeout(recurringTask, 'recurring');
+        });
 
         dispatch(setRecurringTasks(fetchedRecurringTasks));
         setRecurringTasksReady(true);

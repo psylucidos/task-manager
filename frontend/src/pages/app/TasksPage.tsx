@@ -35,6 +35,33 @@ export default function TasksPage() {
   const eventTimersRef = React.useRef<Record<number, NodeJS.Timeout>>({});
   const recurringTimersRef = React.useRef<Record<number, NodeJS.Timeout>>({});
 
+  const setExcuseTimeout = (item: any, type: string) => {
+    if (item.excused && item.excuseExpiresAt) {
+      const expiresAt = new Date(item.excuseExpiresAt).getTime();
+      const now = Date.now();
+      const delay = expiresAt - now;
+
+      if (delay > 0) {
+        if (type === 'task') {
+          taskTimersRef.current[item.id] = setTimeout(() => {
+            dispatch(clearTaskExcuse(item.id));
+            delete taskTimersRef.current[item.id];
+          }, delay);
+        } else if (type === 'event') {
+          eventTimersRef.current[item.id] = setTimeout(() => {
+            dispatch(clearEventExcuse(item.id));
+            delete eventTimersRef.current[item.id];
+          }, delay);
+        } else if (type === 'recurring') {
+          recurringTimersRef.current[item.id] = setTimeout(() => {
+            dispatch(clearRecurringTaskExcuse(item.id));
+            delete recurringTimersRef.current[item.id];
+          }, delay);
+        }
+      }
+    }
+  }
+
   const fetchTasks = async (projectId: number) => {
     setTasksReady(false);
 
@@ -44,18 +71,7 @@ export default function TasksPage() {
         const fetchedTasks: Task[] = res.data;
 
         fetchedTasks.forEach((task: any) => {
-          if (task.excused && task.excuseExpiresAt) {
-            const expiresAt = new Date(task.excuseExpiresAt).getTime();
-            const now = Date.now();
-            const delay = expiresAt - now;
-
-            if (delay > 0) {
-              taskTimersRef.current[task.id] = setTimeout(() => {
-                dispatch(clearTaskExcuse(task.id));
-                delete taskTimersRef.current[task.id];
-              }, delay);
-            }
-          }
+          setExcuseTimeout(task, 'task');
         });
 
         dispatch(setTasks(fetchedTasks));
@@ -73,18 +89,7 @@ export default function TasksPage() {
         const fetchedEvents: Event[] = res.data;
 
         fetchedEvents.forEach((event: any) => {
-          if (event.excused && event.excuseExpiresAt) {
-            const expiresAt = new Date(event.excuseExpiresAt).getTime();
-            const now = Date.now();
-            const delay = expiresAt - now;
-
-            if (delay > 0) {
-              eventTimersRef.current[event.id] = setTimeout(() => {
-                dispatch(clearEventExcuse(event.id));
-                delete eventTimersRef.current[event.id];
-              }, delay);
-            }
-          }
+          setExcuseTimeout(event, 'event');
         });
 
         dispatch(setEvents(fetchedEvents));
@@ -102,18 +107,7 @@ export default function TasksPage() {
         const fetchedRecurringTasks: RecurringTask[] = res.data;
 
         fetchedRecurringTasks.forEach((recurringTask: any) => {
-          if (recurringTask.excused && recurringTask.excuseExpiresAt) {
-            const expiresAt = new Date(recurringTask.excuseExpiresAt).getTime();
-            const now = Date.now();
-            const delay = expiresAt - now;
-
-            if (delay > 0) {
-              recurringTimersRef.current[recurringTask.id] = setTimeout(() => {
-                dispatch(clearRecurringTaskExcuse(recurringTask.id));
-                delete recurringTimersRef.current[recurringTask.id];
-              }, delay);
-            }
-          }
+          setExcuseTimeout(recurringTask, 'recurring');
         });
 
         dispatch(setRecurringTasks(fetchedRecurringTasks));
