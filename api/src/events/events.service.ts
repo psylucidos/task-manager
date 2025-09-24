@@ -50,15 +50,22 @@ export class EventsService {
       `, 'event_excuse_expires_at');
   }
 
-  async getEvents(owner: TaskManagerUser): Promise<Event[]> {
-    return this.eventsRepository.find({
-      where: {
-        owner: { id: owner.id }
-      },
-      order: {
-        startTime: 'ASC'
+  async getEvents(owner: TaskManagerUser): Promise<EventWithExcuseData[]> {
+    const events = await this.createEventsWithExcuseDataQuery()
+      .where('event.ownerId = :ownerId', { ownerId: owner.id })
+      .getRawAndEntities();
+
+    const enriched: EventWithExcuseData[] = events.entities.map((event) => {
+      const raw = events.raw.find(r => r.event_id === event.id);
+
+      return {
+        ...event,
+        excused: raw?.event_excused ?? false,
+        excuseExpiresAt: raw?.event_excuse_expires_at ?? null,
       }
     });
+
+    return enriched;
   }
 
   async getEventById(owner: TaskManagerUser, eventId: number): Promise<EventWithExcuseData> {

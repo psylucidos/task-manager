@@ -39,6 +39,11 @@ export default function UpcomingPage() {
       const now = Date.now();
       const delay = expiresAt - now;
 
+      if (delay >= 2147483647) {
+        // setTimeout will not accept timeouts longer than this amount, so pass over this item
+        return;
+      }
+
       if (delay > 0) {
         if (type === 'task') {
           taskTimersRef.current[item.id] = setTimeout(() => {
