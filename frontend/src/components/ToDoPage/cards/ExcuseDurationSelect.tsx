@@ -102,6 +102,14 @@ const durationMarks = {
       value: 7,
       label: '7d',
     },
+    {
+      value: 10,
+      label: '10d',
+    },
+    {
+      value: 14,
+      label: '14d',
+    },
   ],
   weeks: [
     {

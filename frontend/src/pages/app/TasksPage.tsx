@@ -36,10 +36,15 @@ export default function TasksPage() {
   const recurringTimersRef = React.useRef<Record<number, NodeJS.Timeout>>({});
 
   const setExcuseTimeout = (item: any, type: string) => {
-    if (item.excused && item.excuseExpiresAt) {
+    if (item.excused && item.excuseExpiresAt && !item.completed) {
       const expiresAt = new Date(item.excuseExpiresAt).getTime();
       const now = Date.now();
       const delay = expiresAt - now;
+
+      if (delay >= 2147483647) {
+        // setTimeout will not accept timeouts longer than this amount, so pass over this item
+        return;
+      }
 
       if (delay > 0) {
         if (type === 'task') {
