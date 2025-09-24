@@ -11,10 +11,6 @@ import {
   CardContent,
   Button,
   Typography,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
 } from '@mui/material';
 // icons
 import ElectricBoltIcon from '@mui/icons-material/ElectricBolt';
@@ -36,10 +32,10 @@ import api from '../../../axios';
 import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 import { convertEnergyToString, convertPriorityToString, convertTimeToMinutesString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
-import { excuseDurationOptions } from './ExcuseDurationOptions';
 import MiniTaskList from '../../TasksPage/TaskItem/MiniTaskList';
 import { useSelector } from 'react-redux';
 import { selectTaskById } from '../../../store/selectors/taskSelectors';
+import ExcuseDurationSelect from './ExcuseDurationSelect';
 
 interface TaskCardProps {
   taskData: Task;
@@ -203,19 +199,9 @@ export default function TaskCard(props: TaskCardProps) {
             fullWidth
           />
 
-          <FormControl fullWidth>
-            <InputLabel id="demo-simple-select-label">Excuse Valid For</InputLabel>
-            <Select
-              sx={{ mb: 2 }}
-              value={excuseDuration}
-              label="Excuse Valid For"
-              onChange={(e) => { setExcuseDuration(e.target.value); }}
-            >
-              { excuseDurationOptions.map((duration: any, i: number) => (
-                <MenuItem key={i} value={duration.value}>{duration.label}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <ExcuseDurationSelect
+            onChange={(intervalString: string) => { setExcuseDuration(intervalString); }}
+          />
 
           <Button
             loading={excuseLoading}

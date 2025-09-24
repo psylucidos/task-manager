@@ -11,10 +11,6 @@ import {
   CardContent,
   Button,
   Typography,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
 } from '@mui/material';
 // icons
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
@@ -35,7 +31,7 @@ import api from '../../../axios';
 import ItemBreadcrumbs from '../../common/ItemBreadcrumbs';
 import { convertPriorityToString } from '../../common/propertyValueToString';
 import ItemContentDate from '../../common/ItemContentDate';
-import { excuseDurationOptions } from './ExcuseDurationOptions';
+import ExcuseDurationSelect from './ExcuseDurationSelect';
 
 interface EventCardProps {
   eventData: Event;
@@ -168,19 +164,9 @@ export default function EventCard(props: EventCardProps) {
             fullWidth
           />
 
-          <FormControl fullWidth>
-            <InputLabel id="demo-simple-select-label">Excuse Valid For</InputLabel>
-            <Select
-              sx={{ mb: 2 }}
-              value={excuseDuration}
-              label="Excuse Valid For"
-              onChange={(e) => { setExcuseDuration(e.target.value); }}
-            >
-              { excuseDurationOptions.map((duration: any, i: number) => (
-                <MenuItem key={i} value={duration.value}>{duration.label}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <ExcuseDurationSelect
+            onChange={(intervalString: string) => setExcuseDuration(intervalString)}
+          />
           
           <Button
             loading={excuseLoading}

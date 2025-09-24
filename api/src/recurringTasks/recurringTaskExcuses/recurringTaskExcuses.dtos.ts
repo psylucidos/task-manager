@@ -1,4 +1,4 @@
-import { IsISO8601, IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsISO8601, IsNotEmpty, IsNumber, IsString, Matches } from 'class-validator';
 
 export class CreateExcuseDto {
   @IsNotEmpty()
@@ -12,6 +12,9 @@ export class CreateExcuseDto {
 
   @IsNotEmpty()
   @IsString()
+  @Matches(/^\d+\s+(minute|minutes|hour|hours|day|days|week|weeks)$/, {
+    message: 'Duration must be in the format like "1 minute", "2 hours", "3 weeks"',
+  })
   duration: string;
 
   @IsNotEmpty()

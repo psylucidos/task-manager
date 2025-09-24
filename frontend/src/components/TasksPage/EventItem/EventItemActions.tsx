@@ -230,7 +230,7 @@ export default function EventItemActions(props: EventItemActionsProps) {
       {/* dialog to confirm task deletion */}
       <Dialog
         open={confirmDeleteDialogStatus}
-        onClose={() => setConfirmDeleteDialogStatus(false)}
+        onClose={(e: any) => { e.stopPropagation(); setConfirmDeleteDialogStatus(false); }}
       >
         <DialogTitle>
           Delete "{localEvent.title}"?

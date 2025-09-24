@@ -16,7 +16,7 @@ export class EventsController {
 
   @Get('get')
   @HttpCode(200)
-  getEvents(@Request() req): Promise<Event[]> {
+  getEvents(@Request() req): Promise<EventWithExcuseData[]> {
     return this.eventsService.getEvents(req.user);
   }
 
