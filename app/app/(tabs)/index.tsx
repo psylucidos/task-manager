@@ -4,18 +4,28 @@ import { Link } from 'expo-router';
 
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../../redux/store";
-import { increment, decrement } from "../../redux/slices/counterSlice";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setToken } from "@/redux/slices/authSlice";
 
 export default function Index() {
-  const count = useSelector((state: RootState) => state.counter.value);
+  const token = useSelector((state: RootState) => state.auth.token);
   const dispatch = useDispatch<AppDispatch>();
+
+  // fetch local storage token
+  React.useEffect(() => {
+    const fetchToken = async () => {
+      const token = await AsyncStorage.getItem('jwtToken');
+      console.log('fetched token to be', token);
+      dispatch(setToken(token ? token : ''));
+    }
+
+    fetchToken();
+  }, [])
 
   return (
     <View style={styles.container}>
       <Text style={styles.text}>Home screen</Text>
-      <Text style={{ fontSize: 24 }}>Count: {count}</Text>
-      <Button title="Increment" onPress={() => dispatch(increment())} />
-      <Button title="Decrement" onPress={() => dispatch(decrement())} />
+      <Text style={{ fontSize: 24 }}>token: {token}</Text>
       <Link href="/about" style={styles.button}>
         Go to About screen
       </Link>
