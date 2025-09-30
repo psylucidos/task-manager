@@ -8,8 +8,6 @@ function getExtra(): AppConfig {
     throw new Error("Missing serverUrl in app.config.ts");
   }
 
-  console.log('in config helper has extra val', extra);
-
   return extra;
 }
 

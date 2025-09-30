@@ -4,23 +4,9 @@ import { Link } from 'expo-router';
 
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../../redux/store";
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { setToken } from "@/redux/slices/authSlice";
 
 export default function Index() {
   const token = useSelector((state: RootState) => state.auth.token);
-  const dispatch = useDispatch<AppDispatch>();
-
-  // fetch local storage token
-  React.useEffect(() => {
-    const fetchToken = async () => {
-      const token = await AsyncStorage.getItem('jwtToken');
-      console.log('fetched token to be', token);
-      dispatch(setToken(token ? token : ''));
-    }
-
-    fetchToken();
-  }, [])
 
   return (
     <View style={styles.container}>

@@ -1,10 +1,12 @@
-import React from 'react';
-import { Stack } from 'expo-router';
+import React from "react";
+import { Provider } from "react-redux";
+import { store } from "@/redux/store";
+import RootNavigator from "@/components/RootNavigator";
 
 export default function RootLayout() {
   return (
-    <Stack>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-    </Stack>
+    <Provider store={store}>
+      <RootNavigator />
+    </Provider>
   );
 }
