@@ -1,20 +1,28 @@
 import React from "react";
-import { Text, View, StyleSheet, Button } from "react-native";
-import { Link } from 'expo-router';
+import { View, StyleSheet } from "react-native";
 
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../../redux/store";
+import ProjectList from "@/components/ProjectList";
+import { Button } from "react-native-paper";
+import { setToken } from "@/redux/slices/authSlice";
+import { useRouter } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function Index() {
-  const token = useSelector((state: RootState) => state.auth.token);
+  const dispatch = useDispatch();
+  const router = useRouter();
+
+  const logout = () => {
+    dispatch(setToken(''));
+    AsyncStorage.setItem('jwtToken', '');
+    router.navigate('/auth');
+  }
 
   return (
     <View>
-      <Text>Home screen</Text>
-      <Text>token: {token}</Text>
-      <Link href="/about">
-        Go to About screen
-      </Link>
+      <Button onPress={logout}>Logout</Button>
+      <ProjectList />
     </View>
   );
 }

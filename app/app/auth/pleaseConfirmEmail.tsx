@@ -1,6 +1,4 @@
-import api from '@/axios';
-import { Link, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React from 'react';
 import {
   StyleSheet,
   View, 
@@ -8,12 +6,8 @@ import {
 import {
   Text,
 } from 'react-native-paper';
-import { useDispatch } from 'react-redux';
 
 export default function PleaseConfirmEmailScreen() {
-  const dispatch = useDispatch();
-  const router = useRouter();
-
   return (
     <View style={styles.container}>
       <Text>Please confirm your email!</Text>
