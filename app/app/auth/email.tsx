@@ -2,7 +2,8 @@ import api from '@/axios';
 import { Link, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  StyleSheet, 
+  StyleSheet,
+  View, 
 } from 'react-native';
 import {
   Text,
@@ -14,10 +15,14 @@ export default function EmailScreen() {
   const router = useRouter();
 
   return (
-    <Text>Email confirmed! <Link href="/auth/">Login</Link></Text>
+    <View style={styles.container}>
+      <Text>Email confirmed! <Link href="/auth/">Login</Link></Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-
+  container: {
+    height: '100%'
+  }
 });

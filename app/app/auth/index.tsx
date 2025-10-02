@@ -4,10 +4,9 @@ import { Link, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   StyleSheet,
-  KeyboardAvoidingView, 
-  Platform 
+  View
 } from 'react-native';
-import { Text, Button, TextInput } from 'react-native-paper';
+import { Text, Button, TextInput, Snackbar, useTheme } from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 
 interface AuthDto {
@@ -18,10 +17,12 @@ interface AuthDto {
 export default function LoginScreen() {
   const dispatch = useDispatch();
   const router = useRouter();
+  const theme = useTheme();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [snackbarMessage, setSnackbarMessage] = React.useState<string>('');
 
   const handleLogin = () => {
     const postData: AuthDto = {
@@ -42,12 +43,12 @@ export default function LoginScreen() {
       })
       .catch((err) => {
         if (err.response?.data?.message === 'Email already registered!') {
-          // handle
+          setSnackbarMessage(err.response?.data?.message);
         } if (err.response?.data?.message === 'User Email Not Confirmed!') {
-          // handle
+          setSnackbarMessage(err.response?.data?.message);
         } else {
           console.error(err);
-          // handle
+          setSnackbarMessage('Invalid Credentials!');
         }
       })
       .finally(() => {
@@ -56,9 +57,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <View style={styles.container}>
       <Text>Login Screen</Text>
 
       <TextInput
@@ -78,11 +77,26 @@ export default function LoginScreen() {
 
       <Text>Dont have an account? <Link href="/auth/register">Register</Link></Text>
 
-      <Button disabled={!password || !email} onPress={handleLogin}>Login</Button>
-    </KeyboardAvoidingView>
+      <Button
+        loading={isLoading}
+        disabled={!password || !email}
+        onPress={handleLogin}
+      >Login</Button>
+
+      <Snackbar
+        style={{ backgroundColor: theme.colors.error }}
+        visible={!!snackbarMessage}
+        onDismiss={() => { setSnackbarMessage(''); }}
+        duration={3000}
+      >
+        {snackbarMessage}
+      </Snackbar>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-
+  container: {
+    height: '100%'
+  },
 });

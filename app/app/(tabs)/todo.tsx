@@ -4,10 +4,10 @@ import {
   Text
 } from 'react-native-paper';
 
-export default function AboutScreen() {
+export default function TodoScreen() {
   return (
     <View>
-      <Text>About screen</Text>
+      <Text>Todo screen</Text>
     </View>
   );
 }
