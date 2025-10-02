@@ -9,10 +9,10 @@ export default function Index() {
   const token = useSelector((state: RootState) => state.auth.token);
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Home screen</Text>
-      <Text style={{ fontSize: 24 }}>token: {token}</Text>
-      <Link href="/about" style={styles.button}>
+    <View>
+      <Text>Home screen</Text>
+      <Text>token: {token}</Text>
+      <Link href="/about">
         Go to About screen
       </Link>
     </View>
@@ -20,18 +20,5 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#25292e',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  text: {
-    color: '#fff',
-  },
-  button: {
-    fontSize: 20,
-    textDecorationLine: 'underline',
-    color: '#fff',
-  },
+
 });

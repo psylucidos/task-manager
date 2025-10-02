@@ -1,34 +1,88 @@
-import { setToken } from '@/redux/slices/authSlice';
-import { useRouter } from 'expo-router';
-import React from 'react';
-import { Text, View, StyleSheet, Button } from 'react-native';
+import api from '@/axios';
+import { setTimezone, setToken } from '@/redux/slices/authSlice';
+import { Link, useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import {
+  StyleSheet,
+  KeyboardAvoidingView, 
+  Platform 
+} from 'react-native';
+import { Text, Button, TextInput } from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 
-export default function AuthScreen() {
+interface AuthDto {
+  email: string;
+  password: string;
+}
+
+export default function LoginScreen() {
   const dispatch = useDispatch();
   const router = useRouter();
 
-  const setThin = () => {
-    dispatch(setToken('test'));
-    router.navigate('/');
-  }
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const handleLogin = () => {
+    const postData: AuthDto = {
+      email,
+      password
+    };
+
+    api.post(`auth/login`, postData)
+      .then((res) => {
+        const { data } = res;
+
+        localStorage.setItem('jwtToken', data.access_token);
+        localStorage.setItem('refreshToken', data.refresh_token);
+        localStorage.setItem('timezone', data.timezone);
+        dispatch(setToken(data.access_token));
+        dispatch(setTimezone(data.timezone));
+        router.navigate('/');
+      })
+      .catch((err) => {
+        if (err.response?.data?.message === 'Email already registered!') {
+          // handle
+        } if (err.response?.data?.message === 'User Email Not Confirmed!') {
+          // handle
+        } else {
+          console.error(err);
+          // handle
+        }
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>login screen</Text>
-      <Button title="tet" onPress={setThin} />
-    </View>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <Text>Login Screen</Text>
+
+      <TextInput
+        placeholder="Email"
+        placeholderTextColor="#aaa"
+        value={email}
+        onChangeText={setEmail}
+      />
+
+      <TextInput
+        placeholder="Password"
+        placeholderTextColor="#aaa"
+        secureTextEntry
+        value={password}
+        onChangeText={setPassword}
+      />
+
+      <Text>Dont have an account? <Link href="/auth/register">Register</Link></Text>
+
+      <Button disabled={!password || !email} onPress={handleLogin}>Login</Button>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#25292e',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  text: {
-    color: '#fff',
-  },
+
 });

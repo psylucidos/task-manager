@@ -20,14 +20,13 @@ let currentlyRotatingAuth: boolean = false;
  * 3. If unauthorized, make an axios request to /ping
  * 4. Axios should catch the 401 and request for the generation of a new token
  * 5. Axios interceptor will set new token state, calling the socketMiddleware function again
- * 6. Reconnec with new access token
+ * 6. Reconnect with new access token
  */
 
 export const socketMiddleware: Middleware = store => next => action => {
   // if the action is setToken
   if (setToken.match(action)) {
     const authToken = action.payload; // fetch token
-    console.log('in socket middleware about to start with token', authToken)
 
     // if the socket not yet initialized
     if (!socketInitialized) {
