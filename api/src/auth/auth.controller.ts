@@ -20,11 +20,7 @@ export class AuthController {
 
   @Post('register')
   async register(@Body() body: RegisterDto) {
-    if (body.key === process.env.ALPHAKEY) {
-      return this.authService.register(body.email.toLocaleLowerCase(), body.password);
-    } else {
-      throw new UnauthorizedException('Invalid key!');
-    }
+    return this.authService.register(body.email.toLocaleLowerCase(), body.password);
   }
 
   @Post('login')

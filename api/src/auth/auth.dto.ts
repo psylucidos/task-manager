@@ -20,10 +20,6 @@ export class RegisterDto {
   @IsNotEmpty()
   @MinLength(4)
   password: string;
-
-  @IsString()
-  @IsNotEmpty()
-  key: string;
 }
 
 export class ResetPasswordDto {
