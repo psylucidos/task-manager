@@ -59,7 +59,7 @@ api.interceptors.response.use(
           return axios(originalRequest);
         } catch (err) {
           store.dispatch(clearToken());
-          router.push("/auth");
+          router.navigate("/auth");
         }
       }
     }
