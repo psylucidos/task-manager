@@ -18,14 +18,14 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 // redux
 import { useSelector } from 'react-redux';
-import { selectTaskById, selectTasksByParentId } from '../../redux/selectors/taskSelectors';
-import { selectRecurringTasksByParentId } from '../../redux/selectors/recuringTaskSelectors';
-import { selectEventById, selectEventsByParentId } from '../../redux/selectors/eventSelectors';
+import { selectTaskById, selectTasksByParentId } from '../../../redux/selectors/taskSelectors';
+import { selectRecurringTasksByParentId } from '../../../redux/selectors/recuringTaskSelectors';
+import { selectEventById, selectEventsByParentId } from '../../../redux/selectors/eventSelectors';
 // types
-import Task from '../../types/Task.interface';
-import Event from '../../types/Event.interface';
-import RecurringTask from '../../types/RecurringTask.interface';
-import ItemsList from './ItemList';
+import Task from '../../../types/Task.interface';
+import Event from '../../../types/Event.interface';
+import RecurringTask from '../../../types/RecurringTask.interface';
+import ItemsList from '../ItemList';
 
 interface EventItemProps {
   padding: number;
@@ -47,24 +47,13 @@ export default function EventItem(props: EventItemProps) {
   // redux
   const localEvent: Event = useSelector(selectEventById(eventId)) as Event;
 
-  // local state
-  const [ editEventDialogStatus, setEditEventDialogStatus ] = React.useState(false);
-  const [ itemIsHovered, setItemIsHovered ] = React.useState<boolean>(false);
-
-  const openEditDialog = () => setEditEventDialogStatus(true);
-  const closeEditDialog = () => setEditEventDialogStatus(false);
-
-  const handleEditDialogSave = () => {
-    setEditEventDialogStatus(false);
-  }
-
   return (
     <View style={styles.container}>
       <List.Item
         style={{
           paddingLeft: inheritedPadding*5
         }}
-        onPress={() => {}}
+        onPress={() => { router.navigate(`/projects/${localEvent.projectId}/event/${localEvent.id}`); }}
         title={localEvent.title}
         left={props => <List.Icon {...props} icon="calendar" />}
         right={(props) => (

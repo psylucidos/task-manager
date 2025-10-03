@@ -9,7 +9,7 @@ export default function ProjectsLayout() {
         options={{ title: "Projects" }}
       />
       <Stack.Screen
-        name="[projectId]"
+        name="[projectId]/index"
         options={{ title: "Project" }}
       />
     </Stack>

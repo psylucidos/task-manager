@@ -17,14 +17,14 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 // redux
 import { useSelector } from 'react-redux';
-import { selectTaskById, selectTasksByParentId } from '../../redux/selectors/taskSelectors';
-import { selectRecurringTasksByParentId } from '../../redux/selectors/recuringTaskSelectors';
-import { selectEventsByParentId } from '../../redux/selectors/eventSelectors';
+import { selectTaskById, selectTasksByParentId } from '../../../redux/selectors/taskSelectors';
+import { selectRecurringTasksByParentId } from '../../../redux/selectors/recuringTaskSelectors';
+import { selectEventsByParentId } from '../../../redux/selectors/eventSelectors';
 // types
-import Task from '../../types/Task.interface';
-import Event from '../../types/Event.interface';
-import RecurringTask from '../../types/RecurringTask.interface';
-import ItemsList from './ItemList';
+import Task from '../../../types/Task.interface';
+import Event from '../../../types/Event.interface';
+import RecurringTask from '../../../types/RecurringTask.interface';
+import ItemsList from '../ItemList';
 
 interface TaskItemProps {
   padding: number;
@@ -56,19 +56,7 @@ export default function TaskItem(props: TaskItemProps) {
 
   // local state
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
-  const [ itemIsHovered, setItemIsHovered ] = React.useState<boolean>(false);
-
-  // edit task dialog
-  const [ editTaskDialogStatus, setEditTaskDialogStatus ] = React.useState(false);
-  // add task dialog
-  const [ addTaskDialogStatus, setAddTaskDialogStatus ] = React.useState(false);
-  // add event dialog
-  const [ addEventDialogStatus, setAddEventDialogStatus ] = React.useState(false);
-  // add recurring task dialog
-  const [ addRecurringTaskDialogStatus, setAddRecurringTaskDialogStatus ] = React.useState(false);
-  // add recurring task dialog
-  const [ addMiniTaskDialogStatus, setAddMiniTaskDialogStatus ] = React.useState(false);
-
+ 
   const handleLocalDropdownClick = (event: any) => {
     event.stopPropagation(); // prevent dialog from opening when button clicked
     setShowSubtasks(!showSubtasks);
@@ -86,7 +74,7 @@ export default function TaskItem(props: TaskItemProps) {
         style={{
           paddingLeft: inheritedPadding*5
         }}
-        onPress={() => {}}
+        onPress={() => { router.navigate(`/projects/${localTask.projectId}/task/${localTask.id}`); }}
         title={localTask.title}
         right={(props) => (
           <>

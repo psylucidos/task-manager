@@ -9,9 +9,9 @@ import { selectCompleteRecurringTasksByParentId, selectUncompleteRecurringTasksB
 import RecurringTask from '../../types/RecurringTask.interface';
 import Task from '../../types/Task.interface';
 import Event from '../../types/Event.interface';
-import TaskItem from './TaskItem';
-import EventItem from './EventItem';
-import RecurringTaskItem from './RecurringTaskItem';
+import TaskItem from './items/TaskItem';
+import EventItem from './items/EventItem';
+import RecurringTaskItem from './items/RecurringTaskItem';
 
 interface ItemsListProps {
   padding: number;

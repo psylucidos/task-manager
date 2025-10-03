@@ -18,14 +18,14 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 // redux
 import { useSelector } from 'react-redux';
-import { selectTaskById, selectTasksByParentId } from '../../redux/selectors/taskSelectors';
-import { selectRecurringTaskById, selectRecurringTasksByParentId } from '../../redux/selectors/recuringTaskSelectors';
-import { selectEventById, selectEventsByParentId } from '../../redux/selectors/eventSelectors';
+import { selectTaskById, selectTasksByParentId } from '../../../redux/selectors/taskSelectors';
+import { selectRecurringTaskById, selectRecurringTasksByParentId } from '../../../redux/selectors/recuringTaskSelectors';
+import { selectEventById, selectEventsByParentId } from '../../../redux/selectors/eventSelectors';
 // types
-import Task from '../../types/Task.interface';
-import Event from '../../types/Event.interface';
-import RecurringTask from '../../types/RecurringTask.interface';
-import ItemsList from './ItemList';
+import Task from '../../../types/Task.interface';
+import Event from '../../../types/Event.interface';
+import RecurringTask from '../../../types/RecurringTask.interface';
+import ItemsList from '../ItemList';
 
 interface RecurringTaskItemProps {
   padding: number;
@@ -47,26 +47,13 @@ export default function RecurringTaskItem(props: RecurringTaskItemProps) {
   // redux
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
 
-  // local state
-  const [ itemIsHovered, setItemIsHovered ] = React.useState<boolean>(false);
-
-  // edit recurring task dialog
-  const [ editRecurringTaskDialogStatus, setEditRecurringTaskDialogStatus ] = React.useState(false);
-  
-  const openEditDialog = () => setEditRecurringTaskDialogStatus(true);
-  const closeEditDialog = () => setEditRecurringTaskDialogStatus(false);
-
-  const handleEditDialogSave = () => {
-    setEditRecurringTaskDialogStatus(false);
-  }
-
   return (
     <View style={styles.container}>
       <List.Item
         style={{
           paddingLeft: inheritedPadding*5
         }}
-        onPress={() => {}}
+        onPress={() => { router.navigate(`/projects/${localRecurringTask.projectId}/recurring/${localRecurringTask.id}`); }}
         title={localRecurringTask.title}
         left={props => <List.Icon {...props} icon="repeat" />}
         right={(props) => (
