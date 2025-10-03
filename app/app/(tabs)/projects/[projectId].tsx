@@ -15,6 +15,7 @@ import Event from '../../../types/Event.interface';
 import RecurringTask from '../../../types/RecurringTask.interface';
 import { RootState } from '@/redux/store';
 import api from '@/axios';
+import ItemsList from '@/components/projects/ItemList';
 
 export default function ProjectsScreen() {
   const dispatch = useDispatch();
@@ -170,7 +171,7 @@ export default function ProjectsScreen() {
     <View>
       <Text>Project {localProjectId} Screen</Text>
       { tasksReady && eventsReady && recurringTasksReady && socketConnected ?
-        <Text>ToDO</Text>
+        <ItemsList parentTaskId={null} padding={0} />
       : <Text>Loading...</Text>}
     </View>
   );

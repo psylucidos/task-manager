@@ -10,14 +10,14 @@ import {
   TextInput
 } from 'react-native-paper';
 // axios
-import api from '../axios';
+import api from '../../axios';
 // redux
 import { useSelector, useDispatch } from 'react-redux';
-import { AppDispatch } from '../redux/store';
-import { selectAllProjects } from '../redux/selectors/projectSelectors';
-import { setSelectedProject, setProjects, setBaseProjectId, updateProject, deleteProject, createProject } from '../redux/slices/projectsSlice';
+import { AppDispatch } from '../../redux/store';
+import { selectAllProjects } from '../../redux/selectors/projectSelectors';
+import { setSelectedProject, setProjects, setBaseProjectId, updateProject, deleteProject, createProject } from '../../redux/slices/projectsSlice';
 // types
-import Project from '../types/Project.interface';
+import Project from '../../types/Project.interface';
 // router
 import { useRouter } from 'expo-router';
 
