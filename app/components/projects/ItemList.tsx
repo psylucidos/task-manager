@@ -10,6 +10,8 @@ import RecurringTask from '../../types/RecurringTask.interface';
 import Task from '../../types/Task.interface';
 import Event from '../../types/Event.interface';
 import TaskItem from './TaskItem';
+import EventItem from './EventItem';
+import RecurringTaskItem from './RecurringTaskItem';
 
 interface ItemsListProps {
   padding: number;
@@ -159,8 +161,10 @@ export default function ItemsList(props: ItemsListProps) {
       { uncompleteTaskListItems.map((item: ItemsListItem) => {
         if (item.type === 'task') {
           return <TaskItem key={item.data.id} taskId={item.data.id} padding={inheritedPadding} parentTaskId={localParentTaskId} />
-        } else {
-          return <Text key={item.data.id}>Not task</Text>
+        } else if (item.type === 'event') {
+          return <EventItem key={item.data.id} eventId={item.data.id} padding={inheritedPadding} parentTaskId={localParentTaskId} />
+        } else if (item.type === 'recurring') {
+          return <RecurringTaskItem key={item.data.id} recurringTaskId={item.data.id} padding={inheritedPadding} parentTaskId={localParentTaskId} />
         }
       })}
     </List.Section>
