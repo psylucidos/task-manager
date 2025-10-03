@@ -14,7 +14,7 @@ import api from '../axios';
 // redux
 import { useSelector, useDispatch } from 'react-redux';
 import { AppDispatch } from '../redux/store';
-import { selectSelectedProjectId, selectAllProjects } from '../redux/selectors/projectSelectors';
+import { selectAllProjects } from '../redux/selectors/projectSelectors';
 import { setSelectedProject, setProjects, setBaseProjectId, updateProject, deleteProject, createProject } from '../redux/slices/projectsSlice';
 // types
 import Project from '../types/Project.interface';
@@ -127,6 +127,8 @@ export default function ProjectsList() {
       .finally(() => {
         setAddVisible(false);
         setNewName('');
+
+        // TODO: implement loading feedback
       });
   }
 
