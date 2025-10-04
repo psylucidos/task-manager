@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import {
   Text
 } from 'react-native-paper';
@@ -27,10 +27,10 @@ export default function RecurringTaskScreen() {
   const localProjectId: number | null = Number(projectId);
 
   return (
-    <View>
+    <ScrollView>
       <Text>Recurring {localRecurringTaskId} in project {projectId} Screen</Text>
       <EditRecurringTask recurringTaskId={localRecurringTaskId} projectId={localProjectId} />
-    </View>
+    </ScrollView>
   );
 }
 

@@ -1,6 +1,8 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import {
+  FAB,
+  Portal,
   Text
 } from 'react-native-paper';
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -27,6 +29,8 @@ export default function ProjectScreen() {
   const [ tasksReady, setTasksReady ] = React.useState<boolean>(false);
   const [ eventsReady, setEventsReady ] = React.useState<boolean>(false);
   const [ recurringTasksReady, setRecurringTasksReady ] = React.useState<boolean>(false);
+
+  const [ showAddItemPopup, setShowAddItemPopup ] = React.useState<boolean>(false);
 
   const socketConnected = useSelector((state: RootState) => state.auth.socketConnected);
   const socketHasConnectedRef = React.useRef(false);
@@ -168,12 +172,44 @@ export default function ProjectScreen() {
   }, []);
 
   return (
-    <View>
+    <ScrollView>
       <Text>Project {localProjectId} Screen</Text>
-      { tasksReady && eventsReady && recurringTasksReady && socketConnected ?
-        <ItemsList parentTaskId={null} padding={0} />
+      { tasksReady && eventsReady && recurringTasksReady && socketConnected && projectId ?
+        <>
+          <ItemsList parentTaskId={null} padding={0} />
+          <Portal>
+            <FAB.Group
+              open={showAddItemPopup}
+              visible
+              icon={showAddItemPopup ? 'close' : 'plus'}
+              actions={[
+                {
+                  icon: 'calendar',
+                  label: 'Event',
+                  onPress: () => router.navigate(`/projects/${projectId}/event/add`),
+                },
+                {
+                  icon: 'plus',
+                  label: 'Task',
+                  onPress: () => router.navigate(`/projects/${projectId}/task/add`),
+                },
+                {
+                  icon: 'repeat',
+                  label: 'Recurring Task',
+                  onPress: () => router.navigate(`/projects/${projectId}/recurring/add`),
+                },
+              ]}
+              onStateChange={(status) => setShowAddItemPopup(status.open)}
+              onPress={() => {
+                if (showAddItemPopup) {
+                  // do something if the speed dial is open
+                }
+              }}
+            />
+          </Portal>
+        </>
       : <Text>Loading...</Text>}
-    </View>
+    </ScrollView>
   );
 }
 

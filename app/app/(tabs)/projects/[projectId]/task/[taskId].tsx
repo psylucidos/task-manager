@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import {
   Text
 } from 'react-native-paper';
@@ -31,10 +31,10 @@ export default function TaskScreen() {
   }
 
   return (
-    <View>
+    <ScrollView>
       <Text>Task {localTaskId} in project {projectId} Screen</Text>
       <EditTask taskId={localTaskId} projectId={localProjectId} />
-    </View>
+    </ScrollView>
   );
 }
 

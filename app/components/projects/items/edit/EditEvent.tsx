@@ -23,6 +23,7 @@ import { selectTaskById } from '@/redux/selectors/taskSelectors';
 import { DatePickerInput } from 'react-native-paper-dates';
 import dayjs, { Dayjs } from 'dayjs';
 import Slider from '@react-native-community/slider';
+import { selectEventById } from '@/redux/selectors/eventSelectors';
 
 interface EditEventProps {
   eventId: number;
@@ -43,7 +44,7 @@ export default function EditEvent(props: EditEventProps) {
 
   // redux
   const selectEvent = eventId
-    ? selectTaskById(eventId)
+    ? selectEventById(eventId)
     : () => null;
   const eventRaw = useSelector(selectEvent);
   const originalEventData: Event = eventRaw;

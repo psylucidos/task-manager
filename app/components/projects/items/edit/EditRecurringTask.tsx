@@ -55,7 +55,6 @@ export default function EditRecurringTask(props: EditRecurringTaskProps) {
   const [ recurringTaskData, setRecurringTaskData ] = React.useState<RecurringTask>({
     ...originalRecurringTaskData
   });
-  const [selectedLanguage, setSelectedLanguage] = React.useState();
 
   const handleSaveRecurringTask = () => {
     let saveData: RecurringTask = {...recurringTaskData};

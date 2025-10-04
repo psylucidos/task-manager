@@ -59,8 +59,7 @@ export default function EditTask(props: EditTaskProps) {
     api.put(`/tasks/normalized/update/${saveData.id}`, saveData)
       .then((res) => {
         console.log(res);
-
-        setTaskData(originalTaskData);
+        router.back();
       })
       .catch((err) => {
         console.log(err);
@@ -72,7 +71,7 @@ export default function EditTask(props: EditTaskProps) {
       <TextInput 
         label="Title"
         mode="outlined"
-        style={{ marginBottom: isIOS ? 60 : 10 }}
+        style={{ marginBottom: 10 }}
         value={taskData.title}
         onChangeText={(text) => setTaskData({ ...taskData, title: text })}
       />
@@ -80,7 +79,7 @@ export default function EditTask(props: EditTaskProps) {
         locale="en-GB"
         mode="outlined"
         label="Due Date"
-        style={{ marginBottom: isIOS ? 60 : 10 }}
+        style={{ marginBottom: 10 }}
         value={taskData.dueDate ? dayjs.utc(taskData.dueDate).local().toDate() : undefined}
         onChange={(newDate) => setTaskData({
           ...taskData,
@@ -91,7 +90,7 @@ export default function EditTask(props: EditTaskProps) {
 
       <TextInput 
         label="Description"
-        style={{ marginBottom: isIOS ? 20 : 10 }}
+        style={{ marginBottom: 10 }}
         mode="outlined"
         multiline
         value={taskData.description}
