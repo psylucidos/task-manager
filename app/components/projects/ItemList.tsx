@@ -158,13 +158,34 @@ export default function ItemsList(props: ItemsListProps) {
 
   return (
     <List.Section>
-      { uncompleteTaskListItems.map((item: ItemsListItem) => {
+      { uncompleteTaskListItems.map((item: ItemsListItem, index: number) => {
         if (item.type === 'task') {
-          return <TaskItem key={item.data.id} taskId={item.data.id} padding={inheritedPadding} parentTaskId={localParentTaskId} />
+          return (
+            <TaskItem
+              key={index}
+              taskId={item.data.id}
+              padding={inheritedPadding}
+              parentTaskId={localParentTaskId}
+            />
+          );
         } else if (item.type === 'event') {
-          return <EventItem key={item.data.id} eventId={item.data.id} padding={inheritedPadding} parentTaskId={localParentTaskId} />
+          return (
+            <EventItem
+              key={index}
+              eventId={item.data.id}
+              padding={inheritedPadding}
+              parentTaskId={localParentTaskId}
+            />
+          );
         } else if (item.type === 'recurring') {
-          return <RecurringTaskItem key={item.data.id} recurringTaskId={item.data.id} padding={inheritedPadding} parentTaskId={localParentTaskId} />
+          return (
+            <RecurringTaskItem
+              key={index}
+              recurringTaskId={item.data.id}
+              padding={inheritedPadding}
+              parentTaskId={localParentTaskId}
+            />
+          );
         }
       })}
     </List.Section>

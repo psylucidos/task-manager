@@ -8,7 +8,10 @@ import {
 import {
   Text,
   List,
-  IconButton
+  IconButton,
+  Portal,
+  Dialog,
+  Button
 } from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 // dayjs
@@ -56,6 +59,7 @@ export default function TaskItem(props: TaskItemProps) {
 
   // local state
   const [ showSubtasks, setShowSubtasks ] = React.useState(false);
+  const [ deleteVisible, setDeleteVisible ] = React.useState<boolean>(false);
  
   const handleLocalDropdownClick = (event: any) => {
     event.stopPropagation(); // prevent dialog from opening when button clicked
@@ -67,6 +71,25 @@ export default function TaskItem(props: TaskItemProps) {
       setShowSubtasks(false);
     }
   }, [hasSubtasks]);
+
+  const confirmTaskDelete = () => {
+    api.delete(`/tasks/normalized/delete/${taskId}`)
+      .then((res) => {
+        console.log(res);
+
+        if (res.data.affected) {
+          // TODO: implement loading feedback
+        } else {
+          console.error('something went wrong with deleting a task!');
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+      .finally(() => {
+        setDeleteVisible(false);
+      })
+  }
 
   return (
     <View style={styles.container}>
@@ -80,11 +103,8 @@ export default function TaskItem(props: TaskItemProps) {
           <>
             <IconButton
               {...props}
+              onPress={() => setDeleteVisible(true)}
               icon={"delete"}
-            />
-            <IconButton
-              {...props}
-              icon={"pencil"}
             />
             { hasSubtasks && (
               <IconButton
@@ -100,6 +120,22 @@ export default function TaskItem(props: TaskItemProps) {
       { (hasSubtasks && showSubtasks) && (
         <ItemsList parentTaskId={localTask.id} padding={inheritedPadding+2} />
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <Portal>
+        <Dialog visible={deleteVisible} onDismiss={() => setDeleteVisible(false)}>
+          <Dialog.Title>Delete Task</Dialog.Title>
+          <Dialog.Content>
+            <Text>
+              Are you sure you want to delete "{localTask.title}"?
+            </Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setDeleteVisible(false)}>Cancel</Button>
+            <Button onPress={confirmTaskDelete}>Delete</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
     </View>
   );
 }

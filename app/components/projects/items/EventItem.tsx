@@ -9,7 +9,10 @@ import {
   Text,
   List,
   IconButton,
-  Icon
+  Icon,
+  Portal,
+  Dialog,
+  Button
 } from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 // dayjs
@@ -47,6 +50,28 @@ export default function EventItem(props: EventItemProps) {
   // redux
   const localEvent: Event = useSelector(selectEventById(eventId)) as Event;
 
+  // state
+  const [ deleteVisible, setDeleteVisible ] = React.useState<boolean>(false);
+
+  const confirmEventDelete = () => {
+    api.delete(`/events/delete/${eventId}`)
+      .then((res) => {
+        console.log(res);
+
+        if (res.data.affected) {
+          // TODO: implement loading feedback
+        } else {
+          console.error('Something went wrong with deleting an event!');
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+      .finally(() => {
+        setDeleteVisible(false);
+      })
+  }
+
   return (
     <View style={styles.container}>
       <List.Item
@@ -61,14 +86,27 @@ export default function EventItem(props: EventItemProps) {
             <IconButton
               {...props}
               icon={"delete"}
-            />
-            <IconButton
-              {...props}
-              icon={"pencil"}
+              onPress={() => setDeleteVisible(true)}
             />
           </>
         )}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <Portal>
+        <Dialog visible={deleteVisible} onDismiss={() => setDeleteVisible(false)}>
+          <Dialog.Title>Delete Event</Dialog.Title>
+          <Dialog.Content>
+            <Text>
+              Are you sure you want to delete "{localEvent.title}"?
+            </Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setDeleteVisible(false)}>Cancel</Button>
+            <Button onPress={confirmEventDelete}>Delete</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
     </View>
   );
 }

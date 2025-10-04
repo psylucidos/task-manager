@@ -9,7 +9,10 @@ import {
   Text,
   List,
   IconButton,
-  Icon
+  Icon,
+  Portal,
+  Dialog,
+  Button
 } from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 // dayjs
@@ -47,6 +50,28 @@ export default function RecurringTaskItem(props: RecurringTaskItemProps) {
   // redux
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
 
+  // state
+  const [ deleteVisible, setDeleteVisible ] = React.useState<boolean>(false);
+
+  const confirmRecurringTaskDelete = () => {
+    api.delete(`/recurring/delete/${recurringTaskId}`)
+      .then((res) => {
+        console.log(res);
+
+        if (res.data.affected) {
+          // TODO: implement loading feedback
+        } else {
+          console.error('something went wrong with deleting a task!');
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+      .finally(() => {
+        setDeleteVisible(false);
+      });
+  }
+
   return (
     <View style={styles.container}>
       <List.Item
@@ -61,14 +86,27 @@ export default function RecurringTaskItem(props: RecurringTaskItemProps) {
             <IconButton
               {...props}
               icon={"delete"}
-            />
-            <IconButton
-              {...props}
-              icon={"pencil"}
+              onPress={() => setDeleteVisible(true)}
             />
           </>
         )}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <Portal>
+        <Dialog visible={deleteVisible} onDismiss={() => setDeleteVisible(false)}>
+          <Dialog.Title>Delete Recurring Task</Dialog.Title>
+          <Dialog.Content>
+            <Text>
+              Are you sure you want to delete "{localRecurringTask.title}"?
+            </Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setDeleteVisible(false)}>Cancel</Button>
+            <Button onPress={confirmRecurringTaskDelete}>Delete</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
     </View>
   );
 }
