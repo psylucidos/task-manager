@@ -16,6 +16,7 @@ import RecurringTask from '../../../../../types/RecurringTask.interface';
 import { RootState } from '@/redux/store';
 import api from '@/axios';
 import ItemsList from '@/components/projects/ItemList';
+import EditTask from '@/components/projects/items/edit/EditTask';
 
 export default function TaskScreen() {
   const dispatch = useDispatch();
@@ -23,10 +24,16 @@ export default function TaskScreen() {
 
   const { taskId, projectId } = useLocalSearchParams();
   const localTaskId: number | null = Number(taskId);
+  const localProjectId: number | null = Number(projectId);
+
+  if (localTaskId === null || localProjectId === null) {
+    return <Text>Component error, task id or project id not provided!</Text>;
+  }
 
   return (
     <View>
       <Text>Task {localTaskId} in project {projectId} Screen</Text>
+      <EditTask taskId={localTaskId} projectId={localProjectId} />
     </View>
   );
 }

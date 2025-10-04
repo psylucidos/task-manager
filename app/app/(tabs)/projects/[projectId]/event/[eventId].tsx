@@ -16,6 +16,7 @@ import RecurringTask from '../../../../../types/RecurringTask.interface';
 import { RootState } from '@/redux/store';
 import api from '@/axios';
 import ItemsList from '@/components/projects/ItemList';
+import EditEvent from '@/components/projects/items/edit/EditEvent';
 
 export default function EventScreen() {
   const dispatch = useDispatch();
@@ -23,10 +24,12 @@ export default function EventScreen() {
 
   const { eventId, projectId } = useLocalSearchParams();
   const localEventId: number | null = Number(eventId);
+  const localProjectId: number | null = Number(projectId);
 
   return (
     <View>
       <Text>Event {localEventId} in project {projectId} Screen</Text>
+      <EditEvent eventId={localEventId} projectId={localProjectId} />
     </View>
   );
 }

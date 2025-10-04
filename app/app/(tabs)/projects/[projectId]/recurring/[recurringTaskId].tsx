@@ -16,6 +16,7 @@ import RecurringTask from '../../../../../types/RecurringTask.interface';
 import { RootState } from '@/redux/store';
 import api from '@/axios';
 import ItemsList from '@/components/projects/ItemList';
+import EditRecurringTask from '@/components/projects/items/edit/EditRecurringTask';
 
 export default function RecurringTaskScreen() {
   const dispatch = useDispatch();
@@ -23,10 +24,12 @@ export default function RecurringTaskScreen() {
 
   const { recurringTaskId, projectId } = useLocalSearchParams();
   const localRecurringTaskId: number | null = Number(recurringTaskId);
+  const localProjectId: number | null = Number(projectId);
 
   return (
     <View>
       <Text>Recurring {localRecurringTaskId} in project {projectId} Screen</Text>
+      <EditRecurringTask recurringTaskId={localRecurringTaskId} projectId={localProjectId} />
     </View>
   );
 }

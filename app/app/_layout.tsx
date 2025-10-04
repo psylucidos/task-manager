@@ -7,6 +7,17 @@ import { Stack } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setToken } from "@/redux/slices/authSlice";
 import { View } from "react-native";
+// date picker
+import { enGB, registerTranslation } from 'react-native-paper-dates'
+registerTranslation('en-GB', enGB);
+// dayjs
+import dayjs, { Dayjs } from 'dayjs';
+import customParseFormat from "dayjs/plugin/customParseFormat";
+import utc from 'dayjs/plugin/utc';
+dayjs.extend(utc);
+dayjs.extend(customParseFormat);
+import 'dayjs/locale/en-gb';
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 const theme = {
   ...DefaultTheme,
@@ -75,7 +86,9 @@ export default function RootLayout() {
   return (
     <Provider store={store}>
       <PaperProvider theme={theme}>
-        <NavigationStack />
+        <SafeAreaProvider>
+          <NavigationStack />
+        </SafeAreaProvider>
       </PaperProvider>
     </Provider>
   );
