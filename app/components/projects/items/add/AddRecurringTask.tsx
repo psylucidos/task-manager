@@ -101,7 +101,7 @@ export default function AddRecurringTask(props: AddRecurringTaskProps) {
       <TextInput 
         label="Title"
         mode="outlined"
-        style={{ marginBottom: isIOS ? 60 : 10 }}
+        style={{ marginBottom: 10 }}
         value={recurringTaskData.title}
         onChangeText={(text) => setRecurringTaskData({ ...recurringTaskData, title: text })}
       />
@@ -109,7 +109,7 @@ export default function AddRecurringTask(props: AddRecurringTaskProps) {
         locale="en-GB"
         mode="outlined"
         label="Start Date"
-        style={{ marginBottom: isIOS ? 60 : 10 }}
+        style={{ marginBottom: 10 }}
         value={recurringTaskData.startDate ? dayjs.utc(recurringTaskData.startDate).local().toDate() : undefined}
         onChange={(newDate) => setRecurringTaskData({
           ...recurringTaskData,

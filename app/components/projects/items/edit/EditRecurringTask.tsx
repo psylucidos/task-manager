@@ -62,6 +62,7 @@ export default function EditRecurringTask(props: EditRecurringTaskProps) {
     api.put(`/recurring/update/${saveData.id}`, saveData)
       .then((res) => {
         console.log(res);
+        router.back();
       })
       .catch((err) => {
         console.log(err);
@@ -91,7 +92,7 @@ export default function EditRecurringTask(props: EditRecurringTaskProps) {
       <TextInput 
         label="Title"
         mode="outlined"
-        style={{ marginBottom: isIOS ? 60 : 10 }}
+        style={{ marginBottom: 10 }}
         value={recurringTaskData.title}
         onChangeText={(text) => setRecurringTaskData({ ...recurringTaskData, title: text })}
       />
@@ -99,7 +100,7 @@ export default function EditRecurringTask(props: EditRecurringTaskProps) {
         locale="en-GB"
         mode="outlined"
         label="Start Date"
-        style={{ marginBottom: isIOS ? 60 : 10 }}
+        style={{ marginBottom: 10 }}
         value={recurringTaskData.startDate ? dayjs.utc(recurringTaskData.startDate).local().toDate() : undefined}
         onChange={(newDate) => setRecurringTaskData({
           ...recurringTaskData,

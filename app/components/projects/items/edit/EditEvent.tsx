@@ -72,7 +72,7 @@ export default function EditEvent(props: EditEventProps) {
       .then((res) => {
         console.log(res);
 
-        setEventData(originalEventData);
+        router.back();
       })
       .catch((err) => {
         console.error(err);
@@ -141,7 +141,7 @@ export default function EditEvent(props: EditEventProps) {
       <TextInput 
         label="Title"
         mode="outlined"
-        style={{ marginBottom: isIOS ? 60 : 10 }}
+        style={{ marginBottom: 10 }}
         value={eventData.title}
         onChangeText={(text) => setEventData({ ...eventData, title: text })}
       />
@@ -158,7 +158,7 @@ export default function EditEvent(props: EditEventProps) {
           locale="en-GB"
           mode="outlined"
           label="Due Date"
-          style={{ marginBottom: isIOS ? 60 : 10 }}
+          style={{ marginBottom: 10 }}
           value={eventData.startTime ? dayjs.utc(eventData.startTime).local().toDate() : undefined}
           onChange={(newDate) => handleAllDayDateChange(newDate)}
           inputMode="start"
@@ -171,7 +171,7 @@ export default function EditEvent(props: EditEventProps) {
 
       <TextInput 
         label="Description"
-        style={{ marginBottom: isIOS ? 20 : 10 }}
+        style={{ marginBottom: 10 }}
         mode="outlined"
         multiline
         value={eventData.description}
