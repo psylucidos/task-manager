@@ -3,16 +3,11 @@ import { Link, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   StyleSheet,
-  View
-} from 'react-native';
-import {
+  View,
   Text,
-  Button,
   TextInput,
-  Snackbar,
-  useTheme,
-  Checkbox,
-} from 'react-native-paper';
+  Button
+} from 'react-native';
 import { useDispatch } from 'react-redux';
 
 interface AuthDto {
@@ -23,7 +18,6 @@ interface AuthDto {
 export default function RegisterScreen() {
   const dispatch = useDispatch();
   const router = useRouter();
-  const theme = useTheme();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -80,30 +74,30 @@ export default function RegisterScreen() {
         onChangeText={setPassword}
       />
 
-      <Checkbox.Item
+      {/* <Checkbox.Item
         label="I agree to the terms of service"
         status={TOSChecked ? 'checked' : 'unchecked'}
         onPress={() => {
           setTOSChecked(!TOSChecked);
         }}
-      />
+      /> */}
 
       <Text>Already have an account? <Link href="/auth/">Login</Link></Text>
 
       <Button
-        loading={isLoading}
+        title={"Register"}
         disabled={!password || !email || !TOSChecked}
         onPress={handleLogin}
-      >Register</Button>
+      />
 
-      <Snackbar
+      {/* <Snackbar
         style={{ backgroundColor: theme.colors.error }}
         visible={!!snackbarMessage}
         onDismiss={() => { setSnackbarMessage(''); }}
         duration={3000}
       >
         {snackbarMessage}
-      </Snackbar>
+      </Snackbar> */}
     </View>
   );
 }

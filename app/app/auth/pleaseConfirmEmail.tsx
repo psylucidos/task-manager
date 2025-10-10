@@ -1,11 +1,9 @@
 import React from 'react';
 import {
   StyleSheet,
-  View, 
+  View,
+  Text
 } from 'react-native';
-import {
-  Text,
-} from 'react-native-paper';
 
 export default function PleaseConfirmEmailScreen() {
   return (

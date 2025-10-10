@@ -1,7 +1,6 @@
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Button, Text } from "react-native";
 import { useDispatch } from "react-redux";
-import { Button, Text } from "react-native-paper";
 import { setToken } from "@/redux/slices/authSlice";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -18,7 +17,7 @@ export default function Index() {
 
   return (
     <View>
-      <Button onPress={logout}>Logout</Button>
+      <Button title="Logout" onPress={logout} />
       <Text>Home</Text>
     </View>
   );

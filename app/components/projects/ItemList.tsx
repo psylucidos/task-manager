@@ -1,5 +1,5 @@
 import React from 'react';
-import { List, Text } from 'react-native-paper';
+import { Text, View } from 'react-native';
 // redux
 import { useSelector } from 'react-redux';
 import { selectCompleteTasksByParentId, selectTaskById, selectUncompleteTasksByParentId } from '../../redux/selectors/taskSelectors';
@@ -157,7 +157,7 @@ export default function ItemsList(props: ItemsListProps) {
   const completeTaskListItems = sortedCompleteList;
 
   return (
-    <List.Section>
+    <View>
       { uncompleteTaskListItems.map((item: ItemsListItem, index: number) => {
         if (item.type === 'task') {
           return (
@@ -188,6 +188,6 @@ export default function ItemsList(props: ItemsListProps) {
           );
         }
       })}
-    </List.Section>
+    </View>
   )
 }

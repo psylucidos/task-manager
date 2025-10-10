@@ -3,11 +3,9 @@ import { Link, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   StyleSheet,
-  View, 
-} from 'react-native';
-import {
+  View,
   Text,
-} from 'react-native-paper';
+} from 'react-native';
 import { useDispatch } from 'react-redux';
 
 export default function EmailScreen() {

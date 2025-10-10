@@ -1,25 +1,11 @@
 import React from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
-import {
-  Button,
-  Text,
-  TextInput
-} from 'react-native-paper';
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { View, StyleSheet, Platform, Text, TextInput, Button } from 'react-native';
+import { useRouter } from "expo-router";
 import { useDispatch, useSelector } from 'react-redux';
-import { setSelectedProject } from '@/redux/slices/projectsSlice';
-import { clearExcuse as clearTaskExcuse, setTasks } from '../../../../redux/slices/tasksSlice';
-import { clearExcuse as clearEventExcuse, setEvents } from '../../../../redux/slices/eventsSlice';
-import { clearExcuse as clearRecurringTaskExcuse, setRecurringTasks } from '../../../../redux/slices/recurringTaskSlice';
 // types
 import Task from '../../../../types/Task.interface';
-import Event from '../../../../types/Event.interface';
-import RecurringTask from '../../../../types/RecurringTask.interface';
-import { RootState } from '@/redux/store';
 import api from '@/axios';
-import ItemsList from '@/components/projects/ItemList';
 import { selectTaskById } from '@/redux/selectors/taskSelectors';
-import { DatePickerInput } from 'react-native-paper-dates';
 import dayjs, { Dayjs } from 'dayjs';
 import Slider from '@react-native-community/slider';
 
@@ -85,13 +71,12 @@ export default function AddTask(props: AddTaskProps) {
     <View style={{ paddingVertical: 8 }}>
       <Text>Has proj id {projectId}</Text>
       <TextInput 
-        label="Title"
-        mode="outlined"
+        placeholder="Title"
         style={{ marginBottom: 10 }}
         value={taskData.title}
         onChangeText={(text) => setTaskData({ ...taskData, title: text })}
       />
-      <DatePickerInput
+      {/* <DatePickerInput
         locale="en-GB"
         mode="outlined"
         label="Due Date"
@@ -102,12 +87,11 @@ export default function AddTask(props: AddTaskProps) {
           dueDate: dayjs(newDate).isValid() ? dayjs(newDate).utc().toISOString() : null,
         })}
         inputMode="start"
-      />
+      /> */}
 
       <TextInput 
-        label="Description"
+        placeholder="Description"
         style={{ marginBottom: 10 }}
-        mode="outlined"
         multiline
         value={taskData.description}
         onChangeText={(text) => setTaskData({ ...taskData, description: text })}
@@ -152,7 +136,7 @@ export default function AddTask(props: AddTaskProps) {
         })}
       />
       <Text>{JSON.stringify(taskData)}</Text>
-      <Button onPress={handleSaveTask}>Create</Button>
+      <Button title={"Create"} onPress={handleSaveTask} />
     </View>
   );
 }

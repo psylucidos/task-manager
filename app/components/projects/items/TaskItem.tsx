@@ -5,14 +5,6 @@ import {
   StyleSheet,
   View, 
 } from 'react-native';
-import {
-  Text,
-  List,
-  IconButton,
-  Portal,
-  Dialog,
-  Button
-} from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 // dayjs
 import dayjs from 'dayjs';
@@ -91,9 +83,31 @@ export default function TaskItem(props: TaskItemProps) {
       })
   }
 
+  const toggleTaskCompletion = () => {
+    const taskToUpdate: Task = { ...localTask, completed: !localTask.completed }; // do we need to include all this data?
+
+    api.put(`/tasks/normalized/update/${taskToUpdate.id}`, taskToUpdate)
+      .then((res) => {
+        console.log(res);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }
+
+  const removeTaskExcuse = () => {
+    api.delete(`/tasks/excuses/remove/task/${taskId}`)
+      .then((res) => {
+        console.log(res);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }
+
   return (
     <View style={styles.container}>
-      <List.Item
+      {/* <List.Item
         style={{
           paddingLeft: inheritedPadding*5
         }}
@@ -101,6 +115,18 @@ export default function TaskItem(props: TaskItemProps) {
         title={localTask.title}
         right={(props) => (
           <>
+            { (!localTask.completed && localTask.excused) &&
+              <IconButton
+                {...props}
+                onPress={removeTaskExcuse}
+                icon={"remove"}
+              />
+            }
+            <IconButton
+              {...props}
+              onPress={toggleTaskCompletion}
+              icon={localTask.completed ? 'replay' : 'check'}
+            />
             <IconButton
               {...props}
               onPress={() => setDeleteVisible(true)}
@@ -114,14 +140,12 @@ export default function TaskItem(props: TaskItemProps) {
               />
             )}
           </>
-          
         )}
       />
       { (hasSubtasks && showSubtasks) && (
         <ItemsList parentTaskId={localTask.id} padding={inheritedPadding+2} />
       )}
 
-      {/* Delete Confirmation Dialog */}
       <Portal>
         <Dialog visible={deleteVisible} onDismiss={() => setDeleteVisible(false)}>
           <Dialog.Title>Delete Task</Dialog.Title>
@@ -135,7 +159,7 @@ export default function TaskItem(props: TaskItemProps) {
             <Button onPress={confirmTaskDelete}>Delete</Button>
           </Dialog.Actions>
         </Dialog>
-      </Portal>
+      </Portal> */}
     </View>
   );
 }

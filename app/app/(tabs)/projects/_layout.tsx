@@ -1,6 +1,5 @@
 import React from 'react';
 import { Stack } from "expo-router";
-import { ScrollView } from 'react-native';
 
 export default function ProjectsLayout() {
   return (

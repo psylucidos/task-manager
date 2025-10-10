@@ -1,10 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
-import {
-  FAB,
-  Portal,
-  Text
-} from 'react-native-paper';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useDispatch, useSelector } from 'react-redux';
 import { setSelectedProject } from '@/redux/slices/projectsSlice';
@@ -177,36 +172,6 @@ export default function ProjectScreen() {
       { tasksReady && eventsReady && recurringTasksReady && socketConnected && projectId ?
         <>
           <ItemsList parentTaskId={null} padding={0} />
-          <Portal>
-            <FAB.Group
-              open={showAddItemPopup}
-              visible
-              icon={showAddItemPopup ? 'close' : 'plus'}
-              actions={[
-                {
-                  icon: 'calendar',
-                  label: 'Event',
-                  onPress: () => router.navigate(`/projects/${projectId}/event/add`),
-                },
-                {
-                  icon: 'plus',
-                  label: 'Task',
-                  onPress: () => router.navigate(`/projects/${projectId}/task/add`),
-                },
-                {
-                  icon: 'repeat',
-                  label: 'Recurring Task',
-                  onPress: () => router.navigate(`/projects/${projectId}/recurring/add`),
-                },
-              ]}
-              onStateChange={(status) => setShowAddItemPopup(status.open)}
-              onPress={() => {
-                if (showAddItemPopup) {
-                  // do something if the speed dial is open
-                }
-              }}
-            />
-          </Portal>
         </>
       : <Text>Loading...</Text>}
     </ScrollView>

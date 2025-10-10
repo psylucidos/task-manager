@@ -3,7 +3,7 @@ export default {
     name: "my-app",
     slug: "my-app",
     extra: {
-      serverUrl: "http://10.2.5.163:8000/api"
+      serverUrl: "http://127.0.0.1:8000/api"
     },
   },
 };

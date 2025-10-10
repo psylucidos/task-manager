@@ -5,15 +5,6 @@ import {
   StyleSheet,
   View, 
 } from 'react-native';
-import {
-  Text,
-  List,
-  IconButton,
-  Icon,
-  Portal,
-  Dialog,
-  Button
-} from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 // dayjs
 import dayjs, { locale } from 'dayjs';
@@ -49,6 +40,11 @@ export default function EventItem(props: EventItemProps) {
 
   // redux
   const localEvent: Event = useSelector(selectEventById(eventId)) as Event;
+  const selectParentTask = parentTaskId
+    ? selectTaskById(parentTaskId)
+    : () => null;
+  const parentTaskRaw = useSelector(selectParentTask);
+  const localParentTask: Task | null = parentTaskRaw ?? null;
 
   // state
   const [ deleteVisible, setDeleteVisible ] = React.useState<boolean>(false);
@@ -72,9 +68,31 @@ export default function EventItem(props: EventItemProps) {
       })
   }
 
+  const removeEventExcuse = () => {
+    api.delete(`/events/excuses/remove/event/${eventId}`)
+      .then((res) => {
+        console.log(res);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }
+
+  const completeEvent = () => {
+    api.put(`/events/update/${localEvent.id}`, {
+      completed: !localEvent.completed,
+    })
+      .then((res) => {
+        console.log(res);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }
+
   return (
     <View style={styles.container}>
-      <List.Item
+      {/* <List.Item
         style={{
           paddingLeft: inheritedPadding*5
         }}
@@ -83,6 +101,20 @@ export default function EventItem(props: EventItemProps) {
         left={props => <List.Icon {...props} icon="calendar" />}
         right={(props) => (
           <>
+            { (!localEvent.completed && localEvent.excused) &&
+              <IconButton
+                {...props}
+                icon={"remove"}
+                onPress={removeEventExcuse}
+              />
+            }
+            { !localParentTask?.completed &&
+              <IconButton
+                {...props}
+                onPress={completeEvent}
+                icon={localEvent.completed ? 'replay' : 'check'}
+              />
+            }
             <IconButton
               {...props}
               icon={"delete"}
@@ -92,7 +124,6 @@ export default function EventItem(props: EventItemProps) {
         )}
       />
 
-      {/* Delete Confirmation Dialog */}
       <Portal>
         <Dialog visible={deleteVisible} onDismiss={() => setDeleteVisible(false)}>
           <Dialog.Title>Delete Event</Dialog.Title>
@@ -106,7 +137,7 @@ export default function EventItem(props: EventItemProps) {
             <Button onPress={confirmEventDelete}>Delete</Button>
           </Dialog.Actions>
         </Dialog>
-      </Portal>
+      </Portal> */}
     </View>
   );
 }

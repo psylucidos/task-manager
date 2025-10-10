@@ -7,9 +7,11 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  Text,
+  TextInput,
+  Button,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Text, Button, TextInput, Snackbar, useTheme } from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 
 interface AuthDto {
@@ -20,7 +22,6 @@ interface AuthDto {
 export default function LoginScreen() {
   const dispatch = useDispatch();
   const router = useRouter();
-  const theme = useTheme();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -88,19 +89,19 @@ export default function LoginScreen() {
         <Text>Dont have an account? <Link href="/auth/register">Register</Link></Text>
 
         <Button
-          loading={isLoading}
+          title={'Login'}
           disabled={!password || !email}
           onPress={handleLogin}
-        >Login</Button>
+        />
 
-        <Snackbar
+        {/* <Snackbar
           style={{ backgroundColor: theme.colors.error }}
           visible={!!snackbarMessage}
           onDismiss={() => { setSnackbarMessage(''); }}
           duration={3000}
         >
           {snackbarMessage}
-        </Snackbar>
+        </Snackbar> */}
     
       </ScrollView>
     </KeyboardAvoidingView>

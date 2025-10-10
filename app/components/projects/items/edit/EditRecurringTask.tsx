@@ -1,26 +1,14 @@
 import React from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
-import {
-  Button,
+import { View, StyleSheet, Platform, Button,
   Text,
-  TextInput,
-  ToggleButton
-} from 'react-native-paper';
-import { useRouter, useLocalSearchParams } from "expo-router";
+  TextInput, } from 'react-native';
+import { useRouter } from "expo-router";
 import { useDispatch, useSelector } from 'react-redux';
-import { setSelectedProject } from '@/redux/slices/projectsSlice';
-import { clearExcuse as clearTaskExcuse, setTasks } from '../../../../redux/slices/tasksSlice';
-import { clearExcuse as clearEventExcuse, setEvents } from '../../../../redux/slices/eventsSlice';
-import { clearExcuse as clearRecurringTaskExcuse, setRecurringTasks } from '../../../../redux/slices/recurringTaskSlice';
 // types
 import Task from '../../../../types/Task.interface';
-import Event from '../../../../types/Event.interface';
 import RecurringTask, { Interval } from '../../../../types/RecurringTask.interface';
-import { RootState } from '@/redux/store';
 import api from '@/axios';
-import ItemsList from '@/components/projects/ItemList';
 import { selectTaskById } from '@/redux/selectors/taskSelectors';
-import { DatePickerInput } from 'react-native-paper-dates';
 import dayjs, { Dayjs } from 'dayjs';
 import Slider from '@react-native-community/slider';
 import { selectRecurringTaskById } from '@/redux/selectors/recuringTaskSelectors';
@@ -90,13 +78,12 @@ export default function EditRecurringTask(props: EditRecurringTaskProps) {
   return (
     <View style={{ paddingVertical: 8 }}>
       <TextInput 
-        label="Title"
-        mode="outlined"
+        placeholder="Title"
         style={{ marginBottom: 10 }}
         value={recurringTaskData.title}
         onChangeText={(text) => setRecurringTaskData({ ...recurringTaskData, title: text })}
       />
-      <DatePickerInput
+      {/* <DatePickerInput
         locale="en-GB"
         mode="outlined"
         label="Start Date"
@@ -107,7 +94,7 @@ export default function EditRecurringTask(props: EditRecurringTaskProps) {
           startDate: dayjs(newDate).isValid() ? dayjs(newDate).utc().toISOString() : dayjs().utc().toISOString(),
         })}
         inputMode="start"
-      />
+      /> */}
 
       <Picker
         selectedValue={recurringTaskData.interval}
@@ -125,7 +112,7 @@ export default function EditRecurringTask(props: EditRecurringTaskProps) {
         <Picker.Item label="Yearly" value="yearly" />
       </Picker>
 
-      <ToggleButton.Row value={''} onValueChange={() => {}}>
+      {/*<ToggleButton.Row value={''} onValueChange={() => {}}>
         <ToggleButton
           icon="alpha-s"
           value="sunday"
@@ -168,12 +155,11 @@ export default function EditRecurringTask(props: EditRecurringTaskProps) {
           status={recurringTaskData.selectedDays?.includes('saturday') ? 'checked' : 'unchecked'}
           onPress={() => toggleDay('saturday')}
         />
-      </ToggleButton.Row>
+      </ToggleButton.Row>*/}
 
       <TextInput 
-        label="Description"
+        placeholder="Description"
         style={{ marginBottom: isIOS ? 20 : 10 }}
-        mode="outlined"
         multiline
         value={recurringTaskData.description}
         onChangeText={(text) => setRecurringTaskData({ ...recurringTaskData, description: text })}
@@ -218,7 +204,7 @@ export default function EditRecurringTask(props: EditRecurringTaskProps) {
         })}
       />
       <Text>{JSON.stringify(recurringTaskData)}</Text>
-      <Button onPress={handleSaveRecurringTask}>Save</Button>
+      <Button title='Save' onPress={handleSaveRecurringTask} />
     </View>
   );
 }

@@ -2,14 +2,11 @@ import React from "react";
 import { Provider, useDispatch } from "react-redux";
 import { store } from "@/redux/store";
 import { useSelector } from "react-redux";
-import { DefaultTheme, PaperProvider, Appbar, Text } from 'react-native-paper';
 import { Stack } from "expo-router";
+import { Text } from 'react-native';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setToken } from "@/redux/slices/authSlice";
 import { View } from "react-native";
-// date picker
-import { enGB, registerTranslation } from 'react-native-paper-dates'
-registerTranslation('en-GB', enGB);
 // dayjs
 import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -19,15 +16,11 @@ dayjs.extend(customParseFormat);
 import 'dayjs/locale/en-gb';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-const theme = {
-  ...DefaultTheme,
-};
-
 function CustomHeader() {
   return (
-    <Appbar.Header>
-      <Appbar.Content title="Task Manager" />
-    </Appbar.Header>
+    <View>
+      <Text>Task Manager</Text>
+    </View>
   )
 }
 
@@ -85,11 +78,9 @@ export default function RootLayout() {
 
   return (
     <Provider store={store}>
-      <PaperProvider theme={theme}>
-        <SafeAreaProvider>
-          <NavigationStack />
-        </SafeAreaProvider>
-      </PaperProvider>
+      <SafeAreaProvider>
+        <NavigationStack />
+      </SafeAreaProvider>
     </Provider>
   );
 }

@@ -5,15 +5,6 @@ import {
   StyleSheet,
   View, 
 } from 'react-native';
-import {
-  Text,
-  List,
-  IconButton,
-  Icon,
-  Portal,
-  Dialog,
-  Button
-} from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 // dayjs
 import dayjs, { locale } from 'dayjs';
@@ -23,7 +14,6 @@ dayjs.extend(utc);
 import { useSelector } from 'react-redux';
 import { selectTaskById, selectTasksByParentId } from '../../../redux/selectors/taskSelectors';
 import { selectRecurringTaskById, selectRecurringTasksByParentId } from '../../../redux/selectors/recuringTaskSelectors';
-import { selectEventById, selectEventsByParentId } from '../../../redux/selectors/eventSelectors';
 // types
 import Task from '../../../types/Task.interface';
 import Event from '../../../types/Event.interface';
@@ -37,6 +27,8 @@ interface RecurringTaskItemProps {
   showProject?: boolean;
 }
 
+const dayNameMap = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
 export default function RecurringTaskItem(props: RecurringTaskItemProps) {
   const dispatch = useDispatch();
   const router = useRouter();
@@ -49,6 +41,16 @@ export default function RecurringTaskItem(props: RecurringTaskItemProps) {
 
   // redux
   const localRecurringTask: RecurringTask = useSelector(selectRecurringTaskById(recurringTaskId)) as RecurringTask;
+  const selectParentTask = parentTaskId
+    ? selectTaskById(parentTaskId)
+    : () => null;
+  const parentTaskRaw = useSelector(selectParentTask);
+  const localParentTask: Task | null = parentTaskRaw ?? null;
+
+  let isLocalRecurringTaskInactive: boolean = false;
+  if (localRecurringTask.interval === 'daily') {
+    isLocalRecurringTaskInactive = !localRecurringTask.selectedDays?.includes(dayNameMap[dayjs().day()]) || false;
+  }
 
   // state
   const [ deleteVisible, setDeleteVisible ] = React.useState<boolean>(false);
@@ -72,9 +74,63 @@ export default function RecurringTaskItem(props: RecurringTaskItemProps) {
       });
   }
 
+  const removeRecurringTaskExcuse = (): void => {
+    api.delete(`/recurring/excuses/remove/recurring/${recurringTaskId}`)
+      .then((res) => {
+        console.log(res);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }
+
+  const toggleRecurringTaskCompletion = () => {
+    if (localRecurringTask.completed) {
+      api.put(`/recurring/uncomplete/${localRecurringTask.id}`)
+        .then((res) => {
+          console.log(res);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    } else {
+      api.put(`/recurring/complete/${localRecurringTask.id}`, {
+        date: dayjs().startOf('day').utc().toISOString()
+      })
+        .then((res) => {
+          console.log(res);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+  }
+
+  const toggleRecurringTaskPermCompletion = () => {
+    if (localRecurringTask.permanentlyCompleted) {
+      api.put(`/recurring/permuncomplete/${localRecurringTask.id}`)
+        .then((res) => {
+          console.log(res);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    } else {
+      api.put(`/recurring/permcomplete/${localRecurringTask.id}`, {
+        date: dayjs().startOf('day').utc().toISOString()
+      })
+        .then((res) => {
+          console.log(res);
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+  }
+
   return (
     <View style={styles.container}>
-      <List.Item
+      {/* <List.Item
         style={{
           paddingLeft: inheritedPadding*5
         }}
@@ -83,6 +139,30 @@ export default function RecurringTaskItem(props: RecurringTaskItemProps) {
         left={props => <List.Icon {...props} icon="repeat" />}
         right={(props) => (
           <>
+            { (!localRecurringTask.completed && localRecurringTask.excused) && 
+              <IconButton
+                {...props}
+                icon={"remove"}
+                onPress={removeRecurringTaskExcuse}
+              />
+            }
+            
+            { (!localParentTask?.completed && !localRecurringTask.permanentlyCompleted && !isLocalRecurringTaskInactive) &&
+              <IconButton
+                {...props}
+                onPress={toggleRecurringTaskCompletion}
+                icon={localRecurringTask.completed ? 'replay' : 'check'}
+              />
+            }
+
+            { !localParentTask?.completed &&
+              <IconButton
+                {...props}
+                onPress={toggleRecurringTaskPermCompletion}
+                icon={localRecurringTask.permanentlyCompleted ? 'replay' : 'checkbox-marked-circle-outline'}
+              />
+            }
+            
             <IconButton
               {...props}
               icon={"delete"}
@@ -92,7 +172,6 @@ export default function RecurringTaskItem(props: RecurringTaskItemProps) {
         )}
       />
 
-      {/* Delete Confirmation Dialog */}
       <Portal>
         <Dialog visible={deleteVisible} onDismiss={() => setDeleteVisible(false)}>
           <Dialog.Title>Delete Recurring Task</Dialog.Title>
@@ -106,7 +185,7 @@ export default function RecurringTaskItem(props: RecurringTaskItemProps) {
             <Button onPress={confirmRecurringTaskDelete}>Delete</Button>
           </Dialog.Actions>
         </Dialog>
-      </Portal>
+      </Portal> */}
     </View>
   );
 }

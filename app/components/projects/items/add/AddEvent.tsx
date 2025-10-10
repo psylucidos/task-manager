@@ -1,26 +1,12 @@
 import React from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
-import {
-  Button,
-  Checkbox,
-  Text,
-  TextInput
-} from 'react-native-paper';
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { View, StyleSheet, Platform, Text, Button, TextInput } from 'react-native';
+import { useRouter } from "expo-router";
 import { useDispatch, useSelector } from 'react-redux';
-import { setSelectedProject } from '@/redux/slices/projectsSlice';
-import { clearExcuse as clearTaskExcuse, setTasks } from '../../../../redux/slices/tasksSlice';
-import { clearExcuse as clearEventExcuse, setEvents } from '../../../../redux/slices/eventsSlice';
-import { clearExcuse as clearRecurringTaskExcuse, setRecurringTasks } from '../../../../redux/slices/recurringTaskSlice';
 // types
 import Task from '../../../../types/Task.interface';
 import Event from '../../../../types/Event.interface';
-import RecurringTask from '../../../../types/RecurringTask.interface';
-import { RootState } from '@/redux/store';
 import api from '@/axios';
-import ItemsList from '@/components/projects/ItemList';
 import { selectTaskById } from '@/redux/selectors/taskSelectors';
-import { DatePickerInput } from 'react-native-paper-dates';
 import dayjs, { Dayjs } from 'dayjs';
 import Slider from '@react-native-community/slider';
 
@@ -146,20 +132,19 @@ export default function AddEvent(props: EditEventProps) {
   return (
     <View style={{ paddingVertical: 8 }}>
       <TextInput 
-        label="Title"
-        mode="outlined"
+        placeholder="Title"
         style={{ marginBottom: 10 }}
         value={eventData.title}
         onChangeText={(text) => setEventData({ ...eventData, title: text })}
       />
 
-      <Checkbox.Item
+      {/* <Checkbox.Item
         label="All Day"
         status={isAllDay ? "checked" : "unchecked"}
         onPress={() => setIsAllDay(!isAllDay)}
-      />
+      /> */}
 
-      { isAllDay ?
+      {/* { isAllDay ?
         // date picker for whole days
         <DatePickerInput
           locale="en-GB"
@@ -174,12 +159,11 @@ export default function AddEvent(props: EditEventProps) {
         <>
           <Text>Date/time start and end time selection not implemented!</Text>
         </>
-      }
+      } */}
 
       <TextInput 
-        label="Description"
+        placeholder="Description"
         style={{ marginBottom: 10 }}
-        mode="outlined"
         multiline
         value={eventData.description}
         onChangeText={(text) => setEventData({ ...eventData, description: text })}
@@ -198,7 +182,7 @@ export default function AddEvent(props: EditEventProps) {
         })}
       />
       <Text>{JSON.stringify(eventData)}</Text>
-      <Button onPress={handleSaveEvent}>Create</Button>
+      <Button title={"Create"} onPress={handleSaveEvent} />
     </View>
   );
 }

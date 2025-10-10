@@ -1,14 +1,5 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import {
-  IconButton,
-  List,
-  Text,
-  Portal,
-  Dialog,
-  Button,
-  TextInput
-} from 'react-native-paper';
+import { StyleSheet, Text } from 'react-native';
 // axios
 import api from '../../axios';
 // redux
@@ -137,84 +128,85 @@ export default function ProjectsList() {
   }, []);
 
   return (
-    <List.Section style={styles.container}>
-      <List.Subheader>Projects</List.Subheader>
+    // <List.Section style={styles.container}>
+    //   <List.Subheader>Projects</List.Subheader>
 
-      { localProjects.length ? <>
-        {localProjects.map((project: Project) => (
-          <List.Item
-            key={project.id}
-            title={project.name}
-            onPress={() => { linkToProject(project.id); }}
-            right={() => <>
-              <IconButton icon="pencil" onPress={() => openEdit(project)} />
-              <IconButton icon="delete" onPress={() => openDelete(project)} />
-            </>}
-          />
-        ))}
-        <List.Item
-          title={"Add Project"}
-          onPress={() => { setAddVisible(true); }}
-          left={() => <>
-            <List.Icon icon="plus" />
-          </>}
-        />
-      </> : <>
-        <Text>Loading...</Text>
-      </>}
+    //   { localProjects.length ? <>
+    //     {localProjects.map((project: Project) => (
+    //       <List.Item
+    //         key={project.id}
+    //         title={project.name}
+    //         onPress={() => { linkToProject(project.id); }}
+    //         right={() => <>
+    //           <IconButton icon="pencil" onPress={() => openEdit(project)} />
+    //           <IconButton icon="delete" onPress={() => openDelete(project)} />
+    //         </>}
+    //       />
+    //     ))}
+    //     <List.Item
+    //       title={"Add Project"}
+    //       onPress={() => { setAddVisible(true); }}
+    //       left={() => <>
+    //         <List.Icon icon="plus" />
+    //       </>}
+    //     />
+    //   </> : <>
+    //     <Text>Loading...</Text>
+    //   </>}
 
-      {/* Edit Dialog */}
-      <Portal>
-        <Dialog visible={editVisible} onDismiss={() => setAddVisible(false)}>
-          <Dialog.Title>Edit Project</Dialog.Title>
-          <Dialog.Content>
-            <TextInput
-              label="Project name"
-              value={newName}
-              onChangeText={setNewName}
-            />
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setAddVisible(false)}>Cancel</Button>
-            <Button onPress={confirmEdit}>Save</Button>
-          </Dialog.Actions>
-        </Dialog>
-      </Portal>
+    //   {/* Edit Dialog */}
+    //   <Portal>
+    //     <Dialog visible={editVisible} onDismiss={() => setAddVisible(false)}>
+    //       <Dialog.Title>Edit Project</Dialog.Title>
+    //       <Dialog.Content>
+    //         <TextInput
+    //           label="Project name"
+    //           value={newName}
+    //           onChangeText={setNewName}
+    //         />
+    //       </Dialog.Content>
+    //       <Dialog.Actions>
+    //         <Button onPress={() => setAddVisible(false)}>Cancel</Button>
+    //         <Button onPress={confirmEdit}>Save</Button>
+    //       </Dialog.Actions>
+    //     </Dialog>
+    //   </Portal>
 
-      {/* Add Dialog */}
-      <Portal>
-        <Dialog visible={addVisible} onDismiss={() => setEditVisible(false)}>
-          <Dialog.Title>Add Project</Dialog.Title>
-          <Dialog.Content>
-            <TextInput
-              label="Project name"
-              value={newName}
-              onChangeText={setNewName}
-            />
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setEditVisible(false)}>Cancel</Button>
-            <Button onPress={confirmAdd}>Add</Button>
-          </Dialog.Actions>
-        </Dialog>
-      </Portal>
+    //   {/* Add Dialog */}
+    //   <Portal>
+    //     <Dialog visible={addVisible} onDismiss={() => setEditVisible(false)}>
+    //       <Dialog.Title>Add Project</Dialog.Title>
+    //       <Dialog.Content>
+    //         <TextInput
+    //           label="Project name"
+    //           value={newName}
+    //           onChangeText={setNewName}
+    //         />
+    //       </Dialog.Content>
+    //       <Dialog.Actions>
+    //         <Button onPress={() => setEditVisible(false)}>Cancel</Button>
+    //         <Button onPress={confirmAdd}>Add</Button>
+    //       </Dialog.Actions>
+    //     </Dialog>
+    //   </Portal>
 
-      {/* Delete Confirmation Dialog */}
-      <Portal>
-        <Dialog visible={deleteVisible} onDismiss={() => setDeleteVisible(false)}>
-          <Dialog.Title>Delete Project</Dialog.Title>
-          <Dialog.Content>
-            <Text>
-              Are you sure you want to delete "{currentProject?.name}"?
-            </Text>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setDeleteVisible(false)}>Cancel</Button>
-            <Button onPress={confirmDelete}>Delete</Button>
-          </Dialog.Actions>
-        </Dialog>
-      </Portal>
-    </List.Section>
+    //   {/* Delete Confirmation Dialog */}
+    //   <Portal>
+    //     <Dialog visible={deleteVisible} onDismiss={() => setDeleteVisible(false)}>
+    //       <Dialog.Title>Delete Project</Dialog.Title>
+    //       <Dialog.Content>
+    //         <Text>
+    //           Are you sure you want to delete "{currentProject?.name}"?
+    //         </Text>
+    //       </Dialog.Content>
+    //       <Dialog.Actions>
+    //         <Button onPress={() => setDeleteVisible(false)}>Cancel</Button>
+    //         <Button onPress={confirmDelete}>Delete</Button>
+    //       </Dialog.Actions>
+    //     </Dialog>
+    //   </Portal>
+    // </List.Section>
+    <Text>WIP</Text>
   )
 }
 
