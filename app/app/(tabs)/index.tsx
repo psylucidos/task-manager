@@ -1,5 +1,6 @@
 import React from "react";
-import { View, StyleSheet, Button, Text } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Button, Text } from '@rneui/themed';
 import { useDispatch } from "react-redux";
 import { setToken } from "@/redux/slices/authSlice";
 import { useRouter } from "expo-router";
@@ -16,13 +17,28 @@ export default function Index() {
   }
 
   return (
-    <View>
-      <Button title="Logout" onPress={logout} />
-      <Text>Home</Text>
+    <View style={styles.container}>
+      <Text h3 style={styles.title}>Home</Text>
+      <Button 
+        title="Logout" 
+        onPress={logout}
+        buttonStyle={styles.logoutButton}
+        color="error"
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-
+  container: {
+    flex: 1,
+    padding: 20,
+  },
+  title: {
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  logoutButton: {
+    borderRadius: 8,
+  }
 });

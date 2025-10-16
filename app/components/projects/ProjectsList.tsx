@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, View, ScrollView } from 'react-native';
+import { ListItem, Icon, Text, Button, Overlay, Input } from '@rneui/themed';
 // axios
 import api from '../../axios';
 // redux
@@ -47,6 +48,7 @@ export default function ProjectsList() {
   const [addVisible, setAddVisible] = React.useState(false);
   const [currentProject, setCurrentProject] = React.useState<Project | null>(null);
   const [newName, setNewName] = React.useState("");
+  const [loading, setLoading] = React.useState(false);
 
   const openEdit = (project: Project) => {
     setCurrentProject(project);
@@ -66,6 +68,7 @@ export default function ProjectsList() {
 
   const confirmEdit = () => {
     if (currentProject) {
+      setLoading(true);
       api.put(`/projects/update/${currentProject.id}`, {
         name: newName
       })
@@ -79,18 +82,17 @@ export default function ProjectsList() {
         })
         .finally(() => {
           setEditVisible(false);
-
-          // TODO: implement loading feedback
+          setLoading(false);
         });
     }
   };
 
   const confirmDelete = () => {
     if (currentProject) {
+      setLoading(true);
       api.delete(`/projects/delete/${currentProject.id}`)
         .then((res) => {
           console.log(res);
-
           dispatch(deleteProject(currentProject.id));
         })
         .catch((err) => {
@@ -98,13 +100,13 @@ export default function ProjectsList() {
         })
         .finally(() => {
           setDeleteVisible(false);
-
-          // TODO: implement loading feedback
+          setLoading(false);
         });
     }
   };
 
   const confirmAdd = () => {
+    setLoading(true);
     api.post(`/projects/create`, {
       name: newName
     })
@@ -118,8 +120,7 @@ export default function ProjectsList() {
       .finally(() => {
         setAddVisible(false);
         setNewName('');
-
-        // TODO: implement loading feedback
+        setLoading(false);
       });
   }
 
@@ -128,90 +129,216 @@ export default function ProjectsList() {
   }, []);
 
   return (
-    // <List.Section style={styles.container}>
-    //   <List.Subheader>Projects</List.Subheader>
+    <View style={styles.container}>
+      <Text h4 style={styles.subheader}>Projects</Text>
+      
+      <ScrollView>
+        {localProjects.length ? (
+          <>
+            {localProjects.map((project: Project) => (
+              <ListItem
+                key={project.id}
+                bottomDivider
+                onPress={() => linkToProject(project.id)}
+                containerStyle={styles.listItem}
+              >
+                <ListItem.Content>
+                  <ListItem.Title>{project.name}</ListItem.Title>
+                </ListItem.Content>
+                <Icon
+                  name="edit"
+                  type="material"
+                  color="#718096"
+                  size={24}
+                  onPress={() => openEdit(project)}
+                  containerStyle={styles.iconButton}
+                />
+                <Icon
+                  name="delete"
+                  type="material"
+                  color="#EF4444"
+                  size={24}
+                  onPress={() => openDelete(project)}
+                  containerStyle={styles.iconButton}
+                />
+              </ListItem>
+            ))}
+            
+            <ListItem
+              onPress={openAdd}
+              containerStyle={[styles.listItem, styles.addButton]}
+            >
+              <Icon name="add" type="material" color="#3182CE" />
+              <ListItem.Content>
+                <ListItem.Title style={{ color: '#3182CE' }}>
+                  Add Project
+                </ListItem.Title>
+              </ListItem.Content>
+            </ListItem>
+          </>
+        ) : (
+          <View style={styles.loadingContainer}>
+            <Text>Loading...</Text>
+          </View>
+        )}
+      </ScrollView>
 
-    //   { localProjects.length ? <>
-    //     {localProjects.map((project: Project) => (
-    //       <List.Item
-    //         key={project.id}
-    //         title={project.name}
-    //         onPress={() => { linkToProject(project.id); }}
-    //         right={() => <>
-    //           <IconButton icon="pencil" onPress={() => openEdit(project)} />
-    //           <IconButton icon="delete" onPress={() => openDelete(project)} />
-    //         </>}
-    //       />
-    //     ))}
-    //     <List.Item
-    //       title={"Add Project"}
-    //       onPress={() => { setAddVisible(true); }}
-    //       left={() => <>
-    //         <List.Icon icon="plus" />
-    //       </>}
-    //     />
-    //   </> : <>
-    //     <Text>Loading...</Text>
-    //   </>}
+      {/* Edit Dialog */}
+      <Overlay
+        isVisible={editVisible}
+        onBackdropPress={() => !loading && setEditVisible(false)}
+        overlayStyle={styles.overlay}
+      >
+        <>
+          <Text h4 style={styles.dialogTitle}>Edit Project</Text>
+          <Input
+            placeholder="Project name"
+            value={newName}
+            onChangeText={setNewName}
+            containerStyle={styles.input}
+            disabled={loading}
+          />
+          <View style={styles.dialogActions}>
+            <Button
+              title="Cancel"
+              type="outline"
+              onPress={() => setEditVisible(false)}
+              buttonStyle={styles.cancelButton}
+              disabled={loading}
+            />
+            <Button
+              title="Save"
+              onPress={confirmEdit}
+              buttonStyle={styles.confirmButton}
+              loading={loading}
+              disabled={loading || !newName.trim()}
+            />
+          </View>
+        </>
+      </Overlay>
 
-    //   {/* Edit Dialog */}
-    //   <Portal>
-    //     <Dialog visible={editVisible} onDismiss={() => setAddVisible(false)}>
-    //       <Dialog.Title>Edit Project</Dialog.Title>
-    //       <Dialog.Content>
-    //         <TextInput
-    //           label="Project name"
-    //           value={newName}
-    //           onChangeText={setNewName}
-    //         />
-    //       </Dialog.Content>
-    //       <Dialog.Actions>
-    //         <Button onPress={() => setAddVisible(false)}>Cancel</Button>
-    //         <Button onPress={confirmEdit}>Save</Button>
-    //       </Dialog.Actions>
-    //     </Dialog>
-    //   </Portal>
+      {/* Add Dialog */}
+      <Overlay
+        isVisible={addVisible}
+        onBackdropPress={() => !loading && setAddVisible(false)}
+        overlayStyle={styles.overlay}
+      >
+        <>
+          <Text h4 style={styles.dialogTitle}>Add Project</Text>
+          <Input
+            placeholder="Project name"
+            value={newName}
+            onChangeText={setNewName}
+            containerStyle={styles.input}
+            disabled={loading}
+          />
+          <View style={styles.dialogActions}>
+            <Button
+              title="Cancel"
+              type="outline"
+              onPress={() => setAddVisible(false)}
+              buttonStyle={styles.cancelButton}
+              disabled={loading}
+            />
+            <Button
+              title="Add"
+              onPress={confirmAdd}
+              buttonStyle={styles.confirmButton}
+              loading={loading}
+              disabled={loading || !newName.trim()}
+            />
+          </View>
+        </>
+      </Overlay>
 
-    //   {/* Add Dialog */}
-    //   <Portal>
-    //     <Dialog visible={addVisible} onDismiss={() => setEditVisible(false)}>
-    //       <Dialog.Title>Add Project</Dialog.Title>
-    //       <Dialog.Content>
-    //         <TextInput
-    //           label="Project name"
-    //           value={newName}
-    //           onChangeText={setNewName}
-    //         />
-    //       </Dialog.Content>
-    //       <Dialog.Actions>
-    //         <Button onPress={() => setEditVisible(false)}>Cancel</Button>
-    //         <Button onPress={confirmAdd}>Add</Button>
-    //       </Dialog.Actions>
-    //     </Dialog>
-    //   </Portal>
-
-    //   {/* Delete Confirmation Dialog */}
-    //   <Portal>
-    //     <Dialog visible={deleteVisible} onDismiss={() => setDeleteVisible(false)}>
-    //       <Dialog.Title>Delete Project</Dialog.Title>
-    //       <Dialog.Content>
-    //         <Text>
-    //           Are you sure you want to delete "{currentProject?.name}"?
-    //         </Text>
-    //       </Dialog.Content>
-    //       <Dialog.Actions>
-    //         <Button onPress={() => setDeleteVisible(false)}>Cancel</Button>
-    //         <Button onPress={confirmDelete}>Delete</Button>
-    //       </Dialog.Actions>
-    //     </Dialog>
-    //   </Portal>
-    // </List.Section>
-    <Text>WIP</Text>
-  )
+      {/* Delete Confirmation Dialog */}
+      <Overlay
+        isVisible={deleteVisible}
+        onBackdropPress={() => !loading && setDeleteVisible(false)}
+        overlayStyle={styles.overlay}
+      >
+        <>
+          <Text h4 style={styles.dialogTitle}>Delete Project</Text>
+          <Text style={styles.dialogContent}>
+            Are you sure you want to delete "{currentProject?.name}"?
+          </Text>
+          <View style={styles.dialogActions}>
+            <Button
+              title="Cancel"
+              type="outline"
+              onPress={() => setDeleteVisible(false)}
+              buttonStyle={styles.cancelButton}
+              disabled={loading}
+            />
+            <Button
+              title="Delete"
+              onPress={confirmDelete}
+              buttonStyle={[styles.confirmButton, { backgroundColor: '#EF4444' }]}
+              loading={loading}
+              disabled={loading}
+              color="error"
+            />
+          </View>
+        </>
+      </Overlay>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
-    margin: 20
+    flex: 1,
+    backgroundColor: '#fff',
   },
+  subheader: {
+    padding: 20,
+    paddingBottom: 10,
+    color: '#374151',
+  },
+  listItem: {
+    backgroundColor: '#fff',
+  },
+  addButton: {
+    marginTop: 10,
+  },
+  iconButton: {
+    padding: 8,
+  },
+  loadingContainer: {
+    padding: 20,
+    alignItems: 'center',
+  },
+  overlay: {
+    width: '90%',
+    maxWidth: 400,
+    padding: 20,
+    borderRadius: 8,
+  },
+  dialogTitle: {
+    marginBottom: 20,
+    color: '#1F2937',
+  },
+  dialogContent: {
+    fontSize: 16,
+    marginBottom: 20,
+    color: '#4B5563',
+  },
+  input: {
+    marginBottom: 20,
+  },
+  dialogActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+  },
+  cancelButton: {
+    borderColor: '#9CA3AF',
+    borderRadius: 6,
+    paddingHorizontal: 20,
+  },
+  confirmButton: {
+    backgroundColor: '#3182CE',
+    borderRadius: 6,
+    paddingHorizontal: 20,
+  }
 });

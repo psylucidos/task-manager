@@ -3,10 +3,10 @@ import { Provider, useDispatch } from "react-redux";
 import { store } from "@/redux/store";
 import { useSelector } from "react-redux";
 import { Stack } from "expo-router";
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setToken } from "@/redux/slices/authSlice";
-import { View } from "react-native";
+import { ThemeProvider, Header, createTheme } from '@rneui/themed';
 // dayjs
 import dayjs, { Dayjs } from 'dayjs';
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -16,11 +16,35 @@ dayjs.extend(customParseFormat);
 import 'dayjs/locale/en-gb';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+// Custom theme for RNEUI
+const theme = createTheme({
+  lightColors: {
+    primary: '#3182CE',
+    secondary: '#718096',
+    error: '#EF4444',
+    warning: '#F59E0B',
+    success: '#10B981',
+  },
+  darkColors: {
+    primary: '#60A5FA',
+    secondary: '#9CA3AF',
+  },
+  mode: 'light',
+});
+
 function CustomHeader() {
   return (
-    <View>
-      <Text>Task Manager</Text>
-    </View>
+    <Header
+      centerComponent={{ 
+        text: 'Task Manager', 
+        style: { 
+          color: '#fff', 
+          fontSize: 18, 
+          fontWeight: 'bold' 
+        } 
+      }}
+      backgroundColor="#3182CE"
+    />
   )
 }
 
@@ -79,7 +103,9 @@ export default function RootLayout() {
   return (
     <Provider store={store}>
       <SafeAreaProvider>
-        <NavigationStack />
+        <ThemeProvider theme={theme}>
+          <NavigationStack />
+        </ThemeProvider>
       </SafeAreaProvider>
     </Provider>
   );
