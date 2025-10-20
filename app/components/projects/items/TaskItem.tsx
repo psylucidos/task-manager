@@ -1,24 +1,13 @@
-import api from '@/axios';
-import { Link, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import {
-  StyleSheet,
-  View, 
-} from 'react-native';
-import { useDispatch } from 'react-redux';
-// dayjs
-import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc';
-dayjs.extend(utc);
-// redux
-import { useSelector } from 'react-redux';
+import { StyleSheet, View } from 'react-native';
+import { ListItem, Icon, Text, Button, Overlay } from '@rneui/themed';
+import { useRouter } from 'expo-router';
+import { useDispatch, useSelector } from 'react-redux';
+import api from '@/axios';
 import { selectTaskById, selectTasksByParentId } from '../../../redux/selectors/taskSelectors';
 import { selectRecurringTasksByParentId } from '../../../redux/selectors/recuringTaskSelectors';
 import { selectEventsByParentId } from '../../../redux/selectors/eventSelectors';
-// types
 import Task from '../../../types/Task.interface';
-import Event from '../../../types/Event.interface';
-import RecurringTask from '../../../types/RecurringTask.interface';
 import ItemsList from '../ItemList';
 
 interface TaskItemProps {
@@ -29,141 +18,201 @@ interface TaskItemProps {
 }
 
 export default function TaskItem(props: TaskItemProps) {
+  const { taskId, padding: inheritedPadding, parentTaskId } = props;
   const dispatch = useDispatch();
   const router = useRouter();
 
-  // props
-  const taskId: number = props.taskId;
-  const inheritedPadding: number = props.padding;
-  const parentTaskId: number | null = props.parentTaskId;
-
-  // redux
+  // Redux state
   const localTask: Task = useSelector(selectTaskById(taskId)) as Task;
-  const localSubtasks: Task[] = useSelector(selectTasksByParentId(taskId));
-  const localEvents: Event[] = useSelector(selectEventsByParentId(taskId));
-  const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(taskId));
+  const localSubtasks = useSelector(selectTasksByParentId(taskId));
+  const localEvents = useSelector(selectEventsByParentId(taskId));
+  const localRecurringTasks = useSelector(selectRecurringTasksByParentId(taskId));
 
-  const hasSubtasks =
-    localSubtasks.length
-    + localEvents.length
-    + localRecurringTasks.length
-    + localTask.miniTasks.length !== 0;
+  const hasSubtasks = localSubtasks.length + localEvents.length + 
+    localRecurringTasks.length + localTask.miniTasks.length !== 0;
 
-  // local state
-  const [ showSubtasks, setShowSubtasks ] = React.useState(false);
-  const [ deleteVisible, setDeleteVisible ] = React.useState<boolean>(false);
- 
-  const handleLocalDropdownClick = (event: any) => {
-    event.stopPropagation(); // prevent dialog from opening when button clicked
-    setShowSubtasks(!showSubtasks);
-  }
+  // Local state
+  const [showSubtasks, setShowSubtasks] = useState(false);
+  const [deleteVisible, setDeleteVisible] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  React.useEffect(() => {
-    if (!hasSubtasks) {
-      setShowSubtasks(false);
+  const handlePress = () => {
+    router.navigate(`/projects/${localTask.projectId}/task/${localTask.id}`);
+  };
+
+  const toggleTaskCompletion = async () => {
+    try {
+      const taskToUpdate = { ...localTask, completed: !localTask.completed };
+      await api.put(`/tasks/normalized/update/${taskToUpdate.id}`, taskToUpdate);
+    } catch (error) {
+      console.error(error);
     }
-  }, [hasSubtasks]);
+  };
 
-  const confirmTaskDelete = () => {
-    api.delete(`/tasks/normalized/delete/${taskId}`)
-      .then((res) => {
-        console.log(res);
+  const removeTaskExcuse = async () => {
+    try {
+      await api.delete(`/tasks/excuses/remove/task/${taskId}`);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
-        if (res.data.affected) {
-          // TODO: implement loading feedback
-        } else {
-          console.error('something went wrong with deleting a task!');
-        }
-      })
-      .catch((err) => {
-        console.log(err);
-      })
-      .finally(() => {
-        setDeleteVisible(false);
-      })
-  }
-
-  const toggleTaskCompletion = () => {
-    const taskToUpdate: Task = { ...localTask, completed: !localTask.completed }; // do we need to include all this data?
-
-    api.put(`/tasks/normalized/update/${taskToUpdate.id}`, taskToUpdate)
-      .then((res) => {
-        console.log(res);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }
-
-  const removeTaskExcuse = () => {
-    api.delete(`/tasks/excuses/remove/task/${taskId}`)
-      .then((res) => {
-        console.log(res);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  }
+  const confirmTaskDelete = async () => {
+    setLoading(true);
+    try {
+      await api.delete(`/tasks/normalized/delete/${taskId}`);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+      setDeleteVisible(false);
+    }
+  };
 
   return (
-    <View style={styles.container}>
-      {/* <List.Item
-        style={{
-          paddingLeft: inheritedPadding*5
-        }}
-        onPress={() => { router.navigate(`/projects/${localTask.projectId}/task/${localTask.id}`); }}
-        title={localTask.title}
-        right={(props) => (
-          <>
-            { (!localTask.completed && localTask.excused) &&
-              <IconButton
-                {...props}
-                onPress={removeTaskExcuse}
-                icon={"remove"}
-              />
-            }
-            <IconButton
-              {...props}
-              onPress={toggleTaskCompletion}
-              icon={localTask.completed ? 'replay' : 'check'}
-            />
-            <IconButton
-              {...props}
-              onPress={() => setDeleteVisible(true)}
-              icon={"delete"}
-            />
-            { hasSubtasks && (
-              <IconButton
-                {...props}
-                icon={showSubtasks ? "chevron-down" : "chevron-up"}
-                onPress={() => setShowSubtasks(!showSubtasks)}
-              />
-            )}
-          </>
+    <>
+      <ListItem
+        onPress={handlePress}
+        containerStyle={[
+          styles.listItem,
+          { paddingLeft: inheritedPadding * 5 + 16 }
+        ]}
+        bottomDivider
+      >
+        <ListItem.Content>
+          <ListItem.Title 
+            style={localTask.completed ? styles.completedText : styles.title}
+          >
+            {localTask.title}
+          </ListItem.Title>
+        </ListItem.Content>
+
+        {(!localTask.completed && localTask.excused) && (
+          <Icon
+            name="close"
+            type="material"
+            size={20}
+            onPress={removeTaskExcuse}
+            containerStyle={styles.iconButton}
+            color="#F59E0B"
+          />
         )}
-      />
-      { (hasSubtasks && showSubtasks) && (
-        <ItemsList parentTaskId={localTask.id} padding={inheritedPadding+2} />
+
+        <Icon
+          name={localTask.completed ? "replay" : "check"}
+          type="material"
+          size={20}
+          onPress={toggleTaskCompletion}
+          containerStyle={styles.iconButton}
+          color={localTask.completed ? "#718096" : "#10B981"}
+        />
+
+        <Icon
+          name="delete"
+          type="material"
+          size={20}
+          onPress={() => setDeleteVisible(true)}
+          containerStyle={styles.iconButton}
+          color="#EF4444"
+        />
+
+        {hasSubtasks && (
+          <Icon
+            name={showSubtasks ? "expand-less" : "expand-more"}
+            type="material"
+            size={24}
+            onPress={() => setShowSubtasks(!showSubtasks)}
+            containerStyle={styles.iconButton}
+            color="#374151"
+          />
+        )}
+      </ListItem>
+
+      {hasSubtasks && showSubtasks && (
+        <View style={styles.subtaskContainer}>
+          <ItemsList parentTaskId={localTask.id} padding={inheritedPadding + 2} />
+        </View>
       )}
 
-      <Portal>
-        <Dialog visible={deleteVisible} onDismiss={() => setDeleteVisible(false)}>
-          <Dialog.Title>Delete Task</Dialog.Title>
-          <Dialog.Content>
-            <Text>
-              Are you sure you want to delete "{localTask.title}"?
-            </Text>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setDeleteVisible(false)}>Cancel</Button>
-            <Button onPress={confirmTaskDelete}>Delete</Button>
-          </Dialog.Actions>
-        </Dialog>
-      </Portal> */}
-    </View>
+      <Overlay
+        isVisible={deleteVisible}
+        onBackdropPress={() => !loading && setDeleteVisible(false)}
+        overlayStyle={styles.overlay}
+      >
+        <>
+          <Text h4 style={styles.dialogTitle}>Delete Task</Text>
+          <Text style={styles.dialogContent}>
+            Are you sure you want to delete "{localTask.title}"?
+          </Text>
+          <View style={styles.dialogActions}>
+            <Button
+              title="Cancel"
+              type="outline"
+              onPress={() => setDeleteVisible(false)}
+              buttonStyle={styles.cancelButton}
+              disabled={loading}
+            />
+            <Button
+              title="Delete"
+              onPress={confirmTaskDelete}
+              buttonStyle={styles.deleteButton}
+              loading={loading}
+              disabled={loading}
+              color="error"
+            />
+          </View>
+        </>
+      </Overlay>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {}
+  listItem: {
+    backgroundColor: '#fff',
+  },
+  title: {
+    fontSize: 16,
+    color: '#1F2937',
+  },
+  completedText: {
+    fontSize: 16,
+    color: '#9CA3AF',
+    textDecorationLine: 'line-through',
+  },
+  iconButton: {
+    padding: 8,
+  },
+  subtaskContainer: {
+    backgroundColor: '#F9FAFB',
+  },
+  overlay: {
+    width: '90%',
+    maxWidth: 400,
+    padding: 20,
+    borderRadius: 8,
+  },
+  dialogTitle: {
+    marginBottom: 16,
+    color: '#1F2937',
+  },
+  dialogContent: {
+    fontSize: 16,
+    marginBottom: 24,
+    color: '#4B5563',
+  },
+  dialogActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+  },
+  cancelButton: {
+    borderColor: '#9CA3AF',
+    borderRadius: 6,
+    paddingHorizontal: 20,
+  },
+  deleteButton: {
+    borderRadius: 6,
+    paddingHorizontal: 20,
+  },
 });
