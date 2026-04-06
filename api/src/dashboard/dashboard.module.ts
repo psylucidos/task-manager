@@ -5,8 +5,8 @@ import { TaskManagerUser } from '../users/user.entity';
 import { Task } from '../tasks/task.entity';
 import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
-import { RecurringTask, RecurringTaskCompletion } from 'src/recurringTasks/recurringTask.entity';
-import { RecurringTasksModule } from 'src/recurringTasks/recurringTasks.module';
+import { RecurringTask, RecurringTaskCompletion } from '../recurringTasks/recurringTask.entity';
+import { RecurringTasksModule } from '../recurringTasks/recurringTasks.module';
 
 @Module({
   imports: [

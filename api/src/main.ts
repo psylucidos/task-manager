@@ -8,7 +8,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
   app.setGlobalPrefix('api');
-  app.useWebSocketAdapter(new AuthenticatedSocketIoAdapter(app));
+  app.useWebSocketAdapter(new AuthenticatedSocketIoAdapter(app) as any);
   app.enableCors({
     origin: configService.get<string>('FRONTEND_URL')
   });

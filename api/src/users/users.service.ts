@@ -3,8 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TaskManagerUser } from './user.entity';
 import * as bcrypt from 'bcrypt';
-import { Project } from 'src/projects/project.entity';
-import { MailService } from 'src/mail.service';
+import { Project } from '../projects/project.entity';
+import { MailService } from '../mail.service';
 import { sign } from 'jsonwebtoken';
 
 @Injectable()

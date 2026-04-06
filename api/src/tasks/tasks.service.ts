@@ -7,8 +7,8 @@ import { Project } from '../projects/project.entity';
 import { Event } from '../events/event.entity';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 import { TasksGateway } from './tasks.gateway';
-import { EventsGateway } from 'src/events/events.gateway';
-import { RecurringTasksGateway } from 'src/recurringTasks/recurringTasks.gatway';
+import { EventsGateway } from '../events/events.gateway';
+import { RecurringTasksGateway } from '../recurringTasks/recurringTasks.gatway';
 import { NormalizedTask, TaskWithExcuseData } from './tasks.dtos';
 import dayjs from 'dayjs';
 

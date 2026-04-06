@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, Repository } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
-import { Task } from 'src/tasks/task.entity';
-import { Event } from 'src/events/event.entity';
-import { RecurringTask, RecurringTaskCompletion } from 'src/recurringTasks/recurringTask.entity';
-import { RecurringTasksService } from 'src/recurringTasks/recurringTasks.service';
+import { Task } from '../tasks/task.entity';
+import { Event } from '../events/event.entity';
+import { RecurringTask, RecurringTaskCompletion } from '../recurringTasks/recurringTask.entity';
+import { RecurringTasksService } from '../recurringTasks/recurringTasks.service';
 import dayjs, { Dayjs } from 'dayjs';
 
 interface CompletionsQueryResult {
