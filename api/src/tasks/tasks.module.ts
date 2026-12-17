@@ -9,8 +9,8 @@ import { TaskExcusesModule } from './taskExcuses/taskExcuses.module';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 import { Event } from '../events/event.entity';
 import { TasksGateway } from './tasks.gateway';
-import { EventsGateway } from 'src/events/events.gateway';
-import { RecurringTasksGateway } from 'src/recurringTasks/recurringTasks.gatway';
+import { EventsGateway } from '../events/events.gateway';
+import { RecurringTasksGateway } from '../recurringTasks/recurringTasks.gatway';
 import { MiniTasksModule } from './miniTasks/miniTasks.module';
 
 @Module({

@@ -6,7 +6,7 @@ import { Task } from '../tasks/task.entity';
 import { Event } from '../events/event.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
-import { RecurringTasksModule } from 'src/recurringTasks/recurringTasks.module';
+import { RecurringTasksModule } from '../recurringTasks/recurringTasks.module';
 
 @Module({
   imports: [

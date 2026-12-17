@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/build
+**/.env
+**/.env.*
+**/.DS_Store
+**/coverage
+.git
+deploy
+scripts
+nginx-conf.conf

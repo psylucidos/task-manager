@@ -1,10 +1,12 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ServeStaticModule } from '@nestjs/serve-static';
 import { LoggerMiddleware } from './common/logger.middleware';
 import { MailService } from './mail.service';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { HealthController } from './health.controller';
 
 import { AuthModule } from './auth/auth.module';
 
@@ -34,8 +36,8 @@ import { DashboardModule } from './dashboard/dashboard.module';
   imports: [
     TypeOrmModule.forRoot({
       type: 'postgres',
-      host: 'localhost',
-      port: 5432,
+      host: process.env.DB_HOST || 'localhost',
+      port: Number(process.env.DB_PORT) || 5432,
       username: process.env.DB_USER,
       password: process.env.DB_PASS,
       database: process.env.DB_NAME,
@@ -64,14 +66,22 @@ import { DashboardModule } from './dashboard/dashboard.module';
     RecurringTasksModule,
     TodoModule,
     DashboardModule,
+    // In production (docker) the built frontend is served from STATIC_ROOT on the same origin as the API
+    ...(process.env.STATIC_ROOT
+      ? [ServeStaticModule.forRoot({
+          rootPath: process.env.STATIC_ROOT,
+          exclude: ['/api/{*path}'],
+        })]
+      : []),
   ],
   providers: [AppService, MailService],
-  controllers: [AppController]
+  controllers: [AppController, HealthController]
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer
       .apply(LoggerMiddleware)
+      .exclude('health') // polled by the docker healthcheck
       .forRoutes('*path');
   }
 }

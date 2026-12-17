@@ -3,12 +3,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Project } from './project.entity';
 import { TaskManagerUser } from '../users/user.entity';
-import { Task } from 'src/tasks/task.entity';
-import { Event } from 'src/events/event.entity';
-import { RecurringTask } from 'src/recurringTasks/recurringTask.entity';
-import { TasksGateway } from 'src/tasks/tasks.gateway';
-import { EventsGateway } from 'src/events/events.gateway';
-import { RecurringTasksGateway } from 'src/recurringTasks/recurringTasks.gatway';
+import { Task } from '../tasks/task.entity';
+import { Event } from '../events/event.entity';
+import { RecurringTask } from '../recurringTasks/recurringTask.entity';
+import { TasksGateway } from '../tasks/tasks.gateway';
+import { EventsGateway } from '../events/events.gateway';
+import { RecurringTasksGateway } from '../recurringTasks/recurringTasks.gatway';
 
 @Injectable()
 export class ProjectsService {

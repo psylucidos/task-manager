@@ -1,0 +1,4 @@
+
+# Local deploy config
+.deploy.env
+.DS_Store

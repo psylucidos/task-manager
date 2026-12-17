@@ -7,7 +7,7 @@ import {
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
 import { RecurringTask } from "./recurringTask.entity";
-import { TaskManagerUser } from "src/users/user.entity";
+import { TaskManagerUser } from "../users/user.entity";
 
 @WebSocketGateway({
   cors: {

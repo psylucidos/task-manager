@@ -1,0 +1,10 @@
+{
+  "name": "task-manager",
+  "private": true,
+  "scripts": {
+    "deploy": "bash scripts/deploy.sh",
+    "maintenance:on": "bash scripts/maintenance.sh on",
+    "maintenance:off": "bash scripts/maintenance.sh off",
+    "maintenance:status": "bash scripts/maintenance.sh status"
+  }
+}

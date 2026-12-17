@@ -79,7 +79,7 @@ export default function AddMiniTaskDialog(props: TaskDialogProps) {
       slotProps={{
         paper: {
           component: 'form',
-          onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
+          onSubmit: (event: React.SyntheticEvent) => {
             event.preventDefault();
           },
         },

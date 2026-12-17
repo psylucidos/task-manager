@@ -65,7 +65,7 @@ export default function RenameProjectDialog(props: RenameProjectDialogProps) {
       slotProps={{
         paper: {
           component: 'form',
-          onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
+          onSubmit: (event: React.SyntheticEvent) => {
             event.preventDefault();
           },
         },

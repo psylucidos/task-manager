@@ -28,6 +28,12 @@ let currentlyRefreshingAuth: boolean = false;
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
+    // Server entered maintenance mode: reload so the server serves the maintenance page
+    if (error.response?.status === 503 && error.response.headers?.['x-maintenance']) {
+      window.location.reload();
+      return new Promise(() => {});
+    }
+
     const originalRequest = error.config;
     const url: string = error.request.responseURL;
 
