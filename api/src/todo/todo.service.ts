@@ -7,7 +7,7 @@ import { TaskManagerUser } from '../users/user.entity';
 import { Event } from '../events/event.entity';
 import { RecurringTask } from '../recurringTasks/recurringTask.entity';
 
-import { RecurringTasksService } from 'src/recurringTasks/recurringTasks.service';
+import { RecurringTasksService } from '../recurringTasks/recurringTasks.service';
 
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';

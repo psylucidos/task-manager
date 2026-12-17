@@ -244,7 +244,7 @@ export default function EventDialog(props: EventDialogProps) {
       slotProps={{
         paper: {
           component: 'form',
-          onSubmit: (e: React.FormEvent<HTMLFormElement>) => e.preventDefault(),
+          onSubmit: (event: React.SyntheticEvent) => event.preventDefault(),
         },
       }}
     >

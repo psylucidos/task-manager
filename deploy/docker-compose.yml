@@ -1,0 +1,31 @@
+# Copied to the server by `npm run deploy`. The image is built locally and
+# streamed to the server, so nothing is built here.
+services:
+  app:
+    image: task-manager:latest
+    container_name: task-manager
+    restart: unless-stopped
+    # Host networking lets the container reach the host's PostgreSQL on
+    # localhost:5432 without changing postgres' listen/pg_hba config.
+    network_mode: host
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "8070"
+      # Only reachable through nginx on the host
+      HOST: 127.0.0.1
+      MAINTENANCE_FLAG: /app/state/maintenance.flag
+    volumes:
+      # Maintenance mode is on while ./state/maintenance.flag exists (npm run maintenance:on|off)
+      - ./state:/app/state:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8070/api/health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

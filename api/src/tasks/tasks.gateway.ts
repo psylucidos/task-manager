@@ -8,7 +8,7 @@ import {
 
 import { Server, Socket } from "socket.io";
 import { NormalizedTask } from "./tasks.dtos";
-import { TaskManagerUser } from "src/users/user.entity";
+import { TaskManagerUser } from "../users/user.entity";
 
 @WebSocketGateway({
   cors: {

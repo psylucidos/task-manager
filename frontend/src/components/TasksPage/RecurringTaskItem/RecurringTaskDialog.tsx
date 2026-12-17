@@ -191,7 +191,7 @@ export default function RecurringTaskDialog(props: RecurringTaskDialogProps) {
       slotProps={{
         paper: {
           component: 'form',
-          onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
+          onSubmit: (event: React.SyntheticEvent) => {
             event.preventDefault();
           },
         },

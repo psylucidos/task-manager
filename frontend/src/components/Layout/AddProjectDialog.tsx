@@ -62,7 +62,7 @@ export default function AddProjectDialog(props: AddProjectDialogProps) {
       slotProps={{
         paper: {
           component: 'form',
-          onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
+          onSubmit: (event: React.SyntheticEvent) => {
             event.preventDefault();
           },
         },
