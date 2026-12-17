@@ -88,9 +88,9 @@ export default function ToDoPage() {
   }
 
   const fetchTasks = async () => {
-    api.get('/tasks/normalized/get')
+    // only uncompleted tasks: the to-do item and its ancestors are never completed
+    api.get('/tasks/normalized/get', { params: { completed: false } })
       .then((res) => {
-        console.log(res);
         const fetchedTasks: Task[] = res.data;
 
         dispatch(setTasks(fetchedTasks));

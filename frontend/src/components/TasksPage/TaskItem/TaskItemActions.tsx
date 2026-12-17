@@ -33,7 +33,7 @@ dayjs.extend(utc);
 // redux
 import { useDispatch, useSelector } from 'react-redux';
 import { clearExcuse as clearTaskExcuse, updateTask } from '../../../store/slices/tasksSlice';
-import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
+import { selectTaskById } from '../../../store/selectors/taskSelectors';
 import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
 import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
 // types
@@ -70,10 +70,12 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
   const addMiniTaskDialogCallback = props.onOpenAddMiniTaskDialog;
 
   // redux
-  const localTask: Task = useSelector(selectTaskById(taskId)) as Task;
-  const localSubtasks: Task[] = useSelector(selectTasksByParentId(taskId));
-  const localEvents: Event[] = useSelector(selectEventsByParentId(taskId));
-  const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(taskId));
+  const taskSelector = React.useMemo(() => selectTaskById(taskId), [taskId]);
+  const eventsSelector = React.useMemo(() => selectEventsByParentId(taskId), [taskId]);
+  const recurringTasksSelector = React.useMemo(() => selectRecurringTasksByParentId(taskId), [taskId]);
+  const localTask: Task = useSelector(taskSelector) as Task;
+  const localEvents: Event[] = useSelector(eventsSelector);
+  const localRecurringTasks: RecurringTask[] = useSelector(recurringTasksSelector);
   const selectParentTask = parentTaskId
     ? selectTaskById(parentTaskId)
     : () => null;
@@ -84,7 +86,8 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
   const uncompleteFilter = (item: Task | Event | RecurringTask): boolean => {
     return !item.completed;
   }
-  const canCompleteTask: boolean = localSubtasks.filter(uncompleteFilter).length == 0 
+  // every subtask completed (by id, as completed subtasks may not be loaded)
+  const canCompleteTask: boolean = localTask.subtaskIds.length === localTask.completedSubtaskIds.length
     && localEvents.filter(uncompleteFilter).length == 0
     && localRecurringTasks.filter((task: RecurringTask) => !task.permanentlyCompleted).length == 0
     && localTask.miniTasks.filter((miniTask: MiniTask) => !miniTask.completed).length == 0;
@@ -380,7 +383,7 @@ export default function TaskItemActions(props: TaskItemActionsProps) {
         </DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Deleting this task will delete {localSubtasks.length+localEvents.length+localRecurringTasks.length} subtasks(s).
+            Deleting this task will delete {localTask.subtaskIds.length+localEvents.length+localRecurringTasks.length} subtasks(s).
           </DialogContentText>
         </DialogContent>
         <DialogActions>

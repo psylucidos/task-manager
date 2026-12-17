@@ -60,3 +60,11 @@ export const selectCompleteTasks = () => createSelector(
     })
   }
 );
+
+export const selectCompletedRootTaskIds = (state: RootState) => state.tasks.completedRootTaskIds;
+
+// Set of loaded task ids, recomputed only when the task list changes
+export const selectLoadedTaskIds = createSelector(
+  [selectTasks],
+  (tasks) => new Set(tasks.normalizedTasks.map((task: Task) => task.id))
+);

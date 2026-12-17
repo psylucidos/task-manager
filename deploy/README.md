@@ -65,6 +65,26 @@ docker tag task-manager:previous task-manager:latest && docker compose up -d
 - SSH key access to the server
 - `.deploy.env` in the repo root (copy `.deploy.env.example`)
 
+### SSH passphrase prompts
+
+The scripts reuse one SSH connection per run, so a passphrase-protected key is asked for
+**once** per deploy (or per maintenance command). The deploy asks right at the start, before
+the local build.
+
+To skip the prompt entirely on macOS, store the passphrase in the keychain once:
+
+```sh
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+```
+
+Then add this to `~/.ssh/config` so it's loaded automatically after a reboot:
+
+```
+Host *
+  UseKeychain yes
+  AddKeysToAgent yes
+```
+
 ## One-time server setup
 
 1. Install Docker Engine and the compose plugin (`docker compose version` should work), and let the SSH user run `docker`.

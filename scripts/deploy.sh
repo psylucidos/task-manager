@@ -31,6 +31,7 @@ docker info >/dev/null 2>&1 || fail "the local docker daemon is not running"
 WORK_DIR="$(mktemp -d)"
 NEW_IMAGE=""
 cleanup() {
+  ssh_close
   rm -rf "$WORK_DIR"
   # The image now lives on the server; don't let builds pile up locally (build cache is kept).
   [[ -n "$NEW_IMAGE" ]] && docker rmi "$NEW_IMAGE" >/dev/null 2>&1 || true
@@ -50,7 +51,10 @@ wait_healthy() {
 
 # ---------------------------------------------------------------------------
 # 1. Preflight (read-only on the server)
-log "Checking server ($DEPLOY_HOST)"
+log "Connecting to $DEPLOY_HOST (one SSH connection is reused for the whole deploy)"
+ssh_open
+
+log "Checking server"
 remote "test -f '$DEPLOY_PATH/.env'" \
   || fail "$DEPLOY_PATH/.env is missing on the server. Create it from api/.env (see deploy/README.md)."
 remote "docker compose version >/dev/null" \
@@ -76,8 +80,8 @@ docker buildx build \
 # 3. Upload. Loading an image under a new tag doesn't affect the running container.
 log "Uploading compose file and fallback maintenance page"
 remote "mkdir -p '$DEPLOY_PATH/state' '$DEPLOY_PATH/public'"
-scp -q "$WORK_DIR/src/deploy/docker-compose.yml" "$DEPLOY_HOST:$DEPLOY_PATH/docker-compose.yml"
-scp -q "$WORK_DIR/src/api/assets/maintenance.html" "$DEPLOY_HOST:$DEPLOY_PATH/public/maintenance.html"
+upload "$WORK_DIR/src/deploy/docker-compose.yml" "$DEPLOY_PATH/docker-compose.yml"
+upload "$WORK_DIR/src/api/assets/maintenance.html" "$DEPLOY_PATH/public/maintenance.html"
 
 log "Transferring image to server (current deployment is still running)"
 docker save "$NEW_IMAGE" | gzip -c | remote "gunzip -c | docker load"
