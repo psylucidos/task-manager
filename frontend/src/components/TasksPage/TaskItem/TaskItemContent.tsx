@@ -13,7 +13,7 @@ import NotesIcon from '@mui/icons-material/Notes';
 import FolderOpenIcon from '@mui/icons-material/FolderOpen';
 // redux
 import { useSelector } from 'react-redux';
-import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
+import { selectTaskById } from '../../../store/selectors/taskSelectors';
 import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
 import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
 import { selectProjectById } from '../../../store/selectors/projectSelectors';
@@ -38,22 +38,25 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
   const showProject = props.showProject || false;
 
   // redux
-  const localTask: Task = useSelector(selectTaskById(taskId)) as Task;
-  const localSubtasks: Task[] = useSelector(selectTasksByParentId(localTask.id));
-  const localEvents: Event[] = useSelector(selectEventsByParentId(localTask.id));
-  const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(localTask.id));
+  const taskSelector = React.useMemo(() => selectTaskById(taskId), [taskId]);
+  const eventsSelector = React.useMemo(() => selectEventsByParentId(taskId), [taskId]);
+  const recurringTasksSelector = React.useMemo(() => selectRecurringTasksByParentId(taskId), [taskId]);
+  const localTask: Task = useSelector(taskSelector) as Task;
+  const localEvents: Event[] = useSelector(eventsSelector);
+  const localRecurringTasks: RecurringTask[] = useSelector(recurringTasksSelector);
   const localProject: Project = useSelector(selectProjectById(localTask.projectId)) as Project;
 
   // local constants
   const completedFilter = (item: Task | Event | RecurringTask) => {
     return item.completed;
   }
+  // subtask counts come from ids, since completed subtasks are lazy loaded
   const completedItemsCount =
-    localSubtasks.filter(completedFilter).length +
+    localTask.completedSubtaskIds.length +
     localEvents.filter(completedFilter).length +
     localRecurringTasks.filter((task: RecurringTask) => task.permanentlyCompleted).length +
     localTask.miniTasks.filter((miniTask: MiniTask) => miniTask.completed).length;
-  const totalItemsCount = localSubtasks.length + localEvents.length + localRecurringTasks.length + localTask.miniTasks.length;
+  const totalItemsCount = localTask.subtaskIds.length + localEvents.length + localRecurringTasks.length + localTask.miniTasks.length;
 
   return (
     <ListItemText
@@ -96,7 +99,7 @@ export default function TaskItemContent(props: TaskListItemContentProps) {
             width: '20px',
             color: localTask.priority,
             marginBottom: '-4px',
-            marginLeft: localSubtasks.length > 0 || localTask.description || localTask.dueDate ? '4px' : ''
+            marginLeft: localTask.subtaskIds.length > 0 || localTask.description || localTask.dueDate ? '4px' : ''
           }} />{convertPriorityToString(localTask.priority)} 
 
           <ElectricBoltIcon sx={{

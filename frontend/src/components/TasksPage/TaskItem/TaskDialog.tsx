@@ -63,6 +63,7 @@ const emptyTaskData: Task = {
   excused: false,
   excuseExpiresAt: null,
   subtaskIds: [],
+  completedSubtaskIds: [],
   miniTasks: [],
 }
 

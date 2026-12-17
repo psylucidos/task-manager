@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, UseGuards, Request, HttpCode, BadRequestException, Query, ParseIntPipe, ParseBoolPipe } from '@nestjs/common';
 import { NormalizedTasksService } from './tasks.service';
 import { AuthGuard } from '@nestjs/passport';
 import { CreateTaskDto, UpdateTaskDto, NormalizedTask, TaskWithExcuseData } from './tasks.dtos';
@@ -17,10 +17,14 @@ export class NormalizedTasksController {
     return taskList.map((task: TaskWithExcuseData) => this.normalizedTasksService.normalizeTask(task));
   }
 
+  // ?completed=true|false optionally filters by completion
   @Get('get')
   @HttpCode(200)
-  async getTasks(@Request() req): Promise<NormalizedTask[]> {
-    const tasksWithSubtasks: TaskWithExcuseData[] = await this.normalizedTasksService.getTasksWithSubtasks(req.user);
+  async getTasks(
+    @Request() req,
+    @Query('completed', new ParseBoolPipe({ optional: true })) completed?: boolean,
+  ): Promise<NormalizedTask[]> {
+    const tasksWithSubtasks: TaskWithExcuseData[] = await this.normalizedTasksService.getTasksWithSubtasks(req.user, completed);
     const normalizedTasks: NormalizedTask[] = this.normalizeTaskList(tasksWithSubtasks);
     return normalizedTasks;
   }
@@ -34,12 +38,39 @@ export class NormalizedTasksController {
     return normalizedTasks;
   }
 
+  // ?completed=true|false optionally filters by completion
   @Get('get/project/:project')
   @HttpCode(200)
-  async getTasksByProject(@Request() req, @Param('project') projectId: number): Promise<NormalizedTask[]> {
-    const tasksWithSubtasks: TaskWithExcuseData[] = await this.normalizedTasksService.getTasksByProjectWithSubtasks(req.user, projectId);
+  async getTasksByProject(
+    @Request() req,
+    @Param('project', ParseIntPipe) projectId: number,
+    @Query('completed', new ParseBoolPipe({ optional: true })) completed?: boolean,
+  ): Promise<NormalizedTask[]> {
+    const tasksWithSubtasks: TaskWithExcuseData[] = await this.normalizedTasksService.getTasksByProjectWithSubtasks(req.user, projectId, completed);
     const normalizedTasks: NormalizedTask[] = this.normalizeTaskList(tasksWithSubtasks);
     return normalizedTasks;
+  }
+
+  // Lazy loading: completed tasks directly under ?parentTaskId=, or top level tasks when omitted
+  @Get('get/project/:project/completed')
+  @HttpCode(200)
+  async getCompletedTasksByProject(
+    @Request() req,
+    @Param('project', ParseIntPipe) projectId: number,
+    @Query('parentTaskId', new ParseIntPipe({ optional: true })) parentTaskId?: number,
+  ): Promise<NormalizedTask[]> {
+    const tasksWithSubtasks: TaskWithExcuseData[] = await this.normalizedTasksService.getCompletedTasksByProjectAndParent(req.user, projectId, parentTaskId ?? null);
+    return this.normalizeTaskList(tasksWithSubtasks);
+  }
+
+  // Ids of completed top level tasks, so the frontend knows what can be lazy loaded
+  @Get('get/project/:project/completed/ids')
+  @HttpCode(200)
+  async getCompletedRootTaskIdsByProject(
+    @Request() req,
+    @Param('project', ParseIntPipe) projectId: number,
+  ): Promise<number[]> {
+    return this.normalizedTasksService.getCompletedRootTaskIdsByProject(req.user, projectId);
   }
 
   @Get('get/:id')

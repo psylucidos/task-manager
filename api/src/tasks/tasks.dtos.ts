@@ -87,6 +87,7 @@ type TaskWithoutSubtasks = Omit<Task, 'subtasks'>;
 
 export interface NormalizedTask extends TaskWithoutSubtasks {
   subtaskIds: number[];
+  completedSubtaskIds: number[];
   excused: boolean;
   excuseExpiresAt: string | null;
 }

@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DeleteResult, Repository, SelectQueryBuilder } from 'typeorm';
+import { DeleteResult, In, IsNull, Repository, SelectQueryBuilder } from 'typeorm';
 import { Task } from './task.entity';
 import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
@@ -31,35 +31,67 @@ export class NormalizedTasksService {
     private readonly recurringTasksGateway: RecurringTasksGateway,
   ) {}
 
-  private createTasksWithExcuseDataQuery(): SelectQueryBuilder<Task> {
+  /*
+    * Base query for an owner's tasks with their mini tasks. Subtask ids and excuse data
+    * are loaded separately in attachSubtasksAndExcuses() so the result doesn't multiply
+    * into one row per (subtask x mini task) combination.
+    */
+  private createOwnerTasksQuery(owner: TaskManagerUser): SelectQueryBuilder<Task> {
     return this.tasksRepository
       .createQueryBuilder('task')
-      .leftJoinAndSelect('task.subtasks', 'subtask')
       .leftJoinAndSelect('task.miniTasks', 'mini_task')
-      .addSelect(`
-        EXISTS (
-          SELECT 1
-          FROM task_excuse te
-          WHERE te."taskId" = task.id
-            AND te."date" <= NOW()
-            AND (te."date" + te."duration"::interval) > NOW()
-        )
-      `, 'task_excused')
-      .addSelect(`
-        (
-          SELECT (te."date" + te."duration"::interval)
-          FROM task_excuse te
-          WHERE te."taskId" = task.id
-            AND te."date" <= NOW()
-            AND (te."date" + te."duration"::interval) > NOW()
-          ORDER BY te."date" DESC
-          LIMIT 1
-        )
-      `, 'task_excuse_expires_at');
+      .where('task.ownerId = :ownerId', { ownerId: owner.id });
+  }
+
+  /*
+    * Adds subtask stubs (id, parentTaskId, completed) and the current excuse state to each task.
+    * Two queries total, regardless of how many tasks are passed in.
+    */
+  private async attachSubtasksAndExcuses(tasks: Task[]): Promise<TaskWithExcuseData[]> {
+    if (tasks.length === 0) return [];
+
+    const taskIds: number[] = tasks.map((task) => task.id);
+
+    const subtasks: Task[] = await this.tasksRepository.find({
+      select: { id: true, parentTaskId: true, completed: true },
+      where: { parentTaskId: In(taskIds) },
+    });
+
+    // latest active excuse per task
+    const activeExcuses: { taskId: number; expiresAt: string }[] = await this.tasksRepository.query(`
+      SELECT DISTINCT ON (te."taskId")
+        te."taskId" AS "taskId",
+        (te."date" + te."duration"::interval) AS "expiresAt"
+      FROM task_excuse te
+      WHERE te."taskId" = ANY($1)
+        AND te."date" <= NOW()
+        AND (te."date" + te."duration"::interval) > NOW()
+      ORDER BY te."taskId", te."date" DESC
+    `, [taskIds]);
+
+    const subtasksByParentId = new Map<number, Task[]>();
+    for (const subtask of subtasks) {
+      const siblings = subtasksByParentId.get(subtask.parentTaskId) ?? [];
+      siblings.push(subtask);
+      subtasksByParentId.set(subtask.parentTaskId, siblings);
+    }
+
+    const excuseExpiryByTaskId = new Map<number, string>(
+      activeExcuses.map((excuse) => [excuse.taskId, excuse.expiresAt]),
+    );
+
+    return tasks.map((task) => ({
+      ...task,
+      subtasks: subtasksByParentId.get(task.id) ?? [],
+      excused: excuseExpiryByTaskId.has(task.id),
+      excuseExpiresAt: excuseExpiryByTaskId.get(task.id) ?? null,
+    }));
   }
 
   private async getTasks(owner: TaskManagerUser): Promise<Task[]> {
+    // only the columns needed to walk the task tree, rather than every task's full row
     return this.tasksRepository.find({
+      select: { id: true, parentTaskId: true, projectId: true },
       where: {
         owner: { id: owner.id }
       }
@@ -76,119 +108,123 @@ export class NormalizedTasksService {
     return {
       ...taskWithoutSubtasks,
       subtaskIds: subtasks.map(subtask => subtask.id),
+      completedSubtaskIds: subtasks.filter(subtask => subtask.completed).map(subtask => subtask.id),
     };
   }
 
-  async getTasksWithSubtasks(owner: TaskManagerUser): Promise<TaskWithExcuseData[]> {
-    let tasks: any = await this.createTasksWithExcuseDataQuery()
-      .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
+  /*
+    * @param completed optionally only return completed (true) or uncompleted (false) tasks
+    */
+  async getTasksWithSubtasks(owner: TaskManagerUser, completed?: boolean): Promise<TaskWithExcuseData[]> {
+    const query = this.createOwnerTasksQuery(owner);
+
+    if (completed !== undefined) {
+      query.andWhere('task.completed = :completed', { completed });
+    }
+
+    const tasks: Task[] = await query
       .orderBy('task.dueDate', 'ASC')
-      .getRawAndEntities();
+      .getMany();
 
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
-      const raw = tasks.raw.find(r => r.task_id === task.id);
-
-      return {
-        ...task,
-        excused: raw?.task_excused ?? false,
-        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
-      }
-    });
-
-    return enriched;
+    return this.attachSubtasksAndExcuses(tasks);
   }
 
   async getTasksWithDueDateWithSubtasks(owner: TaskManagerUser): Promise<TaskWithExcuseData[]> {
-    const tasks = await this.createTasksWithExcuseDataQuery()
-      .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
+    const tasks: Task[] = await this.createOwnerTasksQuery(owner)
       .andWhere('task.dueDate IS NOT NULL')
       .orderBy('task.dueDate', 'ASC')
-      .getRawAndEntities();
+      .getMany();
 
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
-      const raw = tasks.raw.find(r => r.task_id === task.id);
-
-      return {
-        ...task,
-        excused: raw?.task_excused ?? false,
-        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
-      }
-    });
-
-    return enriched;
+    return this.attachSubtasksAndExcuses(tasks);
   }
 
-  async getTasksByProjectWithSubtasks(owner: TaskManagerUser, projectId: number): Promise<TaskWithExcuseData[]> {
-    const project: Project = await this.projectRepository.findOneBy({ id: projectId });
+  private async assertProjectExists(projectId: number): Promise<void> {
+    const projectExists: boolean = await this.projectRepository.existsBy({ id: projectId });
 
-    if (project) {
-      const tasks = await this.createTasksWithExcuseDataQuery()
-        .where('task.projectId = :projectId', { projectId })
-        .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
-        .orderBy('task.dueDate', 'ASC')
-        .getRawAndEntities();
-
-      const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
-        const raw = tasks.raw.find(r => r.task_id === task.id);
-
-        return {
-          ...task,
-          excused: raw?.task_excused ?? false,
-          excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
-        }
-      });
-
-      return enriched;
-    } else {
+    if (!projectExists) {
       throw new NotFoundException('Cannot find tasks! Project does not exist!');
     }
   }
 
-  async getTaskByIdWithSubtasks(owner: TaskManagerUser, taskId: number): Promise<TaskWithExcuseData> {
-    const tasks = await this.createTasksWithExcuseDataQuery()
-      .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
-      .andWhere('task.id = :id', { id: taskId })
-      .getRawAndEntities();
+  /*
+    * @param completed optionally only return completed (true) or uncompleted (false) tasks
+    */
+  async getTasksByProjectWithSubtasks(owner: TaskManagerUser, projectId: number, completed?: boolean): Promise<TaskWithExcuseData[]> {
+    await this.assertProjectExists(projectId);
 
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
-      const raw = tasks.raw.find(r => r.task_id === task.id);
+    const query = this.createOwnerTasksQuery(owner)
+      .andWhere('task.projectId = :projectId', { projectId });
 
-      return {
-        ...task,
-        excused: raw?.task_excused ?? false,
-        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
-      }
+    if (completed !== undefined) {
+      query.andWhere('task.completed = :completed', { completed });
+    }
+
+    const tasks: Task[] = await query
+      .orderBy('task.dueDate', 'ASC')
+      .getMany();
+
+    return this.attachSubtasksAndExcuses(tasks);
+  }
+
+  /*
+    * Completed tasks directly under a parent task (or at the top level of the project when
+    * parentTaskId is null). Used to lazy load completed tasks one level at a time.
+    */
+  async getCompletedTasksByProjectAndParent(owner: TaskManagerUser, projectId: number, parentTaskId: number | null): Promise<TaskWithExcuseData[]> {
+    await this.assertProjectExists(projectId);
+
+    const query = this.createOwnerTasksQuery(owner)
+      .andWhere('task.projectId = :projectId', { projectId })
+      .andWhere('task.completed = true');
+
+    if (parentTaskId === null) {
+      query.andWhere('task.parentTaskId IS NULL');
+    } else {
+      query.andWhere('task.parentTaskId = :parentTaskId', { parentTaskId });
+    }
+
+    const tasks: Task[] = await query
+      .orderBy('task.dueDate', 'ASC')
+      .getMany();
+
+    return this.attachSubtasksAndExcuses(tasks);
+  }
+
+  /*
+    * Ids of the completed top level tasks of a project. Nested levels don't need this
+    * since every task already carries its completedSubtaskIds.
+    */
+  async getCompletedRootTaskIdsByProject(owner: TaskManagerUser, projectId: number): Promise<number[]> {
+    await this.assertProjectExists(projectId);
+
+    const tasks: Task[] = await this.tasksRepository.find({
+      select: { id: true },
+      where: {
+        owner: { id: owner.id },
+        projectId,
+        parentTaskId: IsNull(),
+        completed: true,
+      },
     });
 
-    if (enriched[0]) {
-      return enriched[0];
-    } else {
+    return tasks.map((task) => task.id);
+  }
+
+  async getTaskByIdWithSubtasks(owner: TaskManagerUser, taskId: number): Promise<TaskWithExcuseData> {
+    const task: Task | null = await this.createOwnerTasksQuery(owner)
+      .andWhere('task.id = :id', { id: taskId })
+      .getOne();
+
+    if (!task) {
       throw new NotFoundException('Cannot find task!');
     }
+
+    const [ enrichedTask ] = await this.attachSubtasksAndExcuses([ task ]);
+    return enrichedTask;
   }
 
   async getTaskById(owner: TaskManagerUser, taskId: number): Promise<TaskWithExcuseData> {
-    const tasks = await this.createTasksWithExcuseDataQuery()
-      .andWhere('task.ownerId = :ownerId', { ownerId: owner.id })
-      .andWhere('task.id = :id', { id: taskId })
-      .orderBy('task.dueDate', 'ASC')
-      .getRawAndEntities();
-
-    const enriched: TaskWithExcuseData[] = tasks.entities.map((task) => {
-      const raw = tasks.raw.find(r => r.task_id === task.id);
-
-      return {
-        ...task,
-        excused: raw?.task_excused ?? false,
-        excuseExpiresAt: raw?.task_excuse_expires_at ?? null,
-      }
-    });
-
-    if (enriched[0]) {
-      return enriched[0];
-    } else {
-      throw new NotFoundException('Cannot find task!');
-    }
+    return this.getTaskByIdWithSubtasks(owner, taskId);
   }
 
   async createTask(owner: TaskManagerUser, taskData: Partial<Task>): Promise<TaskWithExcuseData> {
@@ -266,7 +302,9 @@ export class NormalizedTasksService {
 
         if (parentTask) {
           updateData.parentTask = parentTask;
-          delete updateData.parentTaskId;
+          // keep parentTaskId set too: the circular dependency check below walks parentTaskId,
+          // and without it the check saw the old parent and let cycles through
+          updateData.parentTaskId = parentTask.id;
 
           parentTaskProjectId = parentTask.projectId;
         } else {
@@ -341,7 +379,11 @@ export class NormalizedTasksService {
     }
   }
 
-  private async updateSubtasksProject(owner: TaskManagerUser, currentTask: Task, allTasksOfOwner: Task[]): Promise<void> {
+  private async updateSubtasksProject(owner: TaskManagerUser, currentTask: Task, allTasksOfOwner: Task[], visitedTaskIds: Set<number> = new Set()): Promise<void> {
+    // guard against looping forever if the data already contains a parent/child cycle
+    if (visitedTaskIds.has(currentTask.id)) return;
+    visitedTaskIds.add(currentTask.id);
+
     const subtasks: Task[] = allTasksOfOwner.filter((task) => task.parentTaskId === currentTask.id);
 
     // update child events and recurring tasks to reflect project change
@@ -389,7 +431,7 @@ export class NormalizedTasksService {
         const updatedTaskWithColumnsPopulated: TaskWithExcuseData = await this.getTaskByIdWithSubtasks(owner, subtask.id);
         this.tasksGateway.broadcastTaskUpdated(owner, this.normalizeTask(updatedTaskWithColumnsPopulated));
       }
-      await this.updateSubtasksProject(owner, subtask, allTasksOfOwner);
+      await this.updateSubtasksProject(owner, subtask, allTasksOfOwner, visitedTaskIds);
     }
   }
 

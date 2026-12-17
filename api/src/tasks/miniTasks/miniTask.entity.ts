@@ -3,6 +3,7 @@ import {
   Column,
   PrimaryGeneratedColumn,
   ManyToOne,
+  Index,
 } from 'typeorm';
 import { TaskManagerUser } from '../../users/user.entity';
 import { Task } from '../task.entity';
@@ -34,6 +35,7 @@ export class MiniTask {
   @ManyToOne(() => TaskManagerUser)
   owner: TaskManagerUser;
 
+  @Index()
   @Column({ nullable: false })
   parentTaskId: number;
 

@@ -6,7 +6,7 @@ import {
 // redux
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../store/store';
-import { clearExcuse as clearTaskExcuse, setTasks } from '../../store/slices/tasksSlice';
+import { clearExcuse as clearTaskExcuse, setCompletedRootTaskIds, setTasks } from '../../store/slices/tasksSlice';
 import { clearExcuse as clearEventExcuse, setEvents } from '../../store/slices/eventsSlice';
 import { clearExcuse as clearRecurringTaskExcuse, setRecurringTasks } from '../../store/slices/recurringTaskSlice';
 import { selectSelectedProjectId } from '../../store/selectors/projectSelectors';
@@ -67,19 +67,24 @@ export default function TasksPage() {
     }
   }
 
+  // Only uncompleted tasks are loaded up front. Completed ones are lazy loaded by TaskList
+  // when "Show Completed" is opened; here we just fetch which top level ones exist.
   const fetchTasks = async (projectId: number) => {
     setTasksReady(false);
 
-    api.get(`/tasks/normalized/get/project/${projectId}`)
-      .then((res) => {
-        console.log(res);
-        const fetchedTasks: Task[] = res.data;
+    Promise.all([
+      api.get<Task[]>(`/tasks/normalized/get/project/${projectId}`, { params: { completed: false } }),
+      api.get<number[]>(`/tasks/normalized/get/project/${projectId}/completed/ids`),
+    ])
+      .then(([ tasksRes, completedRootIdsRes ]) => {
+        const fetchedTasks: Task[] = tasksRes.data;
 
         fetchedTasks.forEach((task: any) => {
           setExcuseTimeout(task, 'task');
         });
 
         dispatch(setTasks(fetchedTasks));
+        dispatch(setCompletedRootTaskIds(completedRootIdsRes.data));
         setTasksReady(true);
       })
       .catch(console.log);
@@ -90,7 +95,6 @@ export default function TasksPage() {
 
     api.get(`/events/get/project/${projectId}`)
       .then((res) => {
-        console.log(res);
         const fetchedEvents: Event[] = res.data;
 
         fetchedEvents.forEach((event: any) => {
@@ -108,7 +112,6 @@ export default function TasksPage() {
 
     api.get(`/recurring/get/project/${projectId}`)
       .then((res) => {
-        console.log(res);
         const fetchedRecurringTasks: RecurringTask[] = res.data;
 
         fetchedRecurringTasks.forEach((recurringTask: any) => {
@@ -149,6 +152,8 @@ export default function TasksPage() {
   React.useEffect(() => {
     // when page unloaded
     return () => {
+      dispatch(setCompletedRootTaskIds(null));
+
       Object.values(taskTimersRef.current).forEach((id) => clearTimeout(id));
       taskTimersRef.current = [];
 

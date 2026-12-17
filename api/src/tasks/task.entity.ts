@@ -6,7 +6,8 @@ import {
   TreeChildren,
   TreeParent,
   ManyToOne,
-  OneToMany
+  OneToMany,
+  Index,
 } from 'typeorm';
 import { TaskManagerUser } from '../users/user.entity';
 import { Project } from '../projects/project.entity';
@@ -17,6 +18,7 @@ import { MiniTask } from './miniTasks/miniTask.entity';
 
 @Entity()
 @Tree("closure-table")
+@Index(['owner', 'projectId', 'completed'])
 export class Task {
   @PrimaryGeneratedColumn()
   id: number;
@@ -55,6 +57,7 @@ export class Task {
 
   /* foreign keys */
 
+  @Index()
   @ManyToOne(() => TaskManagerUser)
   owner: TaskManagerUser;
 
@@ -64,6 +67,7 @@ export class Task {
   @OneToMany(() => MiniTask, (miniTask) => miniTask.parentTask)
   miniTasks: MiniTask[];
 
+  @Index()
   @Column({ nullable: true })
   parentTaskId: number;
 

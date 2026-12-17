@@ -11,10 +11,23 @@ import {
   useTheme,
   useMediaQuery,
   Grid,
+  ListItem,
+  CircularProgress,
 } from '@mui/material';
 // redux
-import { useSelector } from 'react-redux';
-import { selectCompleteTasksByParentId, selectTaskById, selectUncompleteTasksByParentId } from '../../store/selectors/taskSelectors';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch } from '../../store/store';
+import { upsertTasks } from '../../store/slices/tasksSlice';
+import {
+  selectCompletedRootTaskIds,
+  selectCompleteTasksByParentId,
+  selectLoadedTaskIds,
+  selectTaskById,
+  selectUncompleteTasksByParentId,
+} from '../../store/selectors/taskSelectors';
+import { selectSelectedProjectId } from '../../store/selectors/projectSelectors';
+// axios
+import api from '../../axios';
 import { selectCompleteEventsByParentId, selectUncompleteEventsByParentId } from '../../store/selectors/eventSelectors';
 import { selectCompleteRecurringTasksByParentId, selectUncompleteRecurringTasksByParentId } from '../../store/selectors/recuringTaskSelectors';
 // icons
@@ -50,6 +63,7 @@ export default function TaskList(props: TaskListProps) {
   const inheritedPadding: number = props.padding;
   const localParentTaskId: number | null = props.parentTaskId;
 
+  const dispatch = useDispatch<AppDispatch>();
   const theme = useTheme();
   const isMobile: boolean = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -95,6 +109,55 @@ export default function TaskList(props: TaskListProps) {
 
   // local state for managing whether completed subtasks are shown, set to true if the parent task is completed
   const [ showCompletedSubtasks, setShowCompletedSubtasks ] = React.useState<boolean>(localParentTask ? localParentTask.completed : false);
+
+  // --- lazy loading of completed tasks ---
+  // Completed tasks aren't fetched with the rest of the project. The ids of the completed tasks
+  // at this level are known (parent's completedSubtaskIds, or the project's completed root ids),
+  // so when the completed section is open and some of them aren't loaded, fetch this level.
+  const localSelectedProjectId: number | null = useSelector(selectSelectedProjectId());
+  const completedRootTaskIds: number[] | null = useSelector(selectCompletedRootTaskIds);
+  const loadedTaskIds: Set<number> = useSelector(selectLoadedTaskIds);
+
+  const knownCompletedTaskIds: number[] = (localParentTaskId === null
+    ? completedRootTaskIds
+    : localParentTask?.completedSubtaskIds) ?? [];
+  const unloadedCompletedTaskCount: number = knownCompletedTaskIds.filter((id) => !loadedTaskIds.has(id)).length;
+  const projectIdForLevel: number | null = localParentTask ? localParentTask.projectId : localSelectedProjectId;
+
+  const [ loadingCompletedTasks, setLoadingCompletedTasks ] = React.useState<boolean>(false);
+  // one fetch per opening of the completed section, so a mismatch can't cause a request loop
+  const completedFetchAttemptedRef = React.useRef<boolean>(false);
+
+  React.useEffect(() => {
+    if (!showCompletedSubtasks) {
+      completedFetchAttemptedRef.current = false;
+      return;
+    }
+
+    if (unloadedCompletedTaskCount === 0 || completedFetchAttemptedRef.current || !projectIdForLevel) return;
+    completedFetchAttemptedRef.current = true;
+
+    let cancelled = false;
+    setLoadingCompletedTasks(true);
+
+    api.get<Task[]>(`/tasks/normalized/get/project/${projectIdForLevel}/completed`, {
+      params: localParentTaskId === null ? {} : { parentTaskId: localParentTaskId },
+    })
+      .then((res) => {
+        if (!cancelled) dispatch(upsertTasks(res.data));
+      })
+      .catch(console.log)
+      .finally(() => {
+        if (!cancelled) setLoadingCompletedTasks(false);
+      });
+
+    return () => {
+      // deps changed or unmounted (e.g. project switched): drop the response, allow a refetch
+      cancelled = true;
+      completedFetchAttemptedRef.current = false;
+      setLoadingCompletedTasks(false);
+    };
+  }, [showCompletedSubtasks, unloadedCompletedTaskCount, projectIdForLevel, localParentTaskId]);
 
   // add task dialog
   const [ addTaskDialogStatus, setAddTaskDialogStatus ] = React.useState(false);
@@ -182,12 +245,12 @@ export default function TaskList(props: TaskListProps) {
   const uncompleteTaskListItems = sortedUncompleteList;
   const completeTaskListItems = sortedCompleteList;
 
-  const renderTaskListItems = (item: TaskListItem, i: number) => {
+  const renderTaskListItems = (item: TaskListItem) => {
     if (item.type === 'task') {
       // render task
       return (
         <TaskItem
-          key={i}
+          key={`task-${item.data.id}`}
           taskId={item.data.id}
           parentTaskId={localParentTaskId}
           padding={inheritedPadding + 4}
@@ -197,7 +260,7 @@ export default function TaskList(props: TaskListProps) {
       // render recurring
       return (
         <TaskListRecurringItem
-          key={i}
+          key={`recurring-${item.data.id}`}
           recurringTaskId={item.data.id}
           parentTaskId={localParentTaskId}
           padding={inheritedPadding + 4}
@@ -207,7 +270,7 @@ export default function TaskList(props: TaskListProps) {
       // render event
       return (
         <EventItem
-          key={i}
+          key={`event-${item.data.id}`}
           eventId={item.data.id}
           parentTaskId={localParentTaskId}
           padding={inheritedPadding + 4}
@@ -280,6 +343,7 @@ export default function TaskList(props: TaskListProps) {
 
         {/* show completed tasks dropdown button */}
         { ((localCompletedTasks.length > 0
+        || knownCompletedTaskIds.length > 0
         || localCompletedEvents.length > 0
         || localCompleteRecurringTasks.length > 0
         || (localParentTask ? localParentTask.miniTasks.filter((miniTask) => miniTask.completed).length > 0 : false))
@@ -306,6 +370,20 @@ export default function TaskList(props: TaskListProps) {
           <List component="div" disablePadding>
             {/* rendered list of completed tasks */}
             { completeTaskListItems.map(renderTaskListItems) }
+
+            {/* lazy loading indicator for completed tasks */}
+            { loadingCompletedTasks && (
+              <ListItem
+                sx={{ pl: (localParentTaskId
+                  ? (inheritedPadding + (isMobile ? 4 : 8))
+                  : 3) }}
+              >
+                <ListItemIcon sx={{ minWidth: isMobile ? 36 : 40 }}>
+                  <CircularProgress size={18} />
+                </ListItemIcon>
+                <ListItemText secondary="Loading completed tasks…" />
+              </ListItem>
+            )}
 
             {/* rendered list of completed mini tasks */}
             { (localParentTaskId !== null) && (

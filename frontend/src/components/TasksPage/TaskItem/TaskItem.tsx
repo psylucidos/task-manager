@@ -19,7 +19,7 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(utc);
 // redux
 import { useSelector } from 'react-redux';
-import { selectTaskById, selectTasksByParentId } from '../../../store/selectors/taskSelectors';
+import { selectTaskById } from '../../../store/selectors/taskSelectors';
 import { selectRecurringTasksByParentId } from '../../../store/selectors/recuringTaskSelectors';
 import { selectEventsByParentId } from '../../../store/selectors/eventSelectors';
 // types
@@ -54,13 +54,17 @@ export default function TaskItem(props: TaskItemProps) {
   const parentTaskId: number | null = props.parentTaskId;
 
   // redux
-  const localTask: Task = useSelector(selectTaskById(taskId)) as Task;
-  const localSubtasks: Task[] = useSelector(selectTasksByParentId(taskId));
-  const localEvents: Event[] = useSelector(selectEventsByParentId(taskId));
-  const localRecurringTasks: RecurringTask[] = useSelector(selectRecurringTasksByParentId(taskId));
+  // selectors are memoized per task so unrelated store updates don't re-render every item
+  const taskSelector = React.useMemo(() => selectTaskById(taskId), [taskId]);
+  const eventsSelector = React.useMemo(() => selectEventsByParentId(taskId), [taskId]);
+  const recurringTasksSelector = React.useMemo(() => selectRecurringTasksByParentId(taskId), [taskId]);
+  const localTask: Task = useSelector(taskSelector) as Task;
+  const localEvents: Event[] = useSelector(eventsSelector);
+  const localRecurringTasks: RecurringTask[] = useSelector(recurringTasksSelector);
 
+  // subtaskIds rather than loaded subtasks, as completed subtasks are lazy loaded
   const hasSubtasks =
-    localSubtasks.length
+    localTask.subtaskIds.length
     + localEvents.length
     + localRecurringTasks.length
     + localTask.miniTasks.length !== 0;

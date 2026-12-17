@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, Index } from 'typeorm';
 import { TaskManagerUser } from '../../users/user.entity';
 import { Task } from '../task.entity';
 
@@ -21,6 +21,7 @@ export class TaskExcuse {
   @ManyToOne(() => TaskManagerUser)
   owner: TaskManagerUser;
 
+  @Index()
   @Column()
   taskId: number;
 
